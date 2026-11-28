@@ -378,7 +378,7 @@ describe("Search", () => {
     expect(search).toHaveBeenLastCalledWith("files", null, "plan", 50, 1)
   })
 
-  it("offers files's search harder only once allowed, and says whether the model reordered the hits", async () => {
+  it("offers wcat's search harder on a Files search only once allowed, and says whether the model reordered the hits", async () => {
     const user = userEvent.setup()
     const status = vi.spyOn(platform, "searchHarderStatus").mockResolvedValue({ state: "ready", status: allowed })
     const used = { provider: "openai", model: "gpt-4o-mini" }
@@ -389,8 +389,8 @@ describe("Search", () => {
       ...used,
       costUsd: 0,
     }
-    const harder = vi.spyOn(platform, "searchHarderRun").mockImplementation(async (id, query, limit) => {
-      const plain = await platform.searchStore(id, null, query, limit, 1)
+    const harder = vi.spyOn(platform, "searchHarderRun").mockImplementation(async (_id, query, limit) => {
+      const plain = await platform.searchStore("files", null, query, limit, 1)
       if (plain.kind !== "hits") throw new Error("the mock answers hits")
       return { answer: { ...plain, paged: false, total: null }, outcome }
     })
@@ -400,13 +400,13 @@ describe("Search", () => {
     await user.type(screen.getByRole("combobox", { name: "Search notes" }), "plan{Enter}")
     expect(await screen.findByText("Showing 1–50 of 128 results")).toBeInTheDocument()
     expect(await screen.findByText("Sends your question and the first 30 results to Anthropic")).toBeInTheDocument()
-    expect(status).toHaveBeenCalledWith("files")
+    expect(status).toHaveBeenCalledWith("memo")
 
     await user.click(screen.getByRole("button", { name: "Search harder" }))
     expect(
       await screen.findByText("The usual order: there is no key for the provider, nothing was sent."),
     ).toBeInTheDocument()
-    expect(harder).toHaveBeenCalledWith("files", "plan", 50)
+    expect(harder).toHaveBeenCalledWith("memo", "plan", 50)
     expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Back to the usual order" }))
@@ -431,7 +431,7 @@ describe("Search", () => {
     await user.type(bar, "plan{Enter}")
     const button = await screen.findByRole("button", { name: "Search harder" })
     await user.click(button)
-    expect(harder).toHaveBeenLastCalledWith("files", "plan", 50)
+    expect(harder).toHaveBeenLastCalledWith("memo", "plan", 50)
     await screen.findByText(/^Reordered by Anthropic/)
 
     await user.type(bar, " secret draft")

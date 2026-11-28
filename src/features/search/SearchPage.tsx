@@ -1,7 +1,7 @@
 import { AlertTriangle, Search, Sparkles, X } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useId, useMemo, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
-import { findTool, tools } from "@/domain/catalog"
+import { findTool, harderTool, tools } from "@/domain/catalog"
 import { groupDigits } from "@/domain/format"
 import { formatUsd } from "@/domain/mail-agent"
 import { formatWhen, parseQuery } from "@/domain/runs"
@@ -79,8 +79,9 @@ export function SearchPage() {
     [installs, s.demo, s.tool],
   )
   const tool = s.tool ? findTool(s.tool) : undefined
-  // Asked as soon as memo is chosen, so the Search harder row is known before the hits arrive.
-  useSearchHarder(s.tool ?? "", Boolean(tool?.searchHarder) && !s.demo)
+  const harder = s.tool ? harderTool(s.tool) : undefined
+  // Asked as soon as the tool is chosen, so the Search harder row is known before the hits arrive.
+  useSearchHarder(harder?.id ?? "", Boolean(harder) && !s.demo)
   const version = s.tool ? (installs[s.tool]?.[0]?.version ?? null) : null
   const what = tool?.search?.what ?? "messages"
   const parsed = useMemo(() => parseQuery(s.query), [s.query])
@@ -546,8 +547,8 @@ function HarderBar({ m, toolId, count }: { m: Words; toolId: string; count: numb
       searchHarder: s.searchHarder,
     })),
   )
-  const allowed = Boolean(findTool(toolId)?.searchHarder)
-  const state = useSearchHarder(toolId, allowed && !s.demo)
+  const harder = harderTool(toolId)
+  const state = useSearchHarder(harder?.id ?? "", Boolean(harder) && !s.demo)
   const status = state.data?.state === "ready" && state.data.status.on ? state.data.status : null
   const provider = status ? providerName(status.provider) : ""
   // Text typed since the last search is not what the results show, so nothing is offered for it.

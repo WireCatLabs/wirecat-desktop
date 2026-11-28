@@ -395,6 +395,19 @@ fn counts_of(what: &str, item: &Value) -> Summary {
             }
         }
         "records" => records_summary(item),
+        // The files CLI: one entry per folder, and a folder that failed is in `failed` (the run then exits 1).
+        "notes" => {
+            let notes = list(item, "notes");
+            let failed = list(item, "failed").len() as u64;
+            Summary {
+                new: notes.iter().map(|n| count(n, "changed")).sum(),
+                places: notes.iter().filter(|n| count(n, "changed") > 0).count() as u64,
+                failed,
+                left: 0,
+                complete: failed == 0,
+                enrichment: None,
+            }
+        }
         "tracker" | "events" | "content" => {
             let lists = list(item, "synced");
             Summary {
@@ -557,7 +570,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_drive_memo_and_zoom_answers() {
+    fn reads_drive_wcat_files_and_zoom_answers() {
         let drive = json!({"saved": 12, "pending": 30, "errors": [{"id": "x", "code": "c", "message": "m"}]});
         assert_eq!(
             summary_of("files", &drive),
@@ -570,6 +583,12 @@ mod tests {
         assert_eq!(
             summary_of("notes and mail", &memo),
             Summary { new: 7, places: 2, failed: 0, left: 0, complete: false, enrichment: None }
+        );
+        let files = json!({"notes": [{"folder": "~/n", "changed": 3}, {"folder": "~/v", "changed": 0}],
+            "notesEmbedded": 3, "failed": [{"folder": "~/gone", "code": "folder_missing"}]});
+        assert_eq!(
+            summary_of("notes", &files),
+            Summary { new: 3, places: 1, failed: 1, left: 0, complete: false, enrichment: None }
         );
         let mail =
             json!({"address": "me@example.com", "saved": 40, "remaining": 120, "unreadable": 1, "complete": false});

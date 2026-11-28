@@ -81,15 +81,16 @@ pub async fn notes_model_download(
     crate::log::command("notes_model_download", async move {
         let tool = known_tool(&id)?;
         let args = notes_setup::download_args(tool, &model).map_err(AppError::Failed)?;
+        let runner = notes_setup::models_tool(tool).map_err(AppError::Failed)?;
         let running = Arc::clone(&running);
         blocking(move || {
             let key = model_key(tool);
-            if running.busy(&catalog::owner(tool).id) || !running.start(&key) {
+            if running.busy(&catalog::owner(runner).id) || !running.start(&key) {
                 let _ =
                     on_event.send(notes_setup::NotesModelEvent::Failed { problem: notes_setup::NotesProblem::Busy });
                 return;
             }
-            notes_setup::download(tool, &args, &|| !running.is_running(&key), &|e| {
+            notes_setup::download(runner, &args, &|| !running.is_running(&key), &|e| {
                 let _ = on_event.send(e);
             });
             running.finish(&key);

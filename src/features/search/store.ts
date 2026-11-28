@@ -1,6 +1,6 @@
 import * as v from "valibot"
 import { create } from "zustand"
-import { findTool, usesProfiles } from "@/domain/catalog"
+import { findTool, harderTool, usesProfiles } from "@/domain/catalog"
 import { fieldsIn } from "@/domain/search"
 import { platform } from "@/platform/bridge"
 import type { Profile } from "@/platform/schemas"
@@ -169,7 +169,11 @@ export const useSearch = create<SearchState>((set, get) => {
       const call = ++seq
       set({ loading: true, error: null })
       try {
-        const { answer, outcome } = await platform.searchHarderRun(asked.tool, asked.query, LIMIT)
+        const { answer, outcome } = await platform.searchHarderRun(
+          harderTool(asked.tool)?.id ?? asked.tool,
+          asked.query,
+          LIMIT,
+        )
         if (call !== seq || get().demo) return
         set({ answer, asked, harder: outcome, loading: false, expanded: null, groupBy: null })
       } catch (e) {

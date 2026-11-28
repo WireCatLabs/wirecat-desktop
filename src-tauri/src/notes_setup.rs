@@ -28,6 +28,8 @@ pub struct NotesSetupSource {
     /// Like `remove`, and deletes that folder's notes from memo's store (never files on disk).
     pub remove_delete: Vec<String>,
     pub sync: Vec<String>,
+    /// The catalog tool whose program runs `models`, `download` and `use`: the files CLI keeps no search models, wcat does.
+    pub models_by: Option<String>,
     pub models: Vec<String>,
     /// The text models the card offers, best first; memo's list says which exist, which is downloaded and in use.
     pub choices: Vec<String>,
@@ -179,6 +181,13 @@ pub enum NotesModelEvent {
 
 fn source(tool: &Tool) -> Result<&NotesSetupSource, String> {
     tool.notes_setup.as_ref().ok_or_else(|| format!("{} has no first-run setup", tool.name))
+}
+
+pub fn models_tool(tool: &'static Tool) -> Result<&'static Tool, String> {
+    match &source(tool)?.models_by {
+        Some(id) => crate::catalog::tool(id),
+        None => Ok(tool),
+    }
 }
 
 /// A folder the system window returned, or any path a caller sends: absolute, a real folder, readable. Absolute also
@@ -424,8 +433,8 @@ fn models_of(v: &Value, src: &NotesSetupSource) -> Vec<NotesModel> {
     models
 }
 
-fn list_models(tool: &Tool, src: &NotesSetupSource) -> Result<Vec<NotesModel>, String> {
-    let (out, json) = crate::skills::call(tool, &src.models, CALL)?;
+fn list_models(tool: &'static Tool, src: &NotesSetupSource) -> Result<Vec<NotesModel>, String> {
+    let (out, json) = crate::skills::call(models_tool(tool)?, &src.models, CALL)?;
     match json {
         Some(v) if out.code == Some(0) => Ok(models_of(&v, src)),
         j => Err(crate::skills::failure(&out, j.as_ref())),
@@ -433,11 +442,11 @@ fn list_models(tool: &Tool, src: &NotesSetupSource) -> Result<Vec<NotesModel>, S
 }
 
 /// A model the card shows, as memo lists it now: the only ids that reach `models download` and `models set`.
-fn shown_model(tool: &Tool, src: &NotesSetupSource, id: &str) -> Result<NotesModel, String> {
+fn shown_model(tool: &'static Tool, src: &NotesSetupSource, id: &str) -> Result<NotesModel, String> {
     list_models(tool, src)?.into_iter().find(|m| m.id == id).ok_or_else(|| format!("files offers no search model {id}"))
 }
 
-pub fn status(tool: &Tool) -> Result<NotesSetup, String> {
+pub fn status(tool: &'static Tool) -> Result<NotesSetup, String> {
     let src = source(tool)?;
     let state = tools::detect(tool, false);
     let Some(first) = state.installs.first() else { return Ok(NotesSetup::NoMemo) };
@@ -498,7 +507,7 @@ pub fn remove_folder(tool: &Tool, id: &str, delete_notes: bool) -> Result<NotesF
     Ok(NotesFolderRemoved::Failed { problem: problem_of(&out, json.as_ref()) })
 }
 
-pub fn download_args(tool: &Tool, model: &str) -> Result<Vec<String>, String> {
+pub fn download_args(tool: &'static Tool, model: &str) -> Result<Vec<String>, String> {
     let src = source(tool)?;
     Ok(download_words(src, &shown_model(tool, src, model)?))
 }
@@ -508,10 +517,10 @@ fn download_words(src: &NotesSetupSource, model: &NotesModel) -> Vec<String> {
 }
 
 /// memo's `models set`: the model must be downloaded; memo then embeds what it lacks at the next syncs.
-pub fn use_model(tool: &Tool, model: &str) -> Result<NotesModelUsed, String> {
+pub fn use_model(tool: &'static Tool, model: &str) -> Result<NotesModelUsed, String> {
     let src = source(tool)?;
     let model = shown_model(tool, src, model)?;
-    let (out, json) = crate::skills::call(tool, &with(&src.use_model, "{model}", &model.id), CALL)?;
+    let (out, json) = crate::skills::call(models_tool(tool)?, &with(&src.use_model, "{model}", &model.id), CALL)?;
     if out.code != Some(0) {
         return Ok(NotesModelUsed::Failed { problem: problem_of(&out, json.as_ref()) });
     }
@@ -570,6 +579,14 @@ mod tests {
 
     fn files_src() -> &'static NotesSetupSource {
         source(crate::catalog::tool("files").unwrap()).unwrap()
+    }
+
+    #[test]
+    fn folders_run_on_files_and_search_models_on_wcat() {
+        let files = crate::catalog::tool("files").unwrap();
+        assert_eq!(files_src().sync.join(" "), "sync --record --json");
+        assert_eq!(models_tool(files).unwrap().bin, "wcat-wirecat");
+        assert!(models_tool(crate::catalog::tool("tg").unwrap()).is_err());
     }
 
     #[test]

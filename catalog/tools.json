@@ -1935,6 +1935,26 @@
         "on": ["models", "local-only", "set", "on", "--from-app", "--record", "--json"],
         "off": ["models", "local-only", "set", "off", "--from-app", "--record", "--json"]
       },
+      "searchHarder": {
+        "minVersion": "0.131.74",
+        "show": ["models", "search-consents", "show", "--no-record", "--json"],
+        "preview": ["models", "search-consents", "set", "{provider}", "{model}", "{baseUrl}", "--no-record", "--json"],
+        "on": ["models", "search-consents", "set", "{provider}", "{model}", "{baseUrl}", "--yes", "--record", "--json"],
+        "off": ["models", "search-consents", "revoke", "--record", "--json"],
+        "search": [
+          "search",
+          "all",
+          "--only",
+          "notes",
+          "--harder",
+          "--limit",
+          "{limit}",
+          "--no-record",
+          "--json",
+          "--",
+          "{query}"
+        ]
+      },
       "pictureReading": {
         "minVersion": "0.131.86",
         "show": ["models", "picture-reading", "show", "--no-record", "--json"],
@@ -1978,6 +1998,7 @@
         "show": ["runs", "show", "{run}", "--no-record", "--json"]
       },
       "search": {
+        "harderBy": "memo",
         "args": ["search", "notes", "--limit", "{limit}", "--page", "{page}", "--no-record", "--json", "--", "{query}"],
         "shape": "items",
         "what": "notes",
@@ -2050,31 +2071,12 @@
         "remove": ["folders", "remove", "{id}", "--record", "--json"],
         "removeDelete": ["folders", "remove", "{id}", "--allow-delete", "--yes", "--record", "--json"],
         "sync": ["sync", "--record", "--json"],
+        "modelsBy": "memo",
         "models": ["models", "list", "--no-record", "--json"],
         "choices": ["embeddinggemma", "e5-small"],
         "recommended": "embeddinggemma",
         "download": ["models", "download", "{model}", "--json"],
         "use": ["models", "set", "{model}", "--json"]
-      },
-      "searchHarder": {
-        "minVersion": "0.0.0",
-        "show": ["models", "search-consents", "show", "--no-record", "--json"],
-        "preview": ["models", "search-consents", "set", "{provider}", "{model}", "{baseUrl}", "--no-record", "--json"],
-        "on": ["models", "search-consents", "set", "{provider}", "{model}", "{baseUrl}", "--yes", "--record", "--json"],
-        "off": ["models", "search-consents", "revoke", "--record", "--json"],
-        "search": [
-          "search",
-          "all",
-          "--only",
-          "notes",
-          "--harder",
-          "--limit",
-          "{limit}",
-          "--no-record",
-          "--json",
-          "--",
-          "{query}"
-        ]
       },
       "sync": {
         "run": ["sync", "--record", "--json"],

@@ -69,7 +69,7 @@ export function searchHarderMock(
       await delay(700)
       if (scenario === "fail")
         throw new Error(
-          "files lets only you allow this, and WireCat was started from an AI agent's terminal. Open WireCat from the app menu and turn it on there.",
+          "wcat lets only you allow this, and WireCat was started from an AI agent's terminal. Open WireCat from the app menu and turn it on there.",
         )
       chosen = choice
       on = true
@@ -80,8 +80,9 @@ export function searchHarderMock(
       on = false
       return status(false, chosen)
     },
-    async searchHarderRun(id, query, limit) {
-      const answer = await searchMock.searchStore(id, null, query, limit, 1)
+    async searchHarderRun(_id, query, limit) {
+      // wcat's search harder reorders the notes the files search finds.
+      const answer = await searchMock.searchStore("files", null, query, limit, 1)
       await delay(1200)
       if (answer.kind !== "hits") return { answer, outcome: null }
       const hits = answer.hits.slice(0, limit)
