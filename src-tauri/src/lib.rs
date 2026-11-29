@@ -16,6 +16,7 @@ mod call_recording;
 mod calls;
 mod catalog;
 mod chats;
+mod cli_server;
 mod cloudflare;
 mod cloudflare_install;
 mod command_tree;
@@ -53,7 +54,6 @@ mod mcp;
 mod mcp_server;
 mod meetings;
 mod memo_cli;
-mod memo_server;
 mod memory;
 mod memory_add;
 mod memory_edit;
@@ -152,7 +152,7 @@ pub fn run() {
         paths::search_path();
         npm_prefix::keep_tools_on_windows_path();
         if let Ok(bin) = memory::memo_bin() {
-            memo_server::warm(&bin);
+            cli_server::warm(&bin);
         }
     });
     std::thread::spawn(|| {
@@ -525,7 +525,7 @@ pub fn run() {
                 digests::unmark_running();
                 #[cfg(target_os = "linux")]
                 let _ = dock_badge::set(0);
-                memo_server::stop_all();
+                cli_server::stop_all();
             }
         });
 }

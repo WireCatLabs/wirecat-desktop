@@ -156,7 +156,7 @@ impl Drop for Slot {
     }
 }
 
-/// Processes `run` and `memo_server` have started since launch; what the page-load measurements count.
+/// Processes `run` and `cli_server` have started since launch; what the page-load measurements count.
 #[cfg(test)]
 pub fn started() -> usize {
     STARTED.load(Ordering::Relaxed)

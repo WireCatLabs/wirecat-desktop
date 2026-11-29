@@ -129,7 +129,7 @@ fn with_tool<T>(provider: &str, f: impl FnOnce(Call, &MeetingsSource) -> Result<
         tool_for(provider).ok_or_else(|| Failure::plain(format!("No WireCat tool records {provider} meetings.")))?;
     let bin =
         crate::tools::program(&tool.bin).ok_or_else(|| Failure::plain(format!("{} is not installed", tool.name)))?;
-    f(&|args: &[String]| crate::memo_cli::spawn_at(&bin, args, READ), src)
+    f(&|args: &[String]| crate::memo_cli::call_at(&bin, args, READ), src)
 }
 
 /// The stored meeting and its recording, by the provider's id, the store's number or its `meeting:` ref.

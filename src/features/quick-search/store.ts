@@ -21,7 +21,7 @@ import { errorText } from "@/shared/errors"
 const LIMIT = 30
 const PEOPLE_LIMIT = 8
 /** How long typing pauses before wcat is asked: short enough to feel live, long enough to skip most keys. */
-export const TYPING_MS = 180
+export const TYPING_MS = 250
 /** With wcat's typing mode, a pause this long means the owner stopped typing, so the search with meaning runs. */
 export const PAUSE_MS = 600
 

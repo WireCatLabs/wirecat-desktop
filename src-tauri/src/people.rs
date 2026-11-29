@@ -69,7 +69,7 @@ fn call_at(bin: &Path, args: &[String]) -> Result<Value, String> {
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
     let listing = args.get(1).is_some_and(|w| w == "list");
     let resolving = args.get(1).is_some_and(|w| w == "resolve");
-    answer(&crate::memo_server::run(bin, &refs, TIMEOUT).map_err(|e| e.to_string())?, listing, resolving)
+    answer(&crate::cli_server::run(bin, &refs, TIMEOUT).map_err(|e| e.to_string())?, listing, resolving)
 }
 
 pub(crate) fn text(v: &Value, key: &str) -> Option<String> {

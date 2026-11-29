@@ -41,7 +41,7 @@ fn rows(id: &str) -> Vec<Value> {
     let Ok(tool) = catalog::tool(id) else { return Vec::new() };
     let (Some(src), Some(bin)) = (&tool.profiles, tools::program(&tool.bin)) else { return Vec::new() };
     let args: Vec<&str> = src.args.iter().map(String::as_str).collect();
-    crate::memo_server::run_tool(tool, &bin, &args, CALL)
+    crate::cli_server::run(&bin, &args, CALL)
         .ok()
         .and_then(|out| out.json())
         .and_then(|v| v["items"].as_array().cloned())

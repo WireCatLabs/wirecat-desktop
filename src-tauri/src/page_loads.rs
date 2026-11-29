@@ -4,7 +4,7 @@
 
 use crate::catalog::Tool;
 use crate::{
-    archive, compat, crm_board, digest_book, digests, memo_server, memory, paths, run, runs, search, settings, skills,
+    archive, cli_server, compat, crm_board, digest_book, digests, memory, paths, run, runs, search, settings, skills,
     storage, system, task_board, tasks, tools,
 };
 use std::time::Instant;
@@ -35,7 +35,7 @@ fn installed() -> Vec<&'static Tool> {
 type Before = (usize, usize);
 
 fn mark() -> (Before, Instant) {
-    ((run::started(), memo_server::served()), Instant::now())
+    ((run::started(), cli_server::served()), Instant::now())
 }
 
 fn report(page: &str, visit: &str, data_ms: u128, before: Before, started: Instant) {
@@ -43,7 +43,7 @@ fn report(page: &str, visit: &str, data_ms: u128, before: Before, started: Insta
         "{page:<8} {visit:<8} data {data_ms:>5} ms   all done {:>5} ms   processes {:>3}   served {:>3}",
         started.elapsed().as_millis(),
         run::started() - before.0,
-        memo_server::served() - before.1
+        cli_server::served() - before.1
     );
 }
 

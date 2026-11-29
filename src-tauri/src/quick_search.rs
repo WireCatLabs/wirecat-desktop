@@ -66,7 +66,7 @@ fn ask(tool: &Tool, command: &'static str, args: &[String], limit: u32) -> Resul
         return Ok(Answer::Old { message });
     }
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = crate::memo_server::run_tool(tool, &bin, &refs, TIMEOUT).map_err(|e| e.to_string())?;
+    let out = crate::cli_server::run(&bin, &refs, TIMEOUT).map_err(|e| e.to_string())?;
     let answer = search::read_shaped(SearchShape::Items, false, &out, limit);
     if let Answer::Old { message } = &answer {
         REFUSED.remember(&tool.id, command, &bin, message);

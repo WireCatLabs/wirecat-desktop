@@ -734,7 +734,7 @@ pub(crate) fn decision(parts: &[&str]) -> Vec<String> {
 
 fn call_at(bin: &Path, args: &[String], timeout: Duration) -> Result<Value, String> {
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = crate::memo_server::run(bin, &refs, timeout).map_err(|e| e.to_string())?;
+    let out = crate::cli_server::run(bin, &refs, timeout).map_err(|e| e.to_string())?;
     answer(&out)
 }
 
@@ -920,7 +920,7 @@ pub(crate) fn with_memo<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result
 fn with_files<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result<T, String> {
     let tool = crate::catalog::tool("files")?;
     let bin = crate::tools::program(&tool.bin).ok_or("Files is not installed")?;
-    f(&|args: &[String]| crate::memo_cli::spawn_at(&bin, args, WRITE).map_err(String::from))
+    f(&|args: &[String]| crate::memo_cli::call_at(&bin, args, WRITE).map_err(String::from))
 }
 
 /// One memory or fact read back as memo now has it, after the owner answered something about it.

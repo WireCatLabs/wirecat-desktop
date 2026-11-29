@@ -1,5 +1,5 @@
 use crate::catalog::{self, Tool};
-use crate::{compat, paths, redact, run};
+use crate::{compat, paths, redact};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -337,7 +337,7 @@ pub(crate) fn ask(tool: &Tool, template: Template, timeout: Duration) -> Result<
     let Some(args) = template(tool) else { return Ok(Answer::Unknown) };
     let bin = crate::tools::program(&tool.bin).ok_or("the tool is not installed")?;
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = run::run(&bin, &refs, Some(&paths::search_path()), timeout).map_err(|e| e.to_string())?;
+    let out = crate::cli_server::run(&bin, &refs, timeout).map_err(|e| e.to_string())?;
     let json = out.json();
     match json {
         Some(v) if v["error"]["message"].as_str().is_some_and(crate::memo_cli::unknown_to_cli) => Ok(Answer::Unknown),

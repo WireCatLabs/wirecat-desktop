@@ -2,7 +2,7 @@
 //! and `memo records import` of the file the owner chose. Only the file chosen in the system's own window reaches
 //! memo; the interface never sends a path.
 
-use crate::memo_server;
+use crate::cli_server;
 use crate::memory::memo_bin;
 use crate::run::Output;
 use crate::skills::{body, failure};
@@ -35,7 +35,7 @@ pub enum Outcome {
 fn call(args: &[String], timeout: Duration) -> Result<(Output, Option<Value>), String> {
     let bin = memo_bin()?;
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = memo_server::run(&bin, &refs, timeout).map_err(|e| e.to_string())?;
+    let out = cli_server::run(&bin, &refs, timeout).map_err(|e| e.to_string())?;
     let json = out.json();
     Ok((out, json))
 }
