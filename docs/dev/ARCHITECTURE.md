@@ -170,7 +170,8 @@ src-tauri/src/
                 one set per CLI program, that answer the pages' commands one line at a time, so a call skips the
                 CLI's start (about 0.55 s of Node). wcat keeps up to two and one starts with the app (`warm`); every
                 other CLI keeps one, started on its first call, so twenty CLIs do not hold forty Node processes. Every
-                page command of every catalog CLI calls through `run`, except calls fed on stdin, streamed runs, the
+                page command of every official CLI calls through `run` (a community or own tool runs in its own
+                process: it may not be built on cli-core), except calls fed on stdin, streamed runs, the
                 doctor, `--version`, `commands --json`, a store reset and its preview, and `store recover`'s steps; a
                 command cli-core refuses in a server (one that never returns, waits on a person or reads stdin) runs
                 in its own process, and so does any call to a CLI without the server. A

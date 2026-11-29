@@ -45,15 +45,29 @@ const LANE_WAIT: Duration = Duration::from_secs(1);
 
 static POOL: LazyLock<Pool> = LazyLock::new(|| Pool::new(&SERVER_ARGV, WCAT_SERVERS, READY_WAIT, is_wcat));
 
+fn tool_of(bin: &Path) -> Option<&'static crate::catalog::Tool> {
+    crate::catalog::catalog().tools.iter().find(|t| bin.file_stem() == Some(OsStr::new(&t.bin)))
+}
+
 /// wcat answers most of the pages' calls, often two at once; every other CLI is asked now and then.
 fn is_wcat(bin: &Path) -> bool {
-    crate::catalog::tool("memo").is_ok_and(|t| bin.file_stem() == Some(OsStr::new(&t.bin)))
+    tool_of(bin).is_some_and(|t| t.id == "memo")
+}
+
+/// Only the official tools are built on cli-core; a community or own tool may not know `commands --serve` and could
+/// hang on it.
+fn has_server(bin: &Path) -> bool {
+    tool_of(bin).is_some_and(|t| t.source == crate::community::Source::Official)
 }
 
 /// One CLI command through a server with room, waiting a moment for one that is starting, or its own process. The
 /// same `Output` and the same errors a started process gives.
 pub fn run(bin: &Path, args: &[&str], timeout: Duration) -> Result<Output, RunError> {
-    POOL.run(bin, args, &crate::paths::search_path(), timeout)
+    let search = crate::paths::search_path();
+    if !has_server(bin) {
+        return run::run(bin, args, Some(&search), timeout);
+    }
+    POOL.run(bin, args, &search, timeout)
 }
 
 /// Starts a server for `bin` in the background, unless one runs, is starting, or the CLI has none.
@@ -720,11 +734,12 @@ echo '{"via":"spawn"}'
     }
 
     #[test]
-    fn only_wcat_gets_more_than_one_server() {
+    fn wcat_gets_two_servers_and_only_official_tools_get_any() {
         let wcat = &crate::catalog::tool("memo").unwrap().bin;
         assert!(is_wcat(&Path::new("/bin").join(wcat)));
         assert!(is_wcat(&Path::new("/bin").join(format!("{wcat}.cmd"))));
         assert!(!is_wcat(Path::new("/bin/tg")));
+        assert!(has_server(Path::new("/bin/tg")) && !has_server(Path::new("/bin/not-in-the-catalog")));
     }
 
     #[test]
