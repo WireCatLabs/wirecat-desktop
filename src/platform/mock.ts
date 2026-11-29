@@ -91,7 +91,7 @@ const LATEST: Record<string, string> = {
   zm: "0.42.0",
   drive: "0.30.0",
   memo: "1.0.0",
-  files: "1.0.0",
+  files: "0.2.0",
   email: "0.22.0",
   gcal: "0.19.0",
   funnel: "0.1.1",
@@ -627,7 +627,7 @@ export function createMock(os: Platform["os"]): Platform {
           line: "Your notes folders move to Files: installing @wirecat/files-cli first.",
           stderr: false,
         })
-        installed.set("files", LATEST.files ?? "1.0.0")
+        installed.set("files", LATEST.files ?? "0.2.0")
       }
       const quiet = params.get("npm") === "quiet"
       const manager = quiet ? "pnpm add --global" : "npm install --global"

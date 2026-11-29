@@ -2065,7 +2065,7 @@
       "memory": null,
       "tasks": null,
       "notesSetup": {
-        "minVersion": "0.0.0",
+        "minVersion": "0.2.0",
         "folders": ["folders", "list", "--no-record", "--json"],
         "add": ["folders", "add", "{path}", "--format", "{format}", "--no-record", "--json"],
         "remove": ["folders", "remove", "{id}", "--record", "--json"],

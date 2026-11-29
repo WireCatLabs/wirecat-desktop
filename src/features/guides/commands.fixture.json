@@ -1,6 +1,6 @@
 {
   "tg": {
-    "version": "0.137.0",
+    "version": "0.139.0",
     "profile": true,
     "global": [
       "--brief",
@@ -656,7 +656,7 @@
     ]
   },
   "max": {
-    "version": "0.123.0",
+    "version": "0.124.0",
     "profile": true,
     "global": [
       "--brief",
@@ -1156,7 +1156,7 @@
     ]
   },
   "wa": {
-    "version": "0.48.0",
+    "version": "0.50.0",
     "profile": true,
     "global": [
       "--brief",
@@ -1642,7 +1642,7 @@
     ]
   },
   "slk": {
-    "version": "0.3.0",
+    "version": "0.5.0",
     "profile": true,
     "global": [
       "--brief",
@@ -1667,7 +1667,6 @@
     ],
     "commands": [
       "account",
-      "account list",
       "account remove --delete-data --dry-run --keep-data",
       "account show --hide-phone",
       "account update --description --first-name --hide-phone --last-name --photo",
@@ -2118,7 +2117,7 @@
     ]
   },
   "zm": {
-    "version": "0.82.0",
+    "version": "0.84.0",
     "profile": true,
     "global": [
       "--brief",
@@ -2242,7 +2241,7 @@
       "session",
       "session end",
       "session list",
-      "session start --answer-stdin --browser --client-id --credential-storage",
+      "session start --answer-stdin --client-id --credential-storage --no-browser",
       "session status --check",
       "skill",
       "skill install --for",
@@ -2262,7 +2261,7 @@
     ]
   },
   "drive": {
-    "version": "0.77.0",
+    "version": "0.81.0",
     "profile": true,
     "global": [
       "--allow-dangerous",
@@ -2433,8 +2432,8 @@
       "files documents",
       "files documents show",
       "files documents update --expected-fingerprint --payload",
-      "files download --output --overwrite",
-      "files export --format --output --overwrite",
+      "files download --output --replace",
+      "files export --format --output --replace",
       "files get",
       "files history",
       "files list --cursor --limit --parent --timezone",
@@ -2513,8 +2512,8 @@
       "session",
       "session end",
       "session list",
-      "session start --client-file --client-id --credential-storage --grant --no-browser",
-      "session status",
+      "session start --answer-stdin --client-file --client-id --credential-storage --grant --no-browser",
+      "session status --check",
       "shared-drives --cursor --limit",
       "sheets",
       "sheets add --input --values",
@@ -2546,7 +2545,7 @@
     ]
   },
   "gcal": {
-    "version": "0.35.0",
+    "version": "0.38.0",
     "profile": true,
     "global": [
       "--brief",
@@ -2694,7 +2693,7 @@
       "session",
       "session end",
       "session list",
-      "session start --client-file --client-id --credential-storage --grant --no-browser",
+      "session start --answer-stdin --client-file --client-id --credential-storage --grant --no-browser",
       "session status --check",
       "skill",
       "skill install --for",
@@ -2702,7 +2701,7 @@
       "skill status",
       "store",
       "store status",
-      "sync --embed --max-pages --rescan",
+      "sync --allow-deletions --embed --max-pages --rescan",
       "upgrade --check"
     ]
   },
@@ -3108,7 +3107,7 @@
     ]
   },
   "wcat-files": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "profile": false,
     "global": [
       "--brief",
@@ -3164,6 +3163,10 @@
       "notes add --account --export --format --meeting --subject --text --text-file --title",
       "notes edit --export --format --revision --text --text-file",
       "notes export --format --output-dir",
+      "notes links",
+      "notes links add --as-owner --from-app --json",
+      "notes links clear --as-owner --from-app --json",
+      "notes links show --json",
       "notes list --limit --page",
       "notes remove",
       "notes show",
@@ -3325,7 +3328,7 @@
     ]
   },
   "notion": {
-    "version": "0.9.0",
+    "version": "0.12.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3559,7 +3562,7 @@
     ]
   },
   "ydisk": {
-    "version": "0.7.1",
+    "version": "0.11.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3744,7 +3747,7 @@
     ]
   },
   "b24": {
-    "version": "0.27.0",
+    "version": "0.29.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3894,7 +3897,7 @@
       "store copies delete",
       "store decrypt --output",
       "store info",
-      "store migrate",
+      "store migrate --no-backup",
       "store rebuild",
       "store recover",
       "store recover run",
@@ -3904,7 +3907,7 @@
       "store status",
       "store tables",
       "store tables list",
-      "sync --max-pages --rescan",
+      "sync --allow-deletions --embed --max-pages --rescan",
       "upgrade --check",
       "users",
       "users list --limit --page",
@@ -3912,7 +3915,7 @@
     ]
   },
   "amo": {
-    "version": "0.4.0",
+    "version": "0.7.0",
     "profile": true,
     "global": [
       "--brief",
@@ -4031,7 +4034,7 @@
       "store copies delete",
       "store decrypt --output",
       "store info",
-      "store migrate",
+      "store migrate --no-backup",
       "store rebuild",
       "store recover",
       "store recover run",
@@ -4041,7 +4044,7 @@
       "store status",
       "store tables",
       "store tables list",
-      "sync --max-pages --rescan",
+      "sync --allow-deletions --embed --max-pages --rescan",
       "upgrade --check",
       "users",
       "users list --limit --page",
@@ -4049,7 +4052,7 @@
     ]
   },
   "attio": {
-    "version": "0.7.0",
+    "version": "0.10.0",
     "profile": true,
     "global": [
       "--brief",
@@ -4288,7 +4291,7 @@
     ]
   },
   "hubspot": {
-    "version": "0.8.0",
+    "version": "0.10.0",
     "profile": true,
     "global": [
       "--brief",
@@ -4586,7 +4589,7 @@
     ]
   },
   "linear": {
-    "version": "0.5.0",
+    "version": "0.7.0",
     "profile": true,
     "global": [
       "--brief",
@@ -5221,7 +5224,7 @@
     ]
   },
   "wordpress": {
-    "version": "0.3.0",
+    "version": "0.6.0",
     "profile": true,
     "global": [
       "--brief",
@@ -5440,7 +5443,7 @@
       "skill install --for",
       "skill show --for",
       "skill status",
-      "sync --max-pages --rescan",
+      "sync --allow-deletions --max-pages --rescan",
       "tags",
       "tags list --limit --page",
       "upgrade --check",
@@ -5449,7 +5452,7 @@
     ]
   },
   "pbx": {
-    "version": "0.10.0",
+    "version": "0.13.0",
     "profile": true,
     "global": [
       "--brief",

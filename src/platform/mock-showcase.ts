@@ -33,7 +33,7 @@ export const SHOWCASE_VERSIONS: Record<string, string> = {
   zm: "0.64.0",
   drive: "0.55.0",
   memo: "1.0.0",
-  files: "1.0.0",
+  files: "0.2.0",
   gcal: "0.23.0",
   email: "0.35.0",
   bitrix: "0.13.0",
