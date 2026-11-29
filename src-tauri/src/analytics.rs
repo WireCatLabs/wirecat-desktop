@@ -371,7 +371,7 @@ fn count(tool: &Tool, bin: &std::path::Path, runs: &[Vec<String>], ask: &Ask) ->
     let mut sum = Sum::default();
     for (n, args) in runs.iter().enumerate() {
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        let out = crate::memo_server::run_tool(tool, bin, &refs, TIMEOUT).map_err(|e| e.to_string())?;
+        let out = crate::cli_server::run_tool(tool, bin, &refs, TIMEOUT).map_err(|e| e.to_string())?;
         let counts = read(&out);
         match counts {
             Counts::Ready { total, rows, more, .. } => {
@@ -535,7 +535,7 @@ pub fn aggregate(
 
 fn run_aggregate(tool: &Tool, bin: &std::path::Path, args: &[String]) -> Result<Aggregate, String> {
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = crate::memo_server::run_tool(tool, bin, &refs, TIMEOUT).map_err(|e| e.to_string())?;
+    let out = crate::cli_server::run_tool(tool, bin, &refs, TIMEOUT).map_err(|e| e.to_string())?;
     let json = out.json();
     if out.code == Some(0)
         && let Some(v) = json.as_ref().filter(|v| v.get("error").is_none())

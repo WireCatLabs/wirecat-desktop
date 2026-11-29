@@ -3,7 +3,7 @@
 
 use crate::catalog::{self, Tool};
 use crate::skills::failure;
-use crate::{memo_server, paths, run};
+use crate::{cli_server, paths, run};
 use serde_json::Value;
 use std::path::Path;
 use std::time::Duration;
@@ -61,7 +61,7 @@ impl From<Failure> for String {
 /// One memo command, through memo's command server when one is free.
 pub fn call_at(bin: &Path, args: &[String], timeout: Duration) -> Result<Value, Failure> {
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    answer(memo_server::run(bin, &refs, timeout))
+    answer(cli_server::run(bin, &refs, timeout))
 }
 
 /// One command of a CLI that is not memo, in a process of its own.

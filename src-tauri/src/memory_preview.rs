@@ -125,7 +125,7 @@ pub fn link(url: &str) -> Result<Option<LinkPreview>, String> {
     link_with(
         &|args: &[String]| {
             let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-            let out = crate::memo_server::run(&bin, &refs, PAGE).map_err(|e| e.to_string())?;
+            let out = crate::cli_server::run(&bin, &refs, PAGE).map_err(|e| e.to_string())?;
             answer(&out)
         },
         url,
