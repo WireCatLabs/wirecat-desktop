@@ -1985,7 +1985,7 @@
     {
       "id": "files",
       "name": "Files",
-      "tagline": "Notes, files and Obsidian vaults\u00a0· search",
+      "tagline": "Your notes, PDFs and transcripts for your agent",
       "bin": "wcat-files",
       "package": "@wirecat/files-cli",
       "summary": "Your notes folders, Obsidian vaults, PDF and Word files in one place for your AI agent: search them by words and by meaning, on your computer.",
@@ -2061,7 +2061,14 @@
         "install": ["skill", "install", "--for", "{target}", "--json"],
         "show": ["skill", "show", "--no-record", "--json"]
       },
-      "mcpServer": null,
+      "mcpServer": {
+        "port": 8751,
+        "start": ["mcp", "server", "start", "--port", "{port}", "--public-url", "{url}", "--profiles", "all", "--json"],
+        "stop": ["mcp", "server", "stop", "--profiles", "all", "--json"],
+        "status": ["mcp", "server", "status", "--profiles", "all", "--no-record", "--json"],
+        "revoke": ["mcp", "revoke", "--profiles", "all", "--json"],
+        "config": ["mcp", "config", "--profiles", "all", "--no-record", "--json"]
+      },
       "memory": null,
       "tasks": null,
       "notesSetup": {
