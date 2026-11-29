@@ -151,15 +151,15 @@ mod tests {
         let item = json!({"settings": [
             {"setting": "limit", "value": 20, "from": "default"},
             {"setting": "permissions", "from": "config file",
-             "value": {"account.sessions.end": "allow", "messages": "readonly", "*": "readonly",
+             "value": {"account.devices.end": "allow", "messages": "readonly", "*": "readonly",
                        "chats": "everything", "Bad Key": "deny"},
-             "sources": {"account.sessions.end": "config file: personal.profiles.work",
+             "sources": {"account.devices.end": "config file: personal.profiles.work",
                          "messages": "config file: personal.defaults", "*": "setup answer"}}
         ]});
         let (levels, ceiling) = own_levels(&item, "TG");
         assert_eq!(ceiling.as_deref(), Some("readonly"));
         assert_eq!(levels.len(), 2, "unknown levels and malformed keys are dropped");
-        let account = levels.iter().find(|l| l.key == "account.sessions.end").unwrap();
+        let account = levels.iter().find(|l| l.key == "account.devices.end").unwrap();
         assert_eq!((account.level.as_str(), account.origin), ("allow", Origin::Profile));
         let messages = levels.iter().find(|l| l.key == "messages").unwrap();
         assert_eq!(messages.origin, Origin::Defaults);
