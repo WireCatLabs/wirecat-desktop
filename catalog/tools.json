@@ -1935,6 +1935,9 @@
         "on": ["models", "local-only", "set", "on", "--from-app", "--record", "--json"],
         "off": ["models", "local-only", "set", "off", "--from-app", "--record", "--json"]
       },
+      "quickSearch": {
+        "args": ["search", "all", "--limit", "{limit}", "--no-record", "--json", "--", "{query}"]
+      },
       "searchHarder": {
         "minVersion": "0.131.74",
         "show": ["models", "search-consents", "show", "--no-record", "--json"],

@@ -3,6 +3,7 @@ import { type Messages, plural } from "@/i18n"
 /** Contacts' three tabs and the filters inside People (owner, 2026-11-25). */
 const en = {
   tabsLabel: "Which contacts",
+  pageFailed: (why: string) => `Could not read this list: ${why}`,
   bots: (n: number) => plural("en", n, { one: "# bot", other: "# bots" }),
   tabs: { people: "People", bots: "Bots", organizations: "Organizations" },
   peopleFilter: {
@@ -17,6 +18,7 @@ const en = {
 
 const ru: typeof en = {
   tabsLabel: "Какие контакты",
+  pageFailed: (why: string) => `Не удалось прочитать этот список: ${why}`,
   bots: (n: number) => plural("ru", n, { one: "# бот", few: "# бота", many: "# ботов", other: "# бота" }),
   tabs: { people: "Люди", bots: "Боты", organizations: "Организации" },
   peopleFilter: {
@@ -32,6 +34,7 @@ const ru: typeof en = {
 
 const es: typeof en = {
   tabsLabel: "Qué contactos",
+  pageFailed: (why: string) => `No se pudo leer esta lista: ${why}`,
   bots: (n: number) => plural("es", n, { one: "# bot", other: "# bots" }),
   tabs: { people: "Personas", bots: "Bots", organizations: "Organizaciones" },
   peopleFilter: {

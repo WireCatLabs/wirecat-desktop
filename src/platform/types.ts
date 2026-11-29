@@ -137,6 +137,7 @@ import type {
 } from "./people-schemas"
 import type { Permissions } from "./permissions-schemas"
 import type { OrganizationCard, PersonProfile } from "./person-profile-schemas"
+import type { ShortcutAnswer } from "./quick-search-schemas"
 import type { ImportOutcome, RecordType } from "./records-schemas"
 import type { Repair } from "./repair-schemas"
 import type { ReportContext, ReportDraft, ReportSent } from "./report-schemas"
@@ -810,6 +811,12 @@ export type Platform = {
    * without profiles). Never asks the provider. A query the tool refuses is an answer, not a rejection.
    */
   searchStore(id: string, profile: string | null, query: string, limit: number, page: number): Promise<SearchAnswer>
+  /** memo's `search all`: every kind of every source at once, best first, for the quick search window. */
+  quickSearch(query: string, limit: number): Promise<SearchAnswer>
+  /** Called each time the system-wide shortcut (or a launch with `--quick-search`) asks for the quick search. */
+  listenQuickSearch(onOpen: () => void): Promise<void>
+  /** Replaces the app's system-wide shortcut, such as `CommandOrControl+Alt+Shift+Space`; null turns it off. */
+  globalShortcutSet(shortcut: string | null): Promise<ShortcutAnswer>
   /**
    * A messenger's own count of what it stored for one profile in the period, by day, hour, sender (`me` is the owner)
    * or chat, of all messages or one kind. Local store only. Names are the owner's own data: shown on the page, never logged or reported.

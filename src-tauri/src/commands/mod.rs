@@ -19,6 +19,7 @@ pub mod organization_card;
 pub mod own_tools;
 pub mod people;
 pub mod person_profile;
+pub mod quick_search;
 pub mod records;
 pub mod search;
 pub mod search_harder;

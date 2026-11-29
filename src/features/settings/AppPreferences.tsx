@@ -9,6 +9,7 @@ import { AiModelSetting } from "./AiModelSetting"
 import { BackgroundAgentSetting } from "./BackgroundAgentSetting"
 import { ChatAgentSetting } from "./ChatAgentSetting"
 import { CommunitySetting } from "./CommunitySetting"
+import { GlobalShortcutSetting } from "./GlobalShortcutSetting"
 import { LocalOnlySetting } from "./LocalOnlySetting"
 import { MachineSetting } from "./MachineSetup"
 import { settingsMessages } from "./messages"
@@ -37,6 +38,7 @@ export function AppPreferences() {
         <OwnToolsSetting />
       </div>
       <div className="mt-6 flex flex-col gap-6">
+        <GlobalShortcutSetting />
         <AiModelSetting />
         <BackgroundAgentSetting />
         <ChatAgentSetting />

@@ -78,6 +78,8 @@ strip = true
 
 [target."cfg(any(target_os = \"macos\", windows, target_os = \"linux\"))".dependencies]
 tauri-plugin-autostart = "2.7.0"
+# The quick search's system-wide shortcut, registered from Rust only (quick_search.rs).
+tauri-plugin-global-shortcut = "2"
 # A second launch, such as the system opening a wirecat:// link, hands its link to the running window instead.
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 

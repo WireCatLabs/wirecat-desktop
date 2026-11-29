@@ -150,6 +150,21 @@ describe("the People pages", () => {
     expect(usePeople.getState()).toMatchObject({ page: 1, people: [row] })
   })
 
+  it("keeps the rows on screen and says why when a page of the list cannot be read", async () => {
+    const row = { ref: "person:3", name: "Lena", owner: false, tasks: 0, ...older }
+    vi.spyOn(platform, "senderBotsPage").mockRejectedValue(
+      new Error('a bots search takes at least 3 characters, got "si"'),
+    )
+    usePeople.setState({ kinded: true, read: "ready", kind: "bot", query: "si", people: [row], error: null })
+    await usePeople.getState().readPage()
+    expect(usePeople.getState()).toMatchObject({ people: [row], error: null, reading: false })
+    expect(usePeople.getState().pageError).toContain("at least 3 characters")
+
+    vi.spyOn(platform, "senderBotsPage").mockResolvedValue({ people: [row], total: null, more: false })
+    await usePeople.getState().readPage()
+    expect(usePeople.getState().pageError).toBeNull()
+  })
+
   it("lets the page's own read say wcat is missing, not the page's refusal", async () => {
     vi.spyOn(platform, "peoplePage").mockRejectedValue(new Error("wcat is not installed"))
     usePeople.setState({ read: "missing", kinded: false })
