@@ -36,8 +36,8 @@ export const useGlobalShortcutStore = create<State>()(
           const answer = await platform.globalShortcutSet(shortcut)
           set({ shortcut, answer, busy: false })
         } catch (e) {
-          // The previous one is already let go in Rust, so the app holds none until another is chosen.
-          set({ shortcut, answer: { kind: "off" }, error: errorText(e), busy: false })
+          // Rust keeps holding the previous one, so the choice stays what it was.
+          set({ error: errorText(e), busy: false })
         }
       },
     }),

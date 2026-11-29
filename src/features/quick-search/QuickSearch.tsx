@@ -107,6 +107,7 @@ export function QuickSearch() {
           <input
             ref={input}
             data-autofocus
+            data-quick-search
             type="text"
             role="combobox"
             aria-label={m.field}

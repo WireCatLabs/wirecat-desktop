@@ -141,14 +141,23 @@ impl QuickSearch {
         let next = text.map(parse).transpose()?;
         let keys = app.global_shortcut();
         let mut current = lock(&self.current);
-        if let Some(old) = current.take() {
+        let previous = current.take();
+        if let Some(old) = previous {
             let _ = keys.unregister(old);
         }
         let Some(next) = next else { return Ok(ShortcutAnswer::Off) };
         if on_wayland() {
             return Ok(ShortcutAnswer::Unsupported { command: open_command(std::env::var_os("APPIMAGE")) });
         }
-        keys.register(next).map_err(|e| format!("the system or another app holds this shortcut: {e}"))?;
+        if let Err(e) = keys.register(next) {
+            // The owner keeps the shortcut that worked rather than none at all.
+            if let Some(old) = previous
+                && keys.register(old).is_ok()
+            {
+                *current = Some(old);
+            }
+            return Err(format!("the system or another app holds this shortcut: {e}"));
+        }
         *current = Some(next);
         Ok(ShortcutAnswer::On { shortcut: next.into_string() })
     }

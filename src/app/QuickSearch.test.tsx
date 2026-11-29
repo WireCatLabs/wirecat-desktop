@@ -66,6 +66,18 @@ describe("quick search", () => {
     await waitFor(() => expect(screen.queryByRole("combobox", { name: /Search messages, mail/ })).toBeNull())
   })
 
+  it("stays shut over another dialog, so Enter never leaves a form the owner is filling", async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const other = document.createElement("dialog")
+    document.body.append(other)
+    other.setAttribute("open", "")
+    await user.keyboard("{Control>}k{/Control}")
+    act(() => press())
+    expect(screen.queryByRole("combobox", { name: /Search messages, mail/ })).toBeNull()
+    other.remove()
+  })
+
   it("comes up when the system-wide shortcut is pressed, and asks Rust for the saved one at start", async () => {
     const set = vi.spyOn(platform, "globalShortcutSet")
     render(<App />)

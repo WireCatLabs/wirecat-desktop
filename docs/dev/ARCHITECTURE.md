@@ -845,7 +845,7 @@ link page's `openTarget`), a meeting, a document or a CRM card to their pages, a
 The system-wide shortcut is the owner's (`wirecat.global-shortcut` in local storage, default
 `CommandOrControl+Alt+Shift+Space`), sent to Rust at start with `global_shortcut_set`, which refuses a shortcut
 without Ctrl, Alt or Cmd and lets go only of the one it registered. A shortcut the system or another app holds is a
-line in Settings. The tauri-plugin-global-shortcut's global-hotkey grabs keys through X11 only, so on a Wayland session
+line in Settings, and the previous one stays registered. The tauri-plugin-global-shortcut's global-hotkey grabs keys through X11 only, so on a Wayland session
 nothing is registered: Settings shows the command (`<program> --quick-search`) to bind in the system's own keyboard
 settings, and the second launch hands it to this window through the single-instance plugin. The app has no tray:
 "in the background" means minimised or behind other windows; closing the window quits it.
