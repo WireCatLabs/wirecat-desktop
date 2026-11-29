@@ -811,8 +811,13 @@ export type Platform = {
    * without profiles). Never asks the provider. A query the tool refuses is an answer, not a rejection.
    */
   searchStore(id: string, profile: string | null, query: string, limit: number, page: number): Promise<SearchAnswer>
-  /** memo's `search all`: every kind of every source at once, best first, for the quick search window. */
-  quickSearch(query: string, limit: number): Promise<SearchAnswer>
+  /**
+   * memo's `search all`: every kind of every source at once, best first, for the quick search window. `typing` adds
+   * the catalog's typing flag (`quickSearch.typing`, none yet) for the answers while the owner types.
+   */
+  quickSearch(query: string, limit: number, typing: boolean): Promise<SearchAnswer>
+  /** memo's `search people` from one character: the people group of the quick search window. */
+  quickPeople(query: string, limit: number): Promise<SearchAnswer>
   /** Called each time the system-wide shortcut (or a launch with `--quick-search`) asks for the quick search. */
   listenQuickSearch(onOpen: () => void): Promise<void>
   /** Replaces the app's system-wide shortcut, such as `CommandOrControl+Alt+Shift+Space`; null turns it off. */

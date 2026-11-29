@@ -1,5 +1,6 @@
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { usePeople } from "@/features/people/store"
 import { useGlobalShortcutStore } from "@/features/settings/global-shortcut"
 import { platform } from "@/platform/bridge"
 import { useNav } from "@/shared/nav"
@@ -19,10 +20,12 @@ beforeEach(() => {
   })
 })
 
-const field = () => screen.findByRole("combobox", { name: /Search messages, mail/ })
+const field = () => screen.findByRole("combobox", { name: /Search people, messages, mail/ })
+const gone = () => screen.queryByRole("combobox", { name: /Search people, messages, mail/ })
+const group = (list: HTMLElement, name: string) => within(list).getByRole("group", { name })
 
 describe("quick search", () => {
-  it("opens with Ctrl+K, finds as the owner types and opens a mail in its conversation", async () => {
+  it("opens with Ctrl+K, finds in groups as the owner types and opens a mail in its conversation", async () => {
     const user = userEvent.setup()
     render(<App />)
     await user.keyboard("{Control>}k{/Control}")
@@ -31,39 +34,73 @@ describe("quick search", () => {
 
     const ask = vi.spyOn(platform, "quickSearch")
     await user.type(input, "ha")
-    expect(await screen.findByText(/the search starts at 3 characters/)).toBeInTheDocument()
+    expect(await screen.findByText(/People show from the first letter/)).toBeInTheDocument()
     expect(ask).not.toHaveBeenCalled()
 
     await user.type(input, "rbour launch")
-    const list = await screen.findByRole("listbox", { name: "Results" })
-    await waitFor(() => expect(within(list).getAllByRole("option").length).toBeGreaterThan(3))
-    const [first, second] = within(list).getAllByRole("option")
+    await waitFor(() => expect(screen.getAllByRole("group").length).toBeGreaterThan(3))
+    const list = screen.getByRole("listbox", { name: "Results" })
+    expect(ask).toHaveBeenLastCalledWith("harbour launch", 30, false)
+    const messages = group(list, "Messages")
+    const [first] = within(messages).getAllByRole("option")
     expect(first).toHaveAttribute("aria-selected", "true")
     expect(first).toHaveTextContent("Design crit")
     expect(first).toHaveTextContent("Ana Ruiz")
+    expect(first).toHaveTextContent("Telegram")
+    expect(within(messages).getAllByRole("option")).toHaveLength(4)
+    expect(within(messages).getByText("Show 3 more")).toBeInTheDocument()
 
-    await user.keyboard("{ArrowDown}")
-    expect(second).toHaveAttribute("aria-selected", "true")
-    expect(second).toHaveTextContent("Harbour launch: final budget")
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}")
+    await waitFor(() => expect(within(messages).getAllByRole("option")).toHaveLength(6))
+    expect(within(messages).getAllByRole("option")[3]).toHaveAttribute("aria-selected", "true")
+
+    const budget = within(group(list, "Mail")).getByRole("option")
+    expect(budget).toHaveTextContent("Harbour launch: final budget")
+    expect(budget).toHaveTextContent("Email")
+    await user.hover(budget)
     await user.keyboard("{Enter}")
     await waitFor(() => expect(useNav.getState().active).toBe("conversation"))
-    await waitFor(() => expect(screen.queryByRole("combobox", { name: /Search messages, mail/ })).toBeNull())
+    await waitFor(() => expect(gone()).toBeNull())
   })
 
-  it("keeps a hit WireCat has no page for in the detail pane, with its reference to copy", async () => {
+  it("finds people from the first letters and opens one in Contacts", async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.keyboard("{Control>}k{/Control}")
+    await user.type(await field(), "le")
+    const list = await screen.findByRole("listbox", { name: "Results" })
+    const lena = await within(group(list, "People")).findByRole("option")
+    expect(lena).toHaveTextContent("Lena Ortiz")
+    expect(lena).toHaveTextContent("@lena_o")
+    expect(screen.getByRole("button", { name: "Open in Contacts" })).toBeInTheDocument()
+    await user.keyboard("{Enter}")
+    await waitFor(() => expect(useNav.getState().active).toBe("people"))
+    expect(usePeople.getState().open).toBe("person:7")
+    await waitFor(() => expect(gone()).toBeNull())
+  })
+
+  it("reads a note in the window and goes back to the results", async () => {
     const user = userEvent.setup()
     render(<App />)
     await user.keyboard("{Control>}[Slash]{/Control}")
     await user.type(await field(), "second venue")
     const list = await screen.findByRole("listbox", { name: "Results" })
-    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(1))
-    await user.keyboard("{Enter}")
-    expect(await screen.findByText(/WireCat has no page for this yet/)).toBeInTheDocument()
+    await waitFor(() => expect(within(group(list, "Notes and documents")).getAllByRole("option")).toHaveLength(2))
+    expect(within(group(list, "Notes and documents")).getAllByRole("option")[0]).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
     expect(screen.getByText("note:1")).toBeInTheDocument()
-    expect(await field()).toBeInTheDocument()
+    await user.keyboard("{Enter}")
+    const reader = await screen.findByRole("region", { name: "Harbour launch plan" })
+    expect(await within(reader).findByText(/Pilot with two clinics/)).toBeInTheDocument()
+    expect(within(reader).getByRole("button", { name: "Open the file" })).toBeInTheDocument()
 
     await user.keyboard("{Escape}")
-    await waitFor(() => expect(screen.queryByRole("combobox", { name: /Search messages, mail/ })).toBeNull())
+    expect(await screen.findByRole("listbox", { name: "Results" })).toBeInTheDocument()
+    expect(await field()).toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(gone()).toBeNull())
   })
 
   it("stays shut over another dialog, so Enter never leaves a form the owner is filling", async () => {
@@ -74,7 +111,7 @@ describe("quick search", () => {
     other.setAttribute("open", "")
     await user.keyboard("{Control>}k{/Control}")
     act(() => press())
-    expect(screen.queryByRole("combobox", { name: /Search messages, mail/ })).toBeNull()
+    expect(gone()).toBeNull()
     other.remove()
   })
 

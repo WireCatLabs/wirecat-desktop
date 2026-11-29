@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { queryState, quickHit, shortcutLabel, shortcutOf, step } from "./quick-search"
+import {
+  groupHits,
+  groupOrder,
+  mergeHits,
+  PER_GROUP,
+  queryState,
+  quickHit,
+  quickPerson,
+  shortcutLabel,
+  shortcutOf,
+  step,
+} from "./quick-search"
 
 const hit = (over: Record<string, unknown>) => ({
   provider: "x",
@@ -29,7 +40,7 @@ describe("quick search", () => {
     expect(way({ kind: "deal", ref: "deal:1" })).toBe("card")
     expect(way({ kind: "lead", ref: "lead:3" })).toBe("card")
     expect(way({ kind: "event", ref: "event:665", url: "https://calendar.example.com/e/665" })).toBe("link")
-    expect(way({ kind: "note", ref: "note:1" })).toBe("detail")
+    expect(way({ kind: "note", ref: "note:1" })).toBe("note")
     expect(way({ kind: "message", ref: "msg:broken" })).toBe("detail")
     expect(way({ kind: "issue", ref: "issue:1", url: "javascript:alert(1)" })).toBe("detail")
   })
@@ -41,6 +52,59 @@ describe("quick search", () => {
     )
     expect(shown).toMatchObject({ key: "msg:telegram/1/2/3", title: "T", who: "Ana", fromMe: true, text: "e" })
     expect(quickHit(hit({ kind: "note", ref: "note:2", title: null }), 1).title).toBeNull()
+  })
+
+  it("names the tool each hit came from, and wcat itself for what was written in it", () => {
+    const source = (over: Record<string, unknown>) => quickHit(hit(over), 0).source
+    expect(source({ kind: "message", ref: "msg:telegram/1/2/3", provider: "telegram" })).toBe("tg")
+    expect(source({ kind: "message", ref: "msg:whatsapp/7/1/2", provider: "whatsapp" })).toBe("wa")
+    expect(source({ kind: "mail", provider: "email" })).toBe("email")
+    expect(source({ kind: "document", provider: "google-drive" })).toBe("drive")
+    expect(source({ kind: "deal", provider: "bitrix24" })).toBe("bitrix")
+    expect(source({ kind: "note", provider: "notes", account: "vault-1" })).toBe("files")
+    expect(source({ kind: "note", provider: "notes", account: "internal" })).toBe("memo")
+  })
+
+  it("opens a linked person in Contacts and keeps a contact never linked in the detail pane", () => {
+    const lena = quickPerson(
+      {
+        ref: "person:7",
+        name: "Lena Ortiz",
+        identities: [
+          { provider: "telegram", name: "Lena", username: "lena_o" },
+          { provider: "email", name: null, username: null },
+        ],
+      },
+      0,
+    )
+    expect(lena).toMatchObject({ kind: "person", way: "person", title: "Lena Ortiz", text: "@lena_o", source: "tg" })
+    expect(lena.identities.map((i) => i.source)).toEqual(["tg", "email"])
+    expect(quickPerson({ ref: "contact:telegram/9", name: null, identities: [] }, 1)).toMatchObject({
+      way: "detail",
+      title: null,
+    })
+  })
+
+  it("groups hits by kind with people first, a few each, and the rest behind a row", () => {
+    const messages = Array.from({ length: PER_GROUP + 2 }, (_, i) =>
+      quickHit(hit({ kind: "message", ref: `msg:telegram/1/2/${i}` }), i),
+    )
+    const mail = quickHit(hit({ kind: "mail", ref: "msg:email/a/1/2" }), 9)
+    const deal = quickHit(hit({ kind: "deal", ref: "deal:1" }), 10)
+    const person = quickPerson({ ref: "person:1", name: "Ana", identities: [] }, 0)
+    const hits = [deal, ...messages, mail]
+    const groups = groupHits([person], hits, groupOrder(hits), [])
+    expect(groups.map((g) => g.group)).toEqual(["people", "records", "messages", "mail"])
+    expect(groups[2]?.rows.map((r) => r.kind)).toEqual([...Array(PER_GROUP).fill("hit"), "more"])
+    expect(groups[2]?.rows.at(-1)).toMatchObject({ kind: "more", count: 2 })
+    expect(groupHits([], hits, groupOrder(hits), ["messages"])[1]?.rows).toHaveLength(PER_GROUP + 2)
+  })
+
+  it("keeps the rows on screen in place when a later answer adds to them", () => {
+    const a = quickHit(hit({ kind: "message", ref: "msg:telegram/1/2/1" }), 0)
+    const b = quickHit(hit({ kind: "message", ref: "msg:telegram/1/2/2" }), 1)
+    const c = quickHit(hit({ kind: "note", ref: "note:3" }), 2)
+    expect(mergeHits([a, b], [c, b, a]).map((h) => h.key)).toEqual([a.key, b.key, c.key])
   })
 
   it("wraps Up and Down at both ends", () => {

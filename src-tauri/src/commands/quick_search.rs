@@ -4,11 +4,21 @@ use crate::quick_search::{self, QuickSearch, ShortcutAnswer};
 use crate::search;
 use tauri::ipc::Channel;
 
+/// `typing` (absent: false) adds the catalog's typing flag, for the answers while the owner types.
 #[tauri::command]
-pub async fn quick_search(query: String, limit: u32) -> Result<search::Answer, AppError> {
+pub async fn quick_search(query: String, limit: u32, typing: Option<bool>) -> Result<search::Answer, AppError> {
     crate::log::command("quick_search", async move {
         let tool = known_tool("memo")?;
-        attempt(move || quick_search::search(tool, &query, limit)).await
+        attempt(move || quick_search::search(tool, &query, limit, typing.unwrap_or(false))).await
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn quick_people(query: String, limit: u32) -> Result<search::Answer, AppError> {
+    crate::log::command("quick_people", async move {
+        let tool = known_tool("memo")?;
+        attempt(move || quick_search::people(tool, &query, limit)).await
     })
     .await
 }

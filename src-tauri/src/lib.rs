@@ -467,6 +467,7 @@ pub fn run() {
             commands::search::list_runs,
             commands::search::search_store,
             commands::quick_search::quick_search,
+            commands::quick_search::quick_people,
             commands::quick_search::quick_search_listen,
             commands::quick_search::global_shortcut_set,
             commands::search::message_stats,
