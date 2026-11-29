@@ -80,7 +80,7 @@ fn listing(tool: &Tool, profile: &str, args: &[String]) -> Option<Vec<String>> {
     let bin = tools::program(&tool.bin)?;
     let args = catalog::with_profile(args, Some(profile)).ok()?;
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = crate::cli_server::run_tool(tool, &bin, &refs, LISTING_TIMEOUT).ok()?;
+    let out = crate::cli_server::run(&bin, &refs, LISTING_TIMEOUT).ok()?;
     if out.code != Some(0) {
         return None;
     }

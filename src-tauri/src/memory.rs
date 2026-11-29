@@ -920,7 +920,7 @@ pub(crate) fn with_memo<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result
 fn with_files<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result<T, String> {
     let tool = crate::catalog::tool("files")?;
     let bin = crate::tools::program(&tool.bin).ok_or("Files is not installed")?;
-    f(&|args: &[String]| crate::memo_cli::spawn_at(&bin, args, WRITE).map_err(String::from))
+    f(&|args: &[String]| crate::memo_cli::call_at(&bin, args, WRITE).map_err(String::from))
 }
 
 /// One memory or fact read back as memo now has it, after the owner answered something about it.

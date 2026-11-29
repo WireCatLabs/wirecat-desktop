@@ -90,7 +90,10 @@ describe("quick search", () => {
       "aria-selected",
       "true",
     )
-    expect(screen.getByText("note:1")).toBeInTheDocument()
+    expect(screen.queryByText("note:1")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Details" }))
+    expect(await screen.findByText("note:1")).toBeInTheDocument()
+    await user.click(await field())
     await user.keyboard("{Enter}")
     const reader = await screen.findByRole("region", { name: "Harbour launch plan" })
     expect(await within(reader).findByText(/Pilot with two clinics/)).toBeInTheDocument()

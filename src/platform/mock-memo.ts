@@ -7,8 +7,8 @@ export const memoState = state === "missing" || state === "old" || state === "fa
 /** Below every page's catalog minVersion, so each gated read says memo is too old. */
 export const OLD_MEMO = "0.131.0"
 
-/** What the real app passes on when memo's server stops before it answers (memo_server.rs). */
-const MEMO_FAILED = "wcat's command server stopped before it answered"
+/** What the real app passes on when wcat's command server stops before it answers (cli_server.rs). */
+const MEMO_FAILED = "the command server stopped before it answered"
 
 /** A page switch's word for the global state, in that page's own vocabulary. */
 export function memoDefault(words: Partial<Record<"missing" | "old" | "failing", string>>): string | null {

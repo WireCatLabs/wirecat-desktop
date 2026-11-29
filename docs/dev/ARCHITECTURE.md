@@ -7,7 +7,7 @@ New here? Read [the architecture report](architecture-report.md) first. Rules pe
 What is not built yet: [BACKLOG.md](BACKLOG.md).
 
 **memo is now wcat and files** (cli-core [#3383](https://github.com/WireCatLabs/cli-core/issues/3383)). The
-catalog id `memo` and the Rust names `memo_cli`, `memo_server` stay: they are internal and key saved state. In this
+catalog id `memo` and the Rust name `memo_cli` stay: they are internal and key saved state. In this
 file `memo` means the tool with that id, whose program is `wcat-wirecat` (`@wirecat/wirecat`). Notes folders, notes
 search and the notes sync belong to the catalog entry `files` (`wcat-files`, `@wirecat/files-cli`). Search harder
 and the search models stay with wcat: the files search names it in `search.harderBy`, the folder setup in
@@ -166,19 +166,23 @@ src-tauri/src/
   memory.rs     the Memory page: memo's memories, facts, proposed actions, relationships and agents' calls; confirm, discard,
                 correct and forget through memo's own commands, `--no-record` on every call (see "The Memory page").
   memo_cli.rs   running Memo for a page: one command, its JSON or Memo's error object (Tasks, account groups).
-  memo_server.rs up to two long-running `memo` processes (memo's command server, argv in `SERVER_ARGV`) that answer
-                the pages' memo commands one line at a time, so a call skips memo's start. Every memo command calls
-                through it (`run_tool` picks it when the tool is memo), except calls fed on stdin, streamed runs, the
-                doctor and `store recover`'s check; a command cli-core refuses in a server runs in its own process. A
+  cli_server.rs long-running `<cli> commands --serve` processes (cli-core's command server, argv in `SERVER_ARGV`),
+                one set per CLI program, that answer the pages' commands one line at a time, so a call skips the
+                CLI's start (about 0.55 s of Node). wcat keeps up to two and one starts with the app (`warm`); every
+                other CLI keeps one, started on its first call, so twenty CLIs do not hold forty Node processes. Every
+                page command of every catalog CLI calls through `run`, except calls fed on stdin, streamed runs, the
+                doctor, `--version`, `commands --json`, a store reset and its preview, and `store recover`'s steps; a
+                command cli-core refuses in a server (one that never returns, waits on a person or reads stdin) runs
+                in its own process, and so does any call to a CLI without the server. A
                 server whose ready line says `concurrent` takes that many requests at once, one reader thread handing
                 each answer to its caller by `id`; one without it takes one at a time. A request of a command already
                 running on its server waits up to a second, then starts its own process: memo 0.131.76's server parses
                 requests on one shared program, so two of one command at once answered both with the second's options
-                (the Contacts tabs read each other's counts). One
-                server starts with the app (`warm`). A call that finds no server with room waits up to a second for
-                one that is starting; past that, or for a memo without the server, it starts its own process. A
+                (the Contacts tabs read each other's counts). A call that finds no server with room waits up to a
+                second for one that is starting; past that it starts its own process. A
                 timed-out or unreadable request retires its server once the other requests on it are answered;
-                servers end on a new memo program, after ten minutes, and at app exit, and none runs during an install, update or removal, a store reset or repair.
+                servers end on a new program file, after nine idle minutes or ten in all, and at app exit, and none of
+                any CLI runs during an install, update or removal, a store reset or repair.
                 Syncs, sign-ins and installs never use it.
   groups.rs     account groups through Memo's own `groups list|add|remove|move`.
   conversation.rs a chat or mail thread a `chat/…` or `msg/…` link opens, read only: memo's `show` (title, where, the
@@ -841,13 +845,13 @@ layout works) open it inside the app; the system-wide shortcut opens it from any
 - `quick_people(query, limit)` runs `search people --limit <n> --no-record --json -- <query>` from the first
   character (wcat matches one or two characters at the start of any word of a name, cli-core 3.3.0+).
 - `quick_search(query, limit, typing)` runs `search all --limit <n> [typing flag] --no-record --json -- <query>` from
-  3 characters, 180 ms after the last key, and again on Enter with nothing to open. The typing flag is
+  3 characters, 250 ms after the last key, and again on Enter with nothing to open. The typing flag is
   `quickSearch.typing` in the catalog, empty until cli-core ships wcat's quick mode for typing (words only, word
   starts kept). `--exact` is no stand-in: it also drops word starts and word forms. With a flag set, the window asks
   with it while typing and without it 600 ms after the last key (`HAS_TYPING_MODE`), and a wcat that refuses the flag
   is remembered apart from `search all` (`REFUSED`), so the full search still runs.
 
-Only one call of each kind runs at a time (memo's command server runs two at once): keys typed meanwhile leave the
+Only one call of each kind runs at a time (wcat's command servers run two at once): keys typed meanwhile leave the
 newest query, asked when the running one comes back. The window groups the hits by kind (`groupHits` in
 `src/domain/quick-search.ts`): People first, then the groups in the order their first hit came, three rows each and a
 "Show N more" row that opens the group from the hits already read. An answer with meaning for the same words keeps the

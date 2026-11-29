@@ -234,7 +234,7 @@ fn read(tool: &Tool, words: &[String], timeout: Duration) -> Result<Vec<BotProfi
         return Err(format!("needs {} {} or newer", tool.bin, bot.list_min_version));
     }
     let refs: Vec<&str> = words.iter().map(String::as_str).collect();
-    let out = run::run(&bin, &refs, Some(&paths::search_path()), timeout).map_err(|e| e.to_string())?;
+    let out = crate::cli_server::run(&bin, &refs, timeout).map_err(|e| e.to_string())?;
     parse_list(&out)
 }
 

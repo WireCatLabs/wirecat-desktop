@@ -27,6 +27,7 @@ import { Button } from "@/ui/Button"
 import { CopyRef } from "@/ui/CopyRef"
 import { cx } from "@/ui/cx"
 import { Dialog } from "@/ui/Dialog"
+import { Disclosure } from "@/ui/Disclosure"
 import { fieldFocus } from "@/ui/field"
 import { Pill } from "@/ui/Pill"
 import { quickSearchMessages } from "./messages"
@@ -417,11 +418,13 @@ function Detail({ hit, onOpen }: { hit: QuickHit | null; onOpen: () => void }) {
           </Button>
         )}
         {hit.ref && (
-          <div className="flex items-center gap-1 text-[0.8rem] text-ink-dim">
-            <span>{m.ref}</span>
-            <code className="selectable min-w-0 truncate font-mono">{hit.ref}</code>
-            <CopyRef value={hit.ref} />
-          </div>
+          <Disclosure summary={m.details}>
+            <div className="flex items-center gap-1 text-[0.8rem] text-ink-dim">
+              <span>{m.ref}</span>
+              <code className="selectable min-w-0 truncate font-mono">{hit.ref}</code>
+              <CopyRef value={hit.ref} />
+            </div>
+          </Disclosure>
         )}
       </div>
     </aside>

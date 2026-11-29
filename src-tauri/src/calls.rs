@@ -119,7 +119,7 @@ pub fn open(tool: &str, profile: &str, id: u32, transcript: bool) -> Result<Call
     let src = tool.meetings.as_ref().ok_or_else(|| Failure::plain(format!("{} records no calls", tool.name)))?;
     let bin =
         crate::tools::program(&tool.bin).ok_or_else(|| Failure::plain(format!("{} is not installed", tool.name)))?;
-    open_with(&|args: &[String]| crate::memo_cli::spawn_at(&bin, args, READ), src, profile, id, transcript)
+    open_with(&|args: &[String]| crate::memo_cli::call_at(&bin, args, READ), src, profile, id, transcript)
 }
 
 #[cfg(test)]

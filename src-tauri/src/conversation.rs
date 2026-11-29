@@ -5,8 +5,8 @@
 //! the link's account. A mail thread opens from its first email: Gmail names a thread by its first message's id.
 //! The text is the owner's own data on the owner's own page (as on the Search page): not masked, never logged.
 
+use crate::catalog;
 use crate::skills::failure;
-use crate::{catalog, paths, run};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
@@ -362,7 +362,7 @@ pub fn read_with(call: &Call, place: &ChatPlace, ask: &ChatPage) -> Result<Conve
 
 fn call_program(bin: &std::path::Path, args: &[String]) -> Result<Value, Failure> {
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-    let out = run::run(bin, &refs, Some(&paths::search_path()), READ).map_err(|e| Failure::Other(e.to_string()))?;
+    let out = crate::cli_server::run(bin, &refs, READ).map_err(|e| Failure::Other(e.to_string()))?;
     let json = out.json();
     match json {
         Some(v) if crate::skills::ok(&out, &v) => Ok(v),

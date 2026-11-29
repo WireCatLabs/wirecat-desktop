@@ -1,7 +1,9 @@
-//! memo's command server: a few long-running `memo` processes that take a page's commands one line at a time, so a
-//! page does not pay memo's start (about 0.6 s of loading Node modules) on every call. One server starts with the
-//! app. A call that finds no server with room waits up to a second for one that is starting; past that, or for a memo
-//! without the server, it starts its own process as before, so the worst case is about the old behaviour.
+//! Command servers: long-running `<cli> commands --serve` processes, one set per CLI program, that take a page's
+//! commands one line at a time, so a page does not pay a CLI's start (about 0.6 s of loading Node modules) on every
+//! call. wcat gets two servers and one starts with the app; any other CLI gets one, started on its first call, so
+//! twenty installed CLIs do not keep forty Node processes. A call that finds no server with room waits up to a second
+//! for one that is starting; past that, or for a CLI without the server, it starts its own process as before, so the
+//! worst case is about the old behaviour.
 //!
 //! Protocol (cli-core): the first stdout line is `{"ready":true,"protocol":1,"version":…}`; each request is
 //! `{"id":n,"argv":[…]}` on stdin, each answer `{"id":n,"code":…,"stdout":…,"stderr":…}`, exactly what a started
@@ -21,55 +23,51 @@ use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// How memo starts its command server; the one place to change when cli-core settles the name.
+/// How a CLI starts its command server; the one place to change when cli-core settles the name.
 pub const SERVER_ARGV: [&str; 2] = ["commands", "--serve"];
 const PROTOCOL: u64 = 1;
 const NOT_IN_SERVER: &str = "start it as a process of its own";
-const SERVERS: usize = 2;
+const WCAT_SERVERS: usize = 2;
 const READY_WAIT: Duration = Duration::from_secs(10);
-/// memo quits after 10 idle minutes; a request written as it quits would be lost, so it is retired first.
+/// A cli-core server quits after 10 idle minutes; a request written as it quits would be lost, so it is retired first.
 const IDLE_KEPT: Duration = Duration::from_mins(9);
 /// An update outside the app may leave the program's file stamp as it was; the version cache in `tools.rs` is
 /// asked again after the same time.
 const SERVER_KEPT: Duration = Duration::from_mins(10);
-/// A server gets ready in about 0.35 s; a call waits this long for one that is starting before it starts memo itself.
+/// A server gets ready in about 0.35 s; a call waits this long for one that is starting before it starts the CLI itself.
 const STARTING_WAIT: Duration = Duration::from_secs(1);
 /// A server that only failed to get ready in time may have met a busy moment, so it is tried again after this; each
-/// slow start in a row doubles the pause, so a memo that hangs at start does not hold a page for 10 s every 2 minutes.
+/// slow start in a row doubles the pause, so a CLI that hangs at start does not hold a page for 10 s every 2 minutes.
 const SLOW_START_KEPT: Duration = Duration::from_mins(2);
 const SLOW_START_DOUBLINGS: u32 = 4;
 /// How long a request waits for one of the same command on its server before it starts its own process.
 const LANE_WAIT: Duration = Duration::from_secs(1);
 
-static POOL: LazyLock<Pool> = LazyLock::new(|| Pool::new(&SERVER_ARGV, SERVERS, READY_WAIT));
+static POOL: LazyLock<Pool> = LazyLock::new(|| Pool::new(&SERVER_ARGV, WCAT_SERVERS, READY_WAIT, is_wcat));
 
-/// One memo command through a server with room, waiting a moment for one that is starting, or its own process. The same `Output` and the same
-/// errors a started process gives.
+/// wcat answers most of the pages' calls, often two at once; every other CLI is asked now and then.
+fn is_wcat(bin: &Path) -> bool {
+    crate::catalog::tool("memo").is_ok_and(|t| bin.file_stem() == Some(OsStr::new(&t.bin)))
+}
+
+/// One CLI command through a server with room, waiting a moment for one that is starting, or its own process. The
+/// same `Output` and the same errors a started process gives.
 pub fn run(bin: &Path, args: &[&str], timeout: Duration) -> Result<Output, RunError> {
     POOL.run(bin, args, &crate::paths::search_path(), timeout)
 }
 
-/// Starts a server for `bin` in the background, unless one runs, is starting, or memo has none.
+/// Starts a server for `bin` in the background, unless one runs, is starting, or the CLI has none.
 pub fn warm(bin: &Path) {
     POOL.warm(bin, &crate::paths::search_path());
 }
 
-/// A tool's command: memo's through a server, any other CLI's in a process of its own.
-pub fn run_tool(tool: &crate::catalog::Tool, bin: &Path, args: &[&str], timeout: Duration) -> Result<Output, RunError> {
-    if tool.id == "memo" {
-        run(bin, args, timeout)
-    } else {
-        run::run(bin, args, Some(&crate::paths::search_path()), timeout)
-    }
-}
-
-/// Ends every server: before memo is installed, updated or removed, before the store is reset or repaired, and when
-/// the app exits. A server busy with requests ends when it gives the last one back.
+/// Ends every server of every CLI: before a CLI is installed, updated or removed, before the store is reset or
+/// repaired, and when the app exits. A server busy with requests ends when it gives the last one back.
 pub fn stop_all() {
     POOL.stop_all();
 }
 
-/// Ends every server and starts none until the guard is dropped: an install replaces memo's files, and a reset or a
+/// Ends every server and starts none until the guard is dropped: an install replaces a CLI's files, and a reset or a
 /// repair needs the store free, so calls meanwhile start their own processes.
 pub fn pause() -> Paused<'static> {
     POOL.pause()
@@ -91,7 +89,9 @@ pub fn served() -> usize {
 
 pub struct Pool {
     argv: &'static [&'static str],
+    /// Servers per program for the programs `wide` picks; every other program gets one.
     size: usize,
+    wide: fn(&Path) -> bool,
     ready_wait: Duration,
     state: Mutex<State>,
     generation: AtomicU64,
@@ -196,10 +196,11 @@ fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Pool {
-    pub fn new(argv: &'static [&'static str], size: usize, ready_wait: Duration) -> Pool {
+    pub fn new(argv: &'static [&'static str], size: usize, ready_wait: Duration, wide: fn(&Path) -> bool) -> Pool {
         Pool {
             argv,
             size,
+            wide,
             ready_wait,
             state: Mutex::new(State::default()),
             generation: AtomicU64::new(0),
@@ -243,9 +244,10 @@ impl Pool {
         locked(&self.state)
     }
 
-    /// A call that finds a server starting waits for it rather than paying memo's start itself.
+    /// A call that finds a server starting waits for it rather than paying the CLI's start itself.
     fn checkout(&self, bin: &Path, stamp: &Stamp, search: &OsStr) -> Checkout {
         let deadline = Instant::now() + self.starting_wait;
+        let size = if (self.wide)(bin) { self.size } else { 1 };
         let mut retired: Vec<Slot> = Vec::new();
         let mut state = self.lock();
         let picked = loop {
@@ -269,7 +271,7 @@ impl Pool {
                 slot.busy += 1;
                 break Checkout::Lent(Arc::clone(&slot.server));
             }
-            if servers.starting == 0 && servers.live.len() < self.size {
+            if servers.starting == 0 && servers.live.len() < size {
                 servers.starting += 1;
                 break Checkout::Start;
             }
@@ -392,7 +394,7 @@ impl Pool {
                 server.concurrent = concurrent;
                 return Ok(server);
             }
-            // A memo without the server refuses the command and exits.
+            // A CLI without the server refuses the command and exits.
             Ok(Ready::Refused) | Err(RecvTimeoutError::Disconnected) => Refusal { stamp, until: None },
             Err(RecvTimeoutError::Timeout) => Refusal { stamp, until: Some(Instant::now() + SLOW_START_KEPT) },
         };
@@ -492,17 +494,17 @@ impl Server {
         }
         match answered.recv_timeout(timeout) {
             Ok(Answer::Ours(out)) => Ok(out),
-            Ok(Answer::Unreadable) => Err(Asked::Failed(RunError::Other(
-                "wcat's command server answered in a form WireCat cannot read".into(),
-            ))),
+            Ok(Answer::Unreadable) => {
+                Err(Asked::Failed(RunError::Other("the command server answered in a form WireCat cannot read".into())))
+            }
             Err(RecvTimeoutError::Timeout) => {
                 locked(&self.waiting).by_id.remove(&id);
-                // memo is still running it: the lane stays taken so no request of this command joins it there.
+                // The CLI is still running it: the lane stays taken so no request of this command joins it there.
                 std::mem::forget(taken);
                 Err(Asked::Failed(RunError::TimedOut))
             }
             Err(RecvTimeoutError::Disconnected) => {
-                Err(Asked::Failed(RunError::Other("wcat's command server stopped before it answered".into())))
+                Err(Asked::Failed(RunError::Other("the command server stopped before it answered".into())))
             }
         }
     }
@@ -534,7 +536,7 @@ fn read_answers(stdout: ChildStdout, ready: &Sender<Ready>, waiting: &Mutex<Wait
 enum Ready {
     /// How many requests it runs at once; a server that does not say takes one at a time.
     Speaks(usize),
-    /// Any other JSON: memo's refusal.
+    /// Any other JSON: the CLI's refusal.
     Refused,
 }
 
@@ -661,7 +663,7 @@ echo '{"via":"spawn"}'
     }
 
     fn pool(size: usize, ready_wait: Duration) -> Pool {
-        Pool::new(&SERVER_ARGV, size, ready_wait)
+        Pool::new(&SERVER_ARGV, size, ready_wait, |_| true)
     }
 
     fn call(pool: &Pool, fake: &Fake, word: &str, timeout: Duration) -> Result<Output, RunError> {
@@ -715,6 +717,60 @@ echo '{"via":"spawn"}'
         let first = via(&out).1.unwrap();
         assert_eq!(served_by(&pool, &fake), first);
         assert_eq!((starts(&pool), pool.served.load(Ordering::Relaxed)), (1, 2));
+    }
+
+    #[test]
+    fn only_wcat_gets_more_than_one_server() {
+        let wcat = &crate::catalog::tool("memo").unwrap().bin;
+        assert!(is_wcat(&Path::new("/bin").join(wcat)));
+        assert!(is_wcat(&Path::new("/bin").join(format!("{wcat}.cmd"))));
+        assert!(!is_wcat(Path::new("/bin/tg")));
+    }
+
+    #[test]
+    fn a_cli_other_than_wcat_keeps_one_server_and_a_call_past_it_starts_its_own_process() {
+        let fake = Fake::new("one-server", SPEAKS);
+        let pool = Pool::new(&SERVER_ARGV, 2, Duration::from_secs(10), |_| false);
+        let server = served_by(&pool, &fake);
+        thread::scope(|s| {
+            let held = s.spawn(|| call(&pool, &fake, "hold", Duration::from_secs(10)).unwrap());
+            wait_until_busy(&pool, &fake, 1);
+            assert_eq!(via(&call(&pool, &fake, "list", Duration::from_secs(10)).unwrap()), ("spawn".into(), None));
+            assert_eq!(via(&held.join().unwrap()), ("server".into(), Some(server)));
+        });
+        let refused = call(&pool, &fake, "waits", Duration::from_secs(10)).unwrap();
+        assert_eq!(via(&refused), ("spawn".into(), None));
+        assert_eq!(served_by(&pool, &fake), server);
+        assert_eq!(starts(&pool), 1);
+    }
+
+    #[test]
+    fn a_cli_other_than_wcat_without_the_server_runs_in_its_own_process() {
+        let fake = Fake::new("other-refuses", REFUSES);
+        let pool = Pool::new(&SERVER_ARGV, 2, Duration::from_secs(10), |_| false);
+        for _ in 0..2 {
+            assert_eq!(via(&call(&pool, &fake, "list", Duration::from_secs(10)).unwrap()), ("spawn".into(), None));
+        }
+        assert_eq!(starts(&pool), 1);
+    }
+
+    #[test]
+    fn each_cli_has_its_own_server_and_stop_and_pause_end_them_all() {
+        let (tg, mail) = (Fake::new("all-tg", SPEAKS), Fake::new("all-mail", CONCURRENT));
+        let pool = Pool::new(&SERVER_ARGV, 2, Duration::from_secs(10), |_| false);
+        let first = (served_by(&pool, &tg), served_by(&pool, &mail));
+        assert_ne!(first.0, first.1);
+        pool.stop_all();
+        assert!(!alive(first.0) && !alive(first.1));
+        let second = (served_by(&pool, &tg), served_by(&pool, &mail));
+        let paused = pool.pause();
+        assert!(!alive(second.0) && !alive(second.1));
+        for fake in [&tg, &mail] {
+            assert_eq!(via(&call(&pool, fake, "list", Duration::from_secs(10)).unwrap()), ("spawn".into(), None));
+        }
+        drop(paused);
+        served_by(&pool, &tg);
+        assert_eq!(starts(&pool), 5);
     }
 
     #[test]
