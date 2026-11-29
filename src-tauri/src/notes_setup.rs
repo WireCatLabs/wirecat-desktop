@@ -28,6 +28,8 @@ pub struct NotesSetupSource {
     /// Like `remove`, and deletes that folder's notes from memo's store (never files on disk).
     pub remove_delete: Vec<String>,
     pub sync: Vec<String>,
+    /// The catalog tool whose program runs `models`, `download` and `use`: the files CLI keeps no search models, wcat does.
+    pub models_by: Option<String>,
     pub models: Vec<String>,
     /// The text models the card offers, best first; memo's list says which exist, which is downloaded and in use.
     pub choices: Vec<String>,
@@ -179,6 +181,13 @@ pub enum NotesModelEvent {
 
 fn source(tool: &Tool) -> Result<&NotesSetupSource, String> {
     tool.notes_setup.as_ref().ok_or_else(|| format!("{} has no first-run setup", tool.name))
+}
+
+pub fn models_tool(tool: &'static Tool) -> Result<&'static Tool, String> {
+    match &source(tool)?.models_by {
+        Some(id) => crate::catalog::tool(id),
+        None => Ok(tool),
+    }
 }
 
 /// A folder the system window returned, or any path a caller sends: absolute, a real folder, readable. Absolute also
@@ -424,8 +433,8 @@ fn models_of(v: &Value, src: &NotesSetupSource) -> Vec<NotesModel> {
     models
 }
 
-fn list_models(tool: &Tool, src: &NotesSetupSource) -> Result<Vec<NotesModel>, String> {
-    let (out, json) = crate::skills::call(tool, &src.models, CALL)?;
+fn list_models(tool: &'static Tool, src: &NotesSetupSource) -> Result<Vec<NotesModel>, String> {
+    let (out, json) = crate::skills::call(models_tool(tool)?, &src.models, CALL)?;
     match json {
         Some(v) if out.code == Some(0) => Ok(models_of(&v, src)),
         j => Err(crate::skills::failure(&out, j.as_ref())),
@@ -433,11 +442,11 @@ fn list_models(tool: &Tool, src: &NotesSetupSource) -> Result<Vec<NotesModel>, S
 }
 
 /// A model the card shows, as memo lists it now: the only ids that reach `models download` and `models set`.
-fn shown_model(tool: &Tool, src: &NotesSetupSource, id: &str) -> Result<NotesModel, String> {
-    list_models(tool, src)?.into_iter().find(|m| m.id == id).ok_or_else(|| format!("memo offers no search model {id}"))
+fn shown_model(tool: &'static Tool, src: &NotesSetupSource, id: &str) -> Result<NotesModel, String> {
+    list_models(tool, src)?.into_iter().find(|m| m.id == id).ok_or_else(|| format!("files offers no search model {id}"))
 }
 
-pub fn status(tool: &Tool) -> Result<NotesSetup, String> {
+pub fn status(tool: &'static Tool) -> Result<NotesSetup, String> {
     let src = source(tool)?;
     let state = tools::detect(tool, false);
     let Some(first) = state.installs.first() else { return Ok(NotesSetup::NoMemo) };
@@ -498,7 +507,7 @@ pub fn remove_folder(tool: &Tool, id: &str, delete_notes: bool) -> Result<NotesF
     Ok(NotesFolderRemoved::Failed { problem: problem_of(&out, json.as_ref()) })
 }
 
-pub fn download_args(tool: &Tool, model: &str) -> Result<Vec<String>, String> {
+pub fn download_args(tool: &'static Tool, model: &str) -> Result<Vec<String>, String> {
     let src = source(tool)?;
     Ok(download_words(src, &shown_model(tool, src, model)?))
 }
@@ -508,10 +517,10 @@ fn download_words(src: &NotesSetupSource, model: &NotesModel) -> Vec<String> {
 }
 
 /// memo's `models set`: the model must be downloaded; memo then embeds what it lacks at the next syncs.
-pub fn use_model(tool: &Tool, model: &str) -> Result<NotesModelUsed, String> {
+pub fn use_model(tool: &'static Tool, model: &str) -> Result<NotesModelUsed, String> {
     let src = source(tool)?;
     let model = shown_model(tool, src, model)?;
-    let (out, json) = crate::skills::call(tool, &with(&src.use_model, "{model}", &model.id), CALL)?;
+    let (out, json) = crate::skills::call(models_tool(tool)?, &with(&src.use_model, "{model}", &model.id), CALL)?;
     if out.code != Some(0) {
         return Ok(NotesModelUsed::Failed { problem: problem_of(&out, json.as_ref()) });
     }
@@ -568,13 +577,21 @@ mod tests {
     const SET: &str = include_str!("../tests/fixtures/notes-models/memo-0.131.61-set.json");
     const NOT_DOWNLOADED: &str = include_str!("../tests/fixtures/notes-models/memo-0.131.61-set-not-downloaded.json");
 
-    fn memo_src() -> &'static NotesSetupSource {
-        source(crate::catalog::tool("memo").unwrap()).unwrap()
+    fn files_src() -> &'static NotesSetupSource {
+        source(crate::catalog::tool("files").unwrap()).unwrap()
+    }
+
+    #[test]
+    fn folders_run_on_files_and_search_models_on_wcat() {
+        let files = crate::catalog::tool("files").unwrap();
+        assert_eq!(files_src().sync.join(" "), "sync --record --json");
+        assert_eq!(models_tool(files).unwrap().bin, "wcat-wirecat");
+        assert!(models_tool(crate::catalog::tool("tg").unwrap()).is_err());
     }
 
     #[test]
     fn shows_the_catalogs_choices_best_first_with_the_terms_link() {
-        let models = models_of(&serde_json::from_str(MODELS).unwrap(), memo_src());
+        let models = models_of(&serde_json::from_str(MODELS).unwrap(), files_src());
         let ids: Vec<&str> = models.iter().map(|m| m.id.as_str()).collect();
         assert_eq!(ids, ["embeddinggemma", "e5-small"]);
         assert_eq!(models[0].role, NotesModelRole::Recommended);
@@ -591,16 +608,16 @@ mod tests {
         for m in v["items"].as_array_mut().unwrap() {
             m["default"] = Value::Bool(m["id"] == "e5-large");
         }
-        let ids: Vec<String> = models_of(&v, memo_src()).into_iter().map(|m| m.id).collect();
+        let ids: Vec<String> = models_of(&v, files_src()).into_iter().map(|m| m.id).collect();
         assert_eq!(ids, ["embeddinggemma", "e5-small", "e5-large"]);
     }
 
     #[test]
     fn every_model_is_downloaded_and_set_by_id_terms_or_not() {
-        let models = models_of(&serde_json::from_str(MODELS).unwrap(), memo_src());
-        assert_eq!(download_words(memo_src(), &models[0]).join(" "), "models download embeddinggemma --json");
-        assert_eq!(download_words(memo_src(), &models[1]).join(" "), "models download e5-small --json");
-        assert_eq!(with(&memo_src().use_model, "{model}", "e5-small").join(" "), "models set e5-small --json");
+        let models = models_of(&serde_json::from_str(MODELS).unwrap(), files_src());
+        assert_eq!(download_words(files_src(), &models[0]).join(" "), "models download embeddinggemma --json");
+        assert_eq!(download_words(files_src(), &models[1]).join(" "), "models download e5-small --json");
+        assert_eq!(with(&files_src().use_model, "{model}", "e5-small").join(" "), "models set e5-small --json");
     }
 
     #[test]
@@ -668,7 +685,7 @@ mod tests {
 
     #[test]
     fn the_folder_and_its_format_are_the_only_words_filled_in() {
-        let add = &memo_src().add;
+        let add = &files_src().add;
         let words = with(&with(add, "{path}", "/a b/c"), "{format}", "markdown");
         assert_eq!(words.join(" "), "folders add /a b/c --format markdown --no-record --json");
     }

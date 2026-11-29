@@ -7,6 +7,9 @@ import { isNewer } from "./status"
 type Program = { version: string; global: string[]; commands: string[] }
 const programs: Record<string, Program> = fixture
 
+// The notes setup's model words run on the program `modelsBy` names (Rust `notes_setup::models_tool`).
+const MODEL_WORDS = ["models", "download", "use"]
+
 type Use = { where: string; bin: string; gate: string | null | undefined; words: string[] }
 
 const isArgv = (v: unknown): v is string[] =>
@@ -20,11 +23,13 @@ function usesOf(v: unknown, where: string, bin: string, gate: Use["gate"]): Use[
   if (!v || typeof v !== "object") return []
   const own = Object.hasOwn(v, "minVersion") ? (v as { minVersion: string | null }).minVersion : gate
   const words = (v as { words?: unknown }).words
+  const modelsBy = (v as { modelsBy?: string }).modelsBy
+  const runner = raw.tools.find((t) => t.id === modelsBy)?.bin
   return Object.entries(v).flatMap(([k, x]) =>
     // A sign-in method's flags (`oauth: ["--method", "oauth"]`) go after its words, from `<key>MinVersion` on.
     isArgv(words) && Array.isArray(x) && String(x[0]).startsWith("--")
       ? usesOf([...words, ...x], `${where}.${k}`, bin, (v as Record<string, string>)[`${k}MinVersion`] ?? own)
-      : usesOf(x, `${where}.${k}`, bin, own),
+      : usesOf(x, `${where}.${k}`, runner && MODEL_WORDS.includes(k) ? runner : bin, own),
   )
 }
 

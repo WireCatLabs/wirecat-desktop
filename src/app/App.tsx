@@ -10,7 +10,7 @@ import { PrivacyDialog } from "@/features/privacy"
 import { ReportDialog } from "@/features/report"
 import { useApplyChoices, useApplyScale, useScaleKeys } from "@/features/settings"
 import { BotSignInDialog, SignInDialog } from "@/features/signin"
-import { ClearDataOffer, useRegistry } from "@/features/tools"
+import { BaseTools, ClearDataOffer, useRegistry } from "@/features/tools"
 import { CHECK_EVERY_MS, UpdateButton, UpdateDialog, useUpdate } from "@/features/update"
 import { currentLang, useApplyLang, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
@@ -131,6 +131,7 @@ function Shell() {
         </TopBar>
         <SandboxBanner />
         <TopNotices />
+        {!onboarding && <BaseTools />}
         <LinkFailure />
         <LinkMenu />
         {onboarding ? (

@@ -1,6 +1,6 @@
 {
   "tg": {
-    "version": "0.137.0",
+    "version": "0.139.0",
     "profile": true,
     "global": [
       "--brief",
@@ -656,7 +656,7 @@
     ]
   },
   "max": {
-    "version": "0.123.0",
+    "version": "0.124.0",
     "profile": true,
     "global": [
       "--brief",
@@ -1156,7 +1156,7 @@
     ]
   },
   "wa": {
-    "version": "0.48.0",
+    "version": "0.50.0",
     "profile": true,
     "global": [
       "--brief",
@@ -1642,7 +1642,7 @@
     ]
   },
   "slk": {
-    "version": "0.3.0",
+    "version": "0.5.0",
     "profile": true,
     "global": [
       "--brief",
@@ -1667,7 +1667,6 @@
     ],
     "commands": [
       "account",
-      "account list",
       "account remove --delete-data --dry-run --keep-data",
       "account show --hide-phone",
       "account update --description --first-name --hide-phone --last-name --photo",
@@ -2118,7 +2117,7 @@
     ]
   },
   "zm": {
-    "version": "0.82.0",
+    "version": "0.84.0",
     "profile": true,
     "global": [
       "--brief",
@@ -2242,7 +2241,7 @@
       "session",
       "session end",
       "session list",
-      "session start --answer-stdin --browser --client-id --credential-storage",
+      "session start --answer-stdin --client-id --credential-storage --no-browser",
       "session status --check",
       "skill",
       "skill install --for",
@@ -2262,7 +2261,7 @@
     ]
   },
   "drive": {
-    "version": "0.77.0",
+    "version": "0.81.0",
     "profile": true,
     "global": [
       "--allow-dangerous",
@@ -2433,8 +2432,8 @@
       "files documents",
       "files documents show",
       "files documents update --expected-fingerprint --payload",
-      "files download --output --overwrite",
-      "files export --format --output --overwrite",
+      "files download --output --replace",
+      "files export --format --output --replace",
       "files get",
       "files history",
       "files list --cursor --limit --parent --timezone",
@@ -2513,8 +2512,8 @@
       "session",
       "session end",
       "session list",
-      "session start --client-file --client-id --credential-storage --grant --no-browser",
-      "session status",
+      "session start --answer-stdin --client-file --client-id --credential-storage --grant --no-browser",
+      "session status --check",
       "shared-drives --cursor --limit",
       "sheets",
       "sheets add --input --values",
@@ -2546,7 +2545,7 @@
     ]
   },
   "gcal": {
-    "version": "0.35.0",
+    "version": "0.38.0",
     "profile": true,
     "global": [
       "--brief",
@@ -2694,7 +2693,7 @@
       "session",
       "session end",
       "session list",
-      "session start --client-file --client-id --credential-storage --grant --no-browser",
+      "session start --answer-stdin --client-file --client-id --credential-storage --grant --no-browser",
       "session status --check",
       "skill",
       "skill install --for",
@@ -2702,12 +2701,12 @@
       "skill status",
       "store",
       "store status",
-      "sync --embed --max-pages --rescan",
+      "sync --allow-deletions --embed --max-pages --rescan",
       "upgrade --check"
     ]
   },
-  "memo": {
-    "version": "0.153.0",
+  "wcat-wirecat": {
+    "version": "1.0.0",
     "profile": false,
     "global": ["--compact", "--debug", "--no-record", "--record", "--version"],
     "commands": [
@@ -2722,6 +2721,10 @@
       "agents list --json --limit --page",
       "answers",
       "answers create --all --allow-remote --analyze --json --limit --source",
+      "bots",
+      "bots list --json --limit --page",
+      "bots move --as-owner --from-app --into --json --kind --name --reason",
+      "bots show --json",
       "commands --json",
       "commands info --json",
       "config",
@@ -2757,10 +2760,16 @@
       "digest resume --from-app --json",
       "digest run --deliver-to --from-app --json --no-notify",
       "doctor --deep --json --online",
+      "doctor reports",
+      "doctor reports create --output --run",
+      "doctor reports show",
       "documents",
       "documents list --json --limit --page",
       "documents show --cursor --json --max-chars",
       "documents tree --depth --json --source",
+      "domain-lists",
+      "domain-lists list --json",
+      "domain-lists update --commercial-only --json --offline",
       "events",
       "events list --json --limit",
       "events show --json",
@@ -2775,11 +2784,6 @@
       "facts reverse --as-owner --from-app --json --reason",
       "facts revoke --as-owner --from-app --json --reason",
       "facts show --json --sources",
-      "folders",
-      "folders add --format --json",
-      "folders list --json",
-      "folders remove --allow-delete --json --yes",
-      "folders update --format --json",
       "groups",
       "groups add --json",
       "groups delete --json",
@@ -2789,7 +2793,6 @@
       "groups rename --json",
       "groups update --chat --json --scope",
       "guide --json",
-      "import --account --as-owner --dry-run --from-app --json --transcribe",
       "invoices",
       "invoices add --as-owner --due --evidence --from-app --json --kind --occurred-time --organization --person --project --reason --title",
       "invoices lines",
@@ -2809,12 +2812,6 @@
       "leads move --json",
       "leads show --json",
       "leads update --json --project",
-      "mail",
-      "mail findings",
-      "mail findings add --dry-run --json --key --source",
-      "mail findings list --json --limit --page --source",
-      "mail findings show --json",
-      "mail review --holder --json --new --source --unanswered --waiting",
       "mcp",
       "mcp revoke --json",
       "mcp serve --http --permission --port --public-url",
@@ -2884,17 +2881,6 @@
       "models search-consents set --base-url --json --model --timeout --yes",
       "models search-consents show --json",
       "models set --json",
-      "notes",
-      "notes add --account --export --format --json --meeting --subject --text --text-file --title",
-      "notes edit --export --format --json --revision --text --text-file",
-      "notes export --format --json --output-dir",
-      "notes links",
-      "notes links add --from-app --json",
-      "notes links clear --from-app --json",
-      "notes links show --json",
-      "notes list --json --limit --page",
-      "notes remove --json",
-      "notes show --json",
       "orders",
       "orders add --as-owner --evidence --from-app --json --kind --occurred-time --organization --person --project --reason --title",
       "orders lines",
@@ -2998,10 +2984,17 @@
       "review",
       "review agenda --before-time --compact --json --limit --max-output-bytes --since-time --source",
       "review confirm --as-owner --compact --from-app --json --reason",
+      "review findings",
+      "review findings add --dry-run --json --key --source",
+      "review findings list --json --limit --page --source",
+      "review findings show --json",
       "review list --compact --json --limit --page",
+      "review mail --holder --json --new --source --unanswered --waiting",
       "review reject --as-owner --compact --from-app --json --reason",
       "review show --after-n --before-n --brief --compact --json",
       "review status --json --since-time",
+      "review subscriptions",
+      "review subscriptions list --json --limit --page --source",
       "runs",
       "runs list --json --limit --page",
       "runs path --json",
@@ -3030,16 +3023,6 @@
       "skill install --for --json",
       "skill show --for --json",
       "skill status --json",
-      "sources",
-      "sources add --as-owner --from-app --json --keep-copy --max-chars --reason --subject --title",
-      "sources mentions --json",
-      "sources preview --json",
-      "sources readers",
-      "sources readers list --json",
-      "sources readers set --as-owner --base-url --from-app --json --model",
-      "sources remove --as-owner --from-app --json",
-      "sources show --bytes --json",
-      "sources suggest --as-owner --from-app --json --model --provider --rescan --subject",
       "stages",
       "stages confirm --all --json --kind --pipeline",
       "stages create --json",
@@ -3067,7 +3050,7 @@
       "subscriptions prices add --as-owner --from-app --json --reason --start-date",
       "subscriptions show --json",
       "subscriptions update --as-owner --contract --customer --end-date --from-app --json --period --product --start-date --status --supplier --title --trial-end-date",
-      "sync --folder --ignore --json --no-embed --only --timeout",
+      "sync --json --no-embed --only --timeout",
       "tags",
       "tags add --account --chat --contact --folder --json --meeting --message --note --organization --person --project --subfolder --task",
       "tags list --json --limit --source",
@@ -3123,8 +3106,96 @@
       "wallets update --as-owner --from-app --institution --json --opening-balance --opening-date --title"
     ]
   },
+  "wcat-files": {
+    "version": "0.2.0",
+    "profile": false,
+    "global": [
+      "--brief",
+      "--compact",
+      "--debug",
+      "--dry-run",
+      "--full",
+      "--json",
+      "--jsonl",
+      "--max-input-bytes",
+      "--max-output-bytes",
+      "--no-input",
+      "--no-record",
+      "--offline",
+      "--quiet",
+      "--record",
+      "--timeout",
+      "--trace",
+      "--verbose",
+      "--version",
+      "--yes"
+    ],
+    "commands": [
+      "commands",
+      "commands info",
+      "config",
+      "config migrate",
+      "config repair --dry-run",
+      "config set --defaults",
+      "config show",
+      "config unset --defaults",
+      "doctor --online",
+      "doctor reports",
+      "doctor reports create --output --run",
+      "doctor reports show",
+      "folders",
+      "folders add --format",
+      "folders list",
+      "folders remove --allow-delete --yes",
+      "folders update --format",
+      "import --account --as-owner --dry-run --from-app --transcribe",
+      "mcp",
+      "mcp add --allow-writes --permission",
+      "mcp check --permission",
+      "mcp config --permission --profiles",
+      "mcp revoke --profiles",
+      "mcp serve --http --permission --port --profiles --public-url",
+      "mcp server",
+      "mcp server start --permission --port --profiles --public-url",
+      "mcp server status --profiles",
+      "mcp server stop --profiles",
+      "notes",
+      "notes add --account --export --format --meeting --subject --text --text-file --title",
+      "notes edit --export --format --revision --text --text-file",
+      "notes export --format --output-dir",
+      "notes links",
+      "notes links add --as-owner --from-app --json",
+      "notes links clear --as-owner --from-app --json",
+      "notes links show --json",
+      "notes list --limit --page",
+      "notes remove",
+      "notes show",
+      "runs",
+      "runs list --limit --page",
+      "runs path",
+      "runs show --problems",
+      "search",
+      "search notes --exact --filter --limit --page --source --timezone",
+      "skill",
+      "skill install --for",
+      "skill show --for",
+      "skill status",
+      "sources",
+      "sources add --as-owner --from-app --keep-copy --max-chars --reason --subject --title",
+      "sources mentions",
+      "sources preview",
+      "sources readers",
+      "sources readers list",
+      "sources readers set --as-owner --base-url --from-app --model",
+      "sources remove --as-owner --from-app",
+      "sources show --bytes",
+      "sources suggest --as-owner --from-app --model --provider --rescan --subject",
+      "sync --folder --ignore --no-embed",
+      "upgrade --check"
+    ]
+  },
   "mail": {
-    "version": "0.37.0",
+    "version": "0.39.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3257,7 +3328,7 @@
     ]
   },
   "notion": {
-    "version": "0.9.0",
+    "version": "0.12.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3491,7 +3562,7 @@
     ]
   },
   "ydisk": {
-    "version": "0.7.1",
+    "version": "0.11.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3676,7 +3747,7 @@
     ]
   },
   "b24": {
-    "version": "0.27.0",
+    "version": "0.29.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3826,7 +3897,7 @@
       "store copies delete",
       "store decrypt --output",
       "store info",
-      "store migrate",
+      "store migrate --no-backup",
       "store rebuild",
       "store recover",
       "store recover run",
@@ -3836,7 +3907,7 @@
       "store status",
       "store tables",
       "store tables list",
-      "sync --max-pages --rescan",
+      "sync --allow-deletions --embed --max-pages --rescan",
       "upgrade --check",
       "users",
       "users list --limit --page",
@@ -3844,7 +3915,7 @@
     ]
   },
   "amo": {
-    "version": "0.4.0",
+    "version": "0.7.0",
     "profile": true,
     "global": [
       "--brief",
@@ -3963,7 +4034,7 @@
       "store copies delete",
       "store decrypt --output",
       "store info",
-      "store migrate",
+      "store migrate --no-backup",
       "store rebuild",
       "store recover",
       "store recover run",
@@ -3973,7 +4044,7 @@
       "store status",
       "store tables",
       "store tables list",
-      "sync --max-pages --rescan",
+      "sync --allow-deletions --embed --max-pages --rescan",
       "upgrade --check",
       "users",
       "users list --limit --page",
@@ -3981,7 +4052,7 @@
     ]
   },
   "attio": {
-    "version": "0.7.0",
+    "version": "0.10.0",
     "profile": true,
     "global": [
       "--brief",
@@ -4220,7 +4291,7 @@
     ]
   },
   "hubspot": {
-    "version": "0.8.0",
+    "version": "0.10.0",
     "profile": true,
     "global": [
       "--brief",
@@ -4518,7 +4589,7 @@
     ]
   },
   "linear": {
-    "version": "0.5.0",
+    "version": "0.7.0",
     "profile": true,
     "global": [
       "--brief",
@@ -5153,7 +5224,7 @@
     ]
   },
   "wordpress": {
-    "version": "0.3.0",
+    "version": "0.6.0",
     "profile": true,
     "global": [
       "--brief",
@@ -5372,7 +5443,7 @@
       "skill install --for",
       "skill show --for",
       "skill status",
-      "sync --max-pages --rescan",
+      "sync --allow-deletions --max-pages --rescan",
       "tags",
       "tags list --limit --page",
       "upgrade --check",
@@ -5381,7 +5452,7 @@
     ]
   },
   "pbx": {
-    "version": "0.10.0",
+    "version": "0.13.0",
     "profile": true,
     "global": [
       "--brief",

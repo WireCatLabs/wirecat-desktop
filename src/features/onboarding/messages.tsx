@@ -86,6 +86,9 @@ const en = {
     legend: "Tools to install",
     partOf: (name: string) => `Part of ${name}`,
     installed: "installed",
+    base: "Base set",
+    baseNote:
+      "wcat and Files are checked for you. wcat links the people, tasks and memories from all your tools, and Files makes your notes and documents searchable. Untick one if you do not want it.",
   },
   install: {
     list: "Installing",
@@ -148,7 +151,7 @@ const en = {
       },
       memo: {
         title: "Mail and notes in one search",
-        text: "Memo keeps your notes and mail together, and your agent searches them along with your messages.",
+        text: "wcat keeps your notes and mail together, and your agent searches them along with your messages.",
       },
       guides: {
         title: "A brief before each call",
@@ -404,6 +407,9 @@ const ru: OnboardingText = {
     legend: "Инструменты для установки",
     partOf: (name) => `Входит в ${name}`,
     installed: "установлен",
+    base: "Базовый набор",
+    baseNote:
+      "wcat и Files уже отмечены. wcat связывает людей, задачи и воспоминания из всех ваших инструментов, а Files делает заметки и документы доступными для поиска. Снимите отметку, если инструмент не нужен.",
   },
   install: {
     list: "Установка",
@@ -478,7 +484,7 @@ const ru: OnboardingText = {
       },
       memo: {
         title: "Почта и заметки в одном поиске",
-        text: "Memo хранит заметки и почту вместе, и агент ищет в них вместе с вашими сообщениями.",
+        text: "wcat хранит заметки и почту вместе, и агент ищет в них вместе с вашими сообщениями.",
       },
       guides: {
         title: "Справка перед каждым звонком",
@@ -705,6 +711,9 @@ const es: OnboardingText = {
     legend: "Herramientas para instalar",
     partOf: (name) => `Parte de ${name}`,
     installed: "instalada",
+    base: "Conjunto básico",
+    baseNote:
+      "wcat y Files ya están marcadas. wcat une las personas, tareas y recuerdos de todas tus herramientas, y Files permite buscar en tus notas y documentos. Desmarca una si no la quieres.",
   },
   install: {
     list: "Instalando",
@@ -769,7 +778,7 @@ const es: OnboardingText = {
       },
       memo: {
         title: "Correo y notas en una búsqueda",
-        text: "Memo guarda tus notas y tu correo juntos, y tu agente busca en ellos junto con tus mensajes.",
+        text: "wcat guarda tus notas y tu correo juntos, y tu agente busca en ellos junto con tus mensajes.",
       },
       guides: {
         title: "Un resumen antes de cada llamada",

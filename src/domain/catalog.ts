@@ -55,6 +55,8 @@ const ToolSchema = v.object({
    */
   search: v.nullable(
     v.object({
+      /** The tool whose search harder this search offers, when another program keeps the search models. */
+      harderBy: v.optional(v.string()),
       args: v.array(v.string()),
       shape: v.picklist(["items", "item.hits"]),
       what: v.picklist(["messages", "meetings", "documents", "notes", "mail"]),
@@ -309,6 +311,7 @@ const ToolSchema = v.object({
         "meetings",
         "calls",
         "notes and mail",
+        "notes",
         "mail",
         "records",
         "tracker",
@@ -541,6 +544,13 @@ export const crmToolOf = (provider: string): CatalogTool | undefined => tools.fi
 
 export function findTool(id: string): CatalogTool | undefined {
   return all.find((t) => t.id === id) ?? helpers.find((t) => t.id === id)
+}
+
+/** The tool that searches harder for this tool's search, if any. */
+export function harderTool(id: string): CatalogTool | undefined {
+  const tool = findTool(id)
+  const by = tool?.search?.harderBy ? findTool(tool.search.harderBy) : tool
+  return by?.searchHarder ? by : undefined
 }
 
 /** WireCat's own Tailscale connection (`wirecat-funnel`), installed from the connect guide. */

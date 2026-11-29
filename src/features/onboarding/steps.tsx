@@ -1,7 +1,7 @@
 import { Bot, HardDrive, Terminal } from "lucide-react"
 import type { ReactNode } from "react"
 import { findTool, isCommunity, isOwn, maker, ownerId, samePackage, tools } from "@/domain/catalog"
-import { computerLine, doneRow } from "@/domain/onboarding-flow"
+import { BASE_TOOLS, computerLine, doneRow } from "@/domain/onboarding-flow"
 import { MachineChoicesList, MachineSetting, machineMessages } from "@/features/settings"
 import { NodeNotice } from "@/features/system"
 import { InstallLine, toolsMessages, toolText, useToolName } from "@/features/tools"
@@ -112,6 +112,8 @@ export function Computer() {
   )
 }
 
+const isBase = (id: string) => (BASE_TOOLS as readonly string[]).includes(id)
+
 export function Choose() {
   const named = useToolName()
   const chosen = useOnboarding((s) => s.chosen)
@@ -123,11 +125,11 @@ export function Choose() {
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{m.legend}</legend>
+      <p className="mb-[0.9rem] max-w-[65ch] text-body leading-relaxed text-ink-soft">{m.baseNote}</p>
       <ul className={cx(rack, "grid sm:grid-cols-2")}>
         {/* An own tool installs only from its review on the Tools page, never in a batch. */}
-        {tools
-          .filter((t) => !isOwn(t))
-          .map((t) => {
+        {[...BASE_TOOLS.flatMap((id) => findTool(id) ?? []), ...tools.filter((t) => !isOwn(t) && !isBase(t.id))].map(
+          (t) => {
             const copies = installs[t.id]
             const installed = Boolean(copies?.length)
             const checked = chosen.includes(t.id)
@@ -139,6 +141,7 @@ export function Choose() {
                   <span className="flex flex-wrap items-baseline gap-x-[0.5rem]">
                     <span className="text-[1.02rem] font-semibold">{named(t)}</span>
                     <span className="font-mono text-[0.9rem] text-ink-soft">{t.bin}</span>
+                    {isBase(t.id) && <Pill tone="brand">{m.base}</Pill>}
                     {t.partOf && <Pill>{m.partOf(findTool(t.partOf)?.name ?? t.partOf)}</Pill>}
                     {isCommunity(t) && <Pill>{tm.row.community}</Pill>}
                     {installed && <Pill tone="brand">{m.installed}</Pill>}
@@ -166,7 +169,8 @@ export function Choose() {
                 )}
               </li>
             )
-          })}
+          },
+        )}
       </ul>
     </fieldset>
   )

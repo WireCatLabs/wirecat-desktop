@@ -6,6 +6,16 @@ export const STEPS = ["welcome", "computer", "choose", "install", "agents", "sig
 
 export type StepId = (typeof STEPS)[number]
 
+/**
+ * The base set every setup starts with checked: wcat ties people, tasks and memories across the tools, and Files makes
+ * notes and documents searchable.
+ */
+export const BASE_TOOLS = ["memo", "files"] as const
+
+/** The base tools to offer: not installed, or still the program they replace (memo before wcat). */
+export const missingBase = (installs: Installs, switchFrom: Readonly<Record<string, string>>) =>
+  BASE_TOOLS.filter((id) => !installs[id]?.length || Boolean(switchFrom[id]))
+
 export const stepIndex = (step: StepId) => STEPS.indexOf(step)
 
 const at = (i: number): StepId => STEPS[Math.max(0, Math.min(i, STEPS.length - 1))] as StepId
