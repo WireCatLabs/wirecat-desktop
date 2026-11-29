@@ -7,8 +7,9 @@ import { useDeepLinks } from "@/features/links"
 import { Bell, followDockBadge, CHECK_EVERY_MS as NEWS_EVERY_MS, useNotifications } from "@/features/notifications"
 import { type HelpActions, HelpMenu, Onboarding, resumeSetup, SetupSteps, Tour, useTour } from "@/features/onboarding"
 import { PrivacyDialog } from "@/features/privacy"
+import { QuickSearch, useQuickSearchKeys } from "@/features/quick-search"
 import { ReportDialog } from "@/features/report"
-import { useApplyChoices, useApplyScale, useScaleKeys } from "@/features/settings"
+import { useApplyChoices, useApplyScale, useGlobalShortcut, useScaleKeys } from "@/features/settings"
 import { BotSignInDialog, SignInDialog } from "@/features/signin"
 import { BaseTools, ClearDataOffer, useRegistry } from "@/features/tools"
 import { CHECK_EVERY_MS, UpdateButton, UpdateDialog, useUpdate } from "@/features/update"
@@ -57,6 +58,8 @@ function Shell() {
   const onboarding = useOnboarding((s) => s.open)
   useSectionHistory(!onboarding)
   useDeepLinks(!onboarding)
+  useQuickSearchKeys(!onboarding)
+  useGlobalShortcut()
   useDigestWatch(!onboarding)
   const Page = sections.find((s) => s.id === active)?.page
   // A tab switch keeps the page, its scroll and its focus; only a move to another page plays the page switch.
@@ -164,6 +167,7 @@ function Shell() {
         <SandboxConfirm />
         <ReportDialog />
         <UpdateDialog />
+        <QuickSearch />
       </div>
       <Tour />
     </div>

@@ -104,6 +104,22 @@ describe("People", () => {
     expect(people).not.toHaveBeenCalledWith(expect.stringMatching(/^bot:/))
   })
 
+  it("keeps the bots on screen and says in one line why a search of them failed (#503)", async () => {
+    const user = userEvent.setup()
+    render(<PeoplePage />)
+    await table()
+    const tabs = screen.getByRole("tablist", { name: "Which contacts" })
+    await user.click(await within(tabs).findByRole("tab", { name: /^Bots\s*72$/ }))
+    await within(await table()).findByRole("button", { name: /Harbour Shop/ })
+    vi.spyOn(platform, "senderBotsPage").mockRejectedValue(
+      new Error('a bots search takes at least 3 characters, got "si"'),
+    )
+    await user.type(screen.getByRole("searchbox"), "si")
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Could not read this list: .*at least 3 characters/)
+    expect(within(await table()).getByRole("button", { name: /Harbour Shop/ })).toBeVisible()
+    expect(screen.queryByText("Could not read the people.")).not.toBeInTheDocument()
+  })
+
   it("on a wcat without bots list, the Bots tab lists the people wcat marks automated", async () => {
     const user = userEvent.setup()
     const read = platform.peopleRead.bind(platform)

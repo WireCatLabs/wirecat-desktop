@@ -114,6 +114,9 @@ src-tauri/src/
                 unmasked on the page, an exception to rule 4 like runs.rs: they are the owner's own data, and they are
                 never logged or put in a report. `search_context` reads what surrounds one hit (`search.context` in the
                 catalog) under the same rule: the ref is validated, the answer shown, never logged.
+  quick_search.rs the quick search window: memo's `search all` over every kind (`quickSearch` in the catalog), shown
+                unmasked like search.rs, and the system-wide shortcut, registered from Rust only (no global-shortcut
+                permission in the webview); a press, or a launch with `--quick-search`, shows the window with it open.
   analytics.rs  the Analytics page's message counts: a messenger's own `stats messages show` per profile, by day, hour,
                 sender or chat, with one fixed term (`from:me`, `has:photo`, `kind:group`…) and the period or the one
                 before it (`stats` in the catalog), local store only. `analytics_aggregate` runs one of a tool's
@@ -825,6 +828,27 @@ words. A tool on a cli-core older than name patterns refuses them with `query.un
 reason, never the message); the query is then tried once more as `withoutPatterns` gives it (`from:Мила`), without
 asking the agent again. Such a tool matches `from:Мила` as part of a name only when nobody is named exactly that, and
 reads a bare `word*` in the message text only.
+
+## Quick search
+
+One field over everything wcat keeps (`src/features/quick-search/`, plan
+`docs/dev/plans/2026-11-29-quick-search.md`). Ctrl+K and Ctrl+/ (Cmd on macOS, matched by key position so a Russian
+layout works) open it inside the app; the system-wide shortcut opens it from any app. `quick_search(query, limit)` runs
+memo's `search all --limit <n> --no-record --json -- <query>` (`quick_search.rs`), read like the Search page's answer
+(`search::read_shaped`), and the hits stay in wcat's order. The window asks nothing below 3 characters and shows a
+hint; from 3 it waits 180 ms after the last key, and only one question runs at a time: keys typed meanwhile leave the
+newest query, asked when the running one comes back (memo's command server runs two calls at once and a page may need
+the other). Enter takes a hit where its own page opens it: a message or a mail to its conversation (`linkTargetOf`, the
+link page's `openTarget`), a meeting, a document or a CRM card to their pages, any other kind to its `url` through
+`open_url`; a hit with neither (a note, an event without a link) stays in the detail pane with its reference to copy.
+
+The system-wide shortcut is the owner's (`wirecat.global-shortcut` in local storage, default
+`CommandOrControl+Alt+Shift+Space`), sent to Rust at start with `global_shortcut_set`, which refuses a shortcut
+without Ctrl, Alt or Cmd and lets go only of the one it registered. A shortcut the system or another app holds is a
+line in Settings. The tauri-plugin-global-shortcut's global-hotkey grabs keys through X11 only, so on a Wayland session
+nothing is registered: Settings shows the command (`<program> --quick-search`) to bind in the system's own keyboard
+settings, and the second launch hands it to this window through the single-instance plugin. The app has no tray:
+"in the background" means minimised or behind other windows; closing the window quits it.
 
 ## Profiles and diagnostics
 

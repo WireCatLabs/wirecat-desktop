@@ -1,4 +1,5 @@
 export { AppPreferences } from "./AppPreferences"
+export { useGlobalShortcut } from "./global-shortcut"
 export { MachineChoicesList, MachineSetting } from "./MachineSetup"
 export { confirmChoices, useApplyChoices } from "./machine-setup"
 export { settingsMessages } from "./messages"

@@ -108,6 +108,8 @@ type PeopleState = {
   /** When memo last answered; the page reads again only when it is older than a minute. */
   readAt: number | null
   error: string | null
+  /** A page of the list that could not be read: the rows before it stay, and this line says why. */
+  pageError: string | null
   view: View
   query: string
   withTasks: boolean
@@ -340,6 +342,7 @@ export const usePeople = create<PeopleState>((set, get) => {
     reading: false,
     readAt: null,
     error: null,
+    pageError: null,
     view: "people",
     query: "",
     withTasks: false,
@@ -485,12 +488,13 @@ export const usePeople = create<PeopleState>((set, get) => {
           seen: seenWith(s.seen, got.people),
           reading: false,
           error: null,
+          pageError: null,
         }))
       } catch (e) {
         if (asked !== pageSeq) return
         // Missing, too old or older than kinds: the page's own read says so, not this refusal.
         if (get().read !== null && !get().kinded) return set({ reading: false })
-        set({ error: errorText(e), reading: false })
+        set({ pageError: errorText(e), reading: false })
       }
     },
     setMatchPage: (matchPage) => set({ matchPage }),

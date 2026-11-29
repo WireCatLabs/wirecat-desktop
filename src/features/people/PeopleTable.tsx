@@ -15,6 +15,7 @@ import { formatNumber, type Lang, useLang, useMessages } from "@/i18n"
 import { type Listed, PEOPLE_SORTS } from "@/platform/people-schemas"
 import { SourceIcon, sourceOf } from "@/shared/SourceIcon"
 import { Button } from "@/ui/Button"
+import { Collapse } from "@/ui/Collapse"
 import { type Column, DataTable } from "@/ui/DataTable"
 import { EmptyState } from "@/ui/EmptyState"
 import { ErrorNotice } from "@/ui/ErrorNotice"
@@ -56,6 +57,7 @@ export function PeopleTable() {
   const reading = usePeople((s) => s.reading)
   const total = usePeople((s) => s.total)
   const sort = usePeople((s) => s.sort)
+  const pageError = usePeople((s) => s.pageError)
   const { setQuery, setFilter, setPage, setPageSize, setKind, setTab, setSort, findAccount, reveal, want } =
     usePeople.getState()
   const columns = useColumns(kinded).filter((c) => kind !== "bot" || c.id !== "tasks")
@@ -139,8 +141,13 @@ export function PeopleTable() {
         </FilterBar>
       </form>
       <AccountResult account={query.trim()} />
+      <Collapse open={pageError !== null}>
+        <p role="alert" title={pageError ?? undefined} className="truncate text-[0.9rem] text-bad">
+          {pageError && t.pageFailed(pageError)}
+        </p>
+      </Collapse>
       {found.length === 0 && !reading ? (
-        <p className="text-[0.95rem] text-ink-soft">{query.trim() ? m.noMatch : m.emptyKind}</p>
+        !pageError && <p className="text-[0.95rem] text-ink-soft">{query.trim() ? m.noMatch : m.emptyKind}</p>
       ) : (
         <DataTable
           key={kind}

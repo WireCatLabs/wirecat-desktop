@@ -74,6 +74,7 @@ import {
 } from "./people-schemas"
 import { PermissionsSchema } from "./permissions-schemas"
 import { OrganizationCardSchema, PersonProfileSchema } from "./person-profile-schemas"
+import { ShortcutAnswerSchema } from "./quick-search-schemas"
 import { ImportOutcomeSchema, RecordTypesSchema } from "./records-schemas"
 import { ReportContextSchema, ReportSentSchema } from "./report-schemas"
 import { RunDetailSchema, RunsPageSchema } from "./runs-schemas"
@@ -483,6 +484,13 @@ function createTauri(): Platform {
     listRuns: (id, query, limit, page) => call(RunsPageSchema, "list_runs", { id, query, limit, page }),
     searchStore: (id, profile, query, limit, page) =>
       call(SearchAnswerSchema, "search_store", { id, profile, query, limit, page }),
+    quickSearch: (query, limit) => call(SearchAnswerSchema, "quick_search", { query, limit }),
+    listenQuickSearch: async (onOpen) => {
+      const channel = new Channel<unknown>()
+      channel.onmessage = () => onOpen()
+      await invoke("quick_search_listen", { onOpen: channel })
+    },
+    globalShortcutSet: (shortcut) => call(ShortcutAnswerSchema, "global_shortcut_set", { shortcut }),
     searchValues: (id, profile, source) => call(v.array(ValueItemSchema), "search_values", { id, profile, source }),
     messageStats: (id, profile, ask, timezone) =>
       call(MessageCountsSchema, "message_stats", { id, profile, ask, timezone }),

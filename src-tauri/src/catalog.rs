@@ -102,6 +102,9 @@ pub struct Tool {
     /// first hits (`search_harder.rs`).
     #[serde(default)]
     pub search_harder: Option<crate::search_harder::SearchHarderSource>,
+    /// Only memo: its `search all` over every kind at once, for the quick search window (`quick_search.rs`).
+    #[serde(default)]
+    pub quick_search: Option<crate::quick_search::QuickSearchSource>,
     /// Only memo: its own `models local-only`, one switch that keeps every model call on this computer
     /// (`local_only.rs`).
     #[serde(default)]

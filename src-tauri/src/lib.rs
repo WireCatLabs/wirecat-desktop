@@ -87,6 +87,7 @@ mod profile;
 mod provenance;
 mod public_address;
 mod query_writer;
+mod quick_search;
 mod records_import;
 mod redact;
 mod registry;
@@ -163,12 +164,27 @@ pub fn run() {
     std::thread::spawn(described::refresh_all);
     tauri::Builder::default()
         // First, as the plugin asks: a second launch for a wirecat:// link reaches this window through it.
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| deep_link::show_window(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if quick_search::wants_open(&argv) {
+                quick_search::open(app);
+            } else {
+                deep_link::show_window(app);
+            }
+        }))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        quick_search::open(app);
+                    }
+                })
+                .build(),
+        )
         // Every launch, a restart included, opens where the owner left the window. A saved spot on a monitor that is
         // gone is ignored and the window opens centred.
         .plugin(
@@ -179,6 +195,7 @@ pub fn run() {
         )
         .manage(Arc::new(Running::default()))
         .manage(deep_link::Links::default())
+        .manage(quick_search::QuickSearch::default())
         .manage(memory_add::PickedFile::default())
         .manage(records_import::PickedSheet::default())
         .setup(|app| {
@@ -190,6 +207,9 @@ pub fn run() {
                 window_size::restore(&window);
             }
             listen_for_links(app.handle());
+            if quick_search::wants_open(&std::env::args().collect::<Vec<_>>()) {
+                quick_search::open(app.handle());
+            }
             digests::mark_running();
             // A test copy must not pass for the real app: the owner once signed their real account into one.
             if let (Some(name), Some(window)) = (system::sandbox(), app.get_webview_window("main")) {
@@ -446,6 +466,9 @@ pub fn run() {
             commands::memory::attachment_open,
             commands::search::list_runs,
             commands::search::search_store,
+            commands::quick_search::quick_search,
+            commands::quick_search::quick_search_listen,
+            commands::quick_search::global_shortcut_set,
             commands::search::message_stats,
             commands::search::analytics_aggregate,
             commands::search::search_context,
