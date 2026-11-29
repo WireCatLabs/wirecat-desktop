@@ -53,7 +53,7 @@ const COMMANDS: [string, boolean][] = [
   ["contacts add", W],
   ["contacts block", W],
   ["account show", R],
-  ["account sessions list", R],
+  ["account devices list", R],
   ["account update", W],
   ["attachments list", R],
   ["attachments download", W],
