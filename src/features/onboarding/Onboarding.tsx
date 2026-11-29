@@ -14,7 +14,7 @@ import {
 import { AgentsMatrix, useSkillMatrix } from "@/features/agents"
 import { confirmChoices } from "@/features/settings"
 import { useNode } from "@/features/system"
-import { StillInstalling, useUnfinishedInstalls } from "@/features/tools"
+import { closeBasePrompt, StillInstalling, useUnfinishedInstalls } from "@/features/tools"
 import { useMessages } from "@/i18n"
 import { STEPS, type StepId, useOnboarding } from "@/shared/onboarding-store"
 import { useSystem } from "@/shared/system-store"
@@ -225,6 +225,8 @@ function Steps({ onExit, onTour }: { onExit: () => void; onTour: () => void }) {
 
   useEffect(() => {
     useTools.getState().refresh()
+    // This setup offers the base set itself, so the prompt for it stays away for the rest of the session.
+    closeBasePrompt()
   }, [])
 
   // Move focus to the new heading so a screen reader announces the step; not on first open, where it would jump.

@@ -1,5 +1,6 @@
 export { AccountRow } from "./AccountRow"
 export { useProfiles, useSearchHarder } from "./api"
+export { BaseTools, closeBasePrompt } from "./BaseTools"
 export { ClearDataOffer } from "./ClearDataOffer"
 export { loadCommunityTools } from "./community"
 export { DriveFolderPicker, type FailedLevel } from "./DriveFolderPicker"

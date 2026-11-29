@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
-import { furthest, STEPS, type StepId } from "@/domain/onboarding-flow"
+import { BASE_TOOLS, furthest, STEPS, type StepId } from "@/domain/onboarding-flow"
 import { nameCoveringSurface } from "@/shared/nav"
 import { safeStorage } from "@/shared/safe-storage"
 
@@ -17,6 +17,7 @@ type OnboardingState = {
   reached: StepId
   /** The setup is reading the computer to decide where to open; no step shows meanwhile. */
   resuming: boolean
+  /** Starts with the base set checked; the owner may untick it. */
   chosen: string[]
   go(step: StepId): void
   toggle(id: string): void
@@ -34,7 +35,7 @@ export const useOnboarding = create<OnboardingState>()(
       step: "welcome",
       reached: "welcome",
       resuming: false,
-      chosen: [],
+      chosen: [...BASE_TOOLS],
       go: (step) => set((s) => ({ step, reached: furthest(s.reached, step), resuming: false })),
       toggle: (id) =>
         set((s) => ({ chosen: s.chosen.includes(id) ? s.chosen.filter((c) => c !== id) : [...s.chosen, id] })),

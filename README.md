@@ -113,6 +113,10 @@ The app installs the same npm packages as a command-line user.
 | [Files](https://wirecat.dev/en/docs/files) | `wcat files` (program `wcat-files`) | `@wirecat/files-cli` |
 | [Email](https://wirecat.dev/en/docs/mail) | `mail` | `@wirecat/mail-cli` |
 
+wcat and Files are the base set. The first-run setup shows them first and already checked, and the owner can untick
+either. On a computer already set up, a missing one (or memo still in wcat's place) brings one prompt with both
+checked. "Not now" keeps it away for the rest of the session. Nothing installs until the owner clicks Install.
+
 ## Tools from outside WireCat
 
 The Tools page can list four kinds of tool:

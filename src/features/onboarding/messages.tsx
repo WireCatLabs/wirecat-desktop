@@ -86,6 +86,9 @@ const en = {
     legend: "Tools to install",
     partOf: (name: string) => `Part of ${name}`,
     installed: "installed",
+    base: "Base set",
+    baseNote:
+      "wcat and Files are checked for you. wcat links the people, tasks and memories from all your tools, and Files makes your notes and documents searchable. Untick one if you do not want it.",
   },
   install: {
     list: "Installing",
@@ -404,6 +407,9 @@ const ru: OnboardingText = {
     legend: "Инструменты для установки",
     partOf: (name) => `Входит в ${name}`,
     installed: "установлен",
+    base: "Базовый набор",
+    baseNote:
+      "wcat и Files уже отмечены. wcat связывает людей, задачи и воспоминания из всех ваших инструментов, а Files делает заметки и документы доступными для поиска. Снимите отметку, если инструмент не нужен.",
   },
   install: {
     list: "Установка",
@@ -705,6 +711,9 @@ const es: OnboardingText = {
     legend: "Herramientas para instalar",
     partOf: (name) => `Parte de ${name}`,
     installed: "instalada",
+    base: "Conjunto básico",
+    baseNote:
+      "wcat y Files ya están marcadas. wcat une las personas, tareas y recuerdos de todas tus herramientas, y Files permite buscar en tus notas y documentos. Desmarca una si no la quieres.",
   },
   install: {
     list: "Instalando",
