@@ -27,6 +27,7 @@ const ToolStatesSchema = v.array(
 const SavedSchema = v.object({
   tools: ToolStatesSchema,
   latest: v.nullable(v.record(v.string(), v.nullable(v.string()))),
+  deprecated: v.optional(v.record(v.string(), v.string()), {}),
 })
 export type Saved = v.InferOutput<typeof SavedSchema>
 

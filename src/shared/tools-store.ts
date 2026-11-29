@@ -23,6 +23,8 @@ type ToolsState = {
   switchFrom: Record<string, string>
   /** null while asking npm; an empty object when npm could not answer. */
   latest: Record<string, string | null> | null
+  /** npm's deprecation message by tool id, for the tools whose latest release has one. */
+  deprecated: Record<string, string>
   /** Keyed by the package owner's id (`ownerId`): a part's install is its owner's. */
   sessions: Record<string, InstallSession>
   expanded: string | null
@@ -172,13 +174,13 @@ export const useTools = create<ToolsState>((set, get) => {
   const keep = platform.kind === "tauri"
   const persist = () => {
     if (!keep) return
-    const { installs, latest, switchFrom } = get()
+    const { installs, latest, switchFrom, deprecated } = get()
     const tools = Object.entries(installs).map(([id, copies]) => ({
       id,
       installs: copies,
       switchFrom: switchFrom[id] ?? null,
     }))
-    save({ tools, latest })
+    save({ tools, latest, deprecated })
   }
   const saved = keep ? readSaved() : null
 
@@ -196,6 +198,7 @@ export const useTools = create<ToolsState>((set, get) => {
     installs: Object.fromEntries((saved?.tools ?? []).map((t) => [t.id, t.installs])),
     switchFrom: Object.fromEntries((saved?.tools ?? []).flatMap((t) => (t.switchFrom ? [[t.id, t.switchFrom]] : []))),
     latest: saved?.latest ?? null,
+    deprecated: saved?.deprecated ?? {},
     sessions: {},
     offerClear: false,
     expanded: null,
@@ -212,6 +215,13 @@ export const useTools = create<ToolsState>((set, get) => {
         (latest) => {
           set({ latest, checkingLatest: false })
           persist()
+          platform.deprecatedTools().then(
+            (deprecated) => {
+              set({ deprecated })
+              persist()
+            },
+            () => {},
+          )
         },
         () => set((st) => ({ latest: st.latest ?? {}, checkingLatest: false })),
       )
@@ -297,3 +307,7 @@ export const useTools = create<ToolsState>((set, get) => {
     },
   }
 })
+
+/** A deprecated package is offered to nobody new; a computer that has it keeps its row, which says why. */
+export const offered = (s: Pick<ToolsState, "deprecated" | "installs">, id: string) =>
+  !s.deprecated[id] || Boolean(s.installs[id]?.length)

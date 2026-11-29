@@ -34,6 +34,7 @@ function Prompt({ missing, switchFrom }: { missing: string[]; switchFrom: Record
   const m = useMessages(baseMessages)
   const named = useToolName()
   const [ticked, setTicked] = useState(missing)
+  const replaced = missing.map((id) => switchFrom[id]).find(Boolean)
   const toggle = (id: string) => setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
   const install = () => {
     closeBasePrompt()
@@ -43,11 +44,13 @@ function Prompt({ missing, switchFrom }: { missing: string[]; switchFrom: Record
   }
   return (
     <section
-      aria-label={m.title}
+      aria-label={replaced ? m.switchTitle(replaced) : m.title}
       className="flex flex-col gap-[0.6rem] border-line border-b bg-brand-soft/40 px-[1.3rem] py-[0.8rem]"
     >
-      <h2 className="text-[1rem] font-semibold">{m.title}</h2>
-      <p className="max-w-[75ch] text-[0.95rem] leading-relaxed text-ink-soft">{m.text}</p>
+      <h2 className="text-[1rem] font-semibold">{replaced ? m.switchTitle(replaced) : m.title}</h2>
+      <p className="max-w-[75ch] text-[0.95rem] leading-relaxed text-ink-soft">
+        {replaced ? m.switchText(replaced) : m.text}
+      </p>
       <fieldset className="flex flex-wrap gap-x-[1.4rem] gap-y-[0.4rem]">
         <legend className="sr-only">{m.list}</legend>
         {missing.flatMap((id) => {

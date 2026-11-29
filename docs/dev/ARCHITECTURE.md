@@ -13,7 +13,10 @@ search and the notes sync belong to the catalog entry `files` (`wcat-files`, `@w
 and the search models stay with wcat: the files search names it in `search.harderBy`, the folder setup in
 `notesSetup.modelsBy`. An install of
 `memo` over the old `@wirecat/cli-memo` installs files first when memo read notes folders, then wcat, then removes
-the old package (`install.rs`, catalog key `replaces`).
+the old package (`install.rs`, catalog key `replaces`). While the old program is on PATH, `tools::detect` names it
+in `switchFrom` and never lists its copies as wcat's, so no page runs memo as wcat; the Tools row offers "Replace
+memo" and the base-set prompt says memo is replaced by wcat and Files. Beside an installed wcat, only a memo copy the
+install can remove (npm or pnpm, `install::removable`) counts, so the offer always ends.
 
 ## Contracts with other programs
 
@@ -96,7 +99,9 @@ src-tauri/src/
                 that one needs administrator rights; an update stays where its copy is. `bin/install-e2e` runs the
                 real install and uninstall against a test package; CI runs it on Linux, and the install check after a
                 release installs a tool with the same code on all three systems.
-  tools.rs      finding executables, versions, profiles, doctor runs.
+  tools.rs      finding executables, versions, profiles, doctor runs. The Tools page's `npm view <package> version
+                deprecated` also brings npm's deprecation message of the latest release: such a tool is offered to
+                nobody new (Tools page, Install all, first-run setup), and an installed one says why on its row.
   install.rs    install, update and uninstall with progress events, verification, failure reasons. The verify step
                 says what it does (`check` events: `path`, `start`, `skills`), so the row names it instead of one long
                 "Verifying"; `domain/install-batch.ts` turns npm's counts and these into each row's bar.
@@ -420,7 +425,9 @@ knows no UI, `ui` knows no data, and only `platform` imports `@tauri-apps/*`.
    WireCat's own Node.js folder goes on PATH the same way right after its setup, on every OS. Open apps keep their old
    PATH, so the setup tells the owner to restart them; this is why an AI app opened before the install misses a tool.
    A network failure of `npm view` or of the install is retried once after 3 s; disk, proxy and certificate, and
-   Windows long-path errors get their own reasons with the next step to take.
+   Windows long-path errors get their own reasons with the next step to take. Only the exit code decides success:
+   npm's and pnpm's `WARN deprecated` lines are logged like any other and left out when a failure is classified, as
+   a package's own words ("proxy", "network") would pick the wrong reason.
    After the app's pnpm installs, the check goes further than `--version`: the database driver the tool loads must be
    built (pnpm skips build scripts it was not told to run; found by following the tool's own dependencies through the
    store, so a failed build another tool left does not fail this one) and the tool must list its commands. A copy that

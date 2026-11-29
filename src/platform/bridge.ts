@@ -190,6 +190,7 @@ function createTauri(): Platform {
     setNodePath: (add) => invoke("set_node_path", { add }),
     detectTools: (fresh = false) => invoke("detect_tools", { fresh }),
     latestVersions: (fresh = false) => invoke("latest_versions", { fresh }),
+    deprecatedTools: () => invoke("deprecated_tools"),
     listProfiles: (id) => invoke("list_profiles", { id }),
     diagnose: (id, profile) => invoke("diagnose", { id, profile }),
     install: (id, onEvent) => invoke("install_tool", { id, onEvent: events(onEvent) }),

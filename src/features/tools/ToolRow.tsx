@@ -58,6 +58,7 @@ export function ToolRow({ tool }: { tool: CatalogTool }) {
   const latest = useTools((s) => (s.latest ? (s.latest[tool.id] ?? null) : undefined))
   const session = useTools((s) => s.sessions[ownerId(tool.id)])
   const switchFrom = useTools((s) => s.switchFrom[tool.id])
+  const deprecated = useTools((s) => s.deprecated[tool.id])
   const expanded = useTools((s) => s.expanded === tool.id)
   const nodeReady = useSystem((s) => s.readiness?.node.ok ?? false)
   const fit = useFits()?.all[ownerId(tool.id)]
@@ -83,7 +84,7 @@ export function ToolRow({ tool }: { tool: CatalogTool }) {
   }
 
   const status = toolStatus(installs, latest, session, switchFrom)
-  const installed = status.kind === "ready" || status.kind === "outdated"
+  const installed = (status.kind === "ready" || status.kind === "outdated") && Boolean(installs?.length)
   const severity = installed ? fitSeverity(fit) : null
   const latestKnown = useLatestKnown()
   const canUpdate = status.kind === "outdated" ? true : latestKnown ? false : null
@@ -100,15 +101,17 @@ export function ToolRow({ tool }: { tool: CatalogTool }) {
     ? "install"
     : blocked
       ? "blocked"
-      : storageLine
-        ? "storage"
-        : sync?.run
-          ? "sync"
-          : app
-            ? "app"
-            : isCommunity(tool) && !installs?.length
-              ? "trust"
-              : "tagline"
+      : deprecated
+        ? "deprecated"
+        : storageLine
+          ? "storage"
+          : sync?.run
+            ? "sync"
+            : app
+              ? "app"
+              : isCommunity(tool) && !installs?.length
+                ? "trust"
+                : "tagline"
 
   return (
     <li data-tour="tool" data-tool={tool.id} className="border-line border-b last:border-b-0">
@@ -137,6 +140,7 @@ export function ToolRow({ tool }: { tool: CatalogTool }) {
                 {isOwn(tool) ? (isWirecatPackage(tool) ? om.wirecatChecked : om.notChecked) : m.community}
               </Pill>
             )}
+            {deprecated && <Pill tone="warn">{m.deprecated}</Pill>}
             {(installs?.length ?? 0) > 1 && <Pill tone="warn">{m.copies(installs?.length ?? 0)}</Pill>}
             <ExpandChevron open={open} className="self-center group-hover:text-brand" />
           </h3>
@@ -148,6 +152,10 @@ export function ToolRow({ tool }: { tool: CatalogTool }) {
               </div>
             ) : blocked ? (
               <p className="mt-1 line-clamp-2 text-[0.95rem] leading-[1.55rem] text-warn-ink">{rm.row}</p>
+            ) : deprecated ? (
+              <p className="mt-1 line-clamp-2 text-[0.95rem] leading-[1.55rem] text-warn-ink">
+                {m.deprecatedLine(deprecated)}
+              </p>
             ) : storageLine ? (
               <p
                 title={storageLine}

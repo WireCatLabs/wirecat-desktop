@@ -6,6 +6,9 @@ const en = {
   list: "Base tools to install",
   install: (n: number) => plural("en", n, { one: "Install # tool", other: "Install # tools" }),
   replace: (program: string) => `replaces ${program}`,
+  switchTitle: (program: string) => `${program} is replaced by wcat and Files`,
+  switchText: (program: string) =>
+    `${program} gets no more updates. Install the tools below: WireCat removes ${program} once wcat starts.`,
   notNow: "Not now",
 }
 
@@ -21,6 +24,9 @@ const ru: typeof en = {
       other: "Установить # инструмента",
     }),
   replace: (program) => `заменит ${program}`,
+  switchTitle: (program) => `${program} заменён на wcat и Files`,
+  switchText: (program) =>
+    `${program} больше не обновляется. Установите инструменты ниже: WireCat удалит ${program}, когда wcat запустится.`,
   notNow: "Не сейчас",
 }
 
@@ -30,6 +36,9 @@ const es: typeof en = {
   list: "Herramientas básicas para instalar",
   install: (n) => plural("es", n, { one: "Instalar # herramienta", other: "Instalar # herramientas" }),
   replace: (program) => `sustituye a ${program}`,
+  switchTitle: (program) => `wcat y Files sustituyen a ${program}`,
+  switchText: (program) =>
+    `${program} ya no recibe actualizaciones. Instala las herramientas de abajo: WireCat quita ${program} cuando wcat arranca.`,
   notNow: "Ahora no",
 }
 

@@ -422,13 +422,13 @@ mod tests {
     fn confirms_every_published_tool() {
         let npm = paths::find("npm").expect("npm");
         for t in &crate::catalog::catalog().tools {
-            let version = crate::tools::latest_version(&t.package).expect("latest version");
+            let version = crate::tools::latest_version_checked(&t.package).expect("latest version");
             let started = std::time::Instant::now();
             assert_eq!(confirm(&npm, &t.package, &version, &t.repo), Ok(()), "{}", t.package);
             println!("{}@{version}: {:?}", t.package, started.elapsed());
         }
         let other = "https://github.com/WireCatLabs/max-cli";
-        let version = crate::tools::latest_version("@wirecat/tg-cli").unwrap();
+        let version = crate::tools::latest_version_checked("@wirecat/tg-cli").unwrap();
         assert!(matches!(confirm(&npm, "@wirecat/tg-cli", &version, other), Err(Refusal::Unconfirmed(_))));
         assert!(matches!(confirm(&npm, "is-number", "7.0.0", other), Err(Refusal::Unconfirmed(_))));
     }

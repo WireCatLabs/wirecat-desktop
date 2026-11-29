@@ -247,6 +247,7 @@ pub fn run() {
             commands::node::set_node_path,
             commands::tools::detect_tools,
             commands::tools::latest_versions,
+            commands::tools::deprecated_tools,
             commands::tools::list_profiles,
             commands::tools::diagnose,
             commands::tools::install_tool,

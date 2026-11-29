@@ -516,8 +516,7 @@ export function createMock(os: Platform["os"]): Platform {
       return tools.map(({ id: tool }) => {
         const id = ownerId(tool)
         if (id === "memo" && switching && !installed.has("memo")) {
-          const old = { path: "~/.npm-global/bin/memo", version: "0.156.0", manager: "npm", problem: null }
-          return { id: tool, installs: [old], switchFrom: "memo" }
+          return { id: tool, installs: [], switchFrom: "memo" }
         }
         return {
           id: tool,
@@ -541,6 +540,11 @@ export function createMock(os: Platform["os"]): Platform {
     async latestVersions() {
       await delay(1300)
       return Object.fromEntries(tools.map((t) => [t.id, LATEST[ownerId(t.id)] ?? null]))
+    },
+    async deprecatedTools() {
+      await delay(50)
+      const id = params.get("deprecated")
+      return id ? { [id]: `${id} is retired: use something else instead` } : {}
     },
     async listProfiles(id): Promise<Profile[] | null> {
       await delay(350)

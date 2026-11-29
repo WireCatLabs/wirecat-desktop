@@ -267,8 +267,8 @@ fn install_steps(
         ));
     }
     let detected = tools::detect(tool, false);
-    let switching = detected.switch_from.is_some();
-    let installs = detected.installs;
+    let switching = detected.installs.is_empty() && detected.switch_from.is_some();
+    let installs = if switching { tools::replaced_installs(tool, false) } else { detected.installs };
     let owned = |i: &&tools::Install| !switching && own_pnpm::owns(&paths::untilde(&i.path));
     let previous = installs.iter().find(owned).and_then(|i| i.version.clone());
     let existing = installs.into_iter().next();
@@ -1021,6 +1021,11 @@ impl CopyPlan {
     }
 }
 
+/// Whether an install can remove this copy of a package, as `retire_replaced` would.
+pub fn removable(copy: &Path, package: &str) -> bool {
+    copy_removal(copy, package, paths::pnpm_home().map(PathBuf::from).as_deref()).is_ok()
+}
+
 fn copy_removal(copy: &Path, package: &str, pnpm_home: Option<&Path>) -> Result<CopyPlan, String> {
     let shown = paths::tilde(&copy.to_string_lossy());
     if own_pnpm::owns(copy) {
@@ -1201,6 +1206,7 @@ fn retry_on_network<T>(
 /// On Windows npm writes only to folders in the user's profile, so EPERM and EBUSY there mean a running program holds
 /// the tool's files, not a missing administrator right.
 fn classify_on(log: &str, program: &str, windows: bool) -> Failure {
+    let log = &without_deprecations(log);
     let l = log.to_lowercase();
     if let Some(failure) = specific(log, windows) {
         failure
@@ -1234,6 +1240,18 @@ fn classify_on(log: &str, program: &str, windows: bool) -> Failure {
     } else {
         Failure(Reason::Failed, format!("{program} stopped with an error."), Some("Open the log for details.".into()))
     }
+}
+
+/// npm and pnpm print a warning for every deprecated package they install, the tool's own included, and still succeed.
+/// Its words are a package's (`https-proxy-agent`, "use the native fetch") and would pick the wrong failure.
+fn without_deprecations(log: &str) -> String {
+    log.lines()
+        .filter(|l| {
+            let l = l.to_lowercase();
+            !(l.contains("warn") && l.contains("deprecated"))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn path_hint(extra: &[std::path::PathBuf]) -> String {
@@ -1381,6 +1399,17 @@ mod tests {
         assert_eq!(classify_on("The specified path is too long (MAX_PATH)", "npm", false).0, Reason::LongPath);
         assert_eq!(classify_registry("npm error code UNABLE_TO_VERIFY_LEAF_SIGNATURE").0, Reason::Proxy);
         assert_eq!(classify_registry("npm error code ENOTFOUND").0, Reason::Network);
+    }
+
+    #[test]
+    fn a_deprecation_warning_never_decides_the_failure() {
+        let log = " WARN  deprecated https-proxy-agent@5.0.1: network code moved to undici\n \
+                   WARN  3 deprecated subdependencies found: node-domexception@1.0.0, glob@7.2.3, inflight@1.0.6\n\
+                   npm warn deprecated @wirecat/cli-memo@0.157.0: memo is now wcat\n\
+                   ERR_PNPM_NO_MATCHING_VERSION No matching version found for @wirecat/x@9.9.9";
+        let failure = classify_on(log, "pnpm", false);
+        assert_eq!(failure.0, Reason::Failed);
+        assert!(failure.1.contains("pnpm stopped"), "{}", failure.1);
     }
 
     #[test]

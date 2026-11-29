@@ -7,7 +7,7 @@ import { useCompat } from "@/shared/compat-store"
 import { Page, PageHeader } from "@/shared/Page"
 import { ReportThis } from "@/shared/ReportThis"
 import { useSystem } from "@/shared/system-store"
-import { useTools } from "@/shared/tools-store"
+import { offered, useTools } from "@/shared/tools-store"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { keepBelow } from "@/ui/motion"
 import { RefreshButton } from "@/ui/RefreshButton"
@@ -57,7 +57,10 @@ export function ToolsPage() {
   const mayHaveTools = useTools((s) => !s.checked || Object.values(s.installs).some((copies) => copies.length > 0))
   const storageSlot = mayHaveTools && !error && compat !== null
   const progress = refreshing ? m.looking : askingNpm ? m.askingNpm : null
-  const groups = GROUPS.map((g) => [g, tools.filter((t) => groupOf(t) === g)] as const)
+  const deprecated = useTools((s) => s.deprecated)
+  const installs = useTools((s) => s.installs)
+  const shown = tools.filter((t) => offered({ deprecated, installs }, t.id))
+  const groups = GROUPS.map((g) => [g, shown.filter((t) => groupOf(t) === g)] as const)
 
   useEffect(() => {
     useTools.getState().refreshIfStale()

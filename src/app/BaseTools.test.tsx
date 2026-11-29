@@ -14,10 +14,9 @@ const prompt = () => screen.findByRole("region", { name: "Install the base set" 
 
 function fromMemo() {
   const detect = platform.detectTools.bind(platform)
-  const old = { path: "~/.npm-global/bin/memo", version: "0.156.0", manager: "npm", problem: null }
   vi.spyOn(platform, "detectTools").mockImplementation(async (fresh) =>
     (await detect(fresh)).map((t) =>
-      t.id === "memo" ? { ...t, installs: [old], switchFrom: "memo" } : t.id === "files" ? { ...t, installs: [] } : t,
+      t.id === "memo" ? { ...t, installs: [], switchFrom: "memo" } : t.id === "files" ? { ...t, installs: [] } : t,
     ),
   )
 }
@@ -71,7 +70,8 @@ describe("the base set on a computer already set up", () => {
     const user = userEvent.setup()
     render(<App />)
 
-    const box = await prompt()
+    const box = await screen.findByRole("region", { name: "memo is replaced by wcat and Files" })
+    expect(box).toHaveTextContent("memo gets no more updates")
     const wcat = within(box).getByRole("checkbox", { name: /wcat/ })
     expect(wcat).toBeChecked()
     expect(wcat.closest("label")).toHaveTextContent("replaces memo")

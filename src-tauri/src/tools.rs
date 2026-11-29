@@ -24,7 +24,8 @@ pub struct ToolState {
     pub id: String,
     /// Newest first: the first one is the copy the app runs (`program`); the rest are left unused.
     pub installs: Vec<Install>,
-    /// The program the installs are when they are copies of the one this tool replaced: an install switches.
+    /// The program this tool replaced, still on PATH: the next install removes it. Its copies are never in
+    /// `installs`, as every page would run them as this tool.
     pub switch_from: Option<String>,
 }
 
@@ -64,13 +65,25 @@ pub fn installed(tool: &Tool) -> bool {
 
 pub fn detect(tool: &Tool, fresh: bool) -> ToolState {
     let installs: Vec<Install> = copies(&tool.bin, fresh).into_iter().map(|(_, i)| i).collect();
-    if let Some(old) = tool.replaces.as_ref().filter(|_| installs.is_empty()) {
-        let installs: Vec<Install> = copies(&old.bin, fresh).into_iter().map(|(_, i)| i).collect();
-        if !installs.is_empty() {
-            return ToolState { id: tool.id.clone(), installs, switch_from: Some(old.bin.clone()) };
-        }
-    }
-    ToolState { id: tool.id.clone(), installs, switch_from: None }
+    let switch_from = tool
+        .replaces
+        .as_ref()
+        .filter(|old| {
+            let left = paths::find_all(&old.bin);
+            // Beside the tool, a copy no install can remove would offer a switch that never ends.
+            if installs.is_empty() {
+                !left.is_empty()
+            } else {
+                left.iter().any(|c| crate::install::removable(c, &old.package))
+            }
+        })
+        .map(|old| old.bin.clone());
+    ToolState { id: tool.id.clone(), installs, switch_from }
+}
+
+/// The copies of the program this tool replaced, newest first, for an install that switches from them.
+pub fn replaced_installs(tool: &Tool, fresh: bool) -> Vec<Install> {
+    tool.replaces.iter().flat_map(|old| copies(&old.bin, fresh)).map(|(_, i)| i).collect()
 }
 
 /// The copies of the program this tool replaced, still on PATH.
@@ -189,12 +202,8 @@ fn inspect(path: &Path) -> Install {
     }
 }
 
-/// The registry's latest version of one package, via the user's npm so registry and proxy settings apply.
-pub fn latest_version(package: &str) -> Option<String> {
-    latest_version_checked(package).ok()
-}
-
-/// `latest_version` with npm's own words when it fails, for `install::classify` to tell the cause.
+/// The registry's latest version of one package, via the user's npm so registry and proxy settings apply; npm's own
+/// words when it fails, for `install::classify` to tell the cause.
 pub fn latest_version_checked(package: &str) -> Result<String, String> {
     let npm = paths::find("npm").ok_or("npm was not found")?;
     let out = run::run(&npm, &["view", package, "version"], Some(&paths::search_path()), Duration::from_secs(20))
@@ -207,18 +216,45 @@ pub fn latest_version_checked(package: &str) -> Result<String, String> {
     }
 }
 
+/// The registry's latest release of a package, and npm's deprecation message when that release has one.
+#[derive(Clone, Debug, PartialEq)]
+struct Release {
+    version: String,
+    deprecated: Option<String>,
+}
+
+/// `npm view <package> version deprecated --json` prints the bare version when the release is not deprecated, and
+/// both fields when it is.
+fn parse_release(stdout: &str) -> Option<Release> {
+    let release = match serde_json::from_str::<Value>(stdout).ok()? {
+        Value::String(version) => Release { version, deprecated: None },
+        v => Release {
+            version: v["version"].as_str()?.to_string(),
+            deprecated: v["deprecated"].as_str().filter(|m| !m.is_empty()).map(str::to_string),
+        },
+    };
+    (!release.version.is_empty()).then_some(release)
+}
+
+fn latest_release(package: &str) -> Option<Release> {
+    let npm = paths::find("npm")?;
+    let args = ["view", package, "version", "deprecated", "--json"];
+    let out = run::run(&npm, &args, Some(&paths::search_path()), Duration::from_secs(20)).ok()?;
+    if out.code == Some(0) { parse_release(&out.stdout) } else { None }
+}
+
 /// Releases come a few times a day at most, and `npm view` is the slowest call on the Tools page.
 const LATEST_KEPT: Duration = Duration::from_hours(1);
 
-static LATEST: LazyLock<Mutex<HashMap<String, (Instant, String)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+static LATEST: LazyLock<Mutex<HashMap<String, (Instant, Release)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// Only an answer is kept: npm offline at launch must not hide updates for an hour.
-fn latest_kept(package: &str, fresh: bool, ask: impl FnOnce(&str) -> Option<String>) -> Option<String> {
+fn latest_kept(package: &str, fresh: bool, ask: impl FnOnce(&str) -> Option<Release>) -> Option<Release> {
     if !fresh
-        && let Some((at, version)) = LATEST.lock().unwrap().get(package)
+        && let Some((at, release)) = LATEST.lock().unwrap().get(package)
         && at.elapsed() < LATEST_KEPT
     {
-        return Some(version.clone());
+        return Some(release.clone());
     }
     let found = ask(package)?;
     LATEST.lock().unwrap().insert(package.to_string(), (Instant::now(), found.clone()));
@@ -231,8 +267,9 @@ pub fn latest_versions(fresh: bool) -> Vec<(String, Option<String>)> {
         return catalog::catalog().tools.iter().map(|t| (t.id.clone(), None)).collect();
     }
     let found: Vec<(String, Option<String>)> = std::thread::scope(|s| {
-        let handles: Vec<_> =
-            owners().map(|t| s.spawn(move || (t.id.clone(), latest_kept(&t.package, fresh, latest_version)))).collect();
+        let handles: Vec<_> = owners()
+            .map(|t| s.spawn(move || (t.id.clone(), latest_kept(&t.package, fresh, latest_release).map(|r| r.version))))
+            .collect();
         handles.into_iter().map(|h| h.join().expect("npm view thread")).collect()
     });
     catalog::catalog()
@@ -241,6 +278,20 @@ pub fn latest_versions(fresh: bool) -> Vec<(String, Option<String>)> {
         .map(|t| {
             let owner = catalog::owner(t);
             (t.id.clone(), found.iter().find(|(id, _)| *id == owner.id).and_then(|(_, v)| v.clone()))
+        })
+        .collect()
+}
+
+/// npm's message for each tool whose latest release is deprecated, from the answers `latest_versions` kept: no call
+/// of its own.
+pub fn deprecations() -> HashMap<String, String> {
+    let kept = LATEST.lock().unwrap();
+    catalog::catalog()
+        .tools
+        .iter()
+        .filter_map(|t| {
+            let (_, release) = kept.get(&catalog::owner(t).package)?;
+            Some((t.id.clone(), release.deprecated.clone()?))
         })
         .collect()
 }
@@ -436,13 +487,34 @@ mod tests {
         assert_eq!(fixed.version.as_deref(), Some("2.0.0"));
     }
 
+    fn release(version: &str) -> Release {
+        Release { version: version.into(), deprecated: None }
+    }
+
     #[test]
     fn npm_answers_are_kept_and_its_silence_is_not() {
         let package = "@wirecat/kept-test";
+        let version = |r: Option<Release>| r.map(|r| r.version);
         assert_eq!(latest_kept(package, false, |_| None), None);
-        assert_eq!(latest_kept(package, false, |_| Some("1.0.0".into())).as_deref(), Some("1.0.0"));
-        assert_eq!(latest_kept(package, false, |_| panic!("asked twice")).as_deref(), Some("1.0.0"));
-        assert_eq!(latest_kept(package, true, |_| Some("1.1.0".into())).as_deref(), Some("1.1.0"));
+        assert_eq!(version(latest_kept(package, false, |_| Some(release("1.0.0")))).as_deref(), Some("1.0.0"));
+        assert_eq!(version(latest_kept(package, false, |_| panic!("asked twice"))).as_deref(), Some("1.0.0"));
+        assert_eq!(version(latest_kept(package, true, |_| Some(release("1.1.0")))).as_deref(), Some("1.1.0"));
+    }
+
+    #[test]
+    fn reads_the_latest_release_and_its_deprecation_as_npm_prints_them() {
+        assert_eq!(parse_release("\"2.0.0\"\n"), Some(release("2.0.0")));
+        let retired = r#"{"version": "0.157.0", "deprecated": "memo is now wcat: pnpm add -g @wirecat/wirecat"}"#;
+        assert_eq!(
+            parse_release(retired),
+            Some(Release {
+                version: "0.157.0".into(),
+                deprecated: Some("memo is now wcat: pnpm add -g @wirecat/wirecat".into())
+            })
+        );
+        assert_eq!(parse_release(r#"{"version": "1.0.0", "deprecated": ""}"#), Some(release("1.0.0")));
+        assert_eq!(parse_release(""), None);
+        assert_eq!(parse_release("npm error code E404"), None);
     }
 
     #[test]
