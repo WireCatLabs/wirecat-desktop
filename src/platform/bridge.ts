@@ -484,7 +484,8 @@ function createTauri(): Platform {
     listRuns: (id, query, limit, page) => call(RunsPageSchema, "list_runs", { id, query, limit, page }),
     searchStore: (id, profile, query, limit, page) =>
       call(SearchAnswerSchema, "search_store", { id, profile, query, limit, page }),
-    quickSearch: (query, limit) => call(SearchAnswerSchema, "quick_search", { query, limit }),
+    quickSearch: (query, limit, typing) => call(SearchAnswerSchema, "quick_search", { query, limit, typing }),
+    quickPeople: (query, limit) => call(SearchAnswerSchema, "quick_people", { query, limit }),
     listenQuickSearch: async (onOpen) => {
       const channel = new Channel<unknown>()
       channel.onmessage = () => onOpen()

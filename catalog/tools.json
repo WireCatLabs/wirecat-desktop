@@ -1936,7 +1936,9 @@
         "off": ["models", "local-only", "set", "off", "--from-app", "--record", "--json"]
       },
       "quickSearch": {
-        "args": ["search", "all", "--limit", "{limit}", "--no-record", "--json", "--", "{query}"]
+        "args": ["search", "all", "--limit", "{limit}", "{typing}", "--no-record", "--json", "--", "{query}"],
+        "typing": [],
+        "people": ["search", "people", "--limit", "{limit}", "--no-record", "--json", "--", "{query}"]
       },
       "searchHarder": {
         "minVersion": "0.131.74",

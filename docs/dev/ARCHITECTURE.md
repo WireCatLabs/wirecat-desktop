@@ -114,7 +114,8 @@ src-tauri/src/
                 unmasked on the page, an exception to rule 4 like runs.rs: they are the owner's own data, and they are
                 never logged or put in a report. `search_context` reads what surrounds one hit (`search.context` in the
                 catalog) under the same rule: the ref is validated, the answer shown, never logged.
-  quick_search.rs the quick search window: memo's `search all` over every kind (`quickSearch` in the catalog), shown
+  quick_search.rs the quick search window: memo's `search all` over every kind and its `search people` (`quickSearch`
+                and `quickSearch.people` in the catalog), shown
                 unmasked like search.rs, and the system-wide shortcut, registered from Rust only (no global-shortcut
                 permission in the webview); a press, or a launch with `--quick-search`, shows the window with it open.
   analytics.rs  the Analytics page's message counts: a messenger's own `stats messages show` per profile, by day, hour,
@@ -833,14 +834,31 @@ reads a bare `word*` in the message text only.
 
 One field over everything wcat keeps (`src/features/quick-search/`, plan
 `docs/dev/plans/2026-11-29-quick-search.md`). Ctrl+K and Ctrl+/ (Cmd on macOS, matched by key position so a Russian
-layout works) open it inside the app; the system-wide shortcut opens it from any app. `quick_search(query, limit)` runs
-memo's `search all --limit <n> --no-record --json -- <query>` (`quick_search.rs`), read like the Search page's answer
-(`search::read_shaped`), and the hits stay in wcat's order. The window asks nothing below 3 characters and shows a
-hint; from 3 it waits 180 ms after the last key, and only one question runs at a time: keys typed meanwhile leave the
-newest query, asked when the running one comes back (memo's command server runs two calls at once and a page may need
-the other). Enter takes a hit where its own page opens it: a message or a mail to its conversation (`linkTargetOf`, the
-link page's `openTarget`), a meeting, a document or a CRM card to their pages, any other kind to its `url` through
-`open_url`; a hit with neither (a note, an event without a link) stays in the detail pane with its reference to copy.
+layout works) open it inside the app; the system-wide shortcut opens it from any app. Two calls answer it, both
+`--no-record`, both through memo's command server (`quick_search.rs`), read like the Search page's answer
+(`search::read_shaped`):
+
+- `quick_people(query, limit)` runs `search people --limit <n> --no-record --json -- <query>` from the first
+  character (wcat matches one or two characters at the start of any word of a name, cli-core 3.3.0+).
+- `quick_search(query, limit, typing)` runs `search all --limit <n> [typing flag] --no-record --json -- <query>` from
+  3 characters, 180 ms after the last key, and again on Enter with nothing to open. The typing flag is
+  `quickSearch.typing` in the catalog, empty until cli-core ships wcat's quick mode for typing (words only, word
+  starts kept). `--exact` is no stand-in: it also drops word starts and word forms. With a flag set, the window asks
+  with it while typing and without it 600 ms after the last key (`HAS_TYPING_MODE`), and a wcat that refuses the flag
+  is remembered apart from `search all` (`REFUSED`), so the full search still runs.
+
+Only one call of each kind runs at a time (memo's command server runs two at once): keys typed meanwhile leave the
+newest query, asked when the running one comes back. The window groups the hits by kind (`groupHits` in
+`src/domain/quick-search.ts`): People first, then the groups in the order their first hit came, three rows each and a
+"Show N more" row that opens the group from the hits already read. An answer with meaning for the same words keeps the
+rows on screen in place and adds its new hits after them (`mergeHits`); the cursor is a row's key, so it stays on its
+row. Each row carries the source's badge: the tool from the ref or the hit's `provider` (`internal` is wcat itself),
+with `ToolIcon` and the catalog's name; tags show in the detail pane when wcat gives them (`search all` has none
+yet). Enter takes a hit where its own page opens it: a message or a mail to its conversation (`linkTargetOf`, the
+link page's `openTarget`), a meeting, a document or a CRM card to their pages, a `person:` to its card in Contacts
+(`openPerson`), any other kind to its `url` through `open_url`. A note opens in the window's read-only reader
+(`memory_source_context`, which runs Files' `notes show`), with Open the file when it has one. A hit with neither (an
+event without a link, a `contact:` never linked to a person) stays in the detail pane with its reference to copy.
 
 The system-wide shortcut is the owner's (`wirecat.global-shortcut` in local storage, default
 `CommandOrControl+Alt+Shift+Space`), sent to Rust at start with `global_shortcut_set`, which refuses a shortcut

@@ -7,10 +7,16 @@ Status: built, 2026-11-29 (`src/features/quick-search/`, `src-tauri/src/quick_se
 
 - Ctrl+K or Ctrl+/ inside the app (Cmd on macOS) opens one field over everything wcat keeps.
 - A system-wide shortcut opens it from any app and brings the window forward. Settings changes it or turns it off.
-- From 3 characters, wcat's `search all --json` answers as the owner types. Results come best first, each with its
-  kind's icon, title, sender, time and excerpt. Up and Down move, Enter opens the source, Esc closes.
-- 1 or 2 characters show a hint and ask nothing. The Contacts page has no such limit in the app: cli-core is changed
-  to accept short queries there.
+- From 3 characters, wcat's `search all --json` answers as the owner types, 180 ms after the last key, and on Enter
+  with nothing to open. Once cli-core ships a quick mode for typing (words only, word starts kept), its flag goes in
+  `quickSearch.typing` in the catalog: typing then asks with it and the full search runs 600 ms after the last key.
+  Not `--exact`: it also drops word starts and word forms. Results stand in groups
+  by kind (People, Messages, Mail, Notes and documents, Meetings and events, Deals and records, Tasks and issues),
+  three each with a row for the rest, each with its kind's icon, source badge, title, sender, time and excerpt. Up
+  and Down move across the groups, Enter opens the source, Esc closes. Results that come with meaning are added
+  below the rows on screen, so nothing moves under the cursor (2026-11-29, groups upgrade).
+- People come from `wcat search people --no-record` from the first character (cli-core 3.3.0 matches one or two
+  characters at the start of a word). The other groups keep the 3 character minimum until cli-core's engine change.
 
 ## The default system-wide shortcut
 
@@ -57,8 +63,10 @@ the running window through the single-instance plugin and opens the quick search
 | meeting | the Meetings page with it open |
 | document | the Documents page with it open |
 | deal, lead | its card on Clients |
+| person (`person:`) | its card in Contacts |
+| note | the window's read-only reader (Files' `notes show`), with Open the file |
 | anything else with a `url` | the address in the browser, through `open_url` |
-| the rest (notes, events without a link) | the detail pane: the full excerpt and the reference to copy |
+| the rest (events without a link, a contact never linked to a person) | the detail pane: the full excerpt and the reference to copy |
 
 ## For the wirecat.dev page
 
@@ -69,8 +77,9 @@ A Desktop docs page in cli-docs should say:
    Settings, App.
 3. On Linux with Wayland: no app gets a system-wide key; copy the command from Settings into Settings, Keyboard,
    Custom Shortcuts (GNOME) or System Settings, Shortcuts (KDE).
-4. What it searches: messages, mail, notes, calendar events, meetings, documents, CRM and business records, tracker
-   issues; not people or memories. It reads this computer only.
-5. Search starts at 3 characters; the query is the same language as `wcat search all` (fields, phrases, `-word`).
+4. What it searches: people, messages, mail, notes, calendar events, meetings, documents, CRM and business records,
+   tracker issues, in groups; not memories. It reads this computer only.
+5. People show from the first letter, the rest from 3 characters; the query is the same language as
+   `wcat search all` (fields, phrases, `-word`).
 6. What Enter opens for each kind (the table above), and the detail pane for the rest.
 7. Screenshots: the window with results, light and dark; the Settings section.
