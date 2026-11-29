@@ -1828,7 +1828,10 @@ export type ToolState = {
 	id: string,
 	/**  Newest first: the first one is the copy the app runs (`program`); the rest are left unused. */
 	installs: Install[],
-	/**  The program the installs are when they are copies of the one this tool replaced: an install switches. */
+	/**
+	 *  The program this tool replaced, still on PATH: the next install removes it. Its copies are never in
+	 *  `installs`, as every page would run them as this tool.
+	 */
 	switchFrom: string | null,
 };
 

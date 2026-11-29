@@ -10,7 +10,7 @@ import { openSection } from "@/shared/go-tool"
 import { useOnboarding } from "@/shared/onboarding-store"
 import { useSystem } from "@/shared/system-store"
 import { ToolIcon } from "@/shared/ToolIcon"
-import { useTools } from "@/shared/tools-store"
+import { offered, useTools } from "@/shared/tools-store"
 import { Button } from "@/ui/Button"
 import { Checkbox } from "@/ui/Checkbox"
 import { cx } from "@/ui/cx"
@@ -118,6 +118,7 @@ export function Choose() {
   const named = useToolName()
   const chosen = useOnboarding((s) => s.chosen)
   const installs = useTools((s) => s.installs)
+  const deprecated = useTools((s) => s.deprecated)
   const toggle = useOnboarding((s) => s.toggle)
   const tm = useMessages(toolsMessages)
   const m = useMessages(onboardingMessages).choose
@@ -128,8 +129,9 @@ export function Choose() {
       <p className="mb-[0.9rem] max-w-[65ch] text-body leading-relaxed text-ink-soft">{m.baseNote}</p>
       <ul className={cx(rack, "grid sm:grid-cols-2")}>
         {/* An own tool installs only from its review on the Tools page, never in a batch. */}
-        {[...BASE_TOOLS.flatMap((id) => findTool(id) ?? []), ...tools.filter((t) => !isOwn(t) && !isBase(t.id))].map(
-          (t) => {
+        {[...BASE_TOOLS.flatMap((id) => findTool(id) ?? []), ...tools.filter((t) => !isOwn(t) && !isBase(t.id))]
+          .filter((t) => offered({ deprecated, installs }, t.id))
+          .map((t) => {
             const copies = installs[t.id]
             const installed = Boolean(copies?.length)
             const checked = chosen.includes(t.id)
@@ -169,8 +171,7 @@ export function Choose() {
                 )}
               </li>
             )
-          },
-        )}
+          })}
       </ul>
     </fieldset>
   )

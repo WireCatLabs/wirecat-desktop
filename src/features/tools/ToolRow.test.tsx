@@ -232,3 +232,49 @@ it("gives an open tool's panel one purple button, with an account to sync and on
   const primary = row.querySelectorAll('[data-variant="primary"]')
   expect([...primary].map((b) => b.textContent)).toEqual(["Sign in here"])
 })
+
+it("shows the switch from memo on wcat's row without treating memo as wcat", () => {
+  const wcat = findTool("memo") as NonNullable<ReturnType<typeof findTool>>
+  useTools.setState({ installs: { memo: [] }, switchFrom: { memo: "memo" }, latest: { memo: "2.0.0" }, sessions: {} })
+  render(
+    <ul>
+      <ToolRow tool={wcat} />
+    </ul>,
+  )
+  expect(screen.getByRole("button", { name: "Replace memo" })).toBeInTheDocument()
+})
+
+it("flags an installed tool whose package npm deprecated, with npm's message", () => {
+  const copy = { path: "~/.local/share/pnpm/bin/tg", version: "0.89.0", manager: "pnpm", problem: null }
+  useTools.setState({
+    installs: { tg: [copy] },
+    switchFrom: {},
+    latest: { tg: "0.89.0" },
+    deprecated: { tg: "tg is now tgx: pnpm add -g @wirecat/tgx" },
+    sessions: {},
+  })
+  render(
+    <ul>
+      <ToolRow tool={tg} />
+    </ul>,
+  )
+  expect(screen.getByText("Deprecated")).toBeInTheDocument()
+  expect(
+    screen.getByText("No longer maintained. npm says: tg is now tgx: pnpm add -g @wirecat/tgx"),
+  ).toBeInTheDocument()
+  useTools.setState({ deprecated: {} })
+})
+
+it("offers no install of a deprecated package that is not on this computer", async () => {
+  const detect = platform.detectTools.bind(platform)
+  vi.spyOn(platform, "detectTools").mockImplementation(async (fresh) =>
+    (await detect(fresh)).map((t) => (t.id === "tg" ? { ...t, installs: [] } : t)),
+  )
+  vi.spyOn(platform, "deprecatedTools").mockResolvedValue({ tg: "tg is retired" })
+  render(<App />)
+  const list = await screen.findByRole("list", { name: "Built-in tools" })
+  await waitFor(() => expect(useTools.getState().deprecated).toEqual({ tg: "tg is retired" }))
+  expect(within(list).queryByRole("button", { name: /^Telegram/ })).not.toBeInTheDocument()
+  vi.restoreAllMocks()
+  useTools.setState({ deprecated: {} })
+})

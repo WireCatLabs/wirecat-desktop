@@ -22,6 +22,11 @@ pub async fn latest_versions(fresh: bool) -> Result<HashMap<String, Option<Strin
 }
 
 #[tauri::command]
+pub async fn deprecated_tools() -> Result<HashMap<String, String>, AppError> {
+    crate::log::command("deprecated_tools", async move { blocking(tools::deprecations).await }).await
+}
+
+#[tauri::command]
 pub async fn list_profiles(id: String) -> Result<Option<Vec<tools::Profile>>, AppError> {
     crate::log::command("list_profiles", async move {
         let tool = known_tool(&id)?;

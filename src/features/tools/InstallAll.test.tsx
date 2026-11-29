@@ -14,6 +14,8 @@ const machine = (installed: readonly string[]) =>
   useTools.setState({
     checked: true,
     sessions: {},
+    switchFrom: {},
+    latest: null,
     installs: Object.fromEntries(official.map((id) => [id, installed.includes(id) ? copy : []])),
   })
 
@@ -31,6 +33,14 @@ describe("Install all on the Tools page", () => {
     machine(official.slice(2))
     render(<InstallAll />)
     expect(screen.getByRole("button", { name: "Install all (2)" })).toBeInTheDocument()
+  })
+
+  it("counts a tool still replaced by its old program as an update, not as an install", () => {
+    machine(official.filter((id) => id !== "memo"))
+    useTools.setState({ switchFrom: { memo: "memo" }, latest: { memo: "2.0.0" } })
+    render(<InstallAll />)
+    expect(screen.getByRole("button", { name: "Update all (1)" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Install all/ })).not.toBeInTheDocument()
   })
 
   it("is not there when every tool is installed", () => {

@@ -5,7 +5,7 @@ import { listBlocksInstalls } from "@/domain/community-list"
 import { toolStatus } from "@/domain/status"
 import { useMessages } from "@/i18n"
 import { useSystem } from "@/shared/system-store"
-import { useTools } from "@/shared/tools-store"
+import { offered, useTools } from "@/shared/tools-store"
 import { Button } from "@/ui/Button"
 import { Crossfade } from "@/ui/Crossfade"
 import { focusInPlace } from "@/ui/motion"
@@ -22,7 +22,7 @@ const missingOf = (s: Tools) =>
   s.checked
     ? tools
         .filter((t) => !isCommunity(t) && !isOwn(t) && !t.partOf)
-        .filter((t) => s.installs[t.id]?.length === 0 && idle(s, t.id))
+        .filter((t) => s.installs[t.id]?.length === 0 && !s.switchFrom[t.id] && offered(s, t.id) && idle(s, t.id))
         .map((t) => t.id)
     : []
 

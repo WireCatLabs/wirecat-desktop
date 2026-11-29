@@ -65,8 +65,15 @@ describe("the saved Tools answer", () => {
 
   it("comes back as it was saved", () => {
     const storage = memory()
-    save({ tools: answer("0.88.0"), latest: null }, storage)
-    expect(readSaved(storage)).toEqual({ tools: answer("0.88.0"), latest: null })
+    const saved = { tools: answer("0.88.0"), latest: null, deprecated: { tg: "tg is retired" } }
+    save(saved, storage)
+    expect(readSaved(storage)).toEqual(saved)
+  })
+
+  it("reads an answer saved before deprecations were kept", () => {
+    const storage = memory()
+    storage.setItem("wirecat.tools.last", JSON.stringify({ tools: answer("0.88.0"), latest: null }))
+    expect(readSaved(storage)).toEqual({ tools: answer("0.88.0"), latest: null, deprecated: {} })
   })
 
   it("is ignored when an older app saved another shape, or storage is unavailable", () => {
