@@ -3,7 +3,7 @@ import { type QuickHit, queryState, quickHit, step } from "@/domain/quick-search
 import { platform } from "@/platform/bridge"
 import { errorText } from "@/shared/errors"
 
-export const LIMIT = 20
+const LIMIT = 20
 /** How long typing pauses before wcat is asked: short enough to feel live, long enough to skip most keys. */
 export const TYPING_MS = 180
 

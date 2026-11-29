@@ -2,7 +2,7 @@ import { linkTargetOf } from "./links"
 import { hitRow } from "./search"
 
 /** Below this many characters the window shows a hint and asks nothing. */
-export const MIN_CHARS = 3
+const MIN_CHARS = 3
 
 export type QueryState = "empty" | "short" | "ready"
 
