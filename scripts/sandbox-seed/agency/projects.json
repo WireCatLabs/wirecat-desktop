@@ -1,0 +1,498 @@
+{
+  "projects": [
+    {
+      "key": "BUY",
+      "name": "Покупатели",
+      "type": "work"
+    },
+    {
+      "key": "SELL",
+      "name": "Продавцы",
+      "type": "work"
+    },
+    {
+      "key": "LEAD",
+      "name": "Заявки",
+      "type": "work"
+    }
+  ],
+  "tasks": [
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd01-call",
+      "title": "Позвонить покупателю: Хостел, Илья Кудрявцев",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd02-call",
+      "title": "Позвонить покупателю: Пекарный цех, Юлия Сафонова",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd03-call",
+      "title": "Позвонить покупателю: Интернет-магазин товаров для дома, Глеб Фролов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd04-call",
+      "title": "Позвонить покупателю: Блинная, Алла Королева",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd05-call",
+      "title": "Позвонить покупателю: Кафе на 40 мест, Олег Лосев",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd06-call",
+      "title": "Позвонить покупателю: Столовая бизнес-ланчей, Никита Кузнецов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd07-call",
+      "title": "Позвонить покупателю: Магазин разливных напитков, Артем Бобров",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd08-call",
+      "title": "Позвонить покупателю: Кулинария, Юлия Логинова",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd09-call",
+      "title": "Позвонить покупателю: Кафе на 40 мест, Елена Карпова",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd10-call",
+      "title": "Позвонить покупателю: Студия растяжки, Артем Широков",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd11-call",
+      "title": "Позвонить покупателю: Магазин разливных напитков, Федор Тимофеев",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd12-call",
+      "title": "Позвонить покупателю: Помещение с арендатором, Тимур Карпов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd13-call",
+      "title": "Позвонить покупателю: Помещение с арендатором, Андрей Жуков",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd14-owner",
+      "title": "Встреча с собственником по лицензии и персоналу: Медицинский центр",
+      "status": "in_progress",
+      "priority": "high",
+      "due_in_days": 3
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd15-call",
+      "title": "Позвонить покупателю: Кулинария, Алина Соколова",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd16-call",
+      "title": "Позвонить покупателю: Салон красоты на 5 мест, Марк Чернов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd17-keys",
+      "title": "Передать ключи и кассу: Гастробар, Руслан Шилов",
+      "status": "done",
+      "priority": "high"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd18-call",
+      "title": "Позвонить покупателю: Квест-комната, Вера Блинова",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd19-meeting",
+      "title": "Встреча с покупателем: Автомойка на 2 поста, Сергей Панов",
+      "status": "todo",
+      "priority": "high",
+      "due_in_days": 3
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd20-call",
+      "title": "Позвонить покупателю: Кондитерская, Мария Степанова",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd21-call",
+      "title": "Позвонить покупателю: Шиномонтаж, Никита Сомов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd22-call",
+      "title": "Позвонить покупателю: Магазин одежды, Станислав Ковалев",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd23-call",
+      "title": "Позвонить покупателю: Кузовной ремонт, Артем Никитин",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd24-call",
+      "title": "Позвонить покупателю: Замена автостекол, Тимур Попов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd25-call",
+      "title": "Позвонить покупателю: Цех металлоконструкций, Марк Крылов",
+      "status": "dismissed"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd26-call",
+      "title": "Позвонить покупателю: Пиццерия, Федор Голубев",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd27-meeting",
+      "title": "Встреча с покупателем: Блинная, Руслан Романов",
+      "status": "todo",
+      "priority": "low",
+      "due_in_days": 4
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd28-call",
+      "title": "Позвонить покупателю: Мини-отель на 12 номеров, Леонид Голубев",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd29-meeting",
+      "title": "Встреча с покупателем: Цех металлоконструкций, Дмитрий Тихонов",
+      "status": "todo",
+      "priority": "low",
+      "due_in_days": 4
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd30-call",
+      "title": "Позвонить покупателю: Цех металлоконструкций, Жанна Лебедева",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd31-call",
+      "title": "Позвонить покупателю: Мини-отель на 12 номеров, Игорь Калинин",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd32-call",
+      "title": "Позвонить покупателю: Пекарный цех, Галина Кузнецова",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd33-call",
+      "title": "Позвонить покупателю: Типография, Вадим Зимин",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd34-meeting",
+      "title": "Встреча с покупателем: Продуктовый магазин у дома, Алла Денисова",
+      "status": "todo",
+      "priority": "high",
+      "due_in_days": 3
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd35-call",
+      "title": "Позвонить покупателю: Зоомагазин, Антон Федоров",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd36-call",
+      "title": "Позвонить покупателю: Магазин разливных напитков, Андрей Фролов",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd37-call",
+      "title": "Позвонить покупателю: Блинная, Жанна Ветрова",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd38-call",
+      "title": "Позвонить покупателю: Шиномонтаж, Ярослав Глебов",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd39-meeting",
+      "title": "Встреча с покупателем: Медицинский центр, Дмитрий Николаев",
+      "status": "todo",
+      "priority": "high",
+      "due_in_days": 3
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd40-call",
+      "title": "Позвонить покупателю: Студия растяжки, Матвей Захаров",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b2",
+      "id": "bd41-call",
+      "title": "Позвонить покупателю: Кондитерская, Григорий Зуев",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd42-call",
+      "title": "Позвонить покупателю: Пиццерия, Ксения Титова",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd43-call",
+      "title": "Позвонить покупателю: Замена автостекол, Роман Крылов",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b3",
+      "id": "bd44-call",
+      "title": "Позвонить покупателю: Шаурма с доставкой, Михаил Белов",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd45-meeting",
+      "title": "Встреча с покупателем: Пекарный цех, Алла Смирнова",
+      "status": "todo",
+      "priority": "low",
+      "due_in_days": 7
+    },
+    {
+      "project": "BUY",
+      "assignee": "b4",
+      "id": "bd46-meeting",
+      "title": "Встреча с покупателем: Пиццерия, Роман Петров",
+      "status": "todo",
+      "priority": "high",
+      "due_in_days": 3
+    },
+    {
+      "project": "BUY",
+      "assignee": "b1",
+      "id": "bd47-call",
+      "title": "Позвонить покупателю: Зоомагазин, Алина Калинина",
+      "status": "open",
+      "priority": "low"
+    },
+    {
+      "id": "sd1-step",
+      "project": "SELL",
+      "title": "Внести объект в базу: Детский развивающий центр, Жанна Климова",
+      "status": "done",
+      "priority": "medium",
+      "assignee": "s1"
+    },
+    {
+      "id": "sd2-step",
+      "project": "SELL",
+      "title": "Внести объект в базу: Мини-отель на 12 номеров, Константин Лапин",
+      "status": "done",
+      "priority": "medium",
+      "assignee": "s1"
+    },
+    {
+      "id": "sd3-step",
+      "project": "SELL",
+      "title": "Оценить бизнес продавца: Ксения Макарова",
+      "status": "in_progress",
+      "priority": "medium",
+      "assignee": "s1"
+    },
+    {
+      "id": "sd4-step",
+      "project": "SELL",
+      "title": "Связаться с продавцом: Алина Рыбакова",
+      "status": "open",
+      "priority": "medium",
+      "assignee": "s1"
+    },
+    {
+      "id": "sd5-step",
+      "project": "SELL",
+      "title": "Оценить бизнес продавца: Ксения Павлова",
+      "status": "dismissed",
+      "priority": "medium",
+      "assignee": "s1"
+    },
+    {
+      "id": "ld001-qualify",
+      "project": "LEAD",
+      "title": "Квалифицировать заявку: Семен Овчинников, Автомойка на 2 поста",
+      "status": "todo",
+      "priority": "medium",
+      "assignee": "q2"
+    },
+    {
+      "id": "ld026-qualify",
+      "project": "LEAD",
+      "title": "Квалифицировать заявку: Глеб Куликов, Медицинский центр",
+      "status": "todo",
+      "priority": "low",
+      "assignee": "q2"
+    },
+    {
+      "id": "ld076-qualify",
+      "project": "LEAD",
+      "title": "Квалифицировать заявку: Кирилл Миронов, Блинная",
+      "status": "todo",
+      "priority": "low",
+      "assignee": "q1"
+    },
+    {
+      "id": "ld113-qualify",
+      "project": "LEAD",
+      "title": "Квалифицировать заявку: Олег Глебов, Автомойка на 2 поста",
+      "status": "todo",
+      "priority": "medium",
+      "assignee": "q1"
+    },
+    {
+      "id": "ld171-qualify",
+      "project": "LEAD",
+      "title": "Квалифицировать заявку: Илья Лебедев, Автомойка на 2 поста",
+      "status": "todo",
+      "priority": "high",
+      "assignee": "q1"
+    },
+    {
+      "id": "ld183-qualify",
+      "project": "LEAD",
+      "title": "Квалифицировать заявку: Матвей Власов, Пекарный цех",
+      "status": "todo",
+      "priority": "low",
+      "assignee": "q2"
+    },
+    {
+      "id": "digest-not-called",
+      "project": "LEAD",
+      "title": "Перезвонить по заявкам без звонка дольше часа: 4",
+      "status": "todo",
+      "priority": "critical",
+      "assignee": "q1",
+      "due_in_days": 0
+    },
+    {
+      "id": "digest-script-errors",
+      "project": "BUY",
+      "title": "Разобрать звонки с ошибками скрипта: 3 из 15",
+      "status": "in_progress",
+      "priority": "medium",
+      "agent": "claude-code"
+    },
+    {
+      "id": "digest-silent-listings",
+      "project": "SELL",
+      "title": "Обновить объявления без чатов за неделю: 7 из 20",
+      "status": "open",
+      "priority": "medium",
+      "assignee": "s1"
+    }
+  ],
+  "chat_tasks": []
+}

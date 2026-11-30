@@ -1,6 +1,6 @@
 // Screenshots of the browser build (mock platform) for design review.
 //   node scripts/capture.mjs <out.png> [query] [--lang en|ru|es] [--width 1536] [--height 1024] [--dark]
-//                                [--wait ms] [--eval "js"] [--port 1420]
+//                                [--wait ms] [--eval "js"] [--port 1420] [--now <ISO time>] [--tz <IANA zone>]
 // Needs `pnpm dev` running and a local Chrome (CHROME_PATH overrides the path).
 import { existsSync } from "node:fs"
 import { chromium } from "playwright-core"
@@ -16,6 +16,9 @@ const script = flag("eval", null)
 const wait = Number(flag("wait", 400))
 const port = Number(flag("port", 1420))
 const lang = flag("lang", "en")
+// A demo set dated from a fixed day (`?showcase=agency`) reads as that day only with the clock set to it.
+const now = flag("now", null)
+const timezoneId = flag("tz", undefined)
 const dark = args.includes("--dark") ? args.splice(args.indexOf("--dark"), 1) && true : false
 const [out, query = ""] = args
 if (!out) throw new Error("usage: node scripts/capture.mjs <out.png> [query]")
@@ -33,7 +36,9 @@ const page = await browser.newPage({
   colorScheme: dark ? "dark" : "light",
   reducedMotion: "reduce",
   locale: "en-US",
+  timezoneId,
 })
+if (now) await page.clock.install({ time: new Date(now) })
 page.on("pageerror", (e) => console.error("page error:", e.message))
 await page.addInitScript(
   (l) => localStorage.setItem("wirecat.language", JSON.stringify({ state: { choice: l } })),

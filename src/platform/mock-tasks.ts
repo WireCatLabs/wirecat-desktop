@@ -17,6 +17,7 @@ import {
 } from "@/domain/tasks"
 import { delay } from "./mock-delay"
 import { memoDefault } from "./mock-memo"
+import { AGENCY_PEOPLE, AGENCY_PROJECTS, agency, agencyTasks } from "./mock-showcase-agency"
 import type {
   Creator,
   NewTask,
@@ -39,18 +40,22 @@ const scenario = () =>
 
 export const MOCK_NOMATCH_QUERY = 'project:HOME assignee:"person:3" state:done'
 
-const PROJECTS: Project[] = [
-  { ref: "project:1", key: "HRB", name: "Harbour launch" },
-  { ref: "project:2", key: "OPS", name: "Operations" },
-  { ref: "project:3", key: "HOME", name: "Home" },
-]
+const PROJECTS: Project[] = agency
+  ? AGENCY_PROJECTS
+  : [
+      { ref: "project:1", key: "HRB", name: "Harbour launch" },
+      { ref: "project:2", key: "OPS", name: "Operations" },
+      { ref: "project:3", key: "HOME", name: "Home" },
+    ]
 const OWNER: Creator = { type: "person", name: null, owner: true }
 const HERMES: Creator = { type: "agent", name: "hermes", owner: false }
-const PEOPLE: Person[] = [
-  { ref: "person:1", name: null, owner: true },
-  { ref: "person:2", name: "Ana Ruiz", owner: false },
-  { ref: "person:3", name: "Kai Moreno", owner: false },
-]
+const PEOPLE: Person[] = agency
+  ? AGENCY_PEOPLE
+  : [
+      { ref: "person:1", name: null, owner: true },
+      { ref: "person:2", name: "Ana Ruiz", owner: false },
+      { ref: "person:3", name: "Kai Moreno", owner: false },
+    ]
 
 const now = new Date()
 const day = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n).toISOString()
@@ -92,6 +97,7 @@ export const TASK_IDS: Record<string, string> = {
 }
 
 function seeds(): Task[] {
+  if (agency) return agencyTasks().map(make)
   const base: Seed[] = [
     {
       key: "HRB-12",
