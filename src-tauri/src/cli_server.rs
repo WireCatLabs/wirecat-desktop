@@ -1,7 +1,8 @@
 //! Command servers: long-running `<cli> commands --serve` processes, one set per CLI program, that take a page's
 //! commands one line at a time, so a page does not pay a CLI's start (about 0.6 s of loading Node modules) on every
-//! call. wcat gets two servers and one starts with the app; any other CLI gets one, started on its first call, so
-//! twenty installed CLIs do not keep forty Node processes. A call that finds no server with room waits up to a second
+//! call. wcat gets two servers and is kept warm while the app runs; any other CLI gets one, started on its first call
+//! and ended after about two idle minutes, so twenty installed CLIs do not keep forty Node processes of about 150 MB
+//! each. A call that finds no server with room waits up to a second
 //! for one that is starting; past that, or for a CLI without the server, it starts its own process as before, so the
 //! worst case is about the old behaviour.
 //!
@@ -29,8 +30,13 @@ const PROTOCOL: u64 = 1;
 const NOT_IN_SERVER: &str = "start it as a process of its own";
 const WCAT_SERVERS: usize = 2;
 const READY_WAIT: Duration = Duration::from_secs(10);
+/// The Logs, Agents and Tools pages call every installed CLI once; their servers are not asked again soon.
+const IDLE_KEPT: Duration = Duration::from_mins(2);
 /// A cli-core server quits after 10 idle minutes; a request written as it quits would be lost, so it is retired first.
-const IDLE_KEPT: Duration = Duration::from_mins(9);
+const WCAT_IDLE_KEPT: Duration = Duration::from_mins(9);
+/// How often idle servers are ended and wcat's is started again. The sweep retires a server one round early, so
+/// wcat's next server is ready before a call would find the old one too old.
+const TEND_EVERY: Duration = Duration::from_secs(30);
 /// An update outside the app may leave the program's file stamp as it was; the version cache in `tools.rs` is
 /// asked again after the same time.
 const SERVER_KEPT: Duration = Duration::from_mins(10);
@@ -70,15 +76,18 @@ pub fn run(bin: &Path, args: &[&str], timeout: Duration) -> Result<Output, RunEr
     POOL.run(bin, args, &search, timeout)
 }
 
-/// Starts a server for `bin` in the background, unless one runs, is starting, or the CLI has none.
-pub fn warm(bin: &Path) {
-    POOL.warm(bin, &crate::paths::search_path());
+/// Ends every server of every CLI for good, when the app exits. A server busy with requests ends when it gives the
+/// last one back.
+pub fn stop_all() {
+    std::mem::forget(POOL.pause());
 }
 
-/// Ends every server of every CLI: before a CLI is installed, updated or removed, before the store is reset or
-/// repaired, and when the app exits. A server busy with requests ends when it gives the last one back.
-pub fn stop_all() {
-    POOL.stop_all();
+/// Runs for the app's life: ends idle servers and keeps one wcat server ready, so a page never waits for wcat's start.
+pub fn keep() -> ! {
+    loop {
+        POOL.tend(crate::memory::memo_bin().ok().as_deref(), &crate::paths::search_path());
+        thread::sleep(TEND_EVERY);
+    }
 }
 
 /// Ends every server and starts none until the guard is dropped: an install replaces a CLI's files, and a reset or a
@@ -111,6 +120,8 @@ pub struct Pool {
     generation: AtomicU64,
     paused: AtomicUsize,
     max_age: Duration,
+    idle_kept: Duration,
+    wide_idle_kept: Duration,
     starting_wait: Duration,
     /// Rung when a server gets ready or fails to.
     changed: Condvar,
@@ -220,6 +231,8 @@ impl Pool {
             generation: AtomicU64::new(0),
             paused: AtomicUsize::new(0),
             max_age: SERVER_KEPT,
+            idle_kept: IDLE_KEPT,
+            wide_idle_kept: WCAT_IDLE_KEPT,
             starting_wait: STARTING_WAIT,
             changed: Condvar::new(),
             served: AtomicUsize::new(0),
@@ -258,6 +271,38 @@ impl Pool {
         locked(&self.state)
     }
 
+    fn idle_kept(&self, bin: &Path) -> Duration {
+        if (self.wide)(bin) { self.wide_idle_kept } else { self.idle_kept }
+    }
+
+    /// Ends the servers past their time without waiting for a call to find them, then starts one for `warm_bin`.
+    fn tend(&self, warm_bin: Option<&Path>, search: &OsStr) {
+        let generation = self.generation.load(Ordering::Relaxed);
+        let retired: Vec<Slot> = {
+            let mut state = self.lock();
+            let mut retired = Vec::new();
+            for (bin, servers) in &mut state.by_bin {
+                let Some(stamp) = Stamp::of(bin) else {
+                    retired.append(&mut servers.live);
+                    continue;
+                };
+                let idle_kept = self.idle_kept(bin);
+                let (kept, gone): (Vec<Slot>, Vec<Slot>) =
+                    std::mem::take(&mut servers.live).into_iter().partition(|slot| {
+                        let early = |d: Duration| d.saturating_sub(TEND_EVERY);
+                        slot.usable(&stamp, search, generation, early(self.max_age), early(idle_kept))
+                    });
+                servers.live = kept;
+                retired.extend(gone);
+            }
+            retired
+        };
+        drop(retired);
+        if let Some(bin) = warm_bin {
+            self.warm(bin, search);
+        }
+    }
+
     /// A call that finds a server starting waits for it rather than paying the CLI's start itself.
     fn checkout(&self, bin: &Path, stamp: &Stamp, search: &OsStr) -> Checkout {
         let deadline = Instant::now() + self.starting_wait;
@@ -278,7 +323,7 @@ impl Pool {
             let servers = state.by_bin.entry(bin.to_path_buf()).or_default();
             let (kept, gone): (Vec<Slot>, Vec<Slot>) = std::mem::take(&mut servers.live)
                 .into_iter()
-                .partition(|slot| slot.usable(stamp, search, generation, self.max_age));
+                .partition(|slot| slot.usable(stamp, search, generation, self.max_age, self.idle_kept(bin)));
             servers.live = kept;
             retired.extend(gone);
             if let Some(slot) = servers.live.iter_mut().find(|slot| slot.busy < slot.server.concurrent) {
@@ -305,7 +350,8 @@ impl Pool {
         let Some(stamp) = Stamp::of(bin) else { return };
         {
             let mut state = self.lock();
-            let refused = state.refused.get(bin).is_some_and(|r| r.stamp == stamp);
+            let refused =
+                state.refused.get(bin).is_some_and(|r| r.stamp == stamp && r.until.is_none_or(|u| Instant::now() < u));
             let servers = state.by_bin.entry(bin.to_path_buf()).or_default();
             if self.paused.load(Ordering::Relaxed) > 0 || refused || servers.starting > 0 || !servers.live.is_empty() {
                 return;
@@ -322,7 +368,16 @@ impl Pool {
         let mut state = self.lock();
         let servers = state.by_bin.entry(bin.to_path_buf()).or_default();
         servers.starting = servers.starting.saturating_sub(1);
+        let mut ended = None;
         let server = match started {
+            // A pause or the app's exit came while it started.
+            Ok(server)
+                if self.paused.load(Ordering::Relaxed) > 0
+                    || server.generation != self.generation.load(Ordering::Relaxed) =>
+            {
+                ended = Some(server);
+                None
+            }
             Ok(server) => {
                 let server = Arc::new(server);
                 servers.live.push(Slot { server: Arc::clone(&server), busy, idle_since: Instant::now() });
@@ -345,6 +400,8 @@ impl Pool {
             }
         };
         self.changed.notify_all();
+        drop(state);
+        drop(ended);
         server
     }
 
@@ -451,12 +508,12 @@ impl Pool {
 }
 
 impl Slot {
-    fn usable(&self, stamp: &Stamp, search: &OsStr, generation: u64, max_age: Duration) -> bool {
+    fn usable(&self, stamp: &Stamp, search: &OsStr, generation: u64, max_age: Duration, idle_kept: Duration) -> bool {
         let s = &self.server;
         s.stamp == *stamp
             && s.search == search
             && s.generation == generation
-            && (self.busy > 0 || self.idle_since.elapsed() < IDLE_KEPT)
+            && (self.busy > 0 || self.idle_since.elapsed() < idle_kept)
             && s.born.elapsed() < max_age
             && s.alive()
     }
@@ -907,6 +964,101 @@ echo '{"via":"spawn"}'
         assert_eq!(busy(&pool, &fake), 0);
         served_by(&pool, &fake);
         assert_eq!(starts(&pool), 1);
+    }
+
+    fn tend(pool: &Pool, warm: Option<&Fake>) {
+        pool.tend(warm.map(|f| f.0.as_path()), &std::env::var_os("PATH").unwrap_or_default());
+    }
+
+    fn live(pool: &Pool, fake: &Fake) -> usize {
+        pool.lock().by_bin.get(&fake.0).map_or(0, |s| s.live.len())
+    }
+
+    #[test]
+    fn a_cli_other_than_wcat_loses_its_idle_server_without_another_call() {
+        let fake = Fake::new("idle", SPEAKS);
+        let mut pool = Pool::new(&SERVER_ARGV, 2, Duration::from_secs(10), |_| false);
+        pool.idle_kept = Duration::ZERO;
+        let server = served_by(&pool, &fake);
+        tend(&pool, None);
+        assert!(!alive(server));
+        assert_eq!((live(&pool, &fake), starts(&pool)), (0, 1));
+    }
+
+    #[test]
+    fn wcat_keeps_its_idle_server_longer_than_another_cli() {
+        let fake = Fake::new("wcat-idle", SPEAKS);
+        let mut pool = pool(2, Duration::from_secs(10));
+        pool.idle_kept = Duration::ZERO;
+        let server = served_by(&pool, &fake);
+        tend(&pool, None);
+        assert!(alive(server));
+        assert_eq!(served_by(&pool, &fake), server);
+    }
+
+    #[test]
+    fn wcat_gets_a_new_server_once_its_server_ends() {
+        let fake = Fake::new("rewarm", SPEAKS);
+        let pool = pool(2, Duration::from_secs(10));
+        let first = served_by(&pool, &fake);
+        assert!(call(&pool, &fake, "die", Duration::from_secs(10)).is_err());
+        tend(&pool, Some(&fake));
+        assert_eq!(starts(&pool), 2);
+        let next = served_by(&pool, &fake);
+        assert_ne!(next, first);
+        assert_eq!(starts(&pool), 2);
+    }
+
+    #[test]
+    fn wcat_gets_a_new_server_before_its_server_is_too_old() {
+        let fake = Fake::new("rewarm-age", SPEAKS);
+        let mut pool = pool(2, Duration::from_secs(10));
+        pool.max_age = TEND_EVERY;
+        let first = served_by(&pool, &fake);
+        tend(&pool, Some(&fake));
+        assert!(!alive(first));
+        assert_eq!(live(&pool, &fake), 1);
+        assert_eq!(starts(&pool), 2);
+    }
+
+    #[test]
+    fn no_wcat_server_starts_while_paused() {
+        let fake = Fake::new("rewarm-paused", SPEAKS);
+        let pool = pool(2, Duration::from_secs(10));
+        tend(&pool, Some(&fake));
+        let paused = pool.pause();
+        tend(&pool, Some(&fake));
+        assert_eq!((live(&pool, &fake), starts(&pool)), (0, 1));
+        drop(paused);
+        tend(&pool, Some(&fake));
+        assert_eq!((live(&pool, &fake), starts(&pool)), (1, 2));
+    }
+
+    #[test]
+    fn a_server_that_got_ready_during_a_pause_is_not_kept() {
+        let fake = Fake::new("ready-in-pause", SPEAKS);
+        let pool = pool(2, Duration::from_secs(10));
+        let search = std::env::var_os("PATH").unwrap_or_default();
+        let stamp = Stamp::of(&fake.0).unwrap();
+        let started = pool.start(&fake.0, stamp, &search, Duration::from_secs(10));
+        let _paused = pool.pause();
+        assert!(pool.started(&fake.0, started, 0).is_none());
+        assert_eq!(live(&pool, &fake), 0);
+    }
+
+    #[test]
+    fn a_wcat_that_hangs_at_start_is_not_started_again_until_its_pause_ends() {
+        let fake = Fake::new("rewarm-slow", NEVER_READY);
+        let pool = pool(2, Duration::from_millis(300));
+        tend(&pool, Some(&fake));
+        tend(&pool, Some(&fake));
+        assert_eq!(starts(&pool), 1);
+        pool.lock().refused.get_mut(&fake.0).unwrap().until = Some(Instant::now());
+        tend(&pool, Some(&fake));
+        assert_eq!(starts(&pool), 2);
+        assert_eq!(pool.lock().slow_starts[&fake.0].1, 2);
+        let left = pool.lock().refused[&fake.0].until.unwrap().saturating_duration_since(Instant::now());
+        assert!(left > Duration::from_mins(3), "{left:?}");
     }
 
     #[test]
