@@ -168,8 +168,10 @@ src-tauri/src/
   memo_cli.rs   running Memo for a page: one command, its JSON or Memo's error object (Tasks, account groups).
   cli_server.rs long-running `<cli> commands --serve` processes (cli-core's command server, argv in `SERVER_ARGV`),
                 one set per CLI program, that answer the pages' commands one line at a time, so a call skips the
-                CLI's start (about 0.55 s of Node). wcat keeps up to two and one starts with the app (`warm`); every
-                other CLI keeps one, started on its first call, so twenty CLIs do not hold forty Node processes. Every
+                CLI's start (about 0.55 s of Node). wcat keeps up to two, and `keep` (a thread for the app's life,
+                every 30 s) ends idle servers and starts a new wcat server whenever its last one ended, so no wcat call
+                waits on a cold start; every other CLI keeps one, started on its first call and ended after about two
+                idle minutes, so twenty CLIs do not hold forty Node processes of about 150 MB each. Every
                 page command of every official CLI calls through `run` (a community or own tool runs in its own
                 process: it may not be built on cli-core), except calls fed on stdin, streamed runs, the
                 doctor, `--version`, `commands --json`, a store reset and its preview, and `store recover`'s steps; a
@@ -182,7 +184,8 @@ src-tauri/src/
                 (the Contacts tabs read each other's counts). A call that finds no server with room waits up to a
                 second for one that is starting; past that it starts its own process. A
                 timed-out or unreadable request retires its server once the other requests on it are answered;
-                servers end on a new program file, after nine idle minutes or ten in all, and at app exit, and none of
+                servers end on a new program file, after two idle minutes (wcat's after nine, before cli-core's own
+                ten) or ten in all, and at app exit, and none of
                 any CLI runs during an install, update or removal, a store reset or repair.
                 Syncs, sign-ins and installs never use it.
   groups.rs     account groups through Memo's own `groups list|add|remove|move`.

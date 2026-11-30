@@ -151,9 +151,7 @@ pub fn run() {
     std::thread::spawn(|| {
         paths::search_path();
         npm_prefix::keep_tools_on_windows_path();
-        if let Ok(bin) = memory::memo_bin() {
-            cli_server::warm(&bin);
-        }
+        cli_server::keep();
     });
     std::thread::spawn(|| {
         node::make_app_data_private();
