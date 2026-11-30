@@ -1,0 +1,2019 @@
+{
+  "pipelines": [
+    {
+      "id": "buyers",
+      "name": "Покупатели",
+      "kind": "deal",
+      "stages": [
+        {
+          "id": "taken",
+          "name": "Принято в работу"
+        },
+        {
+          "id": "meeting_set",
+          "name": "Встреча назначена"
+        },
+        {
+          "id": "meeting_held",
+          "name": "Встреча проведена"
+        },
+        {
+          "id": "viewing_held",
+          "name": "Показ проведен"
+        },
+        {
+          "id": "contract_signed",
+          "name": "Договор подписан"
+        },
+        {
+          "id": "success",
+          "name": "Успешно"
+        },
+        {
+          "id": "no_answer",
+          "name": "Недозвон"
+        },
+        {
+          "id": "not_closed",
+          "name": "Не дожал"
+        },
+        {
+          "id": "duplicate",
+          "name": "Дубль"
+        },
+        {
+          "id": "not_target",
+          "name": "Нецелевой"
+        },
+        {
+          "id": "wants_object_now",
+          "name": "Хочет сразу на объект"
+        },
+        {
+          "id": "already_bought",
+          "name": "Уже купил"
+        },
+        {
+          "id": "other_city",
+          "name": "Другой город"
+        },
+        {
+          "id": "gave_up_idea",
+          "name": "Отказался от идеи"
+        },
+        {
+          "id": "agent",
+          "name": "Агент"
+        }
+      ]
+    },
+    {
+      "id": "sellers",
+      "name": "Продавцы",
+      "kind": "deal",
+      "stages": [
+        {
+          "id": "object_in_base",
+          "name": "Объект в базе"
+        },
+        {
+          "id": "taken",
+          "name": "Принято в работу"
+        },
+        {
+          "id": "new",
+          "name": "Новая заявка"
+        },
+        {
+          "id": "changed_mind",
+          "name": "Передумал"
+        }
+      ]
+    },
+    {
+      "id": "leads",
+      "name": "Заявки",
+      "kind": "lead",
+      "stages": [
+        {
+          "id": "in_progress",
+          "name": "В работе"
+        },
+        {
+          "id": "qualified",
+          "name": "Передан брокеру"
+        },
+        {
+          "id": "no_answer",
+          "name": "Недозвон"
+        },
+        {
+          "id": "no_phone",
+          "name": "Не оставил телефон"
+        },
+        {
+          "id": "duplicate",
+          "name": "Дубль"
+        },
+        {
+          "id": "is_seller",
+          "name": "Продавец"
+        },
+        {
+          "id": "advertising",
+          "name": "Реклама"
+        },
+        {
+          "id": "equipment",
+          "name": "Оборудование"
+        },
+        {
+          "id": "agent",
+          "name": "Агент"
+        },
+        {
+          "id": "already_bought",
+          "name": "Уже купил"
+        },
+        {
+          "id": "wants_object_now",
+          "name": "Хочет сразу на объект"
+        },
+        {
+          "id": "other_city",
+          "name": "Другой город"
+        },
+        {
+          "id": "not_closed",
+          "name": "Не дожал"
+        },
+        {
+          "id": "other",
+          "name": "Другое"
+        }
+      ]
+    }
+  ],
+  "deals": [
+    {
+      "id": "bd01",
+      "title": "Хостел, Илья Кудрявцев",
+      "pipeline": "buyers",
+      "stage": "no_answer",
+      "amount": "38500000.00",
+      "currency": "RUB",
+      "people": ["c168"]
+    },
+    {
+      "id": "bd02",
+      "title": "Пекарный цех, Юлия Сафонова",
+      "pipeline": "buyers",
+      "stage": "not_closed",
+      "amount": "5800000.00",
+      "currency": "RUB",
+      "people": ["c169"]
+    },
+    {
+      "id": "bd03",
+      "title": "Интернет-магазин товаров для дома, Глеб Фролов",
+      "pipeline": "buyers",
+      "stage": "no_answer",
+      "amount": "12000000.00",
+      "currency": "RUB",
+      "people": ["c170"]
+    },
+    {
+      "id": "bd04",
+      "title": "Блинная, Алла Королева",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "6850000.00",
+      "currency": "RUB",
+      "people": ["c171"]
+    },
+    {
+      "id": "bd05",
+      "title": "Кафе на 40 мест, Олег Лосев",
+      "pipeline": "buyers",
+      "stage": "duplicate",
+      "amount": "1050000.00",
+      "currency": "RUB",
+      "people": ["c112"]
+    },
+    {
+      "id": "bd06",
+      "title": "Столовая бизнес-ланчей, Никита Кузнецов",
+      "pipeline": "buyers",
+      "stage": "not_target",
+      "amount": "1900000.00",
+      "currency": "RUB",
+      "people": ["c079"]
+    },
+    {
+      "id": "bd07",
+      "title": "Магазин разливных напитков, Артем Бобров",
+      "pipeline": "buyers",
+      "stage": "no_answer",
+      "amount": "3650000.00",
+      "currency": "RUB",
+      "people": ["c071"]
+    },
+    {
+      "id": "bd08",
+      "title": "Кулинария, Юлия Логинова",
+      "pipeline": "buyers",
+      "stage": "wants_object_now",
+      "amount": "4850000.00",
+      "currency": "RUB",
+      "people": ["c172"]
+    },
+    {
+      "id": "bd09",
+      "title": "Кафе на 40 мест, Елена Карпова",
+      "pipeline": "buyers",
+      "stage": "not_closed",
+      "amount": "1050000.00",
+      "currency": "RUB",
+      "people": ["c173"]
+    },
+    {
+      "id": "bd10",
+      "title": "Студия растяжки, Артем Широков",
+      "pipeline": "buyers",
+      "stage": "already_bought",
+      "amount": "2350000.00",
+      "currency": "RUB",
+      "people": ["c174"]
+    },
+    {
+      "id": "bd11",
+      "title": "Магазин разливных напитков, Федор Тимофеев",
+      "pipeline": "buyers",
+      "stage": "other_city",
+      "amount": "3650000.00",
+      "currency": "RUB",
+      "people": ["c175"]
+    },
+    {
+      "id": "bd12",
+      "title": "Помещение с арендатором, Тимур Карпов",
+      "pipeline": "buyers",
+      "stage": "not_closed",
+      "amount": "10500000.00",
+      "currency": "RUB",
+      "people": ["c176"]
+    },
+    {
+      "id": "bd13",
+      "title": "Помещение с арендатором, Андрей Жуков",
+      "pipeline": "buyers",
+      "stage": "no_answer",
+      "amount": "10500000.00",
+      "currency": "RUB",
+      "people": ["c177"]
+    },
+    {
+      "id": "bd14",
+      "title": "Медицинский центр, Ксения Широкова",
+      "pipeline": "buyers",
+      "stage": "contract_signed",
+      "amount": "5250000.00",
+      "currency": "RUB",
+      "people": ["c178"]
+    },
+    {
+      "id": "bd15",
+      "title": "Кулинария, Алина Соколова",
+      "pipeline": "buyers",
+      "stage": "gave_up_idea",
+      "amount": "4850000.00",
+      "currency": "RUB",
+      "people": ["c179"]
+    },
+    {
+      "id": "bd16",
+      "title": "Салон красоты на 5 мест, Марк Чернов",
+      "pipeline": "buyers",
+      "stage": "not_target",
+      "amount": "2750000.00",
+      "currency": "RUB",
+      "people": ["c180"]
+    },
+    {
+      "id": "bd17",
+      "title": "Гастробар, Руслан Шилов",
+      "pipeline": "buyers",
+      "stage": "success",
+      "amount": "17350000.00",
+      "currency": "RUB",
+      "people": ["c181"]
+    },
+    {
+      "id": "bd18",
+      "title": "Квест-комната, Вера Блинова",
+      "pipeline": "buyers",
+      "stage": "not_closed",
+      "amount": "9750000.00",
+      "currency": "RUB",
+      "people": ["c182"]
+    },
+    {
+      "id": "bd19",
+      "title": "Автомойка на 2 поста, Сергей Панов",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "6200000.00",
+      "currency": "RUB",
+      "people": ["c001"]
+    },
+    {
+      "id": "bd20",
+      "title": "Кондитерская, Мария Степанова",
+      "pipeline": "buyers",
+      "stage": "already_bought",
+      "amount": "6700000.00",
+      "currency": "RUB",
+      "people": ["c183"]
+    },
+    {
+      "id": "bd21",
+      "title": "Шиномонтаж, Никита Сомов",
+      "pipeline": "buyers",
+      "stage": "agent",
+      "amount": "6300000.00",
+      "currency": "RUB",
+      "people": ["c184"]
+    },
+    {
+      "id": "bd22",
+      "title": "Магазин одежды, Станислав Ковалев",
+      "pipeline": "buyers",
+      "stage": "no_answer",
+      "amount": "1100000.00",
+      "currency": "RUB",
+      "people": ["c185"]
+    },
+    {
+      "id": "bd23",
+      "title": "Кузовной ремонт, Артем Никитин",
+      "pipeline": "buyers",
+      "stage": "no_answer",
+      "amount": "11000000.00",
+      "currency": "RUB",
+      "people": ["c186"]
+    },
+    {
+      "id": "bd24",
+      "title": "Замена автостекол, Тимур Попов",
+      "pipeline": "buyers",
+      "stage": "not_target",
+      "amount": "1350000.00",
+      "currency": "RUB",
+      "people": ["c187"]
+    },
+    {
+      "id": "bd25",
+      "title": "Цех металлоконструкций, Марк Крылов",
+      "pipeline": "buyers",
+      "stage": "gave_up_idea",
+      "amount": "2750000.00",
+      "currency": "RUB",
+      "people": ["c188"]
+    },
+    {
+      "id": "bd26",
+      "title": "Пиццерия, Федор Голубев",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "2650000.00",
+      "currency": "RUB",
+      "people": ["c146"]
+    },
+    {
+      "id": "bd27",
+      "title": "Блинная, Руслан Романов",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "6850000.00",
+      "currency": "RUB",
+      "people": ["c105"]
+    },
+    {
+      "id": "bd28",
+      "title": "Мини-отель на 12 номеров, Леонид Голубев",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "1750000.00",
+      "currency": "RUB",
+      "people": ["c154"]
+    },
+    {
+      "id": "bd29",
+      "title": "Цех металлоконструкций, Дмитрий Тихонов",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "2750000.00",
+      "currency": "RUB",
+      "people": ["c099"]
+    },
+    {
+      "id": "bd30",
+      "title": "Цех металлоконструкций, Жанна Лебедева",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "2750000.00",
+      "currency": "RUB",
+      "people": ["c088"]
+    },
+    {
+      "id": "bd31",
+      "title": "Мини-отель на 12 номеров, Игорь Калинин",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "1750000.00",
+      "currency": "RUB",
+      "people": ["c042"]
+    },
+    {
+      "id": "bd32",
+      "title": "Пекарный цех, Галина Кузнецова",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "5800000.00",
+      "currency": "RUB",
+      "people": ["c134"]
+    },
+    {
+      "id": "bd33",
+      "title": "Типография, Вадим Зимин",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "3100000.00",
+      "currency": "RUB",
+      "people": ["c143"]
+    },
+    {
+      "id": "bd34",
+      "title": "Продуктовый магазин у дома, Алла Денисова",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "1150000.00",
+      "currency": "RUB",
+      "people": ["c139"]
+    },
+    {
+      "id": "bd35",
+      "title": "Зоомагазин, Антон Федоров",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "1400000.00",
+      "currency": "RUB",
+      "people": ["c090"]
+    },
+    {
+      "id": "bd36",
+      "title": "Магазин разливных напитков, Андрей Фролов",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "3650000.00",
+      "currency": "RUB",
+      "people": ["c142"]
+    },
+    {
+      "id": "bd37",
+      "title": "Блинная, Жанна Ветрова",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "6850000.00",
+      "currency": "RUB",
+      "people": ["c048"]
+    },
+    {
+      "id": "bd38",
+      "title": "Шиномонтаж, Ярослав Глебов",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "6300000.00",
+      "currency": "RUB",
+      "people": ["c096"]
+    },
+    {
+      "id": "bd39",
+      "title": "Медицинский центр, Дмитрий Николаев",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "5850000.00",
+      "currency": "RUB",
+      "people": ["c160"]
+    },
+    {
+      "id": "bd40",
+      "title": "Студия растяжки, Матвей Захаров",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "2350000.00",
+      "currency": "RUB",
+      "people": ["c111"]
+    },
+    {
+      "id": "bd41",
+      "title": "Кондитерская, Григорий Зуев",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "6700000.00",
+      "currency": "RUB",
+      "people": ["c034"]
+    },
+    {
+      "id": "bd42",
+      "title": "Пиццерия, Ксения Титова",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "2650000.00",
+      "currency": "RUB",
+      "people": ["c097"]
+    },
+    {
+      "id": "bd43",
+      "title": "Замена автостекол, Роман Крылов",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "1350000.00",
+      "currency": "RUB",
+      "people": ["c164"]
+    },
+    {
+      "id": "bd44",
+      "title": "Шаурма с доставкой, Михаил Белов",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "1550000.00",
+      "currency": "RUB",
+      "people": ["c137"]
+    },
+    {
+      "id": "bd45",
+      "title": "Пекарный цех, Алла Смирнова",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "5800000.00",
+      "currency": "RUB",
+      "people": ["c085"]
+    },
+    {
+      "id": "bd46",
+      "title": "Пиццерия, Роман Петров",
+      "pipeline": "buyers",
+      "stage": "meeting_set",
+      "amount": "2650000.00",
+      "currency": "RUB",
+      "people": ["c069"]
+    },
+    {
+      "id": "bd47",
+      "title": "Зоомагазин, Алина Калинина",
+      "pipeline": "buyers",
+      "stage": "taken",
+      "amount": "1400000.00",
+      "currency": "RUB",
+      "people": ["c089"]
+    },
+    {
+      "id": "sd1",
+      "title": "Детский развивающий центр, Жанна Климова",
+      "pipeline": "sellers",
+      "stage": "object_in_base",
+      "people": ["c189"]
+    },
+    {
+      "id": "sd2",
+      "title": "Мини-отель на 12 номеров, Константин Лапин",
+      "pipeline": "sellers",
+      "stage": "object_in_base",
+      "people": ["c190"]
+    },
+    {
+      "id": "sd3",
+      "title": "оценка бизнеса, Ксения Макарова",
+      "pipeline": "sellers",
+      "stage": "taken",
+      "people": ["c191"]
+    },
+    {
+      "id": "sd4",
+      "title": "оценка бизнеса, Алина Рыбакова",
+      "pipeline": "sellers",
+      "stage": "new",
+      "people": ["c192"]
+    },
+    {
+      "id": "sd5",
+      "title": "оценка бизнеса, Ксения Павлова",
+      "pipeline": "sellers",
+      "stage": "changed_mind",
+      "people": ["c193"]
+    }
+  ],
+  "leads": [
+    {
+      "id": "ld001",
+      "title": "Чат Авито: Семен Овчинников",
+      "pipeline": "leads",
+      "stage": "in_progress",
+      "people": ["c019"]
+    },
+    {
+      "id": "ld002",
+      "title": "Заявка с сайта: Марина Борисова",
+      "pipeline": "leads",
+      "stage": "is_seller",
+      "people": ["c061"]
+    },
+    {
+      "id": "ld003",
+      "title": "Заявка с сайта: Лариса Иванова",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c062"]
+    },
+    {
+      "id": "ld004",
+      "title": "Заявка с сайта: Полина Волкова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c063"]
+    },
+    {
+      "id": "ld005",
+      "title": "Звонок с Авито: Леонид Ильин",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c064"]
+    },
+    {
+      "id": "ld006",
+      "title": "Звонок с Авито: Павел Макаров",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c065"]
+    },
+    {
+      "id": "ld007",
+      "title": "Звонок с Авито: Егор Аксенов",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c066"]
+    },
+    {
+      "id": "ld008",
+      "title": "Звонок с Авито: Никита Харитонов",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c067"]
+    },
+    {
+      "id": "ld009",
+      "title": "Звонок с Авито: Лидия Лазарева",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c068"]
+    },
+    {
+      "id": "ld010",
+      "title": "Чат Авито: Григорий Зуев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c034"]
+    },
+    {
+      "id": "ld011",
+      "title": "Звонок с Авито: Лариса Иванова",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c062"]
+    },
+    {
+      "id": "ld012",
+      "title": "Звонок с Авито: Полина Волкова",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c063"]
+    },
+    {
+      "id": "ld013",
+      "title": "Звонок с Авито: Роман Петров",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c069"]
+    },
+    {
+      "id": "ld014",
+      "title": "Звонок с Авито: Ярослав Зайцев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c070"]
+    },
+    {
+      "id": "ld015",
+      "title": "Чат Авито: Елена Куликова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c027"]
+    },
+    {
+      "id": "ld016",
+      "title": "Чат Авито: Игорь Калинин",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c042"]
+    },
+    {
+      "id": "ld017",
+      "title": "Чат Авито: Михаил Антонов",
+      "pipeline": "leads",
+      "stage": "already_bought",
+      "people": ["c058"]
+    },
+    {
+      "id": "ld018",
+      "title": "Звонок с Авито: Артем Бобров",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c071"]
+    },
+    {
+      "id": "ld019",
+      "title": "Заявка с сайта: Лидия Лазарева",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c068"]
+    },
+    {
+      "id": "ld020",
+      "title": "Чат Авито: Лариса Тарасова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c012"]
+    },
+    {
+      "id": "ld021",
+      "title": "Чат Авито: Вадим Петров",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c002"]
+    },
+    {
+      "id": "ld022",
+      "title": "Заявка с сайта: Игорь Щербаков",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c072"]
+    },
+    {
+      "id": "ld023",
+      "title": "Чат Авито: Глеб Павлов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c031"]
+    },
+    {
+      "id": "ld024",
+      "title": "Заявка с сайта: Жанна Носова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c073"]
+    },
+    {
+      "id": "ld025",
+      "title": "Заявка с сайта: Полина Сергеева",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c074"]
+    },
+    {
+      "id": "ld026",
+      "title": "Заявка с сайта: Глеб Куликов",
+      "pipeline": "leads",
+      "stage": "in_progress",
+      "people": ["c075"]
+    },
+    {
+      "id": "ld027",
+      "title": "Заявка с сайта: Глеб Куликов, Мини-отель на 12 номеров",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c075"]
+    },
+    {
+      "id": "ld028",
+      "title": "Звонок с Авито: Павел Иванов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c076"]
+    },
+    {
+      "id": "ld029",
+      "title": "Звонок с Авито: Артем Бобров, Автомойка на 2 поста",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c071"]
+    },
+    {
+      "id": "ld030",
+      "title": "Звонок с Авито: Павел Иванов, Студия растяжки",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c076"]
+    },
+    {
+      "id": "ld031",
+      "title": "Звонок с Авито: Кира Назарова",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c077"]
+    },
+    {
+      "id": "ld032",
+      "title": "Звонок с Авито: Тимур Платонов",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c078"]
+    },
+    {
+      "id": "ld033",
+      "title": "Звонок с Авито: Никита Кузнецов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c079"]
+    },
+    {
+      "id": "ld034",
+      "title": "Звонок с Авито: Лариса Иванова, Хостел",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c062"]
+    },
+    {
+      "id": "ld035",
+      "title": "Звонок с Авито: Захар Зимин",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c080"]
+    },
+    {
+      "id": "ld036",
+      "title": "Звонок с Авито: Никита Кузнецов, Пекарный цех",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c079"]
+    },
+    {
+      "id": "ld037",
+      "title": "Звонок с Авито: Денис Яковлев",
+      "pipeline": "leads",
+      "stage": "not_closed",
+      "people": ["c081"]
+    },
+    {
+      "id": "ld038",
+      "title": "Чат Авито: Яна Осипова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c050"]
+    },
+    {
+      "id": "ld039",
+      "title": "Заявка с сайта: Тимур Пономарев",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c082"]
+    },
+    {
+      "id": "ld040",
+      "title": "Заявка с сайта: Григорий Панов",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c083"]
+    },
+    {
+      "id": "ld041",
+      "title": "Заявка с сайта: Полина Волкова (ld041)",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c063"]
+    },
+    {
+      "id": "ld042",
+      "title": "Звонок с Авито: Глеб Куликов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c075"]
+    },
+    {
+      "id": "ld043",
+      "title": "Звонок с Авито: Юрий Сидоров",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c084"]
+    },
+    {
+      "id": "ld044",
+      "title": "Звонок с Авито: Алла Смирнова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c085"]
+    },
+    {
+      "id": "ld045",
+      "title": "Звонок с Авито: Роман Петров, Магазин чая и кофе",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c069"]
+    },
+    {
+      "id": "ld046",
+      "title": "Звонок с Авито: Кира Назарова, Блинная",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c077"]
+    },
+    {
+      "id": "ld047",
+      "title": "Звонок с Авито: Екатерина Щукина",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c086"]
+    },
+    {
+      "id": "ld048",
+      "title": "Звонок с Авито: Михаил Тимофеев",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c087"]
+    },
+    {
+      "id": "ld049",
+      "title": "Звонок с Авито: Жанна Лебедева",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c088"]
+    },
+    {
+      "id": "ld050",
+      "title": "Звонок с Авито: Алина Калинина",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c089"]
+    },
+    {
+      "id": "ld051",
+      "title": "Звонок с Авито: Антон Федоров",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c090"]
+    },
+    {
+      "id": "ld052",
+      "title": "Звонок с Авито: Павел Дронов",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c091"]
+    },
+    {
+      "id": "ld053",
+      "title": "Заявка с сайта: Алла Орлова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c092"]
+    },
+    {
+      "id": "ld054",
+      "title": "Чат Авито: Ульяна Щукина",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c053"]
+    },
+    {
+      "id": "ld055",
+      "title": "Чат Авито: Олег Ершов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c008"]
+    },
+    {
+      "id": "ld056",
+      "title": "Заявка с сайта: Алла Игнатова",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c093"]
+    },
+    {
+      "id": "ld057",
+      "title": "Чат Авито: Екатерина Субботина",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c045"]
+    },
+    {
+      "id": "ld058",
+      "title": "Звонок с Авито: Виктория Мельникова",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c094"]
+    },
+    {
+      "id": "ld059",
+      "title": "Звонок с Авито: Андрей Миронов",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c095"]
+    },
+    {
+      "id": "ld060",
+      "title": "Звонок с Авито: Ярослав Глебов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c096"]
+    },
+    {
+      "id": "ld061",
+      "title": "Заявка с сайта: Григорий Зуев",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c034"]
+    },
+    {
+      "id": "ld062",
+      "title": "Заявка с сайта: Ксения Титова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c097"]
+    },
+    {
+      "id": "ld063",
+      "title": "Чат Авито: Сергей Власов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c009"]
+    },
+    {
+      "id": "ld064",
+      "title": "Звонок с Авито: Дмитрий Борисов",
+      "pipeline": "leads",
+      "stage": "equipment",
+      "people": ["c098"]
+    },
+    {
+      "id": "ld065",
+      "title": "Заявка с сайта: Дмитрий Тихонов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c099"]
+    },
+    {
+      "id": "ld066",
+      "title": "Звонок с Авито: Андрей Носов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c100"]
+    },
+    {
+      "id": "ld067",
+      "title": "Звонок с Авито: Мария Боброва",
+      "pipeline": "leads",
+      "stage": "is_seller",
+      "people": ["c101"]
+    },
+    {
+      "id": "ld068",
+      "title": "Заявка с сайта: Никита Антонов",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c102"]
+    },
+    {
+      "id": "ld069",
+      "title": "Звонок с Авито: Алла Игнатова",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c093"]
+    },
+    {
+      "id": "ld070",
+      "title": "Чат Авито: Ярослав Глебов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c096"]
+    },
+    {
+      "id": "ld071",
+      "title": "Звонок с Авито: Денис Овчинников",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c103"]
+    },
+    {
+      "id": "ld072",
+      "title": "Заявка с сайта: Григорий Воронов",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c104"]
+    },
+    {
+      "id": "ld073",
+      "title": "Звонок с Авито: Руслан Романов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c105"]
+    },
+    {
+      "id": "ld074",
+      "title": "Звонок с Авито: Артем Гусев",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c106"]
+    },
+    {
+      "id": "ld075",
+      "title": "Звонок с Авито: Юрий Васильев",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c107"]
+    },
+    {
+      "id": "ld076",
+      "title": "Звонок с Авито: Кирилл Миронов",
+      "pipeline": "leads",
+      "stage": "in_progress",
+      "people": ["c108"]
+    },
+    {
+      "id": "ld077",
+      "title": "Звонок с Авито: Андрей Миронов, Студия растяжки",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c095"]
+    },
+    {
+      "id": "ld078",
+      "title": "Звонок с Авито: Максим Сидоров",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c109"]
+    },
+    {
+      "id": "ld079",
+      "title": "Звонок с Авито: Ксения Романова",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c110"]
+    },
+    {
+      "id": "ld080",
+      "title": "Чат Авито: Надежда Яковлева",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c013"]
+    },
+    {
+      "id": "ld081",
+      "title": "Заявка с сайта: Матвей Захаров",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c111"]
+    },
+    {
+      "id": "ld082",
+      "title": "Чат Авито: Вадим Цветков",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c003"]
+    },
+    {
+      "id": "ld083",
+      "title": "Звонок с Авито: Олег Лосев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c112"]
+    },
+    {
+      "id": "ld084",
+      "title": "Звонок с Авито: Сергей Симонов",
+      "pipeline": "leads",
+      "stage": "agent",
+      "people": ["c113"]
+    },
+    {
+      "id": "ld085",
+      "title": "Заявка с сайта: Алла Игнатова (ld085)",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c093"]
+    },
+    {
+      "id": "ld086",
+      "title": "Звонок с Авито: Марина Борисова",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c061"]
+    },
+    {
+      "id": "ld087",
+      "title": "Заявка с сайта: Анна Рябова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c114"]
+    },
+    {
+      "id": "ld088",
+      "title": "Звонок с Авито: Михаил Антонов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c058"]
+    },
+    {
+      "id": "ld089",
+      "title": "Заявка с сайта: Павел Дронов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c091"]
+    },
+    {
+      "id": "ld090",
+      "title": "Заявка с сайта: Наталья Соколова",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c115"]
+    },
+    {
+      "id": "ld091",
+      "title": "Заявка с сайта: Матвей Харитонов",
+      "pipeline": "leads",
+      "stage": "other_city",
+      "people": ["c116"]
+    },
+    {
+      "id": "ld092",
+      "title": "Чат Авито: Ульяна Симонова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c055"]
+    },
+    {
+      "id": "ld093",
+      "title": "Чат Авито: Ирина Седова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c007"]
+    },
+    {
+      "id": "ld094",
+      "title": "Чат Авито: Глеб Ковалев",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c046"]
+    },
+    {
+      "id": "ld095",
+      "title": "Заявка с сайта: Дарья Михайлова",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c117"]
+    },
+    {
+      "id": "ld096",
+      "title": "Чат Авито: Егор Поляков",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c047"]
+    },
+    {
+      "id": "ld097",
+      "title": "Звонок с Авито: Глеб Чернов",
+      "pipeline": "leads",
+      "stage": "wants_object_now",
+      "people": ["c118"]
+    },
+    {
+      "id": "ld098",
+      "title": "Чат Авито: Дарья Белова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c014"]
+    },
+    {
+      "id": "ld099",
+      "title": "Чат Авито: Ярослав Горбунов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c020"]
+    },
+    {
+      "id": "ld100",
+      "title": "Звонок с Авито: Алина Медведева",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c119"]
+    },
+    {
+      "id": "ld101",
+      "title": "Чат Авито: Ярослав Пестов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c054"]
+    },
+    {
+      "id": "ld102",
+      "title": "Звонок с Авито: Полина Дмитриева",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c120"]
+    },
+    {
+      "id": "ld103",
+      "title": "Звонок с Авито: Захар Соловьев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c121"]
+    },
+    {
+      "id": "ld104",
+      "title": "Заявка с сайта: Ирина Тарасова",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c122"]
+    },
+    {
+      "id": "ld105",
+      "title": "Чат Авито: Максим Савин",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c022"]
+    },
+    {
+      "id": "ld106",
+      "title": "Звонок с Авито: Екатерина Виноградова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c123"]
+    },
+    {
+      "id": "ld107",
+      "title": "Звонок с Авито: Виктор Анисимов",
+      "pipeline": "leads",
+      "stage": "agent",
+      "people": ["c124"]
+    },
+    {
+      "id": "ld108",
+      "title": "Звонок с Авито: Роман Рыбаков",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c125"]
+    },
+    {
+      "id": "ld109",
+      "title": "Чат Авито: Полина Степанова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c049"]
+    },
+    {
+      "id": "ld110",
+      "title": "Звонок с Авито: Денис Ершов",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c126"]
+    },
+    {
+      "id": "ld111",
+      "title": "Звонок с Авито: Тамара Филиппова",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c127"]
+    },
+    {
+      "id": "ld112",
+      "title": "Заявка с сайта: Вера Цветкова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c128"]
+    },
+    {
+      "id": "ld113",
+      "title": "Чат Авито: Олег Глебов",
+      "pipeline": "leads",
+      "stage": "in_progress",
+      "people": ["c057"]
+    },
+    {
+      "id": "ld114",
+      "title": "Звонок с Авито: Ярослав Козлов",
+      "pipeline": "leads",
+      "stage": "not_closed",
+      "people": ["c129"]
+    },
+    {
+      "id": "ld115",
+      "title": "Звонок с Авито: Полина Дмитриева, Шиномонтаж",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c120"]
+    },
+    {
+      "id": "ld116",
+      "title": "Звонок с Авито: Глеб Куликов, Автомойка на 2 поста",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c075"]
+    },
+    {
+      "id": "ld117",
+      "title": "Звонок с Авито: Никита Кузнецов, Блинная",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c079"]
+    },
+    {
+      "id": "ld118",
+      "title": "Заявка с сайта: Григорий Савин",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c130"]
+    },
+    {
+      "id": "ld119",
+      "title": "Заявка с сайта: Егор Аксенов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c066"]
+    },
+    {
+      "id": "ld120",
+      "title": "Чат Авито: Жанна Ильина",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c028"]
+    },
+    {
+      "id": "ld121",
+      "title": "Заявка с сайта: Павел Макаров",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c065"]
+    },
+    {
+      "id": "ld122",
+      "title": "Заявка с сайта: Вадим Цветков",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c003"]
+    },
+    {
+      "id": "ld123",
+      "title": "Заявка с сайта: Егор Новиков",
+      "pipeline": "leads",
+      "stage": "is_seller",
+      "people": ["c131"]
+    },
+    {
+      "id": "ld124",
+      "title": "Чат Авито: Евгений Шилов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c016"]
+    },
+    {
+      "id": "ld125",
+      "title": "Заявка с сайта: Лариса Иванова, Гостевой дом",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c062"]
+    },
+    {
+      "id": "ld126",
+      "title": "Чат Авито: Софья Щербакова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c018"]
+    },
+    {
+      "id": "ld127",
+      "title": "Заявка с сайта: Евгения Попова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c132"]
+    },
+    {
+      "id": "ld128",
+      "title": "Звонок с Авито: Наталья Морозова",
+      "pipeline": "leads",
+      "stage": "already_bought",
+      "people": ["c133"]
+    },
+    {
+      "id": "ld129",
+      "title": "Заявка с сайта: Галина Кузнецова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c134"]
+    },
+    {
+      "id": "ld130",
+      "title": "Чат Авито: Юлия Морозова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c041"]
+    },
+    {
+      "id": "ld131",
+      "title": "Чат Авито: Елена Беляева",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c040"]
+    },
+    {
+      "id": "ld132",
+      "title": "Заявка с сайта: Ярослав Сафонов",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c135"]
+    },
+    {
+      "id": "ld133",
+      "title": "Звонок с Авито: Федор Рябов",
+      "pipeline": "leads",
+      "stage": "equipment",
+      "people": ["c136"]
+    },
+    {
+      "id": "ld134",
+      "title": "Заявка с сайта: Михаил Белов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c137"]
+    },
+    {
+      "id": "ld135",
+      "title": "Звонок с Авито: Илья Королев",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c138"]
+    },
+    {
+      "id": "ld136",
+      "title": "Звонок с Авито: Алла Денисова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c139"]
+    },
+    {
+      "id": "ld137",
+      "title": "Звонок с Авито: Юрий Тихонов",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c140"]
+    },
+    {
+      "id": "ld138",
+      "title": "Чат Авито: Юлия Васильева",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c021"]
+    },
+    {
+      "id": "ld139",
+      "title": "Звонок с Авито: Артем Воронов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c141"]
+    },
+    {
+      "id": "ld140",
+      "title": "Заявка с сайта: Семен Овчинников",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c019"]
+    },
+    {
+      "id": "ld141",
+      "title": "Заявка с сайта: Андрей Фролов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c142"]
+    },
+    {
+      "id": "ld142",
+      "title": "Звонок с Авито: Вадим Зимин",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c143"]
+    },
+    {
+      "id": "ld143",
+      "title": "Звонок с Авито: Михаил Белов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c137"]
+    },
+    {
+      "id": "ld144",
+      "title": "Звонок с Авито: Павел Новиков",
+      "pipeline": "leads",
+      "stage": "not_closed",
+      "people": ["c144"]
+    },
+    {
+      "id": "ld145",
+      "title": "Звонок с Авито: Матвей Захаров",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c111"]
+    },
+    {
+      "id": "ld146",
+      "title": "Заявка с сайта: Павел Макаров, Блинная",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c065"]
+    },
+    {
+      "id": "ld147",
+      "title": "Заявка с сайта: Станислав Уткин",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c145"]
+    },
+    {
+      "id": "ld148",
+      "title": "Звонок с Авито: Федор Голубев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c146"]
+    },
+    {
+      "id": "ld149",
+      "title": "Чат Авито: Борис Денисов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c059"]
+    },
+    {
+      "id": "ld150",
+      "title": "Заявка с сайта: Захар Сергеев",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c147"]
+    },
+    {
+      "id": "ld151",
+      "title": "Чат Авито: Анастасия Зуева",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c035"]
+    },
+    {
+      "id": "ld152",
+      "title": "Заявка с сайта: Илья Фомин",
+      "pipeline": "leads",
+      "stage": "wants_object_now",
+      "people": ["c148"]
+    },
+    {
+      "id": "ld153",
+      "title": "Звонок с Авито: Леонид Фомин",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c149"]
+    },
+    {
+      "id": "ld154",
+      "title": "Звонок с Авито: Светлана Гаврилова",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c150"]
+    },
+    {
+      "id": "ld155",
+      "title": "Звонок с Авито: Полина Волкова, Цех металлоконструкций",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c063"]
+    },
+    {
+      "id": "ld156",
+      "title": "Заявка с сайта: Глеб Куликов (ld156)",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c075"]
+    },
+    {
+      "id": "ld157",
+      "title": "Чат Авито: Жанна Ветрова",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c048"]
+    },
+    {
+      "id": "ld158",
+      "title": "Заявка с сайта: Матвей Гусев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c151"]
+    },
+    {
+      "id": "ld159",
+      "title": "Чат Авито: Светлана Баранова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c026"]
+    },
+    {
+      "id": "ld160",
+      "title": "Чат Авито: Станислав Уткин",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c145"]
+    },
+    {
+      "id": "ld161",
+      "title": "Заявка с сайта: Артем Бобров",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c071"]
+    },
+    {
+      "id": "ld162",
+      "title": "Заявка с сайта: Яна Филиппова",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c152"]
+    },
+    {
+      "id": "ld163",
+      "title": "Чат Авито: Галина Волкова",
+      "pipeline": "leads",
+      "stage": "no_answer",
+      "people": ["c037"]
+    },
+    {
+      "id": "ld164",
+      "title": "Чат Авито: Екатерина Лосева",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c030"]
+    },
+    {
+      "id": "ld165",
+      "title": "Заявка с сайта: Евгений Григорьев",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c153"]
+    },
+    {
+      "id": "ld166",
+      "title": "Чат Авито: Ульяна Григорьева",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c032"]
+    },
+    {
+      "id": "ld167",
+      "title": "Заявка с сайта: Максим Сидоров",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c109"]
+    },
+    {
+      "id": "ld168",
+      "title": "Чат Авито: Кирилл Назаров",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c051"]
+    },
+    {
+      "id": "ld169",
+      "title": "Чат Авито: Вадим Селезнев",
+      "pipeline": "leads",
+      "stage": "wants_object_now",
+      "people": ["c039"]
+    },
+    {
+      "id": "ld170",
+      "title": "Заявка с сайта: Леонид Голубев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c154"]
+    },
+    {
+      "id": "ld171",
+      "title": "Звонок с Авито: Илья Лебедев",
+      "pipeline": "leads",
+      "stage": "in_progress",
+      "people": ["c155"]
+    },
+    {
+      "id": "ld172",
+      "title": "Звонок с Авито: Светлана Игнатова",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c156"]
+    },
+    {
+      "id": "ld173",
+      "title": "Заявка с сайта: Мария Николаева",
+      "pipeline": "leads",
+      "stage": "wants_object_now",
+      "people": ["c157"]
+    },
+    {
+      "id": "ld174",
+      "title": "Заявка с сайта: Ирина Кириллова",
+      "pipeline": "leads",
+      "stage": "is_seller",
+      "people": ["c158"]
+    },
+    {
+      "id": "ld175",
+      "title": "Заявка с сайта: Софья Дмитриева",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c159"]
+    },
+    {
+      "id": "ld176",
+      "title": "Звонок с Авито: Дмитрий Николаев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c160"]
+    },
+    {
+      "id": "ld177",
+      "title": "Звонок с Авито: Ярослав Казаков",
+      "pipeline": "leads",
+      "stage": "not_closed",
+      "people": ["c161"]
+    },
+    {
+      "id": "ld178",
+      "title": "Чат Авито: Егор Титов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c029"]
+    },
+    {
+      "id": "ld179",
+      "title": "Чат Авито: Никита Королев",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c036"]
+    },
+    {
+      "id": "ld180",
+      "title": "Заявка с сайта: Сергей Симонов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c113"]
+    },
+    {
+      "id": "ld181",
+      "title": "Звонок с Авито: Михаил Лазарев",
+      "pipeline": "leads",
+      "stage": "other",
+      "people": ["c162"]
+    },
+    {
+      "id": "ld182",
+      "title": "Звонок с Авито: Антон Федоров, Цех металлоконструкций",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c090"]
+    },
+    {
+      "id": "ld183",
+      "title": "Заявка с сайта: Матвей Власов",
+      "pipeline": "leads",
+      "stage": "in_progress",
+      "people": ["c163"]
+    },
+    {
+      "id": "ld184",
+      "title": "Заявка с сайта: Роман Крылов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c164"]
+    },
+    {
+      "id": "ld185",
+      "title": "Звонок с Авито: Антон Казаков",
+      "pipeline": "leads",
+      "stage": "advertising",
+      "people": ["c165"]
+    },
+    {
+      "id": "ld186",
+      "title": "Чат Авито: Вадим Осипов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c017"]
+    },
+    {
+      "id": "ld187",
+      "title": "Чат Авито: Марина Федорова",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c033"]
+    },
+    {
+      "id": "ld188",
+      "title": "Чат Авито: Михаил Селезнев",
+      "pipeline": "leads",
+      "stage": "other_city",
+      "people": ["c024"]
+    },
+    {
+      "id": "ld189",
+      "title": "Чат Авито: Сергей Кондратьев",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c006"]
+    },
+    {
+      "id": "ld190",
+      "title": "Звонок с Авито: Виктория Мельникова, Студия растяжки",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c094"]
+    },
+    {
+      "id": "ld191",
+      "title": "Заявка с сайта: Екатерина Субботина",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c045"]
+    },
+    {
+      "id": "ld192",
+      "title": "Заявка с сайта: Михаил Исаев",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c166"]
+    },
+    {
+      "id": "ld193",
+      "title": "Чат Авито: Марк Захаров",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c023"]
+    },
+    {
+      "id": "ld194",
+      "title": "Чат Авито: Сергей Панов",
+      "pipeline": "leads",
+      "stage": "qualified",
+      "people": ["c001"]
+    },
+    {
+      "id": "ld195",
+      "title": "Чат Авито: Виктор Анисимов",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c124"]
+    },
+    {
+      "id": "ld196",
+      "title": "Чат Авито: Матвей Пестов",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c038"]
+    },
+    {
+      "id": "ld197",
+      "title": "Заявка с сайта: Игорь Уткин",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c167"]
+    },
+    {
+      "id": "ld198",
+      "title": "Звонок с Авито: Юрий Сидоров, Блинная",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c084"]
+    },
+    {
+      "id": "ld199",
+      "title": "Чат Авито: Захар Ветров",
+      "pipeline": "leads",
+      "stage": "no_phone",
+      "people": ["c011"]
+    },
+    {
+      "id": "ld200",
+      "title": "Звонок с Авито: Олег Лосев, Цех металлоконструкций",
+      "pipeline": "leads",
+      "stage": "duplicate",
+      "people": ["c112"]
+    }
+  ]
+}

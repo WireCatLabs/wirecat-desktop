@@ -3,6 +3,7 @@ import type { StoreCompat } from "@/domain/compat"
 import { TOOLS_INTRO_KEY } from "@/domain/storage-keys"
 import type { Agent } from "./agents-schemas"
 import { delay } from "./mock-delay"
+import { AGENCY_QUERY, agency, agencyMock } from "./mock-showcase-agency"
 import { SHOWCASE_TEXT, showcaseLang } from "./mock-showcase-text"
 import type { RunItem } from "./runs-schemas"
 import type { SearchHit } from "./search-schemas"
@@ -62,7 +63,7 @@ const SYNCED: Record<string, number> = { tg: 4, max: 9, wa: 6, zm: 38, drive: 22
 
 const T = SHOWCASE_TEXT[showcase ? showcaseLang() : "en"]
 const LINES = T.lines
-export const showcaseQuery = () => T.query
+export const showcaseQuery = () => (agency ? AGENCY_QUERY : T.query)
 
 /** Swaps the stock mocks' English for the interface language: whole strings first, then names inside the rest. */
 function localise<V>(value: V): V {
@@ -158,6 +159,15 @@ function runs(id: string, version: string): RunItem[] {
 
 export function showcaseMock(base: Platform, installed: ReadonlyMap<string, string>): Partial<Platform> {
   const version = (id: string) => installed.get(ownerId(id)) ?? null
+  const own = healthy(base, installed, version)
+  return agency ? { ...own, ...agencyMock(base) } : own
+}
+
+function healthy(
+  base: Platform,
+  installed: ReadonlyMap<string, string>,
+  version: (id: string) => string | null,
+): Partial<Platform> {
   return {
     async detectTools() {
       await delay(500)
