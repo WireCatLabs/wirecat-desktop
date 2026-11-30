@@ -438,6 +438,7 @@ export function meetingsMock(): Pick<
         totalMore: false,
         more: page * limit < found.length,
         accounts,
+        unreadable: 0,
       }
       return { kind: "ready", page: result }
     },

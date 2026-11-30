@@ -92,3 +92,5 @@
   2026-10-29, updated 2026-11-28
 - Remote branch `fix/no-disabled-buttons` (0848fe9b): PR #48 was closed without merging; worktree no-disabled already
   removed. Delete after the owner confirms the work is not needed. 2026-11-01, updated 2026-11-28
+- `/home/leemour/.cache/agent-tmp/desktop-strangers-target` — cargo target of the UX-2/BUG-12 PR (branch `fix/strangers-text-meeting-ref`), remove after merge. 2026-11-30
+- `/home/leemour/Projects/AI/wirecat-desktop-wt-strangers` (worktree) and branch `fix/strangers-text-meeting-ref` — UX-2/BUG-12 PR, remove after merge. 2026-11-30

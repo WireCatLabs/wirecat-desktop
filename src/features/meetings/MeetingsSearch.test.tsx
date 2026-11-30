@@ -44,6 +44,7 @@ describe("Searching meetings", () => {
         totalMore: false,
         more: false,
         accounts: ["zoom:ana@example.org"],
+        unreadable: 0,
       },
     })
     const user = userEvent.setup()

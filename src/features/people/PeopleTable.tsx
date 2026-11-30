@@ -93,7 +93,13 @@ export function PeopleTable() {
     <div className="flex flex-col gap-[0.6rem]">
       {tab === "people" && <PeopleFilters kind={kind} kinds={kinds} senderBots={senderBots} onKind={setKind} />}
       <p className="text-[0.9rem] text-ink-soft">
-        {kind === "bot" ? t.botHelp : kind === "automated" && senderBots ? t.automatedPeopleHelp : m.kindHelp[kind]}
+        {kind === "bot"
+          ? t.botHelp
+          : kind === "stranger"
+            ? t.strangerHelp
+            : kind === "automated" && senderBots
+              ? t.automatedPeopleHelp
+              : m.kindHelp[kind]}
       </p>
     </div>
   )

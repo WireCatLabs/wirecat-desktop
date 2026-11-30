@@ -128,7 +128,6 @@ const en = {
     person: "People you talk to, the ones who write most first.",
     organization: "Companies and shared addresses such as info@ or sales@.",
     automated: "Bots, newsletters and no-reply senders.",
-    stranger: "A real name, but no tie with you: authors from big groups and channels.",
     unsorted: "No name and no contact yet: numbers and accounts nobody named.",
   } as Record<string, string>,
   columnsKind: {
@@ -463,7 +462,6 @@ const ru: typeof en = {
     person: "Люди, с которыми вы общаетесь; первыми те, кто пишет больше всех.",
     organization: "Компании и общие адреса вроде info@ или sales@.",
     automated: "Боты, рассылки и адреса no-reply.",
-    stranger: "Имя есть, но связи с вами нет: авторы из больших групп и каналов.",
     unsorted: "Ни имени, ни контакта: номера и аккаунты, которые никто не назвал.",
   },
   columnsKind: {
@@ -796,7 +794,6 @@ const es: typeof en = {
     person: "Las personas con las que hablas; primero las que más escriben.",
     organization: "Empresas y direcciones compartidas como info@ o sales@.",
     automated: "Bots, boletines y remitentes no-reply.",
-    stranger: "Con nombre, pero sin relación contigo: autores de grupos grandes y canales.",
     unsorted: "Sin nombre ni contacto: números y cuentas que nadie nombró.",
   },
   columnsKind: {

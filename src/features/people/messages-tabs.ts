@@ -14,6 +14,10 @@ const en = {
   } as Record<string, string>,
   botHelp: "Programs that write to you: no-reply and alert addresses, a shop's or a service's mail, messenger bots.",
   automatedPeopleHelp: "People wcat marks by a name or a bulk mailbox, not yet sorted as bots.",
+  strangerHelp:
+    "People who wrote to you and got no reply, senders you never wrote to, and authors from big groups and channels, " +
+    "so nothing ties them to you yet. Someone moves to Known when you write to them, in any messenger or by mail, " +
+    "or when you give them your own name or a note in tg, wa or max.",
 }
 
 const ru: typeof en = {
@@ -30,6 +34,10 @@ const ru: typeof en = {
   botHelp:
     "Программы, которые вам пишут: адреса no-reply и уведомлений, письма магазинов и сервисов, боты в мессенджерах.",
   automatedPeopleHelp: "Люди, которых wcat отметил по имени или массовому адресу; в боты они ещё не перенесены.",
+  strangerHelp:
+    "Люди, которые написали вам и не получили ответа, отправители, которым вы никогда не писали, и авторы из " +
+    "больших групп и каналов. Пока их с вами ничего не связывает. Человек переходит в Знакомые, когда вы ему " +
+    "пишете, в любом мессенджере или письмом, или когда вы задаете ему свое имя или заметку в tg, wa или max.",
 }
 
 const es: typeof en = {
@@ -46,6 +54,10 @@ const es: typeof en = {
   botHelp:
     "Programas que te escriben: direcciones no-reply y de avisos, correo de tiendas y servicios, bots de mensajería.",
   automatedPeopleHelp: "Personas que wcat marca por un nombre o un buzón masivo, aún no pasadas a bots.",
+  strangerHelp:
+    "Personas que te escribieron y no recibieron respuesta, remitentes a los que nunca escribiste y autores de " +
+    "grupos grandes y canales, así que nada los une a ti todavía. Alguien pasa a Conocidos cuando le escribes, en " +
+    "cualquier mensajería o por correo, o cuando le pones tu propio nombre o una nota en tg, wa o max.",
 }
 
 export const tabMessages: Messages<typeof en> = { en, ru, es }
