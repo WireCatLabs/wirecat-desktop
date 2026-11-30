@@ -17,7 +17,7 @@ const en = {
   strangerHelp:
     "People who wrote to you and got no reply, senders you never wrote to, and authors from big groups and channels, " +
     "so nothing ties them to you yet. Someone moves to Known when you write to them, in any messenger or by mail, " +
-    "or when you give them your own name or a note in tg, wa or max.",
+    "or when you give them a name of your own or a note in tg, wa or max.",
 }
 
 const ru: typeof en = {
@@ -37,7 +37,8 @@ const ru: typeof en = {
   strangerHelp:
     "Люди, которые написали вам и не получили ответа, отправители, которым вы никогда не писали, и авторы из " +
     "больших групп и каналов. Пока их с вами ничего не связывает. Человек переходит в Знакомые, когда вы ему " +
-    "пишете, в любом мессенджере или письмом, или когда вы задаете ему свое имя или заметку в tg, wa или max.",
+    "пишете, в любом мессенджере или письмом, или когда вы переименовываете его у себя или добавляете заметку " +
+    "в tg, wa или max.",
 }
 
 const es: typeof en = {
@@ -57,7 +58,7 @@ const es: typeof en = {
   strangerHelp:
     "Personas que te escribieron y no recibieron respuesta, remitentes a los que nunca escribiste y autores de " +
     "grupos grandes y canales, así que nada los une a ti todavía. Alguien pasa a Conocidos cuando le escribes, en " +
-    "cualquier mensajería o por correo, o cuando le pones tu propio nombre o una nota en tg, wa o max.",
+    "cualquier mensajería o por correo, o cuando le pones un nombre a tu gusto o una nota en tg, wa o max.",
 }
 
 export const tabMessages: Messages<typeof en> = { en, ru, es }
