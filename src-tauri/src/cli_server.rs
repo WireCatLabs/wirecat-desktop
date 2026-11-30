@@ -2,9 +2,9 @@
 //! commands one line at a time, so a page does not pay a CLI's start (about 0.6 s of loading Node modules) on every
 //! call. wcat gets two servers and is kept warm while the app runs; any other CLI gets one, started on its first call
 //! and ended after about two idle minutes, so twenty installed CLIs do not keep forty Node processes of about 150 MB
-//! each. A call that finds no server with room waits up to a second
-//! for one that is starting; past that, or for a CLI without the server, it starts its own process as before, so the
-//! worst case is about the old behaviour.
+//! each. wcat's next server starts while the old one still answers, and the old one is retired once the new one is
+//! ready. A call that finds no server with room waits up to a second for one that is starting; past that, or for a CLI
+//! without the server, it starts its own process as before, so the worst case is about the old behaviour.
 //!
 //! Protocol (cli-core): the first stdout line is `{"ready":true,"protocol":1,"version":…}`; each request is
 //! `{"id":n,"argv":[…]}` on stdin, each answer `{"id":n,"code":…,"stdout":…,"stderr":…}`, exactly what a started
@@ -34,9 +34,12 @@ const READY_WAIT: Duration = Duration::from_secs(10);
 const IDLE_KEPT: Duration = Duration::from_mins(2);
 /// A cli-core server quits after 10 idle minutes; a request written as it quits would be lost, so it is retired first.
 const WCAT_IDLE_KEPT: Duration = Duration::from_mins(9);
-/// How often idle servers are ended and wcat's is started again. The sweep retires a server one round early, so
-/// wcat's next server is ready before a call would find the old one too old.
+/// How often idle servers are ended and wcat's is started again. The sweep retires another CLI's server one round
+/// before its limits rather than up to a round after.
 const TEND_EVERY: Duration = Duration::from_secs(30);
+/// wcat's next server starts this long before the old one's limits. A round may first see the old one due up to a
+/// round plus the last round's start (`READY_WAIT`) late, and the next server takes up to `READY_WAIT` to get ready.
+const HANDOVER: Duration = Duration::from_mins(1);
 /// An update outside the app may leave the program's file stamp as it was; the version cache in `tools.rs` is
 /// asked again after the same time.
 const SERVER_KEPT: Duration = Duration::from_mins(10);
@@ -83,10 +86,11 @@ pub fn stop_all() {
 }
 
 /// Runs for the app's life: ends idle servers and keeps one wcat server ready, so a page never waits for wcat's start.
+/// A wcat server that ended or runs a replaced program file wakes it before the round is up.
 pub fn keep() -> ! {
     loop {
         POOL.tend(crate::memory::memo_bin().ok().as_deref(), &crate::paths::search_path());
-        thread::sleep(TEND_EVERY);
+        POOL.rest(TEND_EVERY);
     }
 }
 
@@ -122,9 +126,13 @@ pub struct Pool {
     max_age: Duration,
     idle_kept: Duration,
     wide_idle_kept: Duration,
+    handover: Duration,
     starting_wait: Duration,
     /// Rung when a server gets ready or fails to.
     changed: Condvar,
+    /// Set when wcat needs a new server before the next round.
+    nudged: Mutex<bool>,
+    nudge: Condvar,
     served: AtomicUsize,
     #[cfg(test)]
     starts: AtomicUsize,
@@ -233,8 +241,11 @@ impl Pool {
             max_age: SERVER_KEPT,
             idle_kept: IDLE_KEPT,
             wide_idle_kept: WCAT_IDLE_KEPT,
+            handover: HANDOVER,
             starting_wait: STARTING_WAIT,
             changed: Condvar::new(),
+            nudged: Mutex::new(false),
+            nudge: Condvar::new(),
             served: AtomicUsize::new(0),
             #[cfg(test)]
             starts: AtomicUsize::new(0),
@@ -275,8 +286,12 @@ impl Pool {
         if (self.wide)(bin) { self.wide_idle_kept } else { self.idle_kept }
     }
 
-    /// Ends the servers past their time without waiting for a call to find them, then starts one for `warm_bin`.
+    /// Starts a server for `warm_bin` when it has none that is fresh, then ends the servers past their time without
+    /// waiting for a call to find them. `warm_bin`'s old server keeps answering until a fresh one is ready.
     fn tend(&self, warm_bin: Option<&Path>, search: &OsStr) {
+        if let Some(bin) = warm_bin {
+            self.warm(bin, search);
+        }
         let generation = self.generation.load(Ordering::Relaxed);
         let retired: Vec<Slot> = {
             let mut state = self.lock();
@@ -287,8 +302,17 @@ impl Pool {
                     continue;
                 };
                 let idle_kept = self.idle_kept(bin);
+                let warm = warm_bin == Some(bin.as_path());
+                let fresh = |slot: &Slot| self.fresh(slot, bin, &stamp, search, generation);
+                let handed_over = warm && servers.live.iter().any(fresh);
                 let (kept, gone): (Vec<Slot>, Vec<Slot>) =
                     std::mem::take(&mut servers.live).into_iter().partition(|slot| {
+                        if warm {
+                            return fresh(slot)
+                                || (!handed_over
+                                    && slot.server.runs(&stamp, true)
+                                    && slot.answers(search, generation, self.max_age, idle_kept));
+                        }
                         let early = |d: Duration| d.saturating_sub(TEND_EVERY);
                         slot.usable(&stamp, search, generation, early(self.max_age), early(idle_kept))
                     });
@@ -298,37 +322,67 @@ impl Pool {
             retired
         };
         drop(retired);
-        if let Some(bin) = warm_bin {
-            self.warm(bin, search);
-        }
+    }
+
+    /// Short of `handover` before its limits, on the current program file.
+    fn fresh(&self, slot: &Slot, bin: &Path, stamp: &Stamp, search: &OsStr, generation: u64) -> bool {
+        let early = |d: Duration| d.saturating_sub(self.handover);
+        slot.usable(stamp, search, generation, early(self.max_age), early(self.idle_kept(bin)))
+    }
+
+    fn rest(&self, longest: Duration) {
+        let nudged = locked(&self.nudged);
+        let mut nudged =
+            self.nudge.wait_timeout_while(nudged, longest, |n| !*n).unwrap_or_else(PoisonError::into_inner).0;
+        *nudged = false;
+    }
+
+    fn wake_keeper(&self) {
+        *locked(&self.nudged) = true;
+        self.nudge.notify_all();
     }
 
     /// A call that finds a server starting waits for it rather than paying the CLI's start itself.
     fn checkout(&self, bin: &Path, stamp: &Stamp, search: &OsStr) -> Checkout {
         let deadline = Instant::now() + self.starting_wait;
-        let size = if (self.wide)(bin) { self.size } else { 1 };
+        let wide = (self.wide)(bin);
+        let size = if wide { self.size } else { 1 };
         let mut retired: Vec<Slot> = Vec::new();
+        let mut wake = false;
         let mut state = self.lock();
         let picked = loop {
             if self.paused.load(Ordering::Relaxed) > 0 {
                 break Checkout::Spawn;
             }
-            if let Some(r) = state.refused.get(bin) {
-                if r.stamp == *stamp && r.until.is_none_or(|u| Instant::now() < u) {
-                    break Checkout::Spawn;
+            // A refusal stops a start, not a server that already answers.
+            let refused = match state.refused.get(bin) {
+                Some(r) if r.stamp == *stamp && r.until.is_none_or(|u| Instant::now() < u) => true,
+                Some(_) => {
+                    state.refused.remove(bin);
+                    false
                 }
-                state.refused.remove(bin);
-            }
+                None => false,
+            };
             let generation = self.generation.load(Ordering::Relaxed);
             let servers = state.by_bin.entry(bin.to_path_buf()).or_default();
-            let (kept, gone): (Vec<Slot>, Vec<Slot>) = std::mem::take(&mut servers.live)
-                .into_iter()
-                .partition(|slot| slot.usable(stamp, search, generation, self.max_age, self.idle_kept(bin)));
+            let (kept, gone): (Vec<Slot>, Vec<Slot>) =
+                std::mem::take(&mut servers.live).into_iter().partition(|slot| {
+                    slot.server.runs(stamp, wide) && slot.answers(search, generation, self.max_age, self.idle_kept(bin))
+                });
             servers.live = kept;
             retired.extend(gone);
-            if let Some(slot) = servers.live.iter_mut().find(|slot| slot.busy < slot.server.concurrent) {
+            wake |= wide && !servers.live.iter().any(|slot| slot.server.stamp == *stamp);
+            if let Some(slot) = servers
+                .live
+                .iter_mut()
+                .filter(|slot| slot.busy < slot.server.concurrent)
+                .min_by_key(|slot| slot.server.stamp != *stamp)
+            {
                 slot.busy += 1;
                 break Checkout::Lent(Arc::clone(&slot.server));
+            }
+            if refused {
+                break Checkout::Spawn;
             }
             if servers.starting == 0 && servers.live.len() < size {
                 servers.starting += 1;
@@ -342,18 +396,26 @@ impl Pool {
         };
         drop(state);
         drop(retired);
+        if wake {
+            self.wake_keeper();
+        }
         picked
     }
 
-    /// Starts a server in the background when `bin` has none, so the first page finds it ready.
+    /// Starts a server in the background when `bin` has no fresh one, so the first page finds it ready.
     fn warm(&self, bin: &Path, search: &OsStr) {
         let Some(stamp) = Stamp::of(bin) else { return };
+        let generation = self.generation.load(Ordering::Relaxed);
         {
             let mut state = self.lock();
             let refused =
                 state.refused.get(bin).is_some_and(|r| r.stamp == stamp && r.until.is_none_or(|u| Instant::now() < u));
             let servers = state.by_bin.entry(bin.to_path_buf()).or_default();
-            if self.paused.load(Ordering::Relaxed) > 0 || refused || servers.starting > 0 || !servers.live.is_empty() {
+            if self.paused.load(Ordering::Relaxed) > 0
+                || refused
+                || servers.starting > 0
+                || servers.live.iter().any(|slot| self.fresh(slot, bin, &stamp, search, generation))
+            {
                 return;
             }
             servers.starting += 1;
@@ -409,6 +471,7 @@ impl Pool {
     /// are answered.
     fn returned(&self, bin: &Path, server: &Arc<Server>, answered: bool) {
         let generation = self.generation.load(Ordering::Relaxed);
+        let wide = (self.wide)(bin);
         let mut retired = None;
         {
             let mut state = self.lock();
@@ -419,7 +482,7 @@ impl Pool {
                 slot.idle_since = Instant::now();
                 // An update changes the program under a running server; it keeps the code it loaded.
                 let current = slot.busy > 0
-                    || (Stamp::of(bin).is_some_and(|now| now == server.stamp)
+                    || (Stamp::of(bin).is_some_and(|now| server.runs(&now, wide))
                         && server.generation == generation
                         && server.alive());
                 if !answered || !current {
@@ -428,6 +491,9 @@ impl Pool {
             }
         }
         self.changed.notify_all();
+        if wide && retired.is_some() {
+            self.wake_keeper();
+        }
         drop(retired);
     }
 
@@ -509,9 +575,13 @@ impl Pool {
 
 impl Slot {
     fn usable(&self, stamp: &Stamp, search: &OsStr, generation: u64, max_age: Duration, idle_kept: Duration) -> bool {
+        self.server.runs(stamp, false) && self.answers(search, generation, max_age, idle_kept)
+    }
+
+    /// Within its limits, whatever program file it runs.
+    fn answers(&self, search: &OsStr, generation: u64, max_age: Duration, idle_kept: Duration) -> bool {
         let s = &self.server;
-        s.stamp == *stamp
-            && s.search == search
+        s.search == search
             && s.generation == generation
             && (self.busy > 0 || self.idle_since.elapsed() < idle_kept)
             && s.born.elapsed() < max_age
@@ -520,6 +590,12 @@ impl Slot {
 }
 
 impl Server {
+    /// Runs `stamp`'s program file, or with `or_replaced` one that an update replaced and is still there: the old
+    /// code answers until its replacement is ready.
+    fn runs(&self, stamp: &Stamp, or_replaced: bool) -> bool {
+        self.stamp == *stamp || (or_replaced && self.stamp.still_there())
+    }
+
     fn alive(&self) -> bool {
         matches!(locked(&self.child).try_wait(), Ok(None))
     }
@@ -701,6 +777,11 @@ if [ "$1 $2" = "commands --serve" ]; then sleep 30; fi
 echo '{"via":"spawn"}'
 "#;
 
+    /// Takes 0.3 s to get ready, and never once a `.hang` file sits beside it.
+    fn slow_start(body: &str) -> String {
+        body.replacen("then\n", "then\n  [ -e \"$0.hang\" ] && sleep 30\n  sleep 0.3\n", 1)
+    }
+
     struct Fake(PathBuf);
 
     impl Fake {
@@ -777,6 +858,20 @@ echo '{"via":"spawn"}'
 
     fn starts(pool: &Pool) -> usize {
         pool.starts.load(Ordering::Relaxed)
+    }
+
+    fn wait_until_starting(pool: &Pool, fake: &Fake) {
+        let since = Instant::now();
+        while pool.lock().by_bin.get(&fake.0).is_none_or(|s| s.starting != 1) {
+            assert!(since.elapsed() < Duration::from_secs(5), "the server never started");
+            thread::yield_now();
+        }
+    }
+
+    fn keeper_woken(pool: &Pool) -> bool {
+        let since = Instant::now();
+        pool.rest(Duration::from_secs(10));
+        since.elapsed() < Duration::from_secs(5)
     }
 
     #[test]
@@ -940,11 +1035,7 @@ echo '{"via":"spawn"}'
         pool.starting_wait = Duration::from_millis(300);
         thread::scope(|s| {
             let starter = s.spawn(|| call(&pool, &fake, "list", Duration::from_secs(2)).unwrap());
-            let since = Instant::now();
-            while pool.lock().by_bin.get(&fake.0).is_none_or(|s| s.starting != 1) {
-                assert!(since.elapsed() < Duration::from_secs(5), "the server never started");
-                thread::yield_now();
-            }
+            wait_until_starting(&pool, &fake);
             let asked = Instant::now();
             let own = call(&pool, &fake, "list", Duration::from_secs(10)).unwrap();
             assert_eq!(via(&own), ("spawn".into(), None));
@@ -1002,6 +1093,7 @@ echo '{"via":"spawn"}'
         let pool = pool(2, Duration::from_secs(10));
         let first = served_by(&pool, &fake);
         assert!(call(&pool, &fake, "die", Duration::from_secs(10)).is_err());
+        assert!(keeper_woken(&pool));
         tend(&pool, Some(&fake));
         assert_eq!(starts(&pool), 2);
         let next = served_by(&pool, &fake);
@@ -1010,14 +1102,78 @@ echo '{"via":"spawn"}'
     }
 
     #[test]
-    fn wcat_gets_a_new_server_before_its_server_is_too_old() {
-        let fake = Fake::new("rewarm-age", SPEAKS);
+    fn wcat_answers_from_its_old_server_until_the_new_one_is_ready() {
+        let fake = Fake::new("handover", &slow_start(SPEAKS));
         let mut pool = pool(2, Duration::from_secs(10));
-        pool.max_age = TEND_EVERY;
-        let first = served_by(&pool, &fake);
+        pool.max_age = pool.handover + Duration::from_secs(2);
+        let old = served_by(&pool, &fake);
+        thread::sleep(Duration::from_millis(2100));
+        thread::scope(|s| {
+            let tending = s.spawn(|| tend(&pool, Some(&fake)));
+            wait_until_starting(&pool, &fake);
+            assert_eq!(served_by(&pool, &fake), old);
+            assert_eq!(starts(&pool), 2, "the call started a server of its own");
+            assert!(alive(old));
+            tending.join().unwrap();
+        });
+        assert!(!alive(old));
+        assert_ne!(served_by(&pool, &fake), old);
+        assert_eq!((live(&pool, &fake), starts(&pool)), (1, 2));
+    }
+
+    #[test]
+    fn an_update_of_wcat_switches_to_a_new_server_once_it_is_ready() {
+        let fake = Fake::new("wcat-update", SPEAKS);
+        let pool = pool(2, Duration::from_secs(10));
+        let old = served_by(&pool, &fake);
+        fake.write(&format!("# 9.9.10\n{}", slow_start(SPEAKS)));
+        assert_eq!(served_by(&pool, &fake), old);
+        assert!(keeper_woken(&pool));
+        thread::scope(|s| {
+            let tending = s.spawn(|| tend(&pool, Some(&fake)));
+            wait_until_starting(&pool, &fake);
+            assert_eq!(served_by(&pool, &fake), old);
+            tending.join().unwrap();
+        });
+        assert!(!alive(old));
+        assert_ne!(served_by(&pool, &fake), old);
+        assert_eq!(starts(&pool), 2);
+    }
+
+    #[test]
+    fn a_pause_during_a_handover_ends_the_old_server_and_keeps_no_new_one() {
+        let fake = Fake::new("handover-pause", &slow_start(SPEAKS));
+        let mut pool = pool(2, Duration::from_secs(10));
+        pool.max_age = pool.handover;
+        let old = served_by(&pool, &fake);
+        thread::scope(|s| {
+            let tending = s.spawn(|| tend(&pool, Some(&fake)));
+            wait_until_starting(&pool, &fake);
+            let _paused = pool.pause();
+            assert!(!alive(old));
+            tending.join().unwrap();
+            assert_eq!(live(&pool, &fake), 0);
+            assert_eq!(via(&call(&pool, &fake, "list", Duration::from_secs(10)).unwrap()), ("spawn".into(), None));
+        });
+        assert_eq!(starts(&pool), 2);
+    }
+
+    #[test]
+    fn wcat_keeps_its_old_server_until_its_limit_when_the_new_one_never_gets_ready() {
+        let fake = Fake::new("handover-slow", &slow_start(SPEAKS));
+        let mut pool = pool(2, Duration::from_secs(1));
+        pool.max_age = pool.handover;
+        let old = served_by(&pool, &fake);
+        std::fs::write(fake.0.with_extension("hang"), "").unwrap();
         tend(&pool, Some(&fake));
-        assert!(!alive(first));
-        assert_eq!(live(&pool, &fake), 1);
+        assert_eq!(served_by(&pool, &fake), old);
+        tend(&pool, Some(&fake));
+        assert_eq!(served_by(&pool, &fake), old);
+        assert_eq!(starts(&pool), 2);
+        assert!(pool.lock().refused[&fake.0].until.is_some());
+        pool.max_age = Duration::ZERO;
+        assert_eq!(via(&call(&pool, &fake, "list", Duration::from_secs(10)).unwrap()), ("spawn".into(), None));
+        assert!(!alive(old));
         assert_eq!(starts(&pool), 2);
     }
 
@@ -1150,9 +1306,9 @@ echo '{"via":"spawn"}'
     }
 
     #[test]
-    fn an_update_of_memo_retires_the_server_that_runs_the_old_one() {
+    fn an_update_of_a_cli_other_than_wcat_retires_the_server_that_runs_the_old_one() {
         let fake = Fake::new("update", SPEAKS);
-        let pool = pool(2, Duration::from_secs(10));
+        let pool = Pool::new(&SERVER_ARGV, 2, Duration::from_secs(10), |_| false);
         let old = served_by(&pool, &fake);
         fake.write(&format!("# 9.9.10\n{SPEAKS}"));
         assert_ne!(served_by(&pool, &fake), old);
