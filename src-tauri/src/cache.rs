@@ -21,6 +21,11 @@ impl Stamp {
         let meta = std::fs::metadata(&target).ok()?;
         Some(Stamp { modified: meta.modified().ok(), len: meta.len(), target })
     }
+
+    /// The program file is still there, whatever it holds now.
+    pub fn still_there(&self) -> bool {
+        self.target.exists()
+    }
 }
 
 /// (tool id, command) → the program that refused it, and its answer.
