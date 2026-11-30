@@ -28,8 +28,8 @@ pub const OPEN_ARG: &str = "--quick-search";
 pub struct QuickSearchSource {
     /// `{limit}` and `{query}` filled here; `{typing}` becomes `typing` while the owner types, else it is left out.
     pub args: Vec<String>,
-    /// The flag of wcat's quick mode for typing (words only, word starts kept). Empty until cli-core ships it:
-    /// `--exact` is no stand-in, it also drops word starts and word forms.
+    /// The flag of wcat's quick mode for typing, `--quick` from wcat 3.5.0 (words, word starts and title pieces, no
+    /// meaning). `--exact` is no stand-in, it also drops word starts and word forms.
     #[serde(default)]
     pub typing: Vec<String>,
     /// `search people`, with `{limit}` and `{query}`.
@@ -215,15 +215,8 @@ mod tests {
         let full = args(src(), "-from:ana budget", 20, false).unwrap();
         assert_eq!(full.join(" "), "search all --limit 20 --no-record --json -- -from:ana budget");
         assert!(!full.iter().any(|a| a == "--harder" || a == "--record" || a.starts_with('{')));
-        // No typing flag until cli-core ships its quick mode: typing asks the same search.
-        assert_eq!(args(src(), "budget", 20, true).unwrap(), args(src(), "budget", 20, false).unwrap());
-        let quick = QuickSearchSource {
-            args: src().args.clone(),
-            people: src().people.clone(),
-            typing: vec!["--quick".into()],
-        };
         assert_eq!(
-            args(&quick, "budget", 20, true).unwrap().join(" "),
+            args(src(), "budget", 20, true).unwrap().join(" "),
             "search all --limit 20 --quick --no-record --json -- budget"
         );
     }

@@ -2706,7 +2706,7 @@
     ]
   },
   "wcat-wirecat": {
-    "version": "1.0.0",
+    "version": "3.5.0",
     "profile": false,
     "global": ["--compact", "--debug", "--no-record", "--record", "--version"],
     "commands": [
@@ -3011,14 +3011,14 @@
       "schedule resume --json",
       "schedule run --deliver-to --json --no-notify",
       "search",
-      "search all --exact --harder --json --limit --only --plain-order --project --source --timezone",
+      "search all --exact --harder --json --limit --only --plain-order --project --quick --source --timezone",
       "search mail --brief --exact --full --json --limit --plain-order --source --timezone",
       "search meetings --cursor --event-id --identity-id --json --limit --max-read-bytes --meeting-id --person-id --project --series-id --since-time --source --topic-name --until-time",
       "search memories --json --limit",
       "search messages --brief --exact --full --json --limit --timezone",
       "search notes --exact --filter --json --limit --page --project --source --timezone",
       "search people --json --limit --source",
-      "show --json",
+      "show --json --max-chars",
       "skill",
       "skill install --for --json",
       "skill show --for --json",
@@ -3040,6 +3040,7 @@
       "stats tasks show --by --json --source --timezone --type",
       "store",
       "store info --json",
+      "store migrate --json --no-backup",
       "store recover --json",
       "store recover run --json",
       "subscriptions",

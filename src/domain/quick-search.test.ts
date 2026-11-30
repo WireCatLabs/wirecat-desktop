@@ -22,13 +22,11 @@ const hit = (over: Record<string, unknown>) => ({
 })
 
 describe("quick search", () => {
-  it("asks wcat from three characters, counted as letters, not bytes", () => {
+  it("asks wcat from the first letter", () => {
     expect(queryState("")).toBe("empty")
     expect(queryState("  ")).toBe("empty")
-    expect(queryState("si")).toBe("short")
-    expect(queryState("яд")).toBe("short")
-    expect(queryState("бюд")).toBe("ready")
-    expect(queryState(" ab ")).toBe("short")
+    expect(queryState("я")).toBe("ready")
+    expect(queryState(" ab ")).toBe("ready")
   })
 
   it("opens each kind the way its own page does, else at its address, else in the detail pane", () => {

@@ -852,11 +852,12 @@ layout works) open it inside the app; the system-wide shortcut opens it from any
 - `quick_people(query, limit)` runs `search people --limit <n> --no-record --json -- <query>` from the first
   character (wcat matches one or two characters at the start of any word of a name, cli-core 3.3.0+).
 - `quick_search(query, limit, typing)` runs `search all --limit <n> [typing flag] --no-record --json -- <query>` from
-  3 characters, 250 ms after the last key, and again on Enter with nothing to open. The typing flag is
-  `quickSearch.typing` in the catalog, empty until cli-core ships wcat's quick mode for typing (words only, word
-  starts kept). `--exact` is no stand-in: it also drops word starts and word forms. With a flag set, the window asks
-  with it while typing and without it 600 ms after the last key (`HAS_TYPING_MODE`), and a wcat that refuses the flag
-  is remembered apart from `search all` (`REFUSED`), so the full search still runs.
+  the first character, 250 ms after the last key, and again on Enter with nothing to open. The typing flag is
+  `quickSearch.typing` in the catalog: `--quick` (wcat 3.5.0, cli-core 3.6.0), words, word starts and title pieces
+  with no meaning search, and one or two letters read only the newest rows. `--exact` is no stand-in: it also drops
+  word starts and word forms. The window asks with the flag while typing and without it 600 ms after the last key
+  (`HAS_TYPING_MODE`), and a wcat that refuses the flag is remembered apart from `search all` (`REFUSED`), so the
+  full search still runs.
 
 Only one call of each kind runs at a time (wcat's command servers run two at once): keys typed meanwhile leave the
 newest query, asked when the running one comes back. The window groups the hits by kind (`groupHits` in

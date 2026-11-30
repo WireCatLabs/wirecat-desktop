@@ -1,12 +1,6 @@
 import { act } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-// The catalog has no typing flag until cli-core ships wcat's quick mode; this is the window once it has one.
-vi.mock("@/domain/quick-search", async (actual) => ({
-  ...(await actual<typeof import("@/domain/quick-search")>()),
-  HAS_TYPING_MODE: true,
-}))
-
 import { platform } from "@/platform/bridge"
 import type { SearchAnswer } from "@/platform/search-schemas"
 import { PAUSE_MS, TYPING_MS, useQuickSearch, viewOf } from "./store"

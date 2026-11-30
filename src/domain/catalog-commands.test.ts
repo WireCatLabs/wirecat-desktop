@@ -25,11 +25,20 @@ function usesOf(v: unknown, where: string, bin: string, gate: Use["gate"]): Use[
   const words = (v as { words?: unknown }).words
   const modelsBy = (v as { modelsBy?: string }).modelsBy
   const runner = raw.tools.find((t) => t.id === modelsBy)?.bin
+  const template = (v as { args?: unknown }).args
   return Object.entries(v).flatMap(([k, x]) =>
     // A sign-in method's flags (`oauth: ["--method", "oauth"]`) go after its words, from `<key>MinVersion` on.
     isArgv(words) && Array.isArray(x) && String(x[0]).startsWith("--")
       ? usesOf([...words, ...x], `${where}.${k}`, bin, (v as Record<string, string>)[`${k}MinVersion`] ?? own)
-      : usesOf(x, `${where}.${k}`, runner && MODEL_WORDS.includes(k) ? runner : bin, own),
+      : // The quick search's typing flags stand where `args` has `{typing}`.
+        isArgv(template) && template.includes(`{${k}}`) && isArgv(x)
+        ? usesOf(
+            template.flatMap((w) => (w === `{${k}}` ? x : [w])),
+            `${where}.${k}`,
+            bin,
+            own,
+          )
+        : usesOf(x, `${where}.${k}`, runner && MODEL_WORDS.includes(k) ? runner : bin, own),
   )
 }
 

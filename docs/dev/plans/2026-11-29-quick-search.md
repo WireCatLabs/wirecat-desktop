@@ -7,16 +7,17 @@ Status: built, 2026-11-29 (`src/features/quick-search/`, `src-tauri/src/quick_se
 
 - Ctrl+K or Ctrl+/ inside the app (Cmd on macOS) opens one field over everything wcat keeps.
 - A system-wide shortcut opens it from any app and brings the window forward. Settings changes it or turns it off.
-- From 3 characters, wcat's `search all --json` answers as the owner types, 180 ms after the last key, and on Enter
-  with nothing to open. Once cli-core ships a quick mode for typing (words only, word starts kept), its flag goes in
-  `quickSearch.typing` in the catalog: typing then asks with it and the full search runs 600 ms after the last key.
-  Not `--exact`: it also drops word starts and word forms. Results stand in groups
+- From the first character, wcat's `search all --json` answers as the owner types, 250 ms after the last key, and on
+  Enter with nothing to open. Typing asks with `--quick` (`quickSearch.typing` in the catalog, wcat 3.5.0, 2026-11-30)
+  and the full search runs 600 ms after the last key. Not `--exact`: it also drops word starts and word forms. Results
+  stand in groups
   by kind (People, Messages, Mail, Notes and documents, Meetings and events, Deals and records, Tasks and issues),
   three each with a row for the rest, each with its kind's icon, source badge, title, sender, time and excerpt. Up
   and Down move across the groups, Enter opens the source, Esc closes. Results that come with meaning are added
   below the rows on screen, so nothing moves under the cursor (2026-11-29, groups upgrade).
 - People come from `wcat search people --no-record` from the first character (cli-core 3.3.0 matches one or two
-  characters at the start of a word). The other groups keep the 3 character minimum until cli-core's engine change.
+  characters at the start of a word). The other groups follow from the first character too since wcat 3.5.0: under
+  `--quick` one or two letters read only the newest rows.
 
 ## The default system-wide shortcut
 
