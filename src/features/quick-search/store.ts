@@ -231,7 +231,6 @@ export const useQuickSearch = create<State>((set, get) => {
       const state = queryState(query)
       if (state === "empty")
         set({ answer: null, asked: null, people: [], peopleAsked: null, error: null, active: null })
-      else if (state === "short") set({ answer: null, asked: null, error: null })
       schedule(query)
     },
     move(by) {

@@ -1,5 +1,12 @@
 import { act } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+// A catalog with no typing flag: the window then asks the full search alone.
+vi.mock("@/domain/quick-search", async (actual) => ({
+  ...(await actual<typeof import("@/domain/quick-search")>()),
+  HAS_TYPING_MODE: false,
+}))
+
 import { platform } from "@/platform/bridge"
 import type { SearchAnswer } from "@/platform/search-schemas"
 import { PAUSE_MS, TYPING_MS, useQuickSearch, viewOf } from "./store"
@@ -17,7 +24,7 @@ const note = (ref: string) => ({ kind: "note", ref, title: null, timestamp: null
 const keys = () => viewOf(useQuickSearch.getState()).rows.map((r) => r.key)
 const settle = () => act(() => vi.advanceTimersByTimeAsync(PAUSE_MS * 2))
 
-describe("the quick search store", () => {
+describe("the quick search store without wcat's typing mode", () => {
   beforeEach(() => {
     vi.useFakeTimers()
     useQuickSearch.setState({ open: true })
@@ -28,18 +35,6 @@ describe("the quick search store", () => {
     await settle()
     vi.useRealTimers()
     vi.restoreAllMocks()
-  })
-
-  it("asks only for people below three characters, and never records", async () => {
-    const all = vi.spyOn(platform, "quickSearch")
-    const people = vi
-      .spyOn(platform, "quickPeople")
-      .mockResolvedValue(answer({ ref: "person:7", name: "Lena Ortiz", identities: [] }))
-    useQuickSearch.getState().type("le")
-    await settle()
-    expect(all).not.toHaveBeenCalled()
-    expect(people).toHaveBeenCalledWith("le", 8)
-    expect(keys()).toEqual(["person:7"])
   })
 
   it("asks the full search once per pause while typing, one question at a time, the newest words after it", async () => {

@@ -34,13 +34,12 @@ describe("quick search", () => {
 
     const ask = vi.spyOn(platform, "quickSearch")
     await user.type(input, "ha")
-    expect(await screen.findByText(/People show from the first letter/)).toBeInTheDocument()
-    expect(ask).not.toHaveBeenCalled()
+    await waitFor(() => expect(ask).toHaveBeenCalledWith("ha", 30, true))
 
     await user.type(input, "rbour launch")
+    await waitFor(() => expect(ask).toHaveBeenLastCalledWith("harbour launch", 30, false))
     await waitFor(() => expect(screen.getAllByRole("group").length).toBeGreaterThan(3))
     const list = screen.getByRole("listbox", { name: "Results" })
-    expect(ask).toHaveBeenLastCalledWith("harbour launch", 30, false)
     const messages = group(list, "Messages")
     const [first] = within(messages).getAllByRole("option")
     expect(first).toHaveAttribute("aria-selected", "true")

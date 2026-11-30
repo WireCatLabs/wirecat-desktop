@@ -1937,7 +1937,7 @@
       },
       "quickSearch": {
         "args": ["search", "all", "--limit", "{limit}", "{typing}", "--no-record", "--json", "--", "{query}"],
-        "typing": [],
+        "typing": ["--quick"],
         "people": ["search", "people", "--limit", "{limit}", "--no-record", "--json", "--", "{query}"]
       },
       "searchHarder": {

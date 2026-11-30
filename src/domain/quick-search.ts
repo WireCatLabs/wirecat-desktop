@@ -3,23 +3,18 @@ import { linkTargetOf, toolOfProvider } from "./links"
 import { hitRow } from "./search"
 
 /**
- * Whether wcat has a quick mode for typing (words only, word starts kept; `quickSearch.typing` in the catalog). Until
- * cli-core ships it the typing answer is the full search, so no second search follows the pause.
+ * Whether wcat has a quick mode for typing (`--quick` from wcat 3.5.0: words, word starts and title pieces, no meaning;
+ * `quickSearch.typing` in the catalog). Without it the typing answer is the full search, so no second search follows
+ * the pause.
  */
 export const HAS_TYPING_MODE =
   ((raw.tools.find((t) => t.id === "memo") as { quickSearch?: { typing?: unknown[] } } | undefined)?.quickSearch?.typing
     ?.length ?? 0) > 0
 
-/** Below this many characters only people are asked: `search all` needs 3, `search people` takes one. */
-const MIN_CHARS = 3
+/** wcat 3.5.0 searches everything from one letter: under `--quick` one or two letters read only the newest rows. */
+export type QueryState = "empty" | "ready"
 
-/** `short`: people only, the other kinds wait for more characters. */
-export type QueryState = "empty" | "short" | "ready"
-
-export function queryState(query: string): QueryState {
-  const length = [...query.trim()].length
-  return length === 0 ? "empty" : length < MIN_CHARS ? "short" : "ready"
-}
+export const queryState = (query: string): QueryState => (query.trim() === "" ? "empty" : "ready")
 
 /**
  * How Enter takes the owner to a hit: a page of the app, its web address, the window's note reader, or the window's

@@ -103,32 +103,22 @@ export function QuickSearch() {
     else void go(row.hit)
   }
 
-  const peopleOnly = rows.length > 0 && rows.every((r) => r.kind === "hit" && r.hit.kind === "person")
   const allAsked = s.asked !== null && s.answer?.kind === "hits"
   const status =
     state === "empty"
       ? m.start
       : rows.length > 0
         ? null
-        : state === "short"
-          ? s.peopleAsked === null
-            ? m.searching
-            : m.short
-          : s.error
-            ? m.failed
-            : s.answer?.kind === "old"
-              ? m.old
-              : s.answer?.kind === "failed"
-                ? s.answer.message
-                : allAsked && s.full && s.asked !== null
-                  ? m.none(s.asked)
-                  : m.searching
-  const hint =
-    state === "short" && peopleOnly
-      ? m.short
-      : state === "ready" && rows.length > 0 && !s.full && !s.error
-        ? m.byMeaning
-        : null
+        : s.error
+          ? m.failed
+          : s.answer?.kind === "old"
+            ? m.old
+            : s.answer?.kind === "failed"
+              ? s.answer.message
+              : allAsked && s.full && s.asked !== null
+                ? m.none(s.asked)
+                : m.searching
+  const hint = state === "ready" && rows.length > 0 && !s.full && !s.error ? m.byMeaning : null
 
   return (
     <Dialog
