@@ -79,6 +79,7 @@ describe("Meetings", () => {
         totalMore: false,
         more: !window && page * limit < 900,
         accounts: [],
+        unreadable: 0,
       },
     }))
     const user = userEvent.setup()
@@ -95,13 +96,24 @@ describe("Meetings", () => {
       const first = new Date(from.getTime() + 10 * 3_600_000)
       return {
         kind: "ready",
-        page: { meetings: [row(1, first)], total: 800, totalMore: false, more: true, accounts: [] },
+        page: { meetings: [row(1, first)], total: 800, totalMore: false, more: true, accounts: [], unreadable: 0 },
       }
     })
     const user = userEvent.setup()
     await openMeetings(user)
     expect((await screen.findAllByText("Not read")).length).toBe(6)
     expect(screen.getByRole("button", { name: /Read up to/ })).toBeInTheDocument()
+  })
+
+  it("counts the meetings wcat gave no ref to open by", async () => {
+    vi.spyOn(platform, "meetingsList").mockResolvedValue({
+      kind: "ready",
+      page: { meetings: [], total: 2, totalMore: false, more: false, accounts: [], unreadable: 2 },
+    })
+    const user = userEvent.setup()
+    await openMeetings(user)
+    await user.click(await screen.findByRole("button", { name: /2 meetings not shown/ }))
+    expect(screen.getByText(/no reference to open them by/)).toBeInTheDocument()
   })
 
   it("opens a meeting from its block, takes a participant to Contacts, and closing returns to the block", async () => {

@@ -1084,6 +1084,8 @@ export type MeetingPage = {
 	 *  so the Source menu offers only these.
 	 */
 	accounts: string[],
+	/**  Items memo listed that have no ref `meetings show` could open, here or in their sources: counted, not shown. */
+	unreadable: number,
 };
 
 export type MeetingParticipant = {

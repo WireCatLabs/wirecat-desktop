@@ -125,6 +125,8 @@ pub struct MeetingPage {
     /// Every account memo read (`provider:account`): what a `source:` term may name. memo refuses one it does not hold,
     /// so the Source menu offers only these.
     pub accounts: Vec<String>,
+    /// Items memo listed that have no ref `meetings show` could open, here or in their sources: counted, not shown.
+    pub unreadable: u64,
 }
 
 #[derive(specta::Type, Serialize, Debug, PartialEq)]
@@ -250,9 +252,14 @@ fn person_of(v: &Value) -> Option<MeetingPerson> {
     Some(MeetingPerson { reference: text(v, "ref")?, name: text(v, "name") })
 }
 
+/// The row's own ref, else the first of its sources': memo leaves a meeting row's ref out when the row lost its meeting
+/// records, but each calendar or meeting copy still names one that `meetings show` opens.
+fn reference_of(v: &Value) -> Option<String> {
+    std::iter::once(v).chain(items_at(v, "sources")).filter_map(|s| text(s, "ref")).find(|r| meeting_ref(r).is_ok())
+}
+
 fn row_of(v: &Value) -> Option<MeetingRow> {
-    let reference = text(v, "ref")?;
-    meeting_ref(&reference).ok()?;
+    let reference = reference_of(v)?;
     Some(MeetingRow {
         reference,
         kind: text(v, "kind").unwrap_or_else(|| "event".into()),
@@ -408,8 +415,10 @@ fn list_args(query: &str, window: &Window, page: u32, limit: u32) -> Result<Vec<
 fn list_with(call: &Call, query: &str, window: &Window, page: u32, limit: u32) -> Result<MeetingPage, Failure> {
     let v = call(&list_args(query, window, page, limit).map_err(Failure::plain)?)?;
     let total = &v["page"]["total"];
-    let meetings: Vec<MeetingRow> = items_at(&v, "items").iter().filter_map(row_of).collect();
+    let items = items_at(&v, "items");
+    let meetings: Vec<MeetingRow> = items.iter().filter_map(row_of).collect();
     Ok(MeetingPage {
+        unreadable: (items.len() - meetings.len()) as u64,
         total: total["value"].as_u64().unwrap_or(meetings.len() as u64),
         total_more: total["relation"].as_str().is_some_and(|r| r != "eq"),
         more: v["page"]["has_more"].as_bool().unwrap_or(false),
@@ -514,6 +523,27 @@ mod tests {
                 "started_at:[2026-11-09T00:00:00+01:00 TO 2026-11-16T00:00:00+01:00} kind:call"
             ]
         );
+    }
+
+    #[test]
+    fn a_meeting_with_a_null_ref_opens_by_its_source_or_is_counted() {
+        let mut lost = row();
+        lost["ref"] = Value::Null;
+        lost["meetings"] = json!([]);
+        lost["sources"] = json!([{ "provider": "zoom", "account": "ana@example.org", "source": "zoom:ana@example.org",
+                                   "via": "meeting", "ref": "meeting:ana@example.org/92" }]);
+        let mut bare = row();
+        bare["ref"] = Value::Null;
+        bare["sources"] = json!([{ "provider": "zoom", "source": "zoom:ana@example.org", "ref": null }]);
+        let call = |_: &[String]| {
+            Ok(json!({ "items": [row(), lost.clone(), bare.clone(), { "ref": "note:1" }],
+                       "page": { "has_more": false, "total": { "value": 4, "relation": "eq" } } }))
+        };
+        let page = list_with(&call, "", &Window::All, 1, 25).unwrap();
+        let refs: Vec<&str> = page.meetings.iter().map(|m| m.reference.as_str()).collect();
+        assert_eq!(refs, ["event:665", "meeting:ana@example.org/92"]);
+        assert_eq!(page.unreadable, 2, "a row with nothing to open by is counted, not dropped silently");
+        assert_eq!(page.total, 4);
     }
 
     #[test]

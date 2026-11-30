@@ -73,6 +73,7 @@ export function MeetingsPage() {
   const cutAt = calendar && ready?.more ? (last ? instantOf(last) : new Date(window.from)) : null
   const cutDay = cutAt ? dayOf(cutAt) : null
   const unread = (day: string) => cutDay !== null && day > cutDay
+  const unreadable = ready?.unreadable ?? 0
   const step = (by: -1 | 1) => setAnchor(view === "month" ? shiftMonth(anchor, by) : shift(anchor, by * 7))
 
   const title = (() => {
@@ -209,27 +210,41 @@ export function MeetingsPage() {
               )}
             </div>
           </div>
-          {cutDay && (
+          {(cutDay || unreadable > 0) && (
             <NoticeChips
-              label={m.views[kind]}
+              label={m.views[view]}
               notices={[
-                {
-                  id: "cut",
-                  tone: "neutral",
-                  label: m.cut(
-                    (cutAt as Date).toLocaleString(lang, {
-                      day: "numeric",
-                      month: "long",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    }),
-                  ),
-                  body: (
-                    <Button size="sm" onClick={() => setView("table")}>
-                      {m.views.table}
-                    </Button>
-                  ),
-                },
+                ...(cutDay
+                  ? [
+                      {
+                        id: "cut",
+                        tone: "neutral" as const,
+                        label: m.cut(
+                          (cutAt as Date).toLocaleString(lang, {
+                            day: "numeric",
+                            month: "long",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }),
+                        ),
+                        body: (
+                          <Button size="sm" onClick={() => setView("table")}>
+                            {m.views.table}
+                          </Button>
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(unreadable > 0
+                  ? [
+                      {
+                        id: "unreadable",
+                        tone: "neutral" as const,
+                        label: m.unreadable(unreadable),
+                        body: m.unreadableBody,
+                      },
+                    ]
+                  : []),
               ]}
             />
           )}
