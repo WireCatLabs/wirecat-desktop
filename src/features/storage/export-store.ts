@@ -15,7 +15,8 @@ export const IMPORT_ACCOUNT = /^import:[^\s:][^\s]{0,190}$/
 /** The kind wcat read the export as, from the batch it named; a folder of tables names none. */
 export const kindRead = (r: Receipt | null): ExportKind | null => {
   const batch = r?.source?.batch_id ?? ""
-  return EXPORT_KINDS.find((k) => batch.startsWith(`${k}-`)) ?? null
+  // A table's batch is its file's name, so only `<kind>-<ISO time>` is an export's.
+  return EXPORT_KINDS.find((k) => new RegExp(`^${k}-\\d{4}-\\d\\d-\\d\\dT`).test(batch)) ?? null
 }
 
 const NAMES: Record<ExportKind, string> = {
@@ -49,7 +50,7 @@ export const isTelegramExport = (path: string | null) => path !== null && baseNa
 export type Asks = { dateOrder: boolean; me: boolean; region: boolean }
 
 /** What the last check asked the owner for: wcat refuses a chat whose dates cannot tell, the rest are notices. */
-export const asksOf = (outcome: ImportOutcome | null): Asks => {
+const asksOf = (outcome: ImportOutcome | null): Asks => {
   if (!outcome) return { dateOrder: false, me: false, region: false }
   if (outcome.kind === "failed") return { dateOrder: outcome.param === "--date-order", me: false, region: false }
   const r = outcome.receipt
@@ -141,6 +142,8 @@ export const useExport = create<ExportState>((set, get) => {
         const account = get().account.trim()
         const options = given(get().options)
         const checked = await platform.recordRunExport(account, true, options)
+        const now = get()
+        if (now.account.trim() !== account || JSON.stringify(given(now.options)) !== JSON.stringify(options)) return {}
         return {
           checked,
           checkedWith: { account, options },

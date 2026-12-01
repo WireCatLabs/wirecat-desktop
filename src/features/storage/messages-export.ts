@@ -35,6 +35,7 @@ const en = {
   telegram:
     "This looks like a Telegram Desktop export. It belongs to your Telegram account, so tg loads it into that " +
     "account's own history. In a terminal, put your profile's name in place of <profile>:",
+  telegramNoRun: "A Telegram export is loaded by tg, with the line above. Choose another file to check it here.",
   dateOrder: "wcat cannot tell from this chat whether its dates start with the day or the month. Which is it?",
   dayFirst: "Day first (31/12/26)",
   monthFirst: "Month first (12/31/26)",
@@ -45,7 +46,7 @@ const en = {
     "Some phone numbers have no country code, so they are kept but not matched to people. Type the country as two " +
     "letters, such as es or gb, and check again.",
   regionInvalid: "Two letters, such as es or gb",
-  notices: "What the reader skipped or read in its own way",
+  notices: "What wcat skipped or read in its own way",
   timeZone: (zone: string) => `Times read in ${zone}.`,
   card: (n: number) => `card ${n}`,
   failed: (why: string) => `wcat could not load this export: ${why}`,
@@ -85,6 +86,7 @@ const ru: typeof en = {
   telegram:
     "Похоже на выгрузку из Telegram Desktop. Она относится к вашему аккаунту Telegram, поэтому её загружает tg, в " +
     "историю этого аккаунта. В терминале подставьте имя профиля вместо <profile>:",
+  telegramNoRun: "Выгрузку Telegram загружает tg, строкой выше. Чтобы проверить здесь, выберите другой файл.",
   dateOrder: "По этому чату wcat не может понять, с чего начинаются даты: с дня или с месяца. Как в нём?",
   dayFirst: "Сначала день (31/12/26)",
   monthFirst: "Сначала месяц (12/31/26)",
@@ -95,7 +97,7 @@ const ru: typeof en = {
     "У некоторых номеров нет кода страны, поэтому они сохраняются, но не связываются с людьми. Введите страну двумя " +
     "буквами, например ru или es, и проверьте снова.",
   regionInvalid: "Две буквы, например ru или es",
-  notices: "Что чтение пропустило или прочитало по-своему",
+  notices: "Что wcat пропустил или прочитал по-своему",
   timeZone: (zone) => `Время прочитано в поясе ${zone}.`,
   card: (n) => `карточка ${n}`,
   failed: (why) => `wcat не смог загрузить эту выгрузку: ${why}`,
@@ -104,7 +106,7 @@ const ru: typeof en = {
 const es: typeof en = {
   title: "Cargar una exportación",
   intro:
-    "Una copia de tus datos que te dio otra aplicación: un archivo de LinkedIn, Google Contacts, un calendario " +
+    "Una copia de tus datos que te dio otra aplicación: un archivo de LinkedIn, Contactos de Google, un calendario " +
     "(.ics), un chat de WhatsApp o una carpeta de tablas. wcat la lee en este ordenador y sabe por sus archivos qué " +
     "es. Ves lo que añadiría antes de que se escriba nada.",
   chooseFile: "Elegir archivo",
@@ -127,7 +129,7 @@ const es: typeof en = {
   readAs: (what) => `wcat lo lee como ${what}.`,
   kinds: {
     linkedin: "un archivo de LinkedIn",
-    "google-contacts": "un CSV de Google Contacts",
+    "google-contacts": "un CSV de Contactos de Google",
     vcard: "una libreta de direcciones vCard",
     ics: "un calendario .ics",
     whatsapp: "un chat de WhatsApp",
@@ -135,6 +137,8 @@ const es: typeof en = {
   telegram:
     "Parece una exportación de Telegram Desktop. Pertenece a tu cuenta de Telegram, así que tg la carga en el " +
     "historial de esa cuenta. En una terminal, pon el nombre de tu perfil en lugar de <profile>:",
+  telegramNoRun:
+    "Una exportación de Telegram la carga tg, con la línea de arriba. Elige otro archivo para comprobarlo aquí.",
   dateOrder: "wcat no puede saber por este chat si sus fechas empiezan por el día o por el mes. ¿Cuál es?",
   dayFirst: "Primero el día (31/12/26)",
   monthFirst: "Primero el mes (12/31/26)",
@@ -145,7 +149,7 @@ const es: typeof en = {
     "Algunos números no tienen código de país, así que se guardan pero no se enlazan con personas. Escribe el país " +
     "con dos letras, por ejemplo es o gb, y comprueba otra vez.",
   regionInvalid: "Dos letras, por ejemplo es o gb",
-  notices: "Lo que la lectura omitió o leyó a su manera",
+  notices: "Lo que wcat omitió o leyó a su manera",
   timeZone: (zone) => `Horas leídas en ${zone}.`,
   card: (n) => `tarjeta ${n}`,
   failed: (why) => `wcat no pudo cargar esta exportación: ${why}`,

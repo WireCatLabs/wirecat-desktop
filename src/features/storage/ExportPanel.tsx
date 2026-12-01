@@ -4,7 +4,9 @@ import { useMessages } from "@/i18n"
 import { RECORDS_TOO_OLD } from "@/platform/records-schemas"
 import { ToolNeeded } from "@/shared/ToolNeeded"
 import { useTools } from "@/shared/tools-store"
+import { AutoHeight } from "@/ui/AutoHeight"
 import { Button } from "@/ui/Button"
+import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
 import { invalidBorder, useFieldError } from "@/ui/FieldError"
 import { fieldClass } from "@/ui/field"
@@ -43,8 +45,10 @@ export function ExportPanel() {
   const suggestion = suggestedName(s.path, kindRead(checked))
   const canImport = checked !== null && checked.created + checked.updated + checked.deleted > 0
   const region = s.options.region?.trim() ?? ""
+  const telegram = isTelegramExport(s.path)
+  const locked = s.busy !== null
   const askCheck = () => {
-    if (!s.path) return noPath.fail(m.pathNeeded)
+    if (!s.path || telegram) return noPath.fail(telegram ? m.telegramNoRun : m.pathNeeded)
     if (!accountOk) return noAccount.fail(account === "" ? m.accountNeeded : m.accountInvalid)
     if (region !== "" && !REGION.test(region)) return badRegion.fail(m.regionInvalid)
     check()
@@ -92,7 +96,9 @@ export function ExportPanel() {
           </span>
         </div>
         {noPath.hint}
-        {isTelegramExport(s.path) && <TelegramHint path={s.path ?? ""} m={m} />}
+        <Collapse open={telegram}>
+          <TelegramHint path={s.path ?? ""} m={m} />
+        </Collapse>
 
         <div className="flex flex-col gap-1">
           <label htmlFor={accountId} className="text-[0.9rem] font-medium">
@@ -107,6 +113,7 @@ export function ExportPanel() {
                 noAccount.clear()
               }}
               placeholder={m.accountExample}
+              readOnly={locked}
               spellCheck={false}
               aria-describedby={noAccount.error ? `${accountId}-error ${accountHelpId}` : accountHelpId}
               aria-invalid={noAccount.error !== null || (account !== "" && !accountOk)}
@@ -116,6 +123,7 @@ export function ExportPanel() {
               <Button
                 size="sm"
                 variant="ghost"
+                disabled={locked}
                 onClick={() => {
                   choose({ account: `import:${suggestion}` })
                   noAccount.clear()
@@ -131,8 +139,8 @@ export function ExportPanel() {
           </p>
         </div>
 
-        {s.asked.dateOrder && (
-          <fieldset className="flex flex-col gap-1">
+        <Collapse open={s.asked.dateOrder}>
+          <fieldset className="flex flex-col gap-1" disabled={locked}>
             <legend className="text-[0.9rem] font-medium">{m.dateOrder}</legend>
             <div className="flex flex-wrap gap-4 text-[0.9rem]">
               {(["dmy", "mdy"] as const).map((order) => (
@@ -148,8 +156,8 @@ export function ExportPanel() {
               ))}
             </div>
           </fieldset>
-        )}
-        {s.asked.me && (
+        </Collapse>
+        <Collapse open={s.asked.me}>
           <div className="flex flex-col gap-1">
             <label htmlFor={meId} className="text-[0.9rem] font-medium">
               {m.me}
@@ -158,6 +166,7 @@ export function ExportPanel() {
               id={meId}
               value={s.options.me ?? ""}
               onChange={(e) => choose({ options: { me: e.target.value } })}
+              readOnly={locked}
               spellCheck={false}
               aria-describedby={`${meId}-help`}
               className={cx(fieldClass, "max-w-[22rem]")}
@@ -166,8 +175,8 @@ export function ExportPanel() {
               {m.meHelp}
             </p>
           </div>
-        )}
-        {s.asked.region && (
+        </Collapse>
+        <Collapse open={s.asked.region}>
           <div className="flex flex-col gap-1">
             <label htmlFor={regionId} className="text-[0.9rem] font-medium">
               {m.region}
@@ -180,6 +189,7 @@ export function ExportPanel() {
                 badRegion.clear()
               }}
               maxLength={2}
+              readOnly={locked}
               spellCheck={false}
               aria-describedby={`${regionId}-help`}
               aria-invalid={badRegion.error !== null}
@@ -190,7 +200,7 @@ export function ExportPanel() {
               {m.regionHelp}
             </p>
           </div>
-        )}
+        </Collapse>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -220,7 +230,9 @@ export function ExportPanel() {
           )}
         </div>
         {noImport.hint}
-        <Result m={m} />
+        <AutoHeight swap={s.checked ?? s.imported}>
+          <Result m={m} />
+        </AutoHeight>
       </div>
       {s.error && (
         <p role="alert" className="border-line border-t px-[1.3rem] py-[0.9rem] text-[0.95rem] text-bad">
@@ -231,26 +243,33 @@ export function ExportPanel() {
   )
 }
 
+/** The line is pasted into a shell: single quotes keep `$(`, backticks and `"` in a file name from running. */
+const shellQuoted = (path: string) => `'${path.replaceAll("'", `'\\''`)}'`
+
 function TelegramHint({ path, m }: { path: string; m: M }) {
   return (
     <div role="note" className="flex flex-col gap-1 rounded-inset border border-line bg-app-2 px-3 py-2 text-[0.9rem]">
       <p className="text-ink-soft">{m.telegram}</p>
-      <code className="selectable font-mono text-ink">{`tg <profile> import "${path}"`}</code>
+      <code className="selectable font-mono text-ink">{`tg <profile> import ${shellQuoted(path)}`}</code>
     </div>
   )
 }
 
 function Result({ m }: { m: M }) {
   const mi = useMessages(importMessages)
-  const { checked, imported, busy } = useExport()
+  const { checked, imported, checkedWith } = useExport()
   const version = useTools((t) => t.installs.memo?.[0]?.version ?? null)
   const outcome = imported ?? checked
-  if (busy === "check" || busy === "import") return null
   if (!outcome) return <p className="text-[0.95rem] text-ink-soft">{m.checkFirst}</p>
   if (outcome.kind === "failed") {
     if (outcome.message === RECORDS_TOO_OLD)
       return <ToolNeeded inline gap={{ kind: "old", tool: "memo", version, need: null }} />
-    if (outcome.param === "--date-order") return <p className="text-[0.95rem] text-ink-soft">{m.dateOrder}</p>
+    if (outcome.param === "--date-order" && !checkedWith?.options.dateOrder)
+      return (
+        <p role="status" className="text-[0.95rem] text-ink-soft">
+          {m.dateOrder}
+        </p>
+      )
     return (
       <p role="alert" className="text-[0.95rem] text-bad">
         {m.failed(outcome.message)}

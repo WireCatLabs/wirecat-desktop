@@ -31,7 +31,6 @@ export type ReceiptLine = v.InferOutput<typeof LineSchema>
 
 /** Something an export's reader skipped or read otherwise than the file says, at its file and line. */
 const NoticeSchema = v.looseObject({ file: v.string(), line: v.optional(v.number()), message: v.string() })
-export type ExportNotice = v.InferOutput<typeof NoticeSchema>
 
 export const ReceiptSchema = v.looseObject({
   created: v.number(),

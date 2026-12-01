@@ -152,12 +152,20 @@ describe("Loading another app's export", () => {
   })
 
   it("sends a Telegram Desktop export to tg with the profile left for the owner to name", async () => {
-    vi.spyOn(platform, "recordPickExport").mockResolvedValue("/home/owner/Downloads/ChatExport/result.json")
+    vi.spyOn(platform, "recordPickExport").mockResolvedValue("/home/owner/Downloads/Chat's $(x)/result.json")
+    const run = vi.spyOn(platform, "recordRunExport")
     const user = userEvent.setup()
     render(<ExportPanel />)
     await user.click(screen.getByRole("button", { name: "Choose file" }))
     expect(await screen.findByRole("note")).toHaveTextContent("Telegram Desktop export")
-    expect(screen.getByText('tg <profile> import "/home/owner/Downloads/ChatExport/result.json"')).toBeInTheDocument()
+    expect(
+      screen.getByText("tg <profile> import '/home/owner/Downloads/Chat'\\''s $(x)/result.json'"),
+    ).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText("Account"), "import:telegram")
+    await user.click(screen.getByRole("button", { name: "Check" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("loaded by tg")
+    expect(run).not.toHaveBeenCalled()
   })
 
   it("asks for an update when wcat cannot read exports yet", async () => {

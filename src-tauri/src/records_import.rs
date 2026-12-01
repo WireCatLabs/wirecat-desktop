@@ -185,7 +185,7 @@ fn chat_name(s: &str) -> Result<&str, String> {
 pub fn export_args(path: &Path, account: &str, dry_run: bool, given: &ExportOptions) -> Result<Vec<String>, String> {
     let shown = path.to_str().ok_or("This file's name cannot be read. Rename it, then choose it again.")?;
     let account = one_word("An account", account)?;
-    if !account.strip_prefix("import:").is_some_and(|name| !name.is_empty()) {
+    if account.strip_prefix("import:").is_none_or(str::is_empty) {
         return Err("An export goes into an account of its own: import:<name>, such as import:linkedin".into());
     }
     let mut args: Vec<String> = vec![
