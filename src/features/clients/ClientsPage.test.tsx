@@ -312,7 +312,7 @@ describe("Clients on the base stages", () => {
   it("asks to update wcat when it is too old for Clients", async () => {
     vi.spyOn(platform, "clientsRead").mockResolvedValue({ kind: "old", version: "0.131.54", need: "0.131.71" })
     render(<ClientsPage />)
-    expect(await screen.findByText(/needs wcat 0\.131\.71 or newer; this computer has 0\.131\.54/)).toBeVisible()
+    expect(await screen.findByText(/needs wcat 0\.131\.71 or newer, but this computer has 0\.131\.54/)).toBeVisible()
     expect(screen.getByRole("button", { name: "Update wcat" })).toBeVisible()
   })
 

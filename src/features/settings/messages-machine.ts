@@ -3,7 +3,8 @@ import type { Messages } from "@/i18n"
 const en = {
   title: "On this computer",
   intro: "What WireCat does by itself. A change applies at once to every signed-in account.",
-  welcome: "Three things WireCat can do by itself. Accounts get them once you sign in; Settings changes them later.",
+  welcome:
+    "Three things WireCat can do by itself. Accounts get them once you sign in, and you can change them later in Settings.",
   atLogin: "Start WireCat when you log in",
   atLoginHelp: "WireCat opens by itself after you log in to this computer.",
   atLoginFailed: "Could not change whether WireCat starts when you log in.",
@@ -37,11 +38,11 @@ const ru: typeof en = {
   title: "На этом компьютере",
   intro: "Что WireCat делает сам. Изменение сразу применяется ко всем аккаунтам, в которые вы вошли.",
   welcome:
-    "Три вещи, которые WireCat может делать сам. Аккаунты получат их после входа; изменить это можно потом в Настройках.",
+    "Три вещи, которые WireCat может делать сам. Аккаунты получат их после входа, а изменить это можно потом в Настройках.",
   atLogin: "Запускать WireCat при входе в систему",
-  atLoginHelp: "WireCat откроется сам, когда вы войдёте в этот компьютер.",
+  atLoginHelp: "WireCat откроется сам, когда вы войдете в этот компьютер.",
   atLoginFailed: "Не удалось изменить запуск WireCat при входе в систему.",
-  nightly: "Синхронизировать всё по расписанию",
+  nightly: "Синхронизировать все по расписанию",
   nightlyHelp:
     "Раз в день каждый аккаунт, в который вы вошли, синхронизирует все сообщения и почту, даже когда WireCat закрыт. " +
     "Запускает это таймер самого инструмента.",
@@ -60,7 +61,7 @@ const ru: typeof en = {
     working: "Настраиваю…",
     testing: "Пробный запуск: первая полная синхронизация. Это может занять время.",
     done: "Настроено.",
-    tested: "Настроено. Пробный запуск прошёл.",
+    tested: "Настроено. Пробный запуск прошел.",
     kept: (when) => `Оставлено ваше расписание: ${when}.`,
     testFailed: "Пробный запуск не удался.",
     failed: "Не удалось настроить.",
@@ -71,7 +72,7 @@ const es: typeof en = {
   title: "En este ordenador",
   intro: "Lo que WireCat hace por sí solo. Un cambio se aplica al momento a todas las cuentas con sesión iniciada.",
   welcome:
-    "Tres cosas que WireCat puede hacer por sí solo. Las cuentas las reciben al iniciar sesión; luego se cambian en Ajustes.",
+    "Tres cosas que WireCat puede hacer por sí solo. Las cuentas las reciben al iniciar sesión, y luego se cambian en Ajustes.",
   atLogin: "Abrir WireCat al iniciar sesión",
   atLoginHelp: "WireCat se abre solo cuando inicias sesión en este ordenador.",
   atLoginFailed: "No se pudo cambiar si WireCat se abre al iniciar sesión.",

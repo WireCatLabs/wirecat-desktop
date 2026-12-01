@@ -174,7 +174,7 @@ const en = {
     },
     zm: {
       steps: [
-        "The first time: an app of your own in the Zoom App Marketplace. Zoom lets a program in only through such an app, and it has not approved a WireCat app for everyone yet. You make it once; the guide shows each screen.",
+        "The first time: an app of your own in the Zoom App Marketplace. Zoom lets a program in only through such an app, and it has not approved a WireCat app for everyone yet. You make it once, and the guide shows each screen.",
         "Paste its Public Client ID here when asked. Not the Client ID or the Client Secret: the tool uses neither.",
         "Your browser opens Zoom to approve access. You approve it there, not here.",
       ],
@@ -295,7 +295,7 @@ const en = {
       steps: [
         "Open your site's dashboard, signed in as the user your agent should act as, and go to Users → Profile, or Profile if you are not an administrator.",
         "Under Application Passwords, type a name such as WireCat and add a new application password.",
-        "Copy the password WordPress shows. It is shown only this once; the spaces in it can stay.",
+        "Copy the password WordPress shows. It is shown only this once. The spaces in it can stay.",
         "Type the site's address and your user name below, and paste the password. wordpress checks them with your site before it keeps them.",
       ],
       guide: { url: WORDPRESS_GUIDE, label: "WordPress's guide to application passwords" },
@@ -313,7 +313,7 @@ const en = {
       ],
       kept: [
         "Your Microsoft password is typed only on Microsoft's own page.",
-        "Microsoft asks for three things: to stay signed in, so a sync needs no new sign-in; to read and change your mail; to send mail as you. A sync only reads. Mail is sent only when you or your agent ask for it.",
+        "Microsoft asks for three things: to stay signed in (so a sync needs no new sign-in), to read and change your mail, and to send mail as you. A sync only reads. Mail is sent only when you or your agent ask for it.",
         "Your mail is copied to this computer only. A sync never changes your mailbox.",
         "The sign-in is saved in your system's password store, or in the tool's own folder when there is none.",
       ],
@@ -370,7 +370,7 @@ const TG_RU: Plan = {
   appKeys: true,
   steps: [
     "Отсканируйте QR-код в Telegram на телефоне: Настройки → Устройства → Подключить устройство.",
-    "Если включена двухэтапная проверка — её пароль.",
+    "Если включена двухэтапная проверка — ее пароль.",
   ],
   time: "Заложите около пяти минут.",
   kept: [
@@ -383,10 +383,10 @@ const TG_RU: Plan = {
 
 const ru: PlanText = {
   what: "Что будет",
-  time: "Сколько займёт",
+  time: "Сколько займет",
   kept: "Что происходит с тем, что вы вводите",
   start: "Начать вход",
-  wirecat: "WireCat не хранит копий: всё, что вы вводите, идёт прямо в инструмент на этом компьютере.",
+  wirecat: "WireCat не хранит копий: все, что вы вводите, идет прямо в инструмент на этом компьютере.",
   pick: "Где ваша почта?",
   providers: {
     microsoft: { name: "Microsoft", detail: "Outlook.com, Hotmail, Live и Microsoft 365" },
@@ -406,9 +406,9 @@ const ru: PlanText = {
   needLogin: "Сначала введите имя пользователя.",
   needAppPassword: "Сначала вставьте пароль приложения.",
   needAddress: "Сначала введите адрес почты.",
-  needPassword: "Сначала вставьте пароль приложения или выберите своё приложение ниже.",
+  needPassword: "Сначала вставьте пароль приложения или выберите свое приложение ниже.",
   needToken: "Сначала вставьте токен.",
-  ownApp: "Использовать своё приложение",
+  ownApp: "Использовать свое приложение",
   ownGuide: "Как создать приложение",
   clientFile: "Выбрать файл клиента",
   clientFileOther: "Выбрать другой файл",
@@ -417,14 +417,14 @@ const ru: PlanText = {
   clientId: "Application (client) ID",
   clientIdHint: "Оставьте пустым, чтобы войти через приложение WireCat.",
   noWireCatApp: (name) =>
-    `В этой версии ${name} ещё нет приложения WireCat для Google. Войдите через своё приложение Google: выберите файл его клиента.`,
+    `В этой версии ${name} еще нет приложения WireCat для Google. Войдите через свое приложение Google: выберите файл его клиента.`,
   plans: {
     "tg:qr": TG_RU,
     "tg:phone": {
       ...TG_RU,
       steps: [
         "Введите номер телефона с + и кодом страны.",
-        "Введите код, который Telegram пришлёт сообщением в приложение Telegram.",
+        "Введите код, который Telegram пришлет сообщением в приложение Telegram.",
         TG_RU.steps[1] ?? "",
       ],
     },
@@ -450,9 +450,9 @@ const ru: PlanText = {
       steps: [
         "Откройте web.max.ru в браузере на этом компьютере и войдите там.",
         "Скопируйте значение __oneme_auth из инструментов разработчика браузера. Где оно, покажет следующий шаг.",
-        "Вставьте его сюда. В max уйдёт только токен из него.",
+        "Вставьте его сюда. В max уйдет только токен из него.",
       ],
-      time: "Заложите около трёх минут.",
+      time: "Заложите около трех минут.",
       kept: [
         "Токен уходит прямо в max на этом компьютере и сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
         "Этот способ — на случай, если QR-код не подходит: токен из web.max.ru — тот же вход, что и в этой вкладке.",
@@ -460,12 +460,12 @@ const ru: PlanText = {
     },
     max: {
       steps: ["Отсканируйте QR-код приложением MAX на телефоне."],
-      time: "Код ждёт сканирования до двух минут.",
+      time: "Код ждет сканирования до двух минут.",
       kept: ["Вводить ничего не нужно: телефон и MAX сами подтверждают, что это вы."],
     },
     zm: {
       steps: [
-        "В первый раз: своё приложение в Zoom App Marketplace. Zoom пускает программу только через такое приложение, а приложение WireCat для всех ещё не одобрил. Вы создаёте его один раз; в инструкции показан каждый экран.",
+        "В первый раз: свое приложение в Zoom App Marketplace. Zoom пускает программу только через такое приложение, а приложение WireCat для всех еще не одобрил. Вы создаете его один раз, а инструкция показывает каждый экран.",
         "Когда спросят, вставьте его Public Client ID. Не Client ID и не Client Secret: инструмент не использует ни то, ни другое.",
         "Браузер откроет Zoom, чтобы разрешить доступ. Разрешаете вы там, а не здесь.",
       ],
@@ -485,7 +485,7 @@ const ru: PlanText = {
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
       own: {
-        text: "Войдите через своё приложение Google вместо приложения WireCat: клиент типа Desktop app из Google Cloud Console. Выберите его JSON-файл. Инструмент хранит клиента вместе со входом, так что файл больше не понадобится.",
+        text: "Войдите через свое приложение Google вместо приложения WireCat: клиент типа Desktop app из Google Cloud Console. Выберите его JSON-файл. Инструмент хранит клиента вместе со входом, так что файл больше не понадобится.",
       },
     },
     gcal: {
@@ -498,7 +498,7 @@ const ru: PlanText = {
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
       own: {
-        text: "Войдите через своё приложение Google вместо приложения WireCat: клиент типа Desktop app из Google Cloud Console. Выберите его JSON-файл. Инструмент хранит клиента вместе со входом, так что файл больше не понадобится.",
+        text: "Войдите через свое приложение Google вместо приложения WireCat: клиент типа Desktop app из Google Cloud Console. Выберите его JSON-файл. Инструмент хранит клиента вместе со входом, так что файл больше не понадобится.",
       },
     },
     ydisk: {
@@ -522,7 +522,7 @@ const ru: PlanText = {
         "Вставьте токен в поле ниже. ydisk проверит его в Яндексе, прежде чем сохранить.",
       ],
       guide: { url: YDISK_GUIDE, label: "Как получить токен" },
-      time: "В первый раз это займёт около пяти минут.",
+      time: "В первый раз это займет около пяти минут.",
       kept: [
         "Пароль от Яндекса вводится только на странице самого Яндекса.",
         "Токен может только то, что вы разрешили при регистрации приложения.",
@@ -588,7 +588,7 @@ const ru: PlanText = {
       steps: [
         "Откройте консоль сайта под пользователем, от имени которого будет работать агент, и перейдите в «Пользователи → Профиль», а если вы не администратор, в «Профиль».",
         "В разделе «Пароли приложений» введите название, например WireCat, и добавьте новый пароль приложения.",
-        "Скопируйте пароль, который покажет WordPress. Он показывается только один раз; пробелы в нём можно оставить.",
+        "Скопируйте пароль, который покажет WordPress. Он показывается только один раз. Пробелы в нем можно оставить.",
         "Введите ниже адрес сайта и имя пользователя и вставьте пароль. wordpress проверит их на вашем сайте, прежде чем сохранить.",
       ],
       guide: { url: WORDPRESS_GUIDE, label: "Руководство WordPress по паролям приложений" },
@@ -600,18 +600,18 @@ const ru: PlanText = {
     },
     "email:microsoft": {
       steps: [
-        "Введите адрес почты. Сервер найдётся по нему.",
+        "Введите адрес почты. Сервер найдется по нему.",
         "Только Outlook.com, Hotmail и Live: сначала включите IMAP. В Outlook в браузере откройте Settings → Mail → Forwarding and IMAP (так в английском интерфейсе), включите Let devices and apps use IMAP и сохраните.",
         "Браузер откроет Microsoft. Войдите там и разрешите доступ приложению WireCat.",
       ],
       kept: [
         "Пароль от Microsoft вводится только на странице самого Microsoft.",
-        "Microsoft попросит три разрешения: оставаться в системе, чтобы синхронизация не требовала нового входа; читать и изменять почту; отправлять письма от вашего имени. Синхронизация только читает. Письмо уходит, только когда об этом попросите вы или ваш агент.",
+        "Microsoft попросит три разрешения: оставаться в системе (чтобы синхронизация не требовала нового входа), читать и изменять почту, отправлять письма от вашего имени. Синхронизация только читает. Письмо уходит, только когда об этом попросите вы или ваш агент.",
         "Почта копируется только на этот компьютер. Синхронизация никогда не меняет ваш ящик.",
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
       own: {
-        text: "Если ваша организация не разрешает приложение WireCat, зарегистрируйте своё приложение Microsoft и вставьте сюда его Application (client) ID. Он сохранится только для этого профиля.",
+        text: "Если ваша организация не разрешает приложение WireCat, зарегистрируйте свое приложение Microsoft и вставьте сюда его Application (client) ID. Он сохранится только для этого профиля.",
         guide: MICROSOFT_APP_GUIDE,
       },
     },
@@ -622,7 +622,7 @@ const ru: PlanText = {
         "Gmail проверит пароль до того, как что-то сохранится.",
       ],
       kept: [
-        "Пароль от Google остаётся у вас: программа его не видит. Пароль приложения можно удалить в аккаунте Google в любой момент — тогда программа потеряет доступ.",
+        "Пароль от Google остается у вас: программа его не видит. Пароль приложения можно удалить в аккаунте Google в любой момент — тогда программа потеряет доступ.",
         "Почта копируется только на этот компьютер. Синхронизация никогда не меняет ваш ящик.",
         "Пароль приложения сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
@@ -630,7 +630,7 @@ const ru: PlanText = {
     "email:gmail:browser": {
       steps: [
         "Браузер откроет Google: выберите аккаунт и разрешите приложению WireCat доступ к Gmail.",
-        "Сначала Google может показать экран «Приложение не проверено»: проверка приложения WireCat ещё не закончена. Нажмите на этом экране ссылку, которая ведёт дальше к приложению.",
+        "Сначала Google может показать экран «Приложение не проверено»: проверка приложения WireCat еще не закончена. Нажмите на этом экране ссылку, которая ведет дальше к приложению.",
       ],
       kept: [
         "Пароль от Google вводится только на странице самого Google.",
@@ -638,14 +638,14 @@ const ru: PlanText = {
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
       own: {
-        text: "Войдите через своё приложение Google вместо приложения WireCat: клиент типа Desktop app из Google Cloud Console. Выберите его JSON-файл или введите Client ID и secret. Инструмент хранит клиента вместе со входом, так что файл больше не понадобится.",
+        text: "Войдите через свое приложение Google вместо приложения WireCat: клиент типа Desktop app из Google Cloud Console. Выберите его JSON-файл или введите Client ID и secret. Инструмент хранит клиента вместе со входом, так что файл больше не понадобится.",
         guide: GOOGLE_APP_GUIDE,
       },
     },
     "email:imap": {
       steps: [
-        "Введите адрес почты. Сервер найдётся по нему. Для незнакомого домена в DNS и в открытые списки почтовых серверов уходит только домен, а не весь адрес.",
-        "Создайте пароль приложения в настройках почты — отдельный пароль только для этой программы. Основной пароль остаётся в секрете, а пароль приложения можно удалить в любой момент. В некоторых сервисах нужно ещё включить IMAP.",
+        "Введите адрес почты. Сервер найдется по нему. Для незнакомого домена в DNS и в открытые списки почтовых серверов уходит только домен, а не весь адрес.",
+        "Создайте пароль приложения в настройках почты — отдельный пароль только для этой программы. Основной пароль остается в секрете, а пароль приложения можно удалить в любой момент. В некоторых сервисах нужно еще включить IMAP.",
         "Вставьте сюда пароль приложения. Он проверяется на сервере до того, как что-то сохранится.",
       ],
       guide: { url: PROVIDERS_GUIDE, label: "Шаги для Яндекса, iCloud, Mail.ru и других" },
@@ -757,7 +757,7 @@ const es: PlanText = {
     },
     zm: {
       steps: [
-        "La primera vez: una app propia en Zoom App Marketplace. Zoom solo deja entrar a un programa a través de una app así, y aún no ha aprobado una app de WireCat para todos. La creas una vez; la guía muestra cada pantalla.",
+        "La primera vez: una app propia en Zoom App Marketplace. Zoom solo deja entrar a un programa a través de una app así, y aún no ha aprobado una app de WireCat para todos. La creas una vez, y la guía muestra cada pantalla.",
         "Cuando se pida, pega su Public Client ID. No el Client ID ni el Client Secret: la herramienta no usa ninguno.",
         "El navegador abre Zoom para aprobar el acceso. Lo apruebas allí, no aquí.",
       ],
@@ -880,7 +880,7 @@ const es: PlanText = {
       steps: [
         "Abre el escritorio de tu sitio con la sesión del usuario con el que actuará tu agente y ve a Usuarios → Perfil, o a Perfil si no eres administrador.",
         "En Contraseñas de aplicación, escribe un nombre como WireCat y añade una nueva contraseña de aplicación.",
-        "Copia la contraseña que muestra WordPress. Solo se muestra esta vez; los espacios pueden quedarse.",
+        "Copia la contraseña que muestra WordPress. Solo se muestra esta vez. Los espacios pueden quedarse.",
         "Escribe abajo la dirección del sitio y tu nombre de usuario, y pega la contraseña. wordpress los comprueba con tu sitio antes de guardarlos.",
       ],
       guide: { url: WORDPRESS_GUIDE, label: "Guía de WordPress sobre contraseñas de aplicación" },
@@ -898,7 +898,7 @@ const es: PlanText = {
       ],
       kept: [
         "Tu contraseña de Microsoft solo se escribe en la propia página de Microsoft.",
-        "Microsoft pide tres cosas: mantener la sesión, para que la sincronización no pida entrar de nuevo; leer y cambiar tu correo; enviar correo en tu nombre. La sincronización solo lee. Un correo se envía solo cuando tú o tu agente lo pedís.",
+        "Microsoft pide tres cosas: mantener la sesión (para que la sincronización no pida entrar de nuevo), leer y cambiar tu correo, y enviar correo en tu nombre. La sincronización solo lee. Un correo se envía solo cuando tú o tu agente lo pedís.",
         "Tu correo se copia solo a este equipo. La sincronización nunca cambia tu buzón.",
         "El inicio de sesión se guarda en el almacén de contraseñas del sistema, o en la carpeta de la propia herramienta si no hay ninguno.",
       ],

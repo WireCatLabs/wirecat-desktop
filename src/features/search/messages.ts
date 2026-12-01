@@ -41,13 +41,13 @@ const en = {
     placeholder: "photos Ana sent last week about the flat",
     write: "Write the query",
     busy: "Writing…",
-    hint: "Your words only, and the keys this tool searches by, go to the agent you set up; never your messages. WireCat tries its query once on this computer, and offers it only if the tool accepts it. Results show when you press Search.",
+    hint: "Your words only, and the keys this tool searches by, go to the agent you set up. Your messages never do. WireCat tries its query once on this computer, and offers it only if the tool accepts it. Results show when you press Search.",
     empty: "Describe what you want to find first.",
     writing: "Writing the query from your words…",
     written: (by: string) => `${by} wrote the query below. Check it, change it if needed, then press Search.`,
     checking: (by: string) => `${by} wrote a query. Trying it on this computer…`,
     found: (by: string, n: number, more: boolean) =>
-      `${by} wrote the query below; it finds ${groupDigits(n)}${more ? "+" : ""} ${n === 1 && !more ? "result" : "results"}. Press Search to see them.`,
+      `${by} wrote the query below. It finds ${groupDigits(n)}${more ? "+" : ""} ${n === 1 && !more ? "result" : "results"}. Press Search to see them.`,
     writtenNone: (by: string) =>
       `${by} wrote the query below, but it finds nothing. Remove a condition, or describe it differently.`,
     choose: (by: string, field: string, typed: string) =>
@@ -119,8 +119,8 @@ const en = {
     today: "today",
     yesterday: "yesterday",
     thisMonth: "this month",
-    since: "from a day on; change the date",
-    between: "between two days; change the dates",
+    since: "from a day on (change the date)",
+    between: "between two days (change the dates)",
   } as Record<DateMeaning, string>,
   fields: {
     "messages:from": "messages sent by a person",
@@ -182,7 +182,7 @@ const en = {
     `Showing ${groupDigits(from)}–${groupDigits(to)} of ${groupDigits(total)}${atLeast ? "+" : ""} results`,
   searched: (messages: number, chats: number) =>
     `Searched ${plural("en", messages, { one: `${groupDigits(messages)} message`, other: `${groupDigits(messages)} messages` })} in ${plural("en", chats, { one: `${groupDigits(chats)} chat`, other: `${groupDigits(chats)} chats` })}`,
-  bestOnly: (n: number) => `The best ${n}; this search has no further pages. Narrow the query to see others.`,
+  bestOnly: (n: number) => `The best ${n}. This search has no further pages. Narrow the query to see others.`,
   harder: "Search harder",
   harderNote: (n: number, provider: string) => `Sends your question and the first ${n} results to ${provider}`,
   harderBusy: "The model is reading the results…",
@@ -261,7 +261,7 @@ const en = {
 const ru: typeof en = {
   title: "Поиск",
   intro:
-    "Поиск по тому, что один инструмент хранит на этом компьютере, для одного профиля. Поиск читает только локальную копию и никогда не обращается к сервису, поэтому то, что не синхронизировано, не найдётся.",
+    "Поиск по тому, что один инструмент хранит на этом компьютере, для одного профиля. Поиск читает только локальную копию и никогда не обращается к сервису, поэтому то, что не синхронизировано, не найдется.",
   howToSearch: "Как искать",
   tool: "Инструмент",
   profile: "Профиль",
@@ -294,13 +294,13 @@ const ru: typeof en = {
     placeholder: "фото, которые Ana прислала на прошлой неделе про квартиру",
     write: "Составить запрос",
     busy: "Составляем…",
-    hint: "Агенту, которого вы настроили, уходят только ваши слова и ключи поиска этого инструмента, но не ваши сообщения. WireCat один раз пробует его запрос на этом компьютере и предлагает его, только если инструмент его принял. Результаты появятся, когда вы нажмёте «Искать».",
+    hint: "Агенту, которого вы настроили, уходят только ваши слова и ключи поиска этого инструмента, но не ваши сообщения. WireCat один раз пробует его запрос на этом компьютере и предлагает его, только если инструмент его принял. Результаты появятся, когда вы нажмете «Искать».",
     empty: "Сначала опишите, что хотите найти.",
     writing: "Составляем запрос по вашим словам…",
     written: (by) => `${by} составил запрос ниже. Проверьте, поправьте при необходимости и нажмите «Искать».`,
     checking: (by) => `${by} составил запрос. Пробуем его на этом компьютере…`,
     found: (by, n, more) =>
-      `${by} составил запрос ниже; по нему найдено ${groupDigits(n)}${more ? "+" : ""}. Нажмите «Искать», чтобы увидеть результаты.`,
+      `${by} составил запрос ниже. По нему найдено ${groupDigits(n)}${more ? "+" : ""}. Нажмите «Искать», чтобы увидеть результаты.`,
     writtenNone: (by) =>
       `${by} составил запрос ниже, но по нему ничего не найдено. Уберите одно из условий или опишите иначе.`,
     choose: (by, field, typed) =>
@@ -312,7 +312,7 @@ const ru: typeof en = {
     refusedHow: "Опишите иначе или введите запрос сами. Запрос и ответ инструмента — ниже.",
     unchecked: (by) => `${by} составил запрос ниже, но инструмент сейчас не смог его попробовать.`,
     uncheckedHow:
-      "Нажмите «Искать», чтобы всё равно запустить его. Если не выйдет, ответ инструмента подскажет, что исправить.",
+      "Нажмите «Искать», чтобы все равно запустить его. Если не выйдет, ответ инструмента подскажет, что исправить.",
     failed: (by, why) => `${by} не смог составить запрос: ${why}. Попробуйте снова или введите запрос сами.`,
     why: {
       "signed-out": (writer) =>
@@ -352,7 +352,7 @@ const ru: typeof en = {
   placeholder: en.placeholder,
   hint: 'Слова, «фразы», AND, OR, NOT, from:"Ana", date>=7d. Enter — искать.',
   groups: { who: "Кто", where: "Где", when: "Когда", what: "Что", files: "Файлы и ссылки" },
-  moreFields: "Ещё поля…",
+  moreFields: "Еще поля…",
   popularHeading: "Частые",
   messageCount: (n) =>
     plural("ru", n, {
@@ -369,8 +369,8 @@ const ru: typeof en = {
     today: "сегодня",
     yesterday: "вчера",
     thisMonth: "этот месяц",
-    since: "с какого-то дня; поменяйте дату",
-    between: "между двумя днями; поменяйте даты",
+    since: "с какого-то дня (поменяйте дату)",
+    between: "между двумя днями (поменяйте даты)",
   },
   fields: {
     "messages:from": "сообщения от человека",
@@ -418,12 +418,12 @@ const ru: typeof en = {
   failed: "Поиск не выполнен.",
   fixQuery: "Исправьте отмеченную часть запроса и нажмите Enter.",
   timedOut: (seconds) =>
-    `Поиск не успел закончить${seconds ? ` за ${seconds} с` : " вовремя"}. С запросом всё в порядке. ` +
-    "Добавьте чат или дату, чтобы искать в меньшем объёме, или попробуйте снова.",
+    `Поиск не успел закончить${seconds ? ` за ${seconds} с` : " вовремя"}. С запросом все в порядке. ` +
+    "Добавьте чат или дату, чтобы искать в меньшем объеме, или попробуйте снова.",
   pickOne: (field, typed, counted) =>
     field === "chat"
       ? `Выберите нужный чат ниже: все чаты, в названии которых есть «${typed}»${counted ? ", самые активные первыми" : ""}.`
-      : `Выберите нужного человека ниже: все, в чьём имени есть «${typed}»${counted ? ", кто пишет чаще — первыми" : ""}.`,
+      : `Выберите нужного человека ниже: все, в чьем имени есть «${typed}»${counted ? ", кто пишет чаще — первыми" : ""}.`,
   noHits: (tool, profile) =>
     profile ? `Ничего не найдено в том, что ${tool} хранит для ${profile}.` : "Ничего не найдено.",
   results: (n, page) =>
@@ -435,12 +435,12 @@ const ru: typeof en = {
     const c = groupDigits(chats)
     return `Просмотрено ${plural("ru", messages, { one: `${n} сообщение`, few: `${n} сообщения`, many: `${n} сообщений`, other: `${n} сообщения` })} в ${plural("ru", chats, { one: `${c} чате`, few: `${c} чатах`, other: `${c} чатах` })}`
   },
-  bestOnly: (n) => `Лучшие ${n}; у этого поиска нет следующих страниц. Уточните запрос, чтобы увидеть другие.`,
+  bestOnly: (n) => `Лучшие ${n}. У этого поиска нет следующих страниц. Уточните запрос, чтобы увидеть другие.`,
   harder: "Искать тщательнее",
   harderNote: (n, provider) => `Отправит ваш вопрос и первые ${n} результатов в ${provider}`,
   harderBusy: "Модель читает результаты…",
   harderApplied: (provider, model, cost) =>
-    `Порядок изменил ${provider} ${model}: вперёд поставлены результаты, которые отвечают на вопрос.${cost ? ` Это стоило ${cost}.` : ""}`,
+    `Порядок изменил ${provider} ${model}: вперед поставлены результаты, которые отвечают на вопрос.${cost ? ` Это стоило ${cost}.` : ""}`,
   harderLessThanCent: "меньше $0.01",
   harderKept: (why) => `Обычный порядок: модель его не изменила. Причина: ${why}.`,
   harderKeptBecause: (why) => `Обычный порядок: ${why}.`,
@@ -466,7 +466,7 @@ const ru: typeof en = {
   you: "вы",
   showHit: (where) => `Показать результат целиком: ${where}`,
   hideHit: (where) => `Скрыть результат: ${where}`,
-  hitDetail: "Всё, что инструмент вернул для этого результата",
+  hitDetail: "Все, что инструмент вернул для этого результата",
   files: "Вложения",
   link: "Ссылка",
   reference: "Ссылка на результат",
@@ -553,7 +553,7 @@ const es: typeof en = {
     written: (by) => `${by} escribió la consulta de abajo. Revísala, cámbiala si hace falta y pulsa Buscar.`,
     checking: (by) => `${by} escribió una consulta. La probamos en este ordenador…`,
     found: (by, n, more) =>
-      `${by} escribió la consulta de abajo; encuentra ${groupDigits(n)}${more ? "+" : ""}. Pulsa Buscar para verlos.`,
+      `${by} escribió la consulta de abajo. Encuentra ${groupDigits(n)}${more ? "+" : ""}. Pulsa Buscar para verlos.`,
     writtenNone: (by) =>
       `${by} escribió la consulta de abajo, pero no encuentra nada. Quita una condición o descríbelo de otra forma.`,
     choose: (by, field, typed) =>
@@ -619,8 +619,8 @@ const es: typeof en = {
     today: "hoy",
     yesterday: "ayer",
     thisMonth: "este mes",
-    since: "desde un día; cambia la fecha",
-    between: "entre dos días; cambia las fechas",
+    since: "desde un día (cambia la fecha)",
+    between: "entre dos días (cambia las fechas)",
   },
   fields: {
     "messages:from": "mensajes de una persona",
@@ -684,7 +684,7 @@ const es: typeof en = {
     `Mostrando ${groupDigits(from)}–${groupDigits(to)} de ${groupDigits(total)}${atLeast ? "+" : ""} resultados`,
   searched: (messages, chats) =>
     `Buscado en ${plural("es", messages, { one: `${groupDigits(messages)} mensaje`, other: `${groupDigits(messages)} mensajes` })} de ${plural("es", chats, { one: `${groupDigits(chats)} chat`, other: `${groupDigits(chats)} chats` })}`,
-  bestOnly: (n) => `Los ${n} mejores; esta búsqueda no tiene más páginas. Acota la consulta para ver otros.`,
+  bestOnly: (n) => `Los ${n} mejores. Esta búsqueda no tiene más páginas. Acota la consulta para ver otros.`,
   harder: "Buscar a fondo",
   harderNote: (n, provider) => `Envía tu pregunta y los primeros ${n} resultados a ${provider}`,
   harderBusy: "El modelo está leyendo los resultados…",

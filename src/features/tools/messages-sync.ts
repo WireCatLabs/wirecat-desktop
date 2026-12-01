@@ -72,11 +72,11 @@ const RU_WHAT: Record<
     failed: "Не удалось прочитать",
   },
   notes: {
-    new: { one: "# изменённая заметка", few: "# изменённые заметки", many: "# изменённых заметок" },
+    new: { one: "# измененная заметка", few: "# измененные заметки", many: "# измененных заметок" },
     place: { one: "# папка", few: "# папки", many: "# папок" },
     from: ["папки", "папок"],
     noun: { one: "# заметка", few: "# заметки", many: "# заметок" },
-    none: "изменённых заметок нет",
+    none: "измененных заметок нет",
     failed: "Не удалось прочитать",
   },
   mail: {
@@ -96,7 +96,7 @@ const RU_WHAT: Record<
     failed: "Не удалось прочитать",
   },
   tracker: {
-    new: { one: "# обновлённая запись", few: "# обновлённые записи", many: "# обновлённых записей" },
+    new: { one: "# обновленная запись", few: "# обновленные записи", many: "# обновленных записей" },
     place: { one: "# вид данных", few: "# вида данных", many: "# видов данных" },
     from: ["вида данных", "видов данных"],
     noun: { one: "# запись", few: "# записи", many: "# записей" },
@@ -104,7 +104,7 @@ const RU_WHAT: Record<
     failed: "Не удалось прочитать",
   },
   events: {
-    new: { one: "# обновлённое событие", few: "# обновлённых события", many: "# обновлённых событий" },
+    new: { one: "# обновленное событие", few: "# обновленных события", many: "# обновленных событий" },
     place: { one: "# календарь", few: "# календаря", many: "# календарей" },
     from: ["календаря", "календарей"],
     noun: { one: "# событие", few: "# события", many: "# событий" },
@@ -112,7 +112,7 @@ const RU_WHAT: Record<
     failed: "Не удалось прочитать",
   },
   content: {
-    new: { one: "# обновлённый элемент", few: "# обновлённых элемента", many: "# обновлённых элементов" },
+    new: { one: "# обновленный элемент", few: "# обновленных элемента", many: "# обновленных элементов" },
     place: { one: "# вид данных", few: "# вида данных", many: "# видов данных" },
     from: ["вида данных", "видов данных"],
     noun: { one: "# элемент", few: "# элемента", many: "# элементов" },
@@ -239,7 +239,7 @@ const en = {
           : "Wait a few minutes before you sync again."
       } The sync continues from where it stopped. WireCat does not try again by itself.`,
     dismiss: "Dismiss",
-    rowStopped: "Sync stopped; what came in is kept",
+    rowStopped: "Sync stopped. What came in is kept",
     rowFailed: (title: string) => `Sync: ${title}`,
     stopSyncing: (name: string) => `Stop syncing ${name}`,
     syncNamed: (name: string) => `Sync ${name} now`,
@@ -254,8 +254,8 @@ const en = {
       if (s.failed > 0)
         parts.push(
           what === "meetings"
-            ? `${enNew(what, s.failed)} came with a warning; the next sync tries again.`
-            : `${enCount(s.failed, EN_WHAT[what].place)} could not be read; the next sync tries again.`,
+            ? `${enNew(what, s.failed)} came with a warning. The next sync tries again.`
+            : `${enCount(s.failed, EN_WHAT[what].place)} could not be read. The next sync tries again.`,
         )
       if (s.left > 0) parts.push(`${enNew(what, s.left)} still to come: sync again to continue.`)
       else if (!s.complete && s.failed === 0) parts.push("There is more history: sync again to continue.")
@@ -310,15 +310,15 @@ const ru: typeof en = {
     lastSynced: (ago) => `Последняя синхронизация: ${ago}`,
     live: "В реальном времени",
     freshAsOf: (when) => `Данные на ${when}`,
-    left: (what, n) => `ещё ${ru3(n, RU_WHAT[what].noun)}`,
+    left: (what, n) => `еще ${ru3(n, RU_WHAT[what].noun)}`,
     notFinished: (left) => `Не закончена: ${left}`,
-    noneRecorded: "Из этого приложения синхронизаций ещё не было",
+    noneRecorded: "Из этого приложения синхронизаций еще не было",
     region: (name) => `Синхронизация ${name}`,
     readingLast: "Читаем время последней синхронизации",
     stop: "Остановить",
     stopping: "Останавливаем…",
     syncNow: "Синхронизировать",
-    syncAgain: "Ещё раз",
+    syncAgain: "Еще раз",
     anotherRunning: "Этот аккаунт уже синхронизируется. Дождитесь конца и запустите снова.",
     stoppingKeeping: "Останавливаем, полученное сохраняется",
     starting: "Запускаем",
@@ -343,7 +343,7 @@ const ru: typeof en = {
     stopTitle: "Остановить синхронизацию",
     result: (what, s) => {
       const w = RU_WHAT[what]
-      if (s.new === 0) return `Всё актуально: ${w.none}`
+      if (s.new === 0) return `Все актуально: ${w.none}`
       const where = s.places > 0 ? ` из ${ruFrom(s.places, w.from)}` : ""
       return `Получено: ${ru3(s.new, w.new)}${where}`
     },
@@ -370,7 +370,7 @@ const ru: typeof en = {
     },
     advice: {
       timeout: "Время вышло",
-      busy: "Идёт другая синхронизация",
+      busy: "Идет другая синхронизация",
       update: "Нужно обновление",
       signedOut: "Вход сброшен",
       keyring: "Не удалось прочитать вход",
@@ -398,7 +398,7 @@ const ru: typeof en = {
         case "refused":
           return "Инструмент не принял команду синхронизации от WireCat. Скорее всего, он старее или новее, чем ожидает это приложение."
         case "failed":
-          return `${message || "Синхронизация закончилась без объяснений."}${logs ? " Что произошло, видно в её запуске на странице «Журнал»." : ""}`
+          return `${message || "Синхронизация закончилась без объяснений."}${logs ? " Что произошло, видно в ее запуске на странице «Журнал»." : ""}`
       }
     },
   },
@@ -420,7 +420,7 @@ const es: typeof en = {
     syncNow: "Sincronizar ahora",
     syncAgain: "Sincronizar de nuevo",
     anotherRunning: "Ya hay otra sincronización de esta cuenta en curso. Espera a que termine y vuelve a sincronizar.",
-    stoppingKeeping: "Deteniendo; lo recibido se conserva",
+    stoppingKeeping: "Deteniendo. Lo recibido se conserva",
     starting: "Iniciando",
     syncing: "Sincronizando",
     stopped: "Detenida",
@@ -436,7 +436,7 @@ const es: typeof en = {
           : "Espera unos minutos antes de volver a sincronizar."
       } La sincronización sigue desde donde se detuvo. WireCat no lo reintenta por sí solo.`,
     dismiss: "Descartar",
-    rowStopped: "Sincronización detenida; lo recibido se conserva",
+    rowStopped: "Sincronización detenida. Lo recibido se conserva",
     rowFailed: (title) => `Sincronización: ${title}`,
     stopSyncing: (name) => `Detener la sincronización de ${name}`,
     syncNamed: (name) => `Sincronizar ${name} ahora`,

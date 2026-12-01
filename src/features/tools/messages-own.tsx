@@ -23,8 +23,7 @@ const en = {
   name: "npm package name",
   namePlaceholder: "@scope/name",
   nameEmpty: "Type the package name first, for example @scope/name.",
-  nameHelp:
-    "A scoped package built for WireCat, such as @scope/name. WireCat only reads npm now; nothing is installed.",
+  nameHelp: "A scoped package built for WireCat, such as @scope/name. WireCat only reads npm now and installs nothing.",
   check: "Check package",
   reading: (pkg: string) => `Reading ${pkg} from npm…`,
   publisher: "Published by",
@@ -36,7 +35,7 @@ const en = {
   notBuilt: "No record of where npm built it",
   provenanceInfo: "About where npm built it",
   provenanceHelp:
-    "npm records which repository and workflow built this package. That shows where the code came from, not that it is safe. What it asks for is what the tool says about itself; WireCat cannot prove that it does only that.",
+    "npm records which repository and workflow built this package. That shows where the code came from, not that it is safe. What it asks for is what the tool says about itself. WireCat cannot prove that it does only that.",
   docs: "How adding your own tool works",
   asksFor: "What it asks for",
   reads: "Reads your service",
@@ -150,16 +149,16 @@ const ru: typeof en = {
   notChecked: "Не проверен",
   wirecatChecked: "Проверен WireCat",
   trust: (maker) => `Добавлен вами, автор ${maker}. WireCat его не проверял.`,
-  trustWirecat: "Добавлен вами. Инструмент WireCat, которого ещё нет в этой версии приложения.",
+  trustWirecat: "Добавлен вами. Инструмент WireCat, которого еще нет в этой версии приложения.",
   title: "Добавить свой инструмент",
   addHint: "Инструмент, которого нет в списке WireCat, например ваш или коллеги, добавляется по имени в npm.",
   allowIntro: (setting) =>
-    `Для инструмента не из @wirecat нужна настройка «${setting}», а она выключена. «Разрешить» включит её здесь, как в настройках:`,
+    `Для инструмента не из @wirecat нужна настройка «${setting}», а она выключена. «Разрешить» включит ее здесь, как в настройках:`,
   allowAndContinue: "Разрешить и продолжить",
   allowFailed: "Не удалось включить настройку.",
   updateTitle: (name) => `Обновить ${name}`,
   warn: [
-    "Он работает от вашего имени на этом компьютере, поэтому может прочитать всё, что хранит WireCat: ваши сообщения, почту, заметки и файлы.",
+    "Он работает от вашего имени на этом компьютере, поэтому может прочитать все, что хранит WireCat: ваши сообщения, почту, заметки и файлы.",
     "Добавляйте его, только если полностью доверяете его авторам.",
     "WireCat не проверял этот инструмент и не отвечает за то, что он делает.",
   ],
@@ -167,7 +166,7 @@ const ru: typeof en = {
   namePlaceholder: "@scope/name",
   nameEmpty: "Сначала введите имя пакета, например @scope/name.",
   nameHelp:
-    "Пакет с областью имён, сделанный для WireCat, например @scope/name. Сейчас WireCat только читает npm и ничего не устанавливает.",
+    "Пакет с областью имен, сделанный для WireCat, например @scope/name. Сейчас WireCat только читает npm и ничего не устанавливает.",
   check: "Проверить пакет",
   reading: (pkg) => `Читаю ${pkg} из npm…`,
   publisher: "Издатель",
@@ -179,7 +178,7 @@ const ru: typeof en = {
   notBuilt: "Нет записи о том, где npm его собрал",
   provenanceInfo: "О том, где npm его собрал",
   provenanceHelp:
-    "npm записывает, какой репозиторий и какой процесс сборки создали этот пакет. Это показывает, откуда взят код, но не то, что он безопасен. «Что он запрашивает» — это то, что инструмент сообщает о себе сам; WireCat не может доказать, что он делает только это.",
+    "npm записывает, какой репозиторий и какой процесс сборки создали этот пакет. Это показывает, откуда взят код, но не то, что он безопасен. «Что он запрашивает» — это то, что инструмент сообщает о себе сам. WireCat не может доказать, что он делает только это.",
   docs: "Как работает добавление своего инструмента",
   asksFor: "Что он запрашивает",
   reads: "Читает данные сервиса",
@@ -200,7 +199,7 @@ const ru: typeof en = {
   provenanceChanged: (from, to) => `Изменилось место сборки в npm. Было: ${from}. Стало: ${to}.`,
   publishersChanged: (from, to) => `Сменились издатели: были ${from}, стали ${to}.`,
   newCommands: "Новые команды:",
-  newParts: "Теперь у него есть ещё:",
+  newParts: "Теперь у него есть еще:",
   changedParts: "Теперь работают иначе:",
   parts: {
     signIn: "вход",
@@ -229,7 +228,7 @@ const ru: typeof en = {
   done: (name) => `${name} добавлен. Он уже на странице «Инструменты».`,
   installedRefused: "Пакет установлен, но WireCat его не добавил. Удалите его, чтобы убрать программу.",
   uninstall: "Удалить пакет",
-  uninstalled: "Пакет удалён.",
+  uninstalled: "Пакет удален.",
   tryAgain: "Попробовать снова",
   paste: "Объект desktop инструмента (JSON)",
   pasteEmpty: "Сначала вставьте объект desktop инструмента.",
@@ -247,7 +246,7 @@ const ru: typeof en = {
     ],
     bad_manifest: (key, rule) => [
       `В описании инструмента для WireCat ошибка в «${key}»: ${rule}`,
-      "Попросите автора исправить её и выпустить новую версию.",
+      "Попросите автора исправить ее и выпустить новую версию.",
     ],
     collision: (owner) => [
       `${owner} уже использует имя, программу или папку данных этого инструмента.`,
@@ -275,11 +274,11 @@ const ru: typeof en = {
   remove: "Убрать из WireCat",
   removeTitle: (name) => `Убрать ${name} из WireCat?`,
   removeBody:
-    "WireCat сразу перестанет его показывать. Программа останется установленной: сначала удалите её, чтобы убрать программу и, если захотите, его собственные папки данных. Общее хранилище других инструментов не затрагивается.",
+    "WireCat сразу перестанет его показывать. Программа останется установленной: сначала удалите ее, чтобы убрать программу и, если захотите, его собственные папки данных. Общее хранилище других инструментов не затрагивается.",
   removeBodyGone: "WireCat сразу перестанет его показывать. Его программа не установлена.",
   uninstallFirst: "Сначала удалить программу",
   removedInstalled: (name, pkg) =>
-    `${name} убран из WireCat. Программа и её папки данных остались на компьютере: чтобы удалить программу, выполните npm uninstall -g ${pkg}.`,
+    `${name} убран из WireCat. Программа и ее папки данных остались на компьютере: чтобы удалить программу, выполните npm uninstall -g ${pkg}.`,
   removedGone: (name) => `${name} убран из WireCat. Его папки данных, если он их создал, остались на компьютере.`,
   dismiss: "Скрыть",
 }
@@ -305,7 +304,7 @@ const es: typeof en = {
   name: "Nombre del paquete en npm",
   namePlaceholder: "@scope/name",
   nameEmpty: "Escribe primero el nombre del paquete, por ejemplo @scope/name.",
-  nameHelp: "Un paquete con ámbito hecho para WireCat, como @scope/name. Ahora WireCat solo lee npm; no instala nada.",
+  nameHelp: "Un paquete con ámbito hecho para WireCat, como @scope/name. Ahora WireCat solo lee npm y no instala nada.",
   check: "Comprobar paquete",
   reading: (pkg) => `Leyendo ${pkg} en npm…`,
   publisher: "Publicado por",
@@ -317,7 +316,7 @@ const es: typeof en = {
   notBuilt: "No hay registro de dónde lo compiló npm",
   provenanceInfo: "Sobre dónde lo compiló npm",
   provenanceHelp:
-    "npm registra qué repositorio y qué flujo de trabajo compilaron este paquete. Eso muestra de dónde viene el código, no que sea seguro. Lo que pide es lo que la herramienta dice de sí misma; WireCat no puede demostrar que haga solo eso.",
+    "npm registra qué repositorio y qué flujo de trabajo compilaron este paquete. Eso muestra de dónde viene el código, no que sea seguro. Lo que pide es lo que la herramienta dice de sí misma. WireCat no puede demostrar que haga solo eso.",
   docs: "Cómo funciona añadir tu propia herramienta",
   asksFor: "Qué pide",
   reads: "Lee tu servicio",

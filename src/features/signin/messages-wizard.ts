@@ -61,7 +61,7 @@ const en = {
   failure: {
     needsUpdate: {
       title: (name) => `This version of ${name} cannot sign in inside WireCat.`,
-      cause: () => "It is older than the window's sign-in. An update takes a minute; the terminal works meanwhile.",
+      cause: () => "It is older than the window's sign-in. An update takes a minute, and the terminal works meanwhile.",
     },
     qrExpired: {
       title: () => "The QR code expired before it was scanned.",
@@ -75,7 +75,7 @@ const en = {
     mailRefused: {
       title: () => "The mail server refused the login.",
       cause: () =>
-        "Most often this is the account password instead of an app password, or a typing mistake. Make a new app password and try again; the address stays filled in.",
+        "Most often this is the account password instead of an app password, or a typing mistake. Make a new app password and try again. The address stays filled in.",
     },
     mailAppPassword: {
       title: () => "Gmail asks for an app password.",
@@ -89,7 +89,7 @@ const en = {
     mailUnreachable: {
       title: () => "The mail server did not answer.",
       cause: () =>
-        "This computer looks offline, or a firewall or VPN blocks the mail port. Check it and try again; if you typed the server yourself, check its name and port.",
+        "This computer looks offline, or a firewall or VPN blocks the mail port. Check it and try again. If you typed the server yourself, check its name and port.",
     },
     signedOut: {
       title: (name) => `${name} is not signed in for this profile.`,
@@ -98,7 +98,7 @@ const en = {
     signInExpired: {
       title: (name) => `The sign-in to ${name} has expired.`,
       cause: () =>
-        "Google ends a sign-in after a while or when access is removed. Sign in again; nothing stored is lost.",
+        "Google ends a sign-in after a while or when access is removed. Sign in again. Nothing stored is lost.",
     },
     rateLimited: {
       title: (name) => `${name}'s service asks to slow down.`,
@@ -217,12 +217,12 @@ export type WizardText = typeof en
 const ru: WizardText = {
   rail: {
     locked: (name) =>
-      `${name} уже прошёл этот шаг. Чтобы изменить его, вернитесь к первому шагу или отмените и начните заново.`,
+      `${name} уже прошел этот шаг. Чтобы изменить его, вернитесь к первому шагу или отмените и начните заново.`,
   },
   steps: {
     intro: () => "Перед началом",
     keys: () => "Ключи приложения, в первый раз",
-    app: () => "Своё приложение Zoom, в первый раз",
+    app: () => "Свое приложение Zoom, в первый раз",
     scan: () => "Сканирование QR-кода",
     phone: () => "Номер телефона",
     code: (name) => `Код от ${name}`,
@@ -260,24 +260,24 @@ const ru: WizardText = {
     ],
     zm: [
       "Логин и пароль Zoom.",
-      "В первый раз — около десяти минут на своё приложение Zoom. Шаги показаны здесь, с кнопками для копирования каждого значения.",
+      "В первый раз — около десяти минут на свое приложение Zoom. Шаги показаны здесь, с кнопками для копирования каждого значения.",
     ],
     drive: ["Логин и пароль Google."],
     gcal: ["Логин и пароль Google."],
     "email:microsoft": ["Адрес почты и логин Microsoft."],
     "email:gmail": [
       "Адрес Gmail.",
-      "Пароль приложения. Google даёт его только при включённой двухэтапной аутентификации.",
+      "Пароль приложения. Google дает его только при включенной двухэтапной аутентификации.",
     ],
     "email:imap": ["Адрес почты.", "Пароль приложения из настроек вашей почты."],
   },
   failure: {
     needsUpdate: {
       title: (name) => `${name}: эта версия не умеет входить внутри WireCat.`,
-      cause: () => "Она старше, чем вход в этом окне. Обновление займёт минуту, а пока можно войти в терминале.",
+      cause: () => "Она старше, чем вход в этом окне. Обновление займет минуту, а пока можно войти в терминале.",
     },
     qrExpired: {
-      title: () => "QR-код истёк, его не успели отсканировать.",
+      title: () => "QR-код истек, его не успели отсканировать.",
       cause: () =>
         "Каждый код действует недолго. Начните заново, чтобы получить новый, и отсканируйте его за указанное время.",
     },
@@ -289,7 +289,7 @@ const ru: WizardText = {
     mailRefused: {
       title: () => "Почтовый сервер не принял вход.",
       cause: () =>
-        "Чаще всего введён пароль от аккаунта вместо пароля приложения или есть опечатка. Создайте новый пароль приложения и попробуйте снова; адрес останется заполненным.",
+        "Чаще всего введен пароль от аккаунта вместо пароля приложения или есть опечатка. Создайте новый пароль приложения и попробуйте снова. Адрес останется заполненным.",
     },
     mailAppPassword: {
       title: () => "Gmail просит пароль приложения.",
@@ -303,23 +303,23 @@ const ru: WizardText = {
     mailUnreachable: {
       title: () => "Почтовый сервер не ответил.",
       cause: () =>
-        "Похоже, компьютер не в сети, или файрвол либо VPN закрывает почтовый порт. Проверьте и попробуйте снова; если сервер вы вводили сами, проверьте имя и порт.",
+        "Похоже, компьютер не в сети, или файрвол либо VPN закрывает почтовый порт. Проверьте и попробуйте снова. Если сервер вы вводили сами, проверьте имя и порт.",
     },
     signedOut: {
       title: (name) => `Для этого профиля не выполнен вход в ${name}.`,
       cause: () => "Войдите снова, чтобы выбрать, что импортировать.",
     },
     signInExpired: {
-      title: (name) => `Вход в ${name} истёк.`,
+      title: (name) => `Вход в ${name} истек.`,
       cause: () =>
-        "Google завершает вход через какое-то время или когда доступ отозван. Войдите снова; сохранённое не пропадёт.",
+        "Google завершает вход через какое-то время или когда доступ отозван. Войдите снова. Сохраненное не пропадет.",
     },
     rateLimited: {
       title: (name) => `Сервис ${name} просит не торопиться.`,
       cause: () => "Слишком много запросов за короткое время. Подождите минуту и попробуйте снова.",
     },
     clientIdMissing: {
-      title: () => "Сначала Zoom нужно своё приложение.",
+      title: () => "Сначала Zoom нужно свое приложение.",
       cause: () => "Создайте его один раз по шагам ниже.",
     },
     browserNoReturn: {
@@ -328,7 +328,7 @@ const ru: WizardText = {
         `После подтверждения в браузере он должен вернуться в WireCat. Иногда этого не происходит. Завершите действия в браузере и попробуйте снова. Если браузер показал адрес или код, вставьте его в поле, которое покажет ${name}.`,
     },
     denied: {
-      title: () => "Доступ не разрешён.",
+      title: () => "Доступ не разрешен.",
       cause: (name) =>
         `Страницу в браузере закрыли или нажали «Отклонить». Начните заново и разрешите доступ, чтобы войти в ${name}.`,
     },
@@ -348,7 +348,7 @@ const ru: WizardText = {
     ended: {
       title: (name) => `${name} остановился и не сказал почему.`,
       cause: () =>
-        "Попробуйте снова. Если повторится, сообщите об ошибке: в отчёт попадает то, что сказал инструмент, но не коды.",
+        "Попробуйте снова. Если повторится, сообщите об ошибке: в отчет попадает то, что сказал инструмент, но не коды.",
     },
     unknown: {
       title: (name) => `${name} не смог завершить вход.`,
@@ -386,13 +386,13 @@ const ru: WizardText = {
       "Откройте web.max.ru в Chrome, Edge, Firefox или Brave на этом компьютере и войдите там.",
       "Откройте инструменты разработчика: F12 или Ctrl+Shift+I (⌥⌘I на Mac).",
       "Chrome и Edge: Application → Local storage → https://web.max.ru. Firefox: Хранилище → Локальное хранилище.",
-      "Найдите ключ __oneme_auth и скопируйте всё значение. Вставьте его ниже как есть: WireCat отправит только токен из него.",
+      "Найдите ключ __oneme_auth и скопируйте все значение. Вставьте его ниже как есть: WireCat отправит только токен из него.",
     ],
     open: "Открыть web.max.ru",
     empty: "Сначала вставьте значение __oneme_auth.",
   },
   zoom: {
-    title: "Создайте своё приложение Zoom",
+    title: "Создайте свое приложение Zoom",
     lead: "Zoom пускает программы только через приложение, зарегистрированное в Zoom App Marketplace. Это делается один раз. Отмечайте шаги по ходу.",
     done: (n, total) => `Готово ${n} из ${total}`,
     steps: [
@@ -488,7 +488,7 @@ const es: WizardText = {
     needsUpdate: {
       title: (name) => `Esta versión de ${name} no puede iniciar sesión dentro de WireCat.`,
       cause: () =>
-        "Es anterior al inicio de sesión en esta ventana. Actualizar tarda un minuto; mientras tanto, la terminal funciona.",
+        "Es anterior al inicio de sesión en esta ventana. Actualizar tarda un minuto y, mientras tanto, la terminal funciona.",
     },
     qrExpired: {
       title: () => "El código QR caducó antes de escanearlo.",
@@ -503,7 +503,7 @@ const es: WizardText = {
     mailRefused: {
       title: () => "El servidor de correo rechazó el inicio de sesión.",
       cause: () =>
-        "Casi siempre es la contraseña de la cuenta en lugar de una contraseña de aplicación, o un error al escribir. Crea una nueva contraseña de aplicación y vuelve a intentarlo; la dirección se mantiene.",
+        "Casi siempre es la contraseña de la cuenta en lugar de una contraseña de aplicación, o un error al escribir. Crea una nueva contraseña de aplicación y vuelve a intentarlo. La dirección se mantiene.",
     },
     mailAppPassword: {
       title: () => "Gmail pide una contraseña de aplicación.",
@@ -518,7 +518,7 @@ const es: WizardText = {
     mailUnreachable: {
       title: () => "El servidor de correo no respondió.",
       cause: () =>
-        "Parece que este equipo no tiene conexión, o un cortafuegos o una VPN bloquea el puerto del correo. Revísalo y vuelve a intentarlo; si escribiste el servidor tú, revisa su nombre y puerto.",
+        "Parece que este equipo no tiene conexión, o un cortafuegos o una VPN bloquea el puerto del correo. Revísalo y vuelve a intentarlo. Si escribiste el servidor tú, revisa su nombre y puerto.",
     },
     signedOut: {
       title: (name) => `${name} no tiene sesión iniciada en este perfil.`,
@@ -527,7 +527,7 @@ const es: WizardText = {
     signInExpired: {
       title: (name) => `La sesión de ${name} caducó.`,
       cause: () =>
-        "Google cierra una sesión pasado un tiempo o cuando se retira el acceso. Inicia sesión de nuevo; no se pierde nada guardado.",
+        "Google cierra una sesión pasado un tiempo o cuando se retira el acceso. Inicia sesión de nuevo. No se pierde nada guardado.",
     },
     rateLimited: {
       title: (name) => `El servicio de ${name} pide ir más despacio.`,

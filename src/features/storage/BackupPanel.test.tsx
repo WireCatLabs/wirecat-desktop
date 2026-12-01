@@ -106,7 +106,7 @@ describe("Backups and clearing storage", () => {
     await waitFor(() => expect(within(list).getAllByRole("img", { name: "Encrypted with a password" })).toHaveLength(2))
     const note = screen.getByRole("note", { name: "How to restore" })
     expect(note).toHaveTextContent("unzip it, then run tg store restore wirecat.db")
-    expect(note).toHaveTextContent("tg store restore <file>.db.sealed; it asks for the password")
+    expect(note).toHaveTextContent("tg store restore <file>.db.sealed. It asks for the password")
   })
 
   it("backs up without a password unless the box is ticked", async () => {

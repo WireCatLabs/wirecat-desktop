@@ -340,7 +340,7 @@ describe("Bitrix24's sign-in wizard", () => {
     const dialog = await open()
     await toApp(dialog)
     expect(
-      within(dialog).getByText(/This needs Bitrix24 0\.14\.0 or newer; this computer has 0\.13\.0/),
+      within(dialog).getByText(/This needs Bitrix24 0\.14\.0 or newer, but this computer has 0\.13\.0/),
     ).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Update Bitrix24" })).toBeInTheDocument()
     expect(within(dialog).queryByText("Make a local application")).toBeNull()

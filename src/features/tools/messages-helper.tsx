@@ -28,7 +28,7 @@ const en = {
     `Next, WireCat adds ${bin}'s paths to its Tailscale connection and starts ${bin}'s server in the background. The first call can take a minute while Tailscale makes the HTTPS certificate.`,
   startStep: (bin: string) => `Add ${bin}'s address to WireCat's Tailscale connection`,
   off: (app: string) =>
-    `WireCat's Tailscale connection is off, so ${app} cannot reach this server. Turn it on again; the address stays the same.`,
+    `WireCat's Tailscale connection is off, so ${app} cannot reach this server. Turn it on again. The address stays the same.`,
   turnOn: "Turn it on",
   turningOn: "Turning it on…",
 }
@@ -36,9 +36,9 @@ const en = {
 const ru: typeof en = {
   title: "Собственное подключение WireCat к Tailscale",
   intro:
-    "Tailscale на этом компьютере не установлен. WireCat может сам подключиться к вашей сети Tailscale как ещё одно устройство, без приложения Tailscale и без пароля администратора.",
+    "Tailscale на этом компьютере не установлен. WireCat может сам подключиться к вашей сети Tailscale как еще одно устройство, без приложения Tailscale и без пароля администратора.",
   privacy:
-    "WireCat выключает для него логи и данные для поддержки Tailscale. Tailscale по-прежнему видит это устройство в вашей сети, время и объём каждого соединения. Прочитать, что передаётся, он не может.",
+    "WireCat выключает для него логи и данные для поддержки Tailscale. Tailscale по-прежнему видит это устройство в вашей сети, время и объем каждого соединения. Прочитать, что передается, он не может.",
   offer: "Или пусть WireCat подключится к Tailscale сам, без пароля",
   useApp: "Лучше установить приложение Tailscale",
   steps: { install: "Установить", signin: "Подключиться к Tailscale" },
@@ -54,14 +54,14 @@ const ru: typeof en = {
       "В вашей сети Tailscale новые устройства одобряет администратор. Одобрите это на открывшейся странице.",
     "needs-funnel": "Разрешите Funnel для этого устройства на открывшейся странице.",
   },
-  openAgain: "Открыть страницу ещё раз",
+  openAgain: "Открыть страницу еще раз",
   stop: "Остановить",
   connected: (host) => <>Подключено к Tailscale как {host}.</>,
   next: (bin) =>
-    `Дальше WireCat добавит пути ${bin} в своё подключение к Tailscale и запустит сервер ${bin} в фоне. Первый запрос может занять минуту, пока Tailscale выпускает HTTPS-сертификат.`,
+    `Дальше WireCat добавит пути ${bin} в свое подключение к Tailscale и запустит сервер ${bin} в фоне. Первый запрос может занять минуту, пока Tailscale выпускает HTTPS-сертификат.`,
   startStep: (bin) => `Добавить адрес ${bin} в подключение WireCat к Tailscale`,
   off: (app) =>
-    `Подключение WireCat к Tailscale выключено, поэтому ${app} не достаёт до этого сервера. Включите его снова, адрес останется тем же.`,
+    `Подключение WireCat к Tailscale выключено, поэтому ${app} не достает до этого сервера. Включите его снова, адрес останется тем же.`,
   turnOn: "Включить",
   turningOn: "Включается…",
 }
@@ -95,7 +95,7 @@ const es: typeof en = {
     `Después, WireCat añade las rutas de ${bin} a su conexión de Tailscale e inicia el servidor de ${bin} en segundo plano. La primera llamada puede tardar un minuto mientras Tailscale crea el certificado HTTPS.`,
   startStep: (bin) => `Añadir la dirección de ${bin} a la conexión de WireCat a Tailscale`,
   off: (app) =>
-    `La conexión de WireCat a Tailscale está apagada, así que ${app} no llega a este servidor. Enciéndela otra vez; la dirección sigue siendo la misma.`,
+    `La conexión de WireCat a Tailscale está apagada, así que ${app} no llega a este servidor. Enciéndela otra vez. La dirección sigue siendo la misma.`,
   turnOn: "Encenderla",
   turningOn: "Encendiendo…",
 }

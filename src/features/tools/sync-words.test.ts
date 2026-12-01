@@ -26,10 +26,10 @@ describe("the words a finished sync ends with", () => {
     )
     expect(ru.sync.result("files", { ...summary, new: 3, places: 0 })).toBe("Получено: 3 файла")
     expect(ru.sync.result("tracker", { ...summary, new: 21, places: 2 })).toBe(
-      "Получено: 21 обновлённая запись из 2 видов данных",
+      "Получено: 21 обновленная запись из 2 видов данных",
     )
     expect(ru.sync.result("content", { ...summary, new: 22, places: 2 })).toBe(
-      "Получено: 22 обновлённых элемента из 2 видов данных",
+      "Получено: 22 обновленных элемента из 2 видов данных",
     )
     expect(es.sync.result("content", { ...summary, new: 1, places: 1 })).toBe(
       "Sincronizado: 1 elemento actualizado en 1 tipo de datos",

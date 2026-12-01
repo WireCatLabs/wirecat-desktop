@@ -6,13 +6,13 @@ const en = {
   missing: (tool: string) => `This page reads ${tool}, which is not installed.`,
   others: (tools: readonly string[]) => `${or(tools, "en")} would do as well.`,
   old: (tool: string, version: string | null, need: string) =>
-    `This page needs ${tool} ${need} or newer; this computer has ${version ?? "an older one"}.`,
+    `This page needs ${tool} ${need} or newer, but this computer has ${version ?? "an older one"}.`,
   newer: (tool: string, version: string | null) =>
     `This page needs a newer ${tool} than ${version ?? "the one on this computer"}.`,
   /** Inside a panel or a dialog, where "this page" would be wrong. */
   oldHere: (tool: string, version: string | null, need: string | null) =>
     need
-      ? `This needs ${tool} ${need} or newer; this computer has ${version ?? "an older one"}.`
+      ? `This needs ${tool} ${need} or newer, but this computer has ${version ?? "an older one"}.`
       : `This needs a newer ${tool} than ${version ?? "the one on this computer"}.`,
   signedOut: (tool: string) => `Sign in to ${tool} so this page can read your account.`,
   install: (tool: string) => `Install ${tool}`,
@@ -40,11 +40,11 @@ const es: typeof en = {
   missing: (tool) => `Esta página necesita ${tool}, que no está instalado.`,
   others: (tools) => `También sirve ${or(tools, "es")}.`,
   old: (tool, version, need) =>
-    `Esta página necesita ${tool} ${need} o posterior; este equipo tiene ${version ?? "una anterior"}.`,
+    `Esta página necesita ${tool} ${need} o posterior, pero este equipo tiene ${version ?? "una anterior"}.`,
   newer: (tool, version) => `Esta página necesita un ${tool} más nuevo que ${version ?? "el de este equipo"}.`,
   oldHere: (tool, version, need) =>
     need
-      ? `Esto necesita ${tool} ${need} o posterior; este equipo tiene ${version ?? "una anterior"}.`
+      ? `Esto necesita ${tool} ${need} o posterior, pero este equipo tiene ${version ?? "una anterior"}.`
       : `Esto necesita un ${tool} más nuevo que ${version ?? "el de este equipo"}.`,
   signedOut: (tool) => `Inicia sesión en ${tool} para que esta página lea tu cuenta.`,
   install: (tool) => `Instalar ${tool}`,

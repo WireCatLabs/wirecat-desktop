@@ -260,7 +260,7 @@ it("switches to a downloaded model with files's own set and says re-indexing kee
   fireEvent.click(await screen.findByRole("button", { name: "Use this model" }))
 
   expect(
-    await screen.findByText(/Re-indexing takes about 16 min at the next syncs; search keeps working/),
+    await screen.findByText(/Re-indexing takes about 16 min at the next syncs. Search keeps working/),
   ).toBeInTheDocument()
   expect(use).toHaveBeenCalledWith("files", "e5-small")
   expect(download).not.toHaveBeenCalled()

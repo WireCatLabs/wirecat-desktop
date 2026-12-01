@@ -37,7 +37,7 @@ const MEMORY_TEXT: Record<Lang, MemoryText> = {
   en: {
     kai: "Kai Moreno prefers calls on Friday afternoons and asks for the agenda the evening before.",
     ana: "Ana Ruiz promised to send the signed contract by Thursday.",
-    launch: "The Harbour launch moves to 2 March; the pilot with two clinics stays in February.",
+    launch: "The Harbour launch moves to 2 March, but the pilot with two clinics stays in February.",
     you: "You answer work mail in the morning and keep evenings free of calls.",
     task: "Send Kai the pricing table with the clinic discount",
     taskReason: "Kai asked for the pricing table twice this week.",
@@ -46,7 +46,7 @@ const MEMORY_TEXT: Record<Lang, MemoryText> = {
   ru: {
     kai: "Кай Морено предпочитает созвоны в пятницу после обеда и просит повестку накануне вечером.",
     ana: "Ана Руис обещала прислать подписанный договор до четверга.",
-    launch: "Запуск Harbour переносится на 2 марта; пилот с двумя клиниками остаётся в феврале.",
+    launch: "Запуск Harbour переносится на 2 марта, а пилот с двумя клиниками остается в феврале.",
     you: "Вы отвечаете на рабочую почту по утрам, а вечера оставляете без созвонов.",
     task: "Отправить Каю таблицу цен со скидкой для клиник",
     taskReason: "Кай дважды за неделю просил таблицу цен.",
@@ -55,7 +55,7 @@ const MEMORY_TEXT: Record<Lang, MemoryText> = {
   es: {
     kai: "Kai Moreno prefiere las llamadas los viernes por la tarde y pide el orden del día la víspera.",
     ana: "Ana Ruiz prometió enviar el contrato firmado antes del jueves.",
-    launch: "El lanzamiento de Harbour pasa al 2 de marzo; el piloto con dos clínicas sigue en febrero.",
+    launch: "El lanzamiento de Harbour pasa al 2 de marzo, pero el piloto con dos clínicas sigue en febrero.",
     you: "Respondes el correo de trabajo por la mañana y dejas las tardes sin llamadas.",
     task: "Enviar a Kai la tabla de precios con el descuento para clínicas",
     taskReason: "Kai pidió la tabla de precios dos veces esta semana.",
@@ -231,7 +231,7 @@ const SEARCH_TEXT: Record<Lang, SearchText> = {
     query: 'договор from:"Ана Руис" date>=30d',
     chat: "Команда Harbour",
     hits: [
-      "Пришлю подписанный договор до четверга, приложение для клиник тоже в нём.",
+      "Пришлю подписанный договор до четверга, приложение для клиник тоже в нем.",
       "Договор у нашего юриста, две небольшие правки на странице 3.",
       "Договор нужен и на испанском, или только на английском?",
     ],

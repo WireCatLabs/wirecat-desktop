@@ -37,6 +37,6 @@ it("asks for the missing fields and counts the attached runs in the chosen langu
   const dialog = await screen.findByRole("dialog", { name: "Сообщить о проблеме" })
   await userEvent.click(within(dialog).getByRole("button", { name: "Посмотреть, что прикладывается" }))
   expect(await within(dialog).findByText(/^2 неудачных запуска/)).toBeInTheDocument()
-  await userEvent.click(await screen.findByRole("button", { name: "Отправить отчёт" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Отправить отчет" }))
   expect(within(dialog).getByText("Опишите проблему одной строкой.")).toBeInTheDocument()
 })

@@ -401,7 +401,7 @@ describe("Logs snapshot", () => {
     await loaded()
 
     expect(rows().length).toBeGreaterThan(0)
-    expect(screen.getByRole("img", { name: /could not be read; open Log settings/ })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: /could not be read. Open Log settings/ })).toBeInTheDocument()
     const sources = await openSettings(user)
     expect(within(sources).getByText("did not answer in 1 s")).toBeInTheDocument()
 

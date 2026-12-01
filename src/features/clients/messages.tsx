@@ -100,7 +100,7 @@ const en: Words = {
   ownAccount: "Your own",
   allAccounts: "Every account",
   readFailed: "Could not read the deals.",
-  crmWhy: "Deals you add here work without one; a CRM brings in the deals and leads you keep there.",
+  crmWhy: "Deals you add here work without one. A CRM brings in the deals and leads you keep there.",
   notices: "Notices",
   crmChip: {
     missing: (tool) => `${tool} not installed`,
@@ -208,7 +208,7 @@ const ru: Words = {
   ownAccount: "Ваша собственная",
   allAccounts: "Все аккаунты",
   readFailed: "Не удалось прочитать сделки.",
-  crmWhy: "Сделки, добавленные здесь, работают и без неё; CRM приносит сделки и лиды, которые вы ведёте там.",
+  crmWhy: "Сделки, добавленные здесь, работают и без нее. CRM приносит сделки и лиды, которые вы ведете там.",
   notices: "Уведомления",
   crmChip: {
     missing: (tool) => `${tool} не установлен`,
@@ -225,8 +225,8 @@ const ru: Words = {
   clear: "Сбросить",
   more: (n) =>
     `Подходит больше, чем помещается в одно чтение: показаны первые ${formatNumber(n, "ru")}. Колонки считают все и пишут, сколько не загружено.`,
-  notLoaded: (n) => `Ещё ${formatNumber(n, "ru")} не загружено`,
-  showMore: (n) => `Показать ещё ${formatNumber(n, "ru")}`,
+  notLoaded: (n) => `Еще ${formatNumber(n, "ru")} не загружено`,
+  showMore: (n) => `Показать еще ${formatNumber(n, "ru")}`,
   search: "Поиск по доске",
   searchHint: "Слова, owner:, stage:, amount:>=1000",
   owner: "Ответственный",
@@ -234,7 +234,7 @@ const ru: Words = {
   stage: "Этап",
   stageOf: (title) => `Этап: ${title}`,
   baseStage: "Базовый этап",
-  baseStageHint: "Ваш собственный этап. На него ставятся этапы из всех CRM, чтобы всё стояло на одной доске.",
+  baseStageHint: "Ваш собственный этап. На него ставятся этапы из всех CRM, чтобы все стояло на одной доске.",
   account: "Аккаунт",
   column: (name, n) =>
     plural("ru", n, { one: `${name}, # карточка`, few: `${name}, # карточки`, other: `${name}, # карточек` }),
@@ -288,12 +288,12 @@ const ru: Words = {
   readOnlyUpdate: (tool) =>
     `Только чтение: обновите ${tool} на странице «Инструменты», чтобы переносить карточки этой CRM отсюда.`,
   readOnlyNoMoves: (tool) =>
-    `Только чтение: ${tool} читает эту CRM, но пока не умеет переносить её карточки. Меняйте этапы в CRM, затем синхронизируйте.`,
+    `Только чтение: ${tool} читает эту CRM, но пока не умеет переносить ее карточки. Меняйте этапы в CRM, затем синхронизируйте.`,
   profileTitle: (tool, account) => `Какой профиль ${tool} меняет ${account}?`,
   profileBody: (tool) =>
     `В этот аккаунт вошли несколько профилей ${tool}. Выбранный переносит его карточки и сохраняет настройку синхронизации, пока WireCat открыт.`,
   profileNone: (tool) =>
-    `Ни один профиль ${tool} ещё не синхронизировал этот аккаунт, поэтому его карточки только для чтения. Войдите на странице «Инструменты», синхронизируйте и попробуйте снова.`,
+    `Ни один профиль ${tool} еще не синхронизировал этот аккаунт, поэтому его карточки только для чтения. Войдите на странице «Инструменты», синхронизируйте и попробуйте снова.`,
   profileWhy: (why) => `Причина: ${why}`,
   profileMove: "Выбрать и перенести",
   profileNeeded: "Сначала выберите профиль.",
@@ -320,7 +320,7 @@ const es: Words = {
   allAccounts: "Todas las cuentas",
   readFailed: "No se pudieron leer las negociaciones.",
   crmWhy:
-    "Las negociaciones que añades aquí funcionan sin él; un CRM trae las negociaciones y los leads que llevas allí.",
+    "Las negociaciones que añades aquí funcionan sin él. Un CRM trae las negociaciones y los leads que llevas allí.",
   notices: "Avisos",
   crmChip: {
     missing: (tool) => `${tool} no está instalado`,

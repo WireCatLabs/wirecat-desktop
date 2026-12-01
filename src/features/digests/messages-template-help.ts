@@ -41,7 +41,7 @@ export const TEMPLATE_EXAMPLE = `{{ emoji }} {{ date.date }}
 const en = {
   open: "How templates work",
   title: "Digest templates",
-  what: "A template decides how the digest looks where it goes: in Telegram, in an email and as plain text (the terminal and the notification). The agent decides what the digest says; the template only lays it out.",
+  what: "A template decides how the digest looks where it goes: in Telegram, in an email and as plain text (the terminal and the notification). The agent decides what the digest says, and the template only lays it out.",
   liquid:
     "Templates are written in Liquid, a small template language. {{ summary }} prints a value. {% if summary %} … {% endif %} shows a part only when there is a value. {% for item in section.items %} … {% endfor %} repeats a part for each item.",
   builtIn:
@@ -113,7 +113,7 @@ const ru: typeof en = {
 const es: typeof en = {
   open: "Cómo funcionan las plantillas",
   title: "Plantillas del resumen",
-  what: "Una plantilla decide cómo se ve el resumen allí donde llega: en Telegram, en un correo y como texto simple (la terminal y la notificación). Lo que dice el resumen lo decide el agente; la plantilla solo lo ordena.",
+  what: "Una plantilla decide cómo se ve el resumen allí donde llega: en Telegram, en un correo y como texto simple (la terminal y la notificación). Lo que dice el resumen lo decide el agente, y la plantilla solo lo ordena.",
   liquid:
     "Las plantillas se escriben en Liquid, un lenguaje de plantillas pequeño. {{ summary }} muestra un valor. {% if summary %} … {% endif %} muestra una parte solo cuando hay valor. {% for item in section.items %} … {% endfor %} repite una parte para cada elemento.",
   builtIn:

@@ -6,7 +6,7 @@ type Tool = "tg" | "max" | "wa"
 const en = {
   title: (name: string) => `Add a ${name} bot`,
   intro: (name: string, bin: string) =>
-    `A bot is a separate ${name} account that your agent runs. ${bin} keeps its token; your own account stays as it is.`,
+    `A bot is a separate ${name} account that your agent runs. ${bin} keeps its token, and your own account stays as it is.`,
   steps: { name: "Name", token: "Token", done: "Connected" },
   nameLabel: "Bot name on this computer",
   nameExample: "sales",
@@ -88,7 +88,7 @@ const en = {
   after: {
     tg: "A Telegram bot cannot start a chat: ask people to write to it first, or add it to a group.",
     max: "Add the bot to a chat or a channel, or ask people to write to it first.",
-    wa: "Send the hello_world template to a number you added in API Setup. Receiving messages needs a webhook; the bot guide explains it.",
+    wa: "Send the hello_world template to a number you added in API Setup. Receiving messages needs a webhook, which the bot guide explains.",
   } satisfies Record<Tool, string>,
   tryIt: "Check which bot it is:",
   copyCommand: uiMessages.en.copyCommand,
@@ -121,7 +121,7 @@ const en = {
   removeConfirm: "Remove bot",
   removing: "Removing…",
   removeFailed:
-    "The bot was not removed. Check again in a moment; if it keeps failing, unlock the system password store.",
+    "The bot was not removed. Check again in a moment. If it keeps failing, unlock the system password store.",
   details: "Details",
   announce: {
     checking: "Checking the token.",
@@ -133,12 +133,12 @@ const ru: typeof en = {
   title: (name) => `Добавить бота ${name}`,
   intro: (name, bin) =>
     `Бот — отдельный аккаунт ${name}, которым управляет ваш агент. ${bin} хранит его токен, а ваш личный аккаунт не меняется.`,
-  steps: { name: "Имя", token: "Токен", done: "Подключён" },
+  steps: { name: "Имя", token: "Токен", done: "Подключен" },
   nameLabel: "Имя бота на этом компьютере",
   nameExample: "sales",
   nameHint: (command) => `Одно слово на ваш выбор, например sales. Команды для бота начнутся с ${command}.`,
   nameEmpty: "Сначала введите имя бота.",
-  nameInvalid: "Только латинские буквы, цифры, точки, дефисы и подчёркивания, без пробелов.",
+  nameInvalid: "Только латинские буквы, цифры, точки, дефисы и подчеркивания, без пробелов.",
   replaces: (profile, name) =>
     `У ${profile} уже есть бот. Подключение заменит его токен, но только когда ${name} примет новый.`,
   next: "Далее",
@@ -153,8 +153,8 @@ const ru: typeof en = {
   existingBot: "Существующий бот",
   existingSteps: [
     "В Telegram откройте чат с @BotFather.",
-    "Найдите в этом чате поиском Telegram слово «token» или «API»: найдётся сообщение BotFather с токеном.",
-    "Или отправьте /mybots, выберите бота и нажмите API Token: BotFather покажет токен ещё раз.",
+    "Найдите в этом чате поиском Telegram слово «token» или «API»: найдется сообщение BotFather с токеном.",
+    "Или отправьте /mybots, выберите бота и нажмите API Token: BotFather покажет токен еще раз.",
     "Скопируйте токен и вставьте его ниже. Не нажимайте Revoke current token: так появится новый токен, а старый перестанет работать везде, где он используется.",
   ],
   create: {
@@ -166,21 +166,21 @@ const ru: typeof en = {
     tg: [
       "В Telegram откройте @BotFather и отправьте /newbot.",
       "Дайте боту имя, затем username, который заканчивается на bot.",
-      "BotFather пришлёт токен. Скопируйте его и вставьте ниже.",
+      "BotFather пришлет токен. Скопируйте его и вставьте ниже.",
     ],
     max: [
-      "Войдите на business.max.ru. MAX выдаёт ботов только подтверждённым организациям, ИП и самозанятым.",
+      "Войдите на business.max.ru. MAX выдает ботов только подтвержденным организациям, ИП и самозанятым.",
       "Создайте бота в разделе «Чат-боты». MAX проверяет каждого нового бота, прежде чем он заработает.",
       "Откройте «Чат-боты» → ⋮ → «Настройки», скопируйте токен и вставьте его ниже.",
     ],
     wa: [
       "На Meta for Developers создайте приложение для «Connect with customers through WhatsApp». Meta добавит тестовый номер.",
-      "В Business Settings создайте системного пользователя с бессрочным токеном и правом управлять WhatsApp и писать в нём.",
+      "В Business Settings создайте системного пользователя с бессрочным токеном и правом управлять WhatsApp и писать в нем.",
       "В WhatsApp → API Setup скопируйте Phone number ID и WhatsApp Business Account ID в поля ниже.",
     ],
   },
   waWarning:
-    "Никогда не регистрируйте свой номер или номер, чей WhatsApp вы ещё используете: регистрация номера в Cloud API удаляет его аккаунт WhatsApp. Берите тестовый номер Meta.",
+    "Никогда не регистрируйте свой номер или номер, чей WhatsApp вы еще используете: регистрация номера в Cloud API удаляет его аккаунт WhatsApp. Берите тестовый номер Meta.",
   fields: {
     phone_number_id: "Phone number ID",
     waba_id: "WhatsApp Business Account ID",
@@ -196,19 +196,19 @@ const ru: typeof en = {
   tokenSpaces: "Вставьте только токен: одна строка, без пробелов.",
   tokenShape: {
     tg: "Токен Telegram выглядит как 123456789:AAH… — цифры, двоеточие, затем буквы и цифры.",
-    max: "Слишком коротко для токена MAX. Скопируйте его ещё раз из настроек бота.",
-    wa: "Слишком коротко для токена доступа Meta. Скопируйте его ещё раз.",
+    max: "Слишком коротко для токена MAX. Скопируйте его еще раз из настроек бота.",
+    wa: "Слишком коротко для токена доступа Meta. Скопируйте его еще раз.",
   },
   connect: "Подключить бота",
   checking: (name) => `Проверяем токен в ${name}…`,
   causes: {
-    refused: (name) => `${name} не принял этот токен. Скопируйте его ещё раз и вставьте сюда.`,
+    refused: (name) => `${name} не принял этот токен. Скопируйте его еще раз и вставьте сюда.`,
     settings: "Meta не знает эти номера. Проверьте их в WhatsApp → API Setup.",
-    update: (bin) => `Эта версия ${bin} пока не подключает ботов из приложения. Обновите её на странице «Инструменты».`,
-    timeout: (name) => `${name} не ответил вовремя. Проверьте соединение и попробуйте ещё раз.`,
-    other: "Бот не подключён.",
+    update: (bin) => `Эта версия ${bin} пока не подключает ботов из приложения. Обновите ее на странице «Инструменты».`,
+    timeout: (name) => `${name} не ответил вовремя. Проверьте соединение и попробуйте еще раз.`,
+    other: "Бот не подключен.",
   },
-  connected: (handle) => `Бот ${handle} подключён.`,
+  connected: (handle) => `Бот ${handle} подключен.`,
   connectedAs: (profile) =>
     `Теперь ваш агент может писать от имени этого бота. Его имя на этом компьютере — ${profile}.`,
   nextSteps: "Дальше",
@@ -248,18 +248,18 @@ const ru: typeof en = {
   removeConfirm: "Удалить бота",
   removing: "Удаляю…",
   removeFailed:
-    "Бот не удалён. Попробуйте ещё раз через минуту; если не выходит, разблокируйте системное хранилище паролей.",
+    "Бот не удален. Попробуйте еще раз через минуту. Если не выходит, разблокируйте системное хранилище паролей.",
   details: "Подробнее",
   announce: {
     checking: "Проверяем токен.",
-    connected: "Бот подключён. Нажмите «Готово», чтобы закрыть.",
+    connected: "Бот подключен. Нажмите «Готово», чтобы закрыть.",
   },
 }
 
 const es: typeof en = {
   title: (name) => `Añadir un bot de ${name}`,
   intro: (name, bin) =>
-    `Un bot es una cuenta aparte de ${name} que maneja tu agente. ${bin} guarda su token; tu propia cuenta no cambia.`,
+    `Un bot es una cuenta aparte de ${name} que maneja tu agente. ${bin} guarda su token, y tu propia cuenta no cambia.`,
   steps: { name: "Nombre", token: "Token", done: "Conectado" },
   nameLabel: "Nombre del bot en este ordenador",
   nameExample: "ventas",
@@ -341,7 +341,7 @@ const es: typeof en = {
   after: {
     tg: "Un bot de Telegram no puede iniciar un chat: pide a la gente que le escriba primero o añádelo a un grupo.",
     max: "Añade el bot a un chat o un canal, o pide a la gente que le escriba primero.",
-    wa: "Envía la plantilla hello_world a un número que añadiste en API Setup. Para recibir mensajes hace falta un webhook; lo explica la guía del bot.",
+    wa: "Envía la plantilla hello_world a un número que añadiste en API Setup. Para recibir mensajes hace falta un webhook, que se explica en la guía del bot.",
   },
   tryIt: "Comprueba qué bot es:",
   copyCommand: uiMessages.es.copyCommand,
@@ -374,7 +374,7 @@ const es: typeof en = {
   removeConfirm: "Eliminar el bot",
   removing: "Eliminando…",
   removeFailed:
-    "El bot no se eliminó. Inténtalo de nuevo en un momento; si sigue fallando, desbloquea el almacén de contraseñas del sistema.",
+    "El bot no se eliminó. Inténtalo de nuevo en un momento. Si sigue fallando, desbloquea el almacén de contraseñas del sistema.",
   details: "Detalles",
   announce: {
     checking: "Comprobando el token.",

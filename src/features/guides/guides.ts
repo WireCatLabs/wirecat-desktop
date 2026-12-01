@@ -113,7 +113,7 @@ const FIRST_GUIDES: Guide[] = [
     ],
     result: {
       en: "A short list per chat. Each line links to the message it came from.",
-      ru: "Короткий список по каждому чату. Каждая строка ведёт к своему сообщению.",
+      ru: "Короткий список по каждому чату. Каждая строка ведет к своему сообщению.",
       es: "Una lista breve por chat. Cada línea enlaza al mensaje del que sale.",
     },
     docs: {
@@ -170,7 +170,7 @@ const FIRST_GUIDES: Guide[] = [
       {
         text: {
           en: "Reads what past meetings say about them",
-          ru: "Читает, что о нём говорили на прошлых встречах",
+          ru: "Читает, что о нем говорили на прошлых встречах",
           es: "Lee lo que dicen de esa persona las reuniones pasadas",
         },
         run: "zm <profile> meetings context person:…",
@@ -207,12 +207,12 @@ const FIRST_GUIDES: Guide[] = [
     },
     outcome: {
       en: "Everything people asked you to do this week, as tasks you choose.",
-      ru: "Всё, о чём вас просили за неделю, в виде задач, которые вы выберете.",
+      ru: "Все, о чем вас просили за неделю, в виде задач, которые вы выберете.",
       es: "Todo lo que te pidieron esta semana, como tareas que tú eliges.",
     },
     prompt: {
       en: "Use {cli} CLI and wcat CLI. Find messages from the last week where someone asked me to do something. List them with their sources. Create a task only for the ones I choose, linked to the message.",
-      ru: "Используй {cli} CLI и wcat CLI. Найди сообщения за последнюю неделю, где меня о чём-то просили. Покажи их со ссылками на источники. Создай задачи только для тех, что я выберу, со ссылкой на сообщение.",
+      ru: "Используй {cli} CLI и wcat CLI. Найди сообщения за последнюю неделю, где меня о чем-то просили. Покажи их со ссылками на источники. Создай задачи только для тех, что я выберу, со ссылкой на сообщение.",
       es: "Usa {cli} CLI y wcat CLI. Busca los mensajes de la última semana en los que alguien me pidió algo. Muéstralos con sus fuentes. Crea una tarea solo para los que yo elija, enlazada al mensaje.",
     },
     steps: [
@@ -256,12 +256,12 @@ const FIRST_GUIDES: Guide[] = [
     },
     outcome: {
       en: "The invoice Ana sent, its amount and due date, remembered with the message as proof.",
-      ru: "Счёт, который прислала Ana: сумма и срок оплаты запомнены, с сообщением как доказательством.",
+      ru: "Счет, который прислала Ana: сумма и срок оплаты запомнены, с сообщением как доказательством.",
       es: "La factura que envió Ana: importe y vencimiento guardados, con el mensaje como prueba.",
     },
     prompt: {
       en: "Use {cli} CLI and wcat CLI. Find the invoice Ana Ortiz sent me in October. Read it and show me the amount, the due date and who it is from. After I agree, record them as facts with the message as evidence.",
-      ru: "Используй {cli} CLI и wcat CLI. Найди счёт, который Ana Ortiz прислала мне в октябре. Прочитай его и покажи сумму, срок оплаты и от кого он. После моего согласия запиши это как факты, с сообщением как доказательством.",
+      ru: "Используй {cli} CLI и wcat CLI. Найди счет, который Ana Ortiz прислала мне в октябре. Прочитай его и покажи сумму, срок оплаты и от кого он. После моего согласия запиши это как факты, с сообщением как доказательством.",
       es: "Usa {cli} CLI y wcat CLI. Busca la factura que Ana Ortiz me envió en octubre. Léela y muéstrame el importe, el vencimiento y de quién es. Cuando yo esté de acuerdo, regístralo como hechos con el mensaje como prueba.",
     },
     steps: [
@@ -325,9 +325,9 @@ const FIRST_GUIDES: Guide[] = [
       es: "Las decisiones y próximos pasos de una llamada: tareas y un borrador de seguimiento.",
     },
     prompt: {
-      en: "Use zm CLI and wcat CLI. Take today's call with the Harbour team. List the decisions and who agreed to do what, quoting the transcript. Propose a task for each action, and create only the ones I approve. Then draft a short follow-up message; do not send it.",
-      ru: "Используй zm CLI и wcat CLI. Возьми сегодняшний звонок с командой Harbour. Перечисли решения и кто что взялся сделать, с цитатами из расшифровки. Предложи задачу на каждое действие и создай только те, что я одобрю. Потом набросай короткое письмо-итог; не отправляй его.",
-      es: "Usa zm CLI y wcat CLI. Toma la llamada de hoy con el equipo de Harbour. Enumera las decisiones y quién se comprometió a qué, citando la transcripción. Propón una tarea por cada acción y crea solo las que yo apruebe. Luego redacta un breve mensaje de seguimiento; no lo envíes.",
+      en: "Use zm CLI and wcat CLI. Take today's call with the Harbour team. List the decisions and who agreed to do what, quoting the transcript. Propose a task for each action, and create only the ones I approve. Then draft a short follow-up message, but do not send it.",
+      ru: "Используй zm CLI и wcat CLI. Возьми сегодняшний звонок с командой Harbour. Перечисли решения и кто что взялся сделать, с цитатами из расшифровки. Предложи задачу на каждое действие и создай только те, что я одобрю. Потом набросай короткое письмо-итог, но не отправляй его.",
+      es: "Usa zm CLI y wcat CLI. Toma la llamada de hoy con el equipo de Harbour. Enumera las decisiones y quién se comprometió a qué, citando la transcripción. Propón una tarea por cada acción y crea solo las que yo apruebe. Luego redacta un breve mensaje de seguimiento, pero no lo envíes.",
     },
     steps: [
       {
@@ -386,7 +386,7 @@ const FIRST_GUIDES: Guide[] = [
     },
     prompt: {
       en: "Use wcat CLI to find where we decided the launch date for the Harbour project. Search my notes, mail and messages. Quote the text and show the source of each result. If you find nothing, tell me what you searched.",
-      ru: "Используй wcat CLI, чтобы найти, где мы решили дату запуска проекта Harbour. Ищи в заметках, почте и сообщениях. Процитируй текст и покажи источник каждого результата. Если ничего не найдёшь, скажи, где искал.",
+      ru: "Используй wcat CLI, чтобы найти, где мы решили дату запуска проекта Harbour. Ищи в заметках, почте и сообщениях. Процитируй текст и покажи источник каждого результата. Если ничего не найдешь, скажи, где искал.",
       es: "Usa wcat CLI para encontrar dónde decidimos la fecha de lanzamiento del proyecto Harbour. Busca en mis notas, correo y mensajes. Cita el texto y muestra la fuente de cada resultado. Si no encuentras nada, dime dónde buscaste.",
     },
     steps: [
@@ -425,7 +425,7 @@ const FIRST_GUIDES: Guide[] = [
     title: { en: "Plan your day", ru: "Спланировать день", es: "Planificar tu día" },
     outcome: {
       en: "What is overdue, who waits for your answer, and what others are doing for you.",
-      ru: "Что просрочено, кто ждёт вашего ответа и что для вас делают другие.",
+      ru: "Что просрочено, кто ждет вашего ответа и что для вас делают другие.",
       es: "Lo atrasado, quién espera tu respuesta y lo que otros hacen por ti.",
     },
     prompt: {
@@ -477,9 +477,9 @@ const FIRST_GUIDES: Guide[] = [
       es: "Lo que prometiste, lo que está hecho y un borrador que envías tú.",
     },
     prompt: {
-      en: "Use {cli} CLI. Before I reply to the contractor, check our chat and the Renovation group for the last two weeks. What did we promise, what is done, and what needs clarifying? Draft a reply that cites those messages. Show the draft; do not send it.",
+      en: "Use {cli} CLI. Before I reply to the contractor, check our chat and the Renovation group for the last two weeks. What did we promise, what is done, and what needs clarifying? Draft a reply that cites those messages. Show the draft, but do not send it.",
       ru: "Используй {cli} CLI. Прежде чем я отвечу подрядчику, проверь наш чат и группу «Ремонт» за последние две недели. Что мы обещали, что сделано и что нужно уточнить? Набросай ответ со ссылками на эти сообщения. Покажи черновик, не отправляй.",
-      es: "Usa {cli} CLI. Antes de responder al contratista, revisa nuestro chat y el grupo Reforma de las últimas dos semanas. ¿Qué prometimos, qué está hecho y qué hay que aclarar? Redacta una respuesta que cite esos mensajes. Muéstrame el borrador; no lo envíes.",
+      es: "Usa {cli} CLI. Antes de responder al contratista, revisa nuestro chat y el grupo Reforma de las últimas dos semanas. ¿Qué prometimos, qué está hecho y qué hay que aclarar? Redacta una respuesta que cite esos mensajes. Muéstrame el borrador, pero no lo envíes.",
     },
     steps: [
       {
@@ -523,7 +523,7 @@ const FIRST_GUIDES: Guide[] = [
     },
     outcome: {
       en: "The current documents of a project, what changed and what is still open.",
-      ru: "Актуальные документы проекта, что изменилось и что ещё открыто.",
+      ru: "Актуальные документы проекта, что изменилось и что еще открыто.",
       es: "Los documentos actuales del proyecto, qué cambió y qué sigue abierto.",
     },
     prompt: {
@@ -580,7 +580,7 @@ const FIRST_GUIDES: Guide[] = [
     },
     outcome: {
       en: "A preference your agent will keep in mind next time, with the message it came from.",
-      ru: "Предпочтение, которое агент учтёт в следующий раз, со ссылкой на сообщение.",
+      ru: "Предпочтение, которое агент учтет в следующий раз, со ссылкой на сообщение.",
       es: "Una preferencia que tu agente tendrá en cuenta, con el mensaje de donde salió.",
     },
     prompt: {

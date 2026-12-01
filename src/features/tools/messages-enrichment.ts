@@ -35,7 +35,7 @@ const en = {
   pace: (perSync: string, syncs: string) => `wcat rewrites up to ${perSync} per sync: ${syncs} for what is here.`,
   kept: "The model's facts and questions stay in wcat's storage. Turning it off deletes them.",
   keyMissing: (variable: string) =>
-    `No API key found. Add it as ${variable} where wcat runs; until then nothing is sent, and each sync says so.`,
+    `No API key found. Add it as ${variable} where wcat runs. Until then nothing is sent, and each sync says so.`,
   keyMissingGeneric: "No API key found. Until you add one, nothing is sent, and each sync says so.",
   agree: (records: string, provider: string) => `Send ${records} to ${provider} and turn on`,
   cancel: "Cancel",
@@ -68,12 +68,12 @@ const en = {
   syncs: (n: number) => plural("en", n, { one: "# sync", other: "# syncs" }),
   reasons: {
     "enrichment.no-key": "there is no API key, so nothing was sent",
-    "enrichment.key-rejected": "the provider refused the API key; save a new one",
-    "enrichment.unreachable": "the provider could not be reached; the records wait for the next sync",
-    "enrichment.rate-limited": "the provider asked to slow down; the rest goes at the next sync",
-    "enrichment.bad-replies": "the model's replies could not be read; those records wait for the next sync",
+    "enrichment.key-rejected": "the provider refused the API key, so save a new one",
+    "enrichment.unreachable": "the provider could not be reached, so the records wait for the next sync",
+    "enrichment.rate-limited": "the provider asked to slow down, so the rest goes at the next sync",
+    "enrichment.bad-replies": "the model's replies could not be read, so those records wait for the next sync",
     "enrichment.cancelled": "the sync was stopped",
-    "enrichment.error": "something went wrong; the records wait for the next sync",
+    "enrichment.error": "something went wrong, so the records wait for the next sync",
     "enrichment.local-only": "“Only this computer” is on and the model is elsewhere, so nothing was sent",
     "enrichment.address-refused": "the model's address needs https or a server on this computer, so nothing was sent",
   } as Record<string, string>,
@@ -88,9 +88,9 @@ const ru: typeof en = {
   title: "Переписывать записи для лучшего поиска",
   what: "Облачная модель читает каждую заметку, документ и письмо и пишет о них короткие факты и вопросы другими словами. Тогда поиск находит запись, даже если вы спрашиваете словами, которых в ней нет.",
   measured: (rewordedOff, rewordedOn, ownOff, ownOn) =>
-    `В тестах wcat вопрос другими словами находил свою запись в первой десятке ${rewordedOn} раз из 100 вместо ${rewordedOff}. Вопрос словами самой записи ставил её первой чуть реже: ${ownOn} раз из 100 вместо ${ownOff}.`,
+    `В тестах wcat вопрос другими словами находил свою запись в первой десятке ${rewordedOn} раз из 100 вместо ${rewordedOff}. Вопрос словами самой записи ставил ее первой чуть реже: ${ownOn} раз из 100 вместо ${ownOff}.`,
   off: "Выключено. Ничего не уходит с этого компьютера.",
-  offCost: (records, provider, usd) => `Если включить, в ${provider} уйдёт ${records}, примерно за ${usd}.`,
+  offCost: (records, provider, usd) => `Если включить, в ${provider} уйдет ${records}, примерно за ${usd}.`,
   turnOn: "Включить",
   consentTitle: "Что отправится, если включить",
   modelLabel: "Модель",
@@ -106,7 +106,7 @@ const ru: typeof en = {
   ownNeeds: "Введите название модели и адрес. Тогда wcat скажет, что отправится.",
   counting: "Считаю записи и стоимость…",
   sends: (records) =>
-    `Текст каждой заметки, документа и письма в хранилище wcat, из всех аккаунтов: сейчас ${records}, а потом каждая новая или изменённая запись, при каждой синхронизации.`,
+    `Текст каждой заметки, документа и письма в хранилище wcat, из всех аккаунтов: сейчас ${records}, а потом каждая новая или измененная запись, при каждой синхронизации.`,
   to: (provider, host, model) => `Он уходит в ${provider} (${host}), модель ${model}.`,
   toHere: (host, model) => `Он остается на этом компьютере: модель ${model} по адресу ${host}.`,
   toAddress: (host, model) => `Он уходит на ${host}, модель ${model}.`,
@@ -117,7 +117,7 @@ const ru: typeof en = {
     `За одну синхронизацию wcat переписывает до ${perSync}: для того, что есть сейчас, нужно ${syncs}.`,
   kept: "Факты и вопросы модели хранятся в хранилище wcat. Если выключить, они удаляются.",
   keyMissing: (variable) =>
-    `API-ключ не найден. Добавьте его как ${variable} там, где работает wcat; до тех пор ничего не отправляется, и каждая синхронизация об этом скажет.`,
+    `API-ключ не найден. Добавьте его как ${variable} там, где работает wcat. До тех пор ничего не отправляется, и каждая синхронизация об этом скажет.`,
   keyMissingGeneric:
     "API-ключ не найден. Пока вы его не добавите, ничего не отправляется, и каждая синхронизация об этом скажет.",
   agree: (records, provider) => `Отправить ${records} в ${provider} и включить`,
@@ -130,7 +130,7 @@ const ru: typeof en = {
   progress: (enriched, records) => `Переписано ${enriched} из ${records}.`,
   waiting: (records, syncs, usd) =>
     `Ждут: ${records}. Они перепишутся ${syncs === 1 ? "при следующей синхронизации" : `за ${plural("ru", syncs, { one: "# синхронизацию", few: "# синхронизации", many: "# синхронизаций", other: "# синхронизации" })}`}${usd ? `, примерно за ${usd}` : ""}.`,
-  allDone: "Все записи переписаны. Новые и изменённые переписываются при каждой синхронизации.",
+  allDone: "Все записи переписаны. Новые и измененные переписываются при каждой синхронизации.",
   lastSyncDone: (sent, enriched, failed, cost) =>
     `Последняя синхронизация: отправлено ${sent}, переписано ${enriched}${failed > 0 ? `, не удалось ${failed}, они ждут следующей` : ""}${cost ? `, стоимость ${cost}` : ""}.`,
   lastSyncStopped: (reason) => `Последняя синхронизация ничего не переписала: ${reason}`,
@@ -139,12 +139,12 @@ const ru: typeof en = {
   offTitle: "Выключить и удалить текст модели?",
   offWhat: (records) =>
     `wcat удалит факты и вопросы, которые модель написала для: ${records}. Поиск снова читает только слова самих записей. Если включить позже, записи отправятся снова и это снова будет стоить денег.`,
-  keepOn: "Оставить включённым",
+  keepOn: "Оставить включенным",
   offConfirm: "Выключить и удалить",
   turningOff: uiMessages.ru.turningOff,
-  turnedOff: (records) => `Выключено. Текст модели удалён для: ${records}. Больше ничего не отправляется.`,
+  turnedOff: (records) => `Выключено. Текст модели удален для: ${records}. Больше ничего не отправляется.`,
   old: (version) =>
-    `${version ? `wcat ${version}` : "Эта версия wcat"} пока не умеет переписывать записи. Это придёт с обновлением wcat.`,
+    `${version ? `wcat ${version}` : "Эта версия wcat"} пока не умеет переписывать записи. Это придет с обновлением wcat.`,
   lessThanCent: "меньше $0.01",
   records: (n) => plural("ru", n, { one: "# запись", few: "# записи", many: "# записей", other: "# записи" }),
   syncs: (n) =>
@@ -156,12 +156,12 @@ const ru: typeof en = {
     }),
   reasons: {
     "enrichment.no-key": "нет API-ключа, поэтому ничего не отправлено",
-    "enrichment.key-rejected": "провайдер отклонил API-ключ; сохраните новый",
-    "enrichment.unreachable": "провайдер недоступен; записи ждут следующей синхронизации",
-    "enrichment.rate-limited": "провайдер попросил притормозить; остальное уйдёт при следующей синхронизации",
-    "enrichment.bad-replies": "ответы модели не удалось прочитать; эти записи ждут следующей синхронизации",
+    "enrichment.key-rejected": "провайдер отклонил API-ключ, нужно сохранить новый",
+    "enrichment.unreachable": "провайдер недоступен, поэтому записи ждут следующей синхронизации",
+    "enrichment.rate-limited": "провайдер попросил притормозить, поэтому остальное уйдет при следующей синхронизации",
+    "enrichment.bad-replies": "ответы модели не удалось прочитать, поэтому эти записи ждут следующей синхронизации",
     "enrichment.cancelled": "синхронизацию остановили",
-    "enrichment.error": "что-то пошло не так; записи ждут следующей синхронизации",
+    "enrichment.error": "что-то пошло не так, и записи ждут следующей синхронизации",
     "enrichment.local-only":
       "включено «Только этот компьютер», а модель на другом компьютере, поэтому ничего не отправлено",
     "enrichment.address-refused":
@@ -207,7 +207,7 @@ const es: typeof en = {
   pace: (perSync, syncs) => `wcat reescribe hasta ${perSync} por sincronización: ${syncs} para lo que hay ahora.`,
   kept: "Los hechos y preguntas del modelo se guardan en el almacenamiento de wcat. Al desactivarlo se borran.",
   keyMissing: (variable) =>
-    `No se encontró ninguna clave de API. Añádela como ${variable} donde se ejecuta wcat; hasta entonces no se envía nada y cada sincronización lo dice.`,
+    `No se encontró ninguna clave de API. Añádela como ${variable} donde se ejecuta wcat. Hasta entonces no se envía nada y cada sincronización lo dice.`,
   keyMissingGeneric:
     "No se encontró ninguna clave de API. Hasta que añadas una, no se envía nada y cada sincronización lo dice.",
   agree: (records, provider) => `Enviar ${records} a ${provider} y activar`,
@@ -240,14 +240,14 @@ const es: typeof en = {
   syncs: (n) => plural("es", n, { one: "# sincronización", other: "# sincronizaciones" }),
   reasons: {
     "enrichment.no-key": "no hay clave de API, así que no se envió nada",
-    "enrichment.key-rejected": "el proveedor rechazó la clave de API; guarda una nueva",
+    "enrichment.key-rejected": "el proveedor rechazó la clave de API, así que guarda una nueva",
     "enrichment.unreachable":
-      "no se pudo contactar con el proveedor; los registros esperan a la próxima sincronización",
-    "enrichment.rate-limited": "el proveedor pidió ir más despacio; el resto va en la próxima sincronización",
+      "no se pudo contactar con el proveedor, así que los registros esperan a la próxima sincronización",
+    "enrichment.rate-limited": "el proveedor pidió ir más despacio, así que el resto va en la próxima sincronización",
     "enrichment.bad-replies":
-      "no se pudieron leer las respuestas del modelo; esos registros esperan a la próxima sincronización",
+      "no se pudieron leer las respuestas del modelo, así que esos registros esperan a la próxima sincronización",
     "enrichment.cancelled": "se detuvo la sincronización",
-    "enrichment.error": "algo salió mal; los registros esperan a la próxima sincronización",
+    "enrichment.error": "algo salió mal y los registros esperan a la próxima sincronización",
     "enrichment.local-only": "«Solo este ordenador» está activado y el modelo está en otro, así que no se envió nada",
     "enrichment.address-refused":
       "la dirección del modelo necesita https o un servidor en este ordenador, así que no se envió nada",

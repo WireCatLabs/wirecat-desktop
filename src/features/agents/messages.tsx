@@ -22,7 +22,7 @@ const enCheck: CheckWords = {
     "the folders that openclaw config get tools.exec.pathPrepend already lists, run it, then start the gateway again.",
   notOnPath: (tools) => `A new terminal cannot find ${enList(tools)}`,
   notOnPathDetail: (agent) =>
-    `${agent} runs commands in a terminal. Fix puts the tools' folders on your PATH; then restart ${agent}.`,
+    `${agent} runs commands in a terminal. Fix puts the tools' folders on your PATH. Then restart ${agent}.`,
   skillCurrent: (tool) => `${tool} skill is current`,
   cannotReport: (tools) =>
     tools.length === 1 ? `${enList(tools)} cannot report its skill` : `${enList(tools)} cannot report their skills`,
@@ -38,7 +38,7 @@ const enCheck: CheckWords = {
   permissionsLater: "Permissions are read when you check this agent",
   permissionsLaterDetail: "The check asks each tool which commands every profile allows.",
   skillOld: (tool, version) => `${tool} skill is old (${version})`,
-  skillOldDetail: (agent, folder) => `${agent} reads ${folder}; an old skill may name commands that changed.`,
+  skillOldDetail: (agent, folder) => `${agent} reads ${folder}. An old skill may name commands that changed.`,
   skillUnversioned: (tool) => `${tool} skill has no version`,
   inFolder: (folder) => `In ${folder}.`,
   skillMissing: (tool) => `${tool} skill is not installed`,
@@ -50,14 +50,15 @@ const enCheck: CheckWords = {
 const en = {
   title: "Agents",
   intro:
-    "Give each AI agent the skill for each of your tools. A skill tells the agent which commands a tool has; with it, the agent runs them itself.",
+    "Give each AI agent the skill for each of your tools. A skill tells the agent which commands a tool has, so the agent can run them itself.",
   howAgents: "How agents use your tools",
   checkAgain: "Check again",
   checking: "Checking…",
   checkingLabel: "Checking",
   lookFailed: "Could not look for AI agents.",
-  noAgent: "No AI agent was found on this computer. Skills can still be written; an agent installed later reads them.",
-  noTool: "No WireCat tool is installed yet. Each tool brings its own skill; install one on the Tools page first.",
+  noAgent:
+    "No AI agent was found on this computer. Skills can still be written, and an agent installed later will read them.",
+  noTool: "No WireCat tool is installed yet. Each tool brings its own skill, so install one on the Tools page first.",
   readingElsewhere: "Reading tasks and run logs",
   unknownRuns: (n: number) =>
     plural("en", n, {
@@ -184,7 +185,7 @@ const en = {
   comingRelease: "A coming release will.",
 
   foundProgram: "Program on PATH",
-  foundFolder: "Found by its settings folder; the program is not on PATH",
+  foundFolder: "Found by its settings folder, but the program is not on PATH",
   reads: (found: string, folders: ReactNode): ReactNode => (
     <>
       {found} · reads {folders}
@@ -298,7 +299,7 @@ const en = {
     opened: (commands: readonly string[], tool: string) =>
       `Now allowed and blocked before: ${commands.join(", ")}. Block them again in ${tool}'s Permissions on the Tools page.`,
     allBlocked: "Every command that changes something is blocked.",
-    setUnknown: "Set; this version cannot say which commands it now blocks.",
+    setUnknown: "Set. This version cannot say which commands it now blocks.",
     stillAllowed: (n: number, tool: string) =>
       `Set, but ${plural("en", n, { one: "# command that changes things is", other: "# commands that change things are" })} still allowed. Change them in ${tool}'s Permissions on the Tools page.`,
     noPath: "WireCat could not read the PATH it runs commands with.",
@@ -312,7 +313,7 @@ const en = {
       ? `${enList(agents)} reads ${enList(folders)} too and loses these skills as well.`
       : `${enList(agents)} read ${enList(folders)} too and lose these skills as well.`,
   toolsStay: (agent: string) =>
-    `The tools stay installed, and ${agent} can still run them; without the skill it no longer knows their commands.`,
+    `The tools stay installed, and ${agent} can still run them. Without the skill it no longer knows their commands.`,
 
   skillTitle: (tool: string) => `${tool} skill`,
   comesWith: (bin: string) => `Comes with ${bin}`,
@@ -334,20 +335,20 @@ const ruCheck: CheckWords = {
   openclawPath:
     "OpenClaw запускает команды с PATH своего шлюза. Добавьте папки в tools.exec.pathPrepend собственной командой " +
     "OpenClaw ниже. Она заменяет весь список и работает, только пока шлюз остановлен: остановите шлюз, добавьте в " +
-    "команду папки, которые уже показывает openclaw config get tools.exec.pathPrepend, выполните её и снова " +
+    "команду папки, которые уже показывает openclaw config get tools.exec.pathPrepend, выполните ее и снова " +
     "запустите шлюз.",
   notOnPath: (tools) => `Новый терминал не находит ${ruList(tools)}`,
   notOnPathDetail: (agent) =>
-    `${agent} запускает команды в терминале. «Исправить» добавит папки инструментов в PATH; затем перезапустите ${agent}.`,
+    `${agent} запускает команды в терминале. «Исправить» добавит папки инструментов в PATH. Затем перезапустите ${agent}.`,
   skillCurrent: (tool) => `Навык ${tool} актуален`,
   cannotReport: (tools) =>
     tools.length === 1
-      ? `${ruList(tools)} не может сообщить о своём навыке`
+      ? `${ruList(tools)} не может сообщить о своем навыке`
       : `${ruList(tools)} не могут сообщить о своих навыках`,
   tooOld: "Эти версии слишком старые и не говорят, какой навык установлен. Новая версия скажет.",
   cannotWrite: (tools, agent) => `${ruList(tools)} пока не умеют записывать навык для ${agent}`,
   notReleased: (agent) =>
-    `Версия, которая это умеет, ещё не вышла. До тех пор ${agent} не знает команд этих инструментов.`,
+    `Версия, которая это умеет, еще не вышла. До тех пор ${agent} не знает команд этих инструментов.`,
   permissionsUnread: (tool, profile) => `Не удалось прочитать разрешения ${tool} (${profile})`,
   allowsAll: (tool, profile) => `${tool} (${profile}) разрешает все команды`,
   blocked: (tool, profile, blocked, total) =>
@@ -358,7 +359,7 @@ const ruCheck: CheckWords = {
   permissionsLaterDetail: "Проверка спрашивает у каждого инструмента, какие команды разрешены в каждом профиле.",
   skillOld: (tool, version) => `Навык ${tool} устарел (${version})`,
   skillOldDetail: (agent, folder) =>
-    `${agent} читает ${folder}; в старом навыке могут быть команды, которые уже изменились.`,
+    `${agent} читает ${folder}. В старом навыке могут быть команды, которые уже изменились.`,
   skillUnversioned: (tool) => `У навыка ${tool} нет версии`,
   inFolder: (folder) => `В ${folder}.`,
   skillMissing: (tool) => `Навык ${tool} не установлен`,
@@ -376,9 +377,9 @@ const ru: typeof en = {
   checkingLabel: "Проверка",
   lookFailed: "Не удалось найти ИИ-агентов.",
   noAgent:
-    "На этом компьютере не найдено ни одного ИИ-агента. Навыки всё равно можно записать: агент, установленный позже, их прочитает.",
+    "На этом компьютере не найдено ни одного ИИ-агента. Навыки все равно можно записать: агент, установленный позже, их прочитает.",
   noTool:
-    "Ни один инструмент WireCat ещё не установлен. Каждый инструмент приносит свой навык; сначала установите его на странице «Инструменты».",
+    "Ни один инструмент WireCat еще не установлен. Каждый инструмент приносит свой навык, поэтому сначала установите его на странице «Инструменты».",
   readingElsewhere: "Читаем задачи и журналы запусков",
   unknownRuns: (n) =>
     plural("ru", n, {
@@ -410,9 +411,9 @@ const ru: typeof en = {
   toFix: (n) => `Исправить: ${n}`,
   cannotRun: "Не может запустить инструменты",
   currentButFix: (n, agent) =>
-    `Навыки актуальны, но для ${agent} осталось исправить ещё ${n}: см. «Что ещё исправить» ниже.`,
+    `Навыки актуальны, но для ${agent} осталось исправить еще ${n}: см. «Что еще исправить» ниже.`,
   currentButStuck: (agent) =>
-    `Навыки актуальны, но ${agent} пока не может запустить ни один инструмент WireCat. Как это исправить, сказано ниже в «Что ещё исправить».`,
+    `Навыки актуальны, но ${agent} пока не может запустить ни один инструмент WireCat. Как это исправить, сказано ниже в «Что еще исправить».`,
 
   seenBody: (sessions) =>
     `Этот агент есть в журналах запусков (${ruCount(sessions, "сеанс", "сеанса", "сеансов")}), но WireCat не умеет его находить и не может сказать, какие навыки он читает.`,
@@ -473,7 +474,7 @@ const ru: typeof en = {
     added: (folders: string, file: string | null, agent: string) =>
       `${folders} добавлено в PATH${file ? ` в ${file}` : ""}. Перезапустите ${agent} и открытые терминалы, чтобы они это увидели.`,
     already: (agent: string) =>
-      `Добавлять нечего: папки уже в PATH. Перезапустите ${agent}, если он всё ещё их не находит.`,
+      `Добавлять нечего: папки уже в PATH. Перезапустите ${agent}, если он все еще их не находит.`,
     manual:
       "WireCat не меняет настройки этой оболочки. Добавьте эту строку в профиль оболочки и откройте новый терминал:",
     failed: "Не удалось изменить PATH.",
@@ -507,13 +508,13 @@ const ru: typeof en = {
   checkingSkills: "Проверяем навыки",
   silent: (tools) =>
     tools.length === 1
-      ? `Установленный ${ruList(tools)} не может сообщить о своём навыке, поэтому он показан как «Неизвестно».`
+      ? `Установленный ${ruList(tools)} не может сообщить о своем навыке, поэтому он показан как «Неизвестно».`
       : `Установленные ${ruList(tools)} не могут сообщить о своих навыках, поэтому они показаны как «Неизвестно».`,
   fixOnTools: "Это исправит обновление на странице «Инструменты».",
   comingRelease: "Это исправит один из следующих выпусков.",
 
   foundProgram: "Программа есть в PATH",
-  foundFolder: "Найден по папке настроек; программы нет в PATH",
+  foundFolder: "Найден по папке настроек, но программы нет в PATH",
   reads: (found, folders) => (
     <>
       {found} · читает {folders}
@@ -522,31 +523,31 @@ const ru: typeof en = {
   disconnect: "Отключить",
   disconnectFrom: (agent) => `Отключить WireCat от ${agent}`,
   checkThis: "Проверить агента",
-  alsoFix: "Что ещё исправить",
+  alsoFix: "Что еще исправить",
   permissions: "Разрешения",
   recentSessions: "Последние сеансы",
   tasksHeld: "Его задачи",
   nothingElse: (agent) => `Больше ничто не мешает ${agent}.`,
-  otherFixes: (agent) => `Что ещё исправить для ${agent}`,
+  otherFixes: (agent) => `Что еще исправить для ${agent}`,
   profileSignedOut: (tool, profile) => (
     <>
       {tool}: не выполнен вход в профиль {profile}
     </>
   ),
   profileSignedOutDetail: (agent, tool) =>
-    `${agent} не сможет работать с ${tool} через этот профиль, пока вы снова не войдёте.`,
+    `${agent} не сможет работать с ${tool} через этот профиль, пока вы снова не войдете.`,
   signInTo: (tool, profile) => `Войти в ${tool} (${profile})`,
   readingRunLogs: "Читаем журналы запусков",
   noSessions: (agent) => `В журналах запусков инструментов нет сеансов ${agent}.`,
   noSessionId: "без id сеанса",
   commandsRun: (n) => ruCount(n, "команда", "команды", "команд"),
   failedCount: (n) => `с ошибкой: ${n}`,
-  olderSessions: (n) => `и ещё ${n} — в журнале`,
+  olderSessions: (n) => `и еще ${n} — в журнале`,
   copyCommand: uiMessages.ru.copyCommand,
 
   mcpTitle: "MCP-серверы WireCat",
   mcpIntro: (agent) =>
-    `У ${agent} есть ещё и эти MCP-серверы WireCat. Они ему не нужны: с инструментами он работает через навык. Удалите их, если не добавляли специально.`,
+    `У ${agent} есть еще и эти MCP-серверы WireCat. Они ему не нужны: с инструментами он работает через навык. Удалите их, если не добавляли специально.`,
   mcpGone: (agent) => `У ${agent} больше нет MCP-серверов WireCat. С инструментами он работает через навык.`,
   mcpChatApps:
     "Чтобы ChatGPT или Claude в браузере работали с вашими инструментами, подключите их на странице «Инструменты».",
@@ -569,7 +570,7 @@ const ru: typeof en = {
   appRuns: "Приложение выполнит",
   installSkillTitle: (tool, reader) => `Установить навык ${tool} для ${reader}?`,
   updateSkillTitle: (tool, reader) => `Обновить навык ${tool} для ${reader}?`,
-  skillBody: (tool) => `${tool} сам записывает файл своего навыка — той версии, что идёт с ним.`,
+  skillBody: (tool) => `${tool} сам записывает файл своего навыка — той версии, что идет с ним.`,
   installManyTitle: (n, agent) => `Установить ${ruCount(n, "навык", "навыка", "навыков")} для ${agent}?`,
   updateManyTitle: (n, agent) => `Обновить ${ruCount(n, "навык", "навыка", "навыков")} для ${agent}?`,
   eachWrites: (folders) => `Каждый инструмент по очереди записывает файл своего навыка в ${ruList(folders)}.`,
@@ -582,7 +583,7 @@ const ru: typeof en = {
     `${agent} перестанет запускать этот MCP-сервер. Навык и инструмент останутся, и ${agent} продолжит работать с ${tool} через его команды.`,
   releaseTitle: (task) => `Освободить ${task}?`,
   releaseBody: (holder) =>
-    `Эту задачу держит ${holder}. Освободите её, когда тот сеанс завершится, чтобы её мог взять другой агент.`,
+    `Эту задачу держит ${holder}. Освободите ее, когда тот сеанс завершится, чтобы ее мог взять другой агент.`,
 
   needsNewer: (tool) => `Нужна более новая версия ${tool}`,
   updateFirst: (tool) => `Сначала обновите ${tool}`,
@@ -594,7 +595,7 @@ const ru: typeof en = {
   tools: "Инструменты",
   readOnly: "Только чтение",
   readOnlyIntro: (agent) =>
-    `${agent} выполняет просьбы людей из своих чатов, поэтому каждый профиль сначала только для чтения: ${agent} может читать и искать, а инструмент откажется отправлять, менять или удалять, даже если ${agent} попросят снять это ограничение. Снимите галочку, только если ${agent} должен писать через этот профиль. Это не замок от самого ${agent}: агент, которому можно запускать любые команды, всё равно может изменить файлы инструмента, поэтому оставьте в ${agent} подтверждение команд. Уровни можно изменить позже в разрешениях инструмента на странице «Инструменты».`,
+    `${agent} выполняет просьбы людей из своих чатов, поэтому каждый профиль сначала только для чтения: ${agent} может читать и искать, а инструмент откажется отправлять, менять или удалять, даже если ${agent} попросят снять это ограничение. Снимите галочку, только если ${agent} должен писать через этот профиль. Это не замок от самого ${agent}: агент, которому можно запускать любые команды, все равно может изменить файлы инструмента, поэтому оставьте в ${agent} подтверждение команд. Уровни можно изменить позже в разрешениях инструмента на странице «Инструменты».`,
   chooseTool: "Выберите инструмент, чтобы увидеть его профили.",
   chatSharers: (agents, limited) =>
     agents.length === 1
@@ -604,15 +605,15 @@ const ru: typeof en = {
     `${ruList(tools)} пока нельзя ограничить: ${agent} может через ${tools.length === 1 ? "него" : "них"} менять и удалять.`,
   connectTools: (n) => `Подключить ${ruCount(n, "инструмент", "инструмента", "инструментов")}`,
   connecting: "Подключаем…",
-  readingChats: (agent) => `Узнаём, через какие чат-приложения доступен ${agent}`,
+  readingChats: (agent) => `Узнаем, через какие чат-приложения доступен ${agent}`,
   noChats: (agent) =>
-    `Сейчас ${agent} не отвечает ни в одном чат-приложении. Если вы добавите его позже, любой, кого принимает этот бот, сможет попросить его запустить подключённые инструменты.`,
+    `Сейчас ${agent} не отвечает ни в одном чат-приложении. Если вы добавите его позже, любой, кого принимает этот бот, сможет попросить его запустить подключенные инструменты.`,
   chatsReady: (agent, apps, stopped, limited) =>
-    `${agent} отвечает в ${ruList(apps)}${stopped ? " (сейчас остановлен и запустится снова вместе с ними)" : ""}. Любой, кого бот там принимает, может попросить его запустить подключённые инструменты от имени ваших аккаунтов.${limited ? " Поэтому профили ниже сначала только для чтения." : ""}`,
+    `${agent} отвечает в ${ruList(apps)}${stopped ? " (сейчас остановлен и запустится снова вместе с ними)" : ""}. Любой, кого бот там принимает, может попросить его запустить подключенные инструменты от имени ваших аккаунтов.${limited ? " Поэтому профили ниже сначала только для чтения." : ""}`,
   chatsFailed: (agent, error, limited) =>
-    `WireCat не смог узнать, через какие чат-приложения доступен ${agent} (${error}). Если он отвечает в одном из них, любой, кого принимает бот, может попросить его запустить подключённые инструменты.${limited ? " Поэтому профили ниже сначала только для чтения." : ""}`,
+    `WireCat не смог узнать, через какие чат-приложения доступен ${agent} (${error}). Если он отвечает в одном из них, любой, кого принимает бот, может попросить его запустить подключенные инструменты.${limited ? " Поэтому профили ниже сначала только для чтения." : ""}`,
   steps: "Шаги",
-  stepState: { waiting: "ждёт", running: "идёт", ok: "готово", warn: "требует внимания", failed: "не удалось" },
+  stepState: { waiting: "ждет", running: "идет", ok: "готово", warn: "требует внимания", failed: "не удалось" },
   step: {
     skill: (tool) => `Навык ${tool}`,
     readOnly: (tool, profile) => `${tool} (${profile}): только чтение`,
@@ -622,9 +623,9 @@ const ru: typeof en = {
     opened: (commands, tool) =>
       `Теперь разрешены, а раньше были заблокированы: ${commands.join(", ")}. Заблокируйте их снова в разрешениях ${tool} на странице «Инструменты».`,
     allBlocked: "Все команды, которые что-то меняют, заблокированы.",
-    setUnknown: "Готово; эта версия не может сказать, какие команды теперь заблокированы.",
+    setUnknown: "Готово. Эта версия не может сказать, какие команды теперь заблокированы.",
     stillAllowed: (n, tool) =>
-      `Готово, но ещё ${plural("ru", n, { one: "# команда, которая что-то меняет, разрешена", few: "# команды, которые что-то меняют, разрешены", many: "# команд, которые что-то меняют, разрешены", other: "# команды, которые что-то меняют, разрешены" })}. Измените их в разрешениях ${tool} на странице «Инструменты».`,
+      `Готово, но еще ${plural("ru", n, { one: "# команда, которая что-то меняет, разрешена", few: "# команды, которые что-то меняют, разрешены", many: "# команд, которые что-то меняют, разрешены", other: "# команды, которые что-то меняют, разрешены" })}. Измените их в разрешениях ${tool} на странице «Инструменты».`,
     noPath: "WireCat не смог прочитать PATH, с которым запускает команды.",
     findsAll: (agent) => `${agent} находит все выбранные инструменты`,
   },
@@ -636,14 +637,14 @@ const ru: typeof en = {
       ? `${ruList(agents)} тоже читает ${ruList(folders)} и тоже потеряет эти навыки.`
       : `${ruList(agents)} тоже читают ${ruList(folders)} и тоже потеряют эти навыки.`,
   toolsStay: (agent) =>
-    `Инструменты останутся установленными, и ${agent} по-прежнему сможет их запускать; без навыка он просто не знает их команд.`,
+    `Инструменты останутся установленными, и ${agent} по-прежнему сможет их запускать. Но без навыка он не знает их команд.`,
 
   skillTitle: (tool) => `Навык ${tool}`,
-  comesWith: (bin) => `Идёт с ${bin}`,
+  comesWith: (bin) => `Идет с ${bin}`,
   inFolder: (folder) => <>В {folder}</>,
   notInstalled: "не установлен",
   differs:
-    "Установленная копия другой версии. Показать, что именно изменилось, сможет новая версия инструмента: пока он не умеет выводить установленную копию. Обновление заменит её текстом ниже.",
+    "Установленная копия другой версии. Показать, что именно изменилось, сможет новая версия инструмента: пока он не умеет выводить установленную копию. Обновление заменит ее текстом ниже.",
   readingSkill: "Читаем навык",
 
   check: ruCheck,
@@ -662,7 +663,7 @@ const esCheck: CheckWords = {
     "arrancar el gateway.",
   notOnPath: (tools) => `Un terminal nuevo no encuentra ${esList(tools)}`,
   notOnPathDetail: (agent) =>
-    `${agent} ejecuta comandos en un terminal. Arreglar pone las carpetas de las herramientas en tu PATH; luego reinicia ${agent}.`,
+    `${agent} ejecuta comandos en un terminal. Arreglar pone las carpetas de las herramientas en tu PATH. Luego reinicia ${agent}.`,
   skillCurrent: (tool) => `La skill de ${tool} está al día`,
   cannotReport: (tools) =>
     tools.length === 1
@@ -681,7 +682,7 @@ const esCheck: CheckWords = {
   permissionsLaterDetail: "La comprobación pregunta a cada herramienta qué comandos permite cada perfil.",
   skillOld: (tool, version) => `La skill de ${tool} está desactualizada (${version})`,
   skillOldDetail: (agent, folder) =>
-    `${agent} lee ${folder}; una skill antigua puede nombrar comandos que ya han cambiado.`,
+    `${agent} lee ${folder}. Una skill antigua puede nombrar comandos que ya han cambiado.`,
   skillUnversioned: (tool) => `La skill de ${tool} no tiene versión`,
   inFolder: (folder) => `En ${folder}.`,
   skillMissing: (tool) => `La skill de ${tool} no está instalada`,
@@ -692,16 +693,16 @@ const esCheck: CheckWords = {
 const es: typeof en = {
   title: "Agentes",
   intro:
-    "Da a cada agente de IA la skill de cada una de tus herramientas. La skill le dice al agente qué comandos tiene una herramienta; con ella, el agente los ejecuta por su cuenta.",
+    "Da a cada agente de IA la skill de cada una de tus herramientas. La skill le dice al agente qué comandos tiene una herramienta, así que el agente puede ejecutarlos por su cuenta.",
   howAgents: "Cómo usan los agentes tus herramientas",
   checkAgain: "Comprobar de nuevo",
   checking: "Comprobando…",
   checkingLabel: "Comprobando",
   lookFailed: "No se pudieron buscar agentes de IA.",
   noAgent:
-    "No se ha encontrado ningún agente de IA en este ordenador. Las skills se pueden escribir igualmente; un agente instalado más tarde las leerá.",
+    "No se ha encontrado ningún agente de IA en este ordenador. Las skills se pueden escribir igualmente, y un agente instalado más tarde las leerá.",
   noTool:
-    "Aún no hay ninguna herramienta de WireCat instalada. Cada herramienta trae su propia skill; instala una primero en la página Herramientas.",
+    "Aún no hay ninguna herramienta de WireCat instalada. Cada herramienta trae su propia skill, así que instala una primero en la página Herramientas.",
   readingElsewhere: "Leyendo tareas y registros de ejecución",
   unknownRuns: (n) =>
     plural("es", n, {
@@ -833,7 +834,7 @@ const es: typeof en = {
   comingRelease: "Lo arreglará una próxima versión.",
 
   foundProgram: "Programa en el PATH",
-  foundFolder: "Encontrado por su carpeta de ajustes; el programa no está en el PATH",
+  foundFolder: "Encontrado por su carpeta de ajustes, pero el programa no está en el PATH",
   reads: (found, folders) => (
     <>
       {found} · lee {folders}
@@ -944,7 +945,7 @@ const es: typeof en = {
     opened: (commands, tool) =>
       `Ahora permitidos y antes bloqueados: ${commands.join(", ")}. Vuelve a bloquearlos en los Permisos de ${tool}, en la página Herramientas.`,
     allBlocked: "Todos los comandos que cambian algo están bloqueados.",
-    setUnknown: "Hecho; esta versión no puede decir qué comandos bloquea ahora.",
+    setUnknown: "Hecho. Esta versión no puede decir qué comandos bloquea ahora.",
     stillAllowed: (n, tool) =>
       `Hecho, pero ${plural("es", n, { one: "# comando que cambia cosas sigue permitido", other: "# comandos que cambian cosas siguen permitidos" })}. Cámbialos en los Permisos de ${tool}, en la página Herramientas.`,
     noPath: "WireCat no pudo leer el PATH con el que ejecuta los comandos.",
@@ -958,7 +959,7 @@ const es: typeof en = {
       ? `${esList(agents)} también lee ${esList(folders)} y pierde también estas skills.`
       : `${esList(agents)} también leen ${esList(folders)} y pierden también estas skills.`,
   toolsStay: (agent) =>
-    `Las herramientas siguen instaladas y ${agent} puede seguir ejecutándolas; sin la skill ya no conoce sus comandos.`,
+    `Las herramientas siguen instaladas y ${agent} puede seguir ejecutándolas. Sin la skill ya no conoce sus comandos.`,
 
   skillTitle: (tool) => `Skill de ${tool}`,
   comesWith: (bin) => `Viene con ${bin}`,

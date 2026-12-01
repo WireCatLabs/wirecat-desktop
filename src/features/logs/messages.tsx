@@ -15,7 +15,7 @@ type StartedBy = { agent: ReactNode; client: string | null; via: string | null; 
 const en = {
   title: "Logs",
   intro:
-    "What each tool recorded about its own runs. A tool keeps every run: successful ones for 7 days, failed ones for 30. A tool set to keep failed runs only, or one older than that, lists mostly failures by design; it does not mean everything is broken.",
+    "What each tool recorded about its own runs. A tool keeps every run: successful ones for 7 days, failed ones for 30. A tool set to keep failed runs only, or one older than that, lists mostly failures by design. It does not mean everything is broken.",
   howToSearch: "How to search logs",
   live: "Live",
   liveStop: "Stop reading the runs every 5 seconds",
@@ -66,7 +66,7 @@ const en = {
     </>
   ),
   over: (total: number, since: string | null, failed: number) =>
-    `over the last ${plural("en", total, { one: "# kept run", other: "# kept runs" })}${since ? ` since ${since}` : ""}; ${failed} of them failed`,
+    `over the last ${plural("en", total, { one: "# kept run", other: "# kept runs" })}${since ? ` since ${since}` : ""}, and ${failed} of them failed`,
   bareHidden: (n: number) =>
     plural("en", n, { one: "# run with no command hidden", other: "# runs with no command hidden" }),
   showThem: "Show them",
@@ -177,7 +177,7 @@ const en = {
     "schedule.start": "A scheduled run started",
     "schedule.exit": "A scheduled run ended",
     "agent.action": "One action an AI agent asked the tool for",
-    "events.dropped": "The run had more steps than the tool keeps; it counted the rest without keeping them",
+    "events.dropped": "The run had more steps than the tool keeps. It counted the rest without keeping them",
   } as Record<string, string>,
   succeededSummary: "The run succeeded, and for a success the tool keeps only this summary, not its steps.",
   stoppedBefore: (service: string) => `The tool stopped before contacting ${service}, so there are no steps to show.`,
@@ -235,11 +235,11 @@ const en = {
   searchHint: "field:value to filter, * matches anything, a leading - excludes. Two values of one field match either.",
   unclosedQuote: "A quote is not closed.",
   needsValue: (field: string) => `${field}: needs a value, like ${field}:something.`,
-  notANumber: (op: string, value: string) => `${op} compares numbers; "${value}" is not one.`,
+  notANumber: (op: string, value: string) => `${op} compares numbers, and "${value}" is not one.`,
   unknownField: (field: string) => `No run has a field named ${field}.`,
 
   settings: "Log settings",
-  settingsTrouble: "A tool's runs could not be read; open Log settings to see which",
+  settingsTrouble: "A tool's runs could not be read. Open Log settings to see which",
   readingKeeping: "Reading which runs each tool keeps",
   whichRuns: (tool: string) => `Which ${tool} runs to keep`,
   refused: (tool: string) => `${tool} refused the change.`,
@@ -272,7 +272,7 @@ const en = {
     `From now on ${tool} records every run, also the ones that succeed: it keeps ${periods}, then removes them. Until then every run takes disk space in the tool's own folder.`,
   everyProfiles: (record: ReactNode): ReactNode => (
     <>
-      A profile that sets {record} itself keeps its own choice; change that on the Settings page. Runs that already
+      A profile that sets {record} itself keeps its own choice. Change that on the Settings page. Runs that already
       ended are not recovered.
     </>
   ),
@@ -284,7 +284,7 @@ const en = {
 const ru: typeof en = {
   title: "Журнал",
   intro:
-    "Что каждый инструмент записал о своих запусках. Инструмент хранит каждый запуск: успешные — 7 дней, неудачные — 30. Если инструмент настроен хранить только неудачные запуски или его версия старше, в списке будут в основном ошибки. Так и задумано, это не значит, что всё сломано.",
+    "Что каждый инструмент записал о своих запусках. Инструмент хранит каждый запуск: успешные — 7 дней, неудачные — 30. Если инструмент настроен хранить только неудачные запуски или его версия старше, в списке будут в основном ошибки. Так и задумано, это не значит, что все сломано.",
   howToSearch: "Как искать в журнале",
   live: "В реальном времени",
   liveStop: "Перестать читать запуски каждые 5 секунд",
@@ -292,7 +292,7 @@ const ru: typeof en = {
   reading: "Читаем…",
   readAgain: "Прочитать заново",
   noLogs:
-    "Ни один установленный инструмент пока не ведёт журнал запусков. Telegram, MAX и WhatsApp ведут: установите один из них на странице «Инструменты», и его неудачные запуски появятся здесь.",
+    "Ни один установленный инструмент пока не ведет журнал запусков. Telegram, MAX и WhatsApp ведут: установите один из них на странице «Инструменты», и его неудачные запуски появятся здесь.",
   facets: "Фильтры",
   nothingRecorded:
     "Ничего не записано. Пустой журнал значит, что эти инструменты давно не запускались, или не было ошибок, если инструмент хранит только неудачные запуски.",
@@ -311,7 +311,7 @@ const ru: typeof en = {
   loadOlder: "Загрузить старые",
   late: (seconds, shown) =>
     shown ? `не ответил за ${seconds} с, показан его прошлый ответ` : `не ответил за ${seconds} с`,
-  keepsNoLogs: "пока не ведёт журнал запусков",
+  keepsNoLogs: "пока не ведет журнал запусков",
   notInstalled: "не установлен",
   withNextUpdate: (tool) => `появится со следующим обновлением ${tool}`,
   couldNotBeRead: "не удалось прочитать",
@@ -345,7 +345,7 @@ const ru: typeof en = {
     </>
   ),
   over: (total, since, failed) =>
-    `из ${plural("ru", total, { one: "# последнего сохранённого запуска", few: "# последних сохранённых запусков", many: "# последних сохранённых запусков", other: "# последних сохранённых запусков" })}${since ? ` с ${since}` : ""}; из них с ошибкой: ${failed}`,
+    `из ${plural("ru", total, { one: "# последнего сохраненного запуска", few: "# последних сохраненных запусков", many: "# последних сохраненных запусков", other: "# последних сохраненных запусков" })}${since ? ` с ${since}` : ""}, из них с ошибкой: ${failed}`,
   bareHidden: (n) =>
     plural("ru", n, {
       one: "# запуск без команды скрыт",
@@ -354,12 +354,12 @@ const ru: typeof en = {
       other: "# запуска без команды скрыты",
     }),
   showThem: "Показать",
-  stillReading: (tools) => `ещё читаем ${formatList(tools, "ru")}`,
+  stillReading: (tools) => `еще читаем ${formatList(tools, "ru")}`,
   readingTools: (done, asked) => `Прочитано ${done} из ${asked}…`,
   updated: (ago) => `Обновлено ${ago}`,
 
   timeRange: "Период",
-  ranges: { "1h": "За 1 ч", "24h": "За 24 ч", "7d": "За 7 дн.", "30d": "За 30 дн.", all: "Всё" },
+  ranges: { "1h": "За 1 ч", "24h": "За 24 ч", "7d": "За 7 дн.", "30d": "За 30 дн.", all: "Все" },
   groupBy: "Группировка",
   nothing: "Без группировки",
 
@@ -390,10 +390,10 @@ const ru: typeof en = {
     desktop: "WireCat Desktop",
   },
   mcpApp: "MCP-приложение",
-  statuses: { success: "Успешно", failed: "Ошибка", partial: "Частично", running: "Идёт" },
+  statuses: { success: "Успешно", failed: "Ошибка", partial: "Частично", running: "Идет" },
 
   countsOver: (n) =>
-    `Подсчёт по ${plural("ru", n, { one: "# запуску", few: "# запускам", many: "# запускам", other: "# запускам" })} за период. Нажмите, чтобы оставить значение, Alt+нажатие — чтобы скрыть.`,
+    `Подсчет по ${plural("ru", n, { one: "# запуску", few: "# запускам", many: "# запускам", other: "# запускам" })} за период. Нажмите, чтобы оставить значение, Alt+нажатие — чтобы скрыть.`,
   stopGroupingBy: (label) => `Не группировать по полю «${label}»`,
   groupByField: (label) => `Группировать по полю «${label}»`,
   stopGrouping: "Не группировать",
@@ -443,7 +443,7 @@ const ru: typeof en = {
   errorCode: "Код ошибки",
 
   events: {
-    "provider.request": "Запрос ушёл в сервис",
+    "provider.request": "Запрос ушел в сервис",
     "provider.response": "Сервис ответил на запрос, или запрос не удался",
     "client.warning": "Инструмент заметил что-то неожиданное и продолжил",
     "cache.answered": "Ответ из того, что инструмент уже сохранил, без запроса к сервису",
@@ -454,20 +454,20 @@ const ru: typeof en = {
     "schedule.start": "Запуск по расписанию начался",
     "schedule.exit": "Запуск по расписанию закончился",
     "agent.action": "Одно действие, которое ИИ-агент попросил у инструмента",
-    "events.dropped": "Шагов было больше, чем инструмент хранит; остальные он посчитал, но не сохранил",
+    "events.dropped": "Шагов было больше, чем инструмент хранит. Остальные он посчитал, но не сохранил",
   },
-  succeededSummary: "Запуск прошёл успешно, а для успешных запусков инструмент хранит только эту сводку, без шагов.",
+  succeededSummary: "Запуск прошел успешно, а для успешных запусков инструмент хранит только эту сводку, без шагов.",
   stoppedBefore: (service) => `Инструмент остановился до обращения к ${service}, поэтому шагов нет.`,
   requestsNotLogged: (n, service) =>
     `Инструмент отправил ${ruCount(n, "запрос", "запроса", "запросов")} в ${service}, но не записал их как шаги.`,
   noStepsLogged: "Инструмент не записал ни одного шага этого запуска.",
-  recordBelow: "Ниже — всё, что инструмент сохранил об этом запуске.",
+  recordBelow: "Ниже — все, что инструмент сохранил об этом запуске.",
   copyRunId: "Скопировать id запуска",
   steps: "Шаги",
   stepsHeading: (count, dropped) =>
-    `Шаги${count === null ? "" : ` · ${count}`}${dropped ? `, ещё ${dropped} не сохранено` : ""}`,
+    `Шаги${count === null ? "" : ` · ${count}`}${dropped ? `, еще ${dropped} не сохранено` : ""}`,
   stepsHelp: (service) =>
-    `Каждый запрос инструмента к ${service} (→) и ответ на него (←), а также важные моменты: предупреждение, ответ из сохранённого, сбой. Повторы и ожидание перед ними отмечены.`,
+    `Каждый запрос инструмента к ${service} (→) и ответ на него (←), а также важные моменты: предупреждение, ответ из сохраненного, сбой. Повторы и ожидание перед ними отмечены.`,
   readingRun: "Читаем этот запуск",
   couldNotReadRun: (error) => `Не удалось прочитать этот запуск: ${error}`,
   runRecord: "Запись запуска",
@@ -492,12 +492,12 @@ const ru: typeof en = {
   stepN: (n) => `Шаг ${n}`,
   droppedSteps: (n) =>
     n === null
-      ? "Ещё несколько шагов не сохранено"
+      ? "Еще несколько шагов не сохранено"
       : plural("ru", n, {
-          one: "Ещё # шаг не сохранён",
-          few: "Ещё # шага не сохранено",
-          many: "Ещё # шагов не сохранено",
-          other: "Ещё # шага не сохранено",
+          one: "Еще # шаг не сохранен",
+          few: "Еще # шага не сохранено",
+          many: "Еще # шагов не сохранено",
+          other: "Еще # шага не сохранено",
         }),
   retry: (n) => `повтор ${n}`,
   waited: (took) => `ждал ${took}`,
@@ -522,7 +522,7 @@ const ru: typeof en = {
   unknownField: (field) => `Ни у одного запуска нет поля ${field}.`,
 
   settings: "Настройки журнала",
-  settingsTrouble: "Запуски одного из инструментов не прочитаны; какого — видно в настройках журнала",
+  settingsTrouble: "Запуски одного из инструментов не прочитаны. Какого именно — видно в настройках журнала",
   readingKeeping: "Читаем, какие запуски хранит каждый инструмент",
   whichRuns: (tool) => `Какие запуски ${tool} хранить`,
   refused: (tool) => `${tool} не принял изменение.`,
@@ -542,29 +542,29 @@ const ru: typeof en = {
   keepsFailedOnly: (days) => `Хранит только неудачные запуски${days === null ? "" : ` ${ruDays(days)}`}`,
   keepRefused: (error) => `Инструмент не принял изменение: ${error}`,
   noRecordSetting: "Инструмент не сообщает настройку record.",
-  howUnset: (command) => <>Будет выполнена команда {command}, она вернёт настройке значение по умолчанию.</>,
+  howUnset: (command) => <>Будет выполнена команда {command}, она вернет настройке значение по умолчанию.</>,
   howSet: (command, tool) => (
     <>
       Будет выполнена команда {command}: это значение по умолчанию для всех профилей {tool}.
     </>
   ),
   everyBody: (tool, periods) =>
-    `С этого момента ${tool} записывает каждый запуск, в том числе успешные: он хранит ${periods}, затем удаляет их. Всё это время каждый запуск занимает место на диске в папке инструмента.`,
+    `С этого момента ${tool} записывает каждый запуск, в том числе успешные: он хранит ${periods}, затем удаляет их. Все это время каждый запуск занимает место на диске в папке инструмента.`,
   everyProfiles: (record) => (
     <>
-      Профиль, в котором {record} задан отдельно, сохранит свой выбор; его можно изменить на странице «Настройки».
+      Профиль, в котором {record} задан отдельно, сохранит свой выбор. Его можно изменить на странице «Настройки».
       Запуски, которые уже закончились, не восстановятся.
     </>
   ),
   failedOnlyBody: (tool, days, successDays) =>
-    `С этого момента ${tool} хранит запуск, только если он закончился ошибкой${days === null ? "" : `, ${ruDays(days)}`}. Уже сохранённые успешные запуски останутся, пока инструмент не удалит старые${successDays !== null ? `, через ${ruDays(successDays)}` : days !== null ? `, через ${ruDays(days)}` : ""}.`,
+    `С этого момента ${tool} хранит запуск, только если он закончился ошибкой${days === null ? "" : `, ${ruDays(days)}`}. Уже сохраненные успешные запуски останутся, пока инструмент не удалит старые${successDays !== null ? `, через ${ruDays(successDays)}` : days !== null ? `, через ${ruDays(days)}` : ""}.`,
   failedOnlyProfiles: (record) => <>Профиль, в котором {record} задан отдельно, сохранит свой выбор.</>,
 }
 
 const es: typeof en = {
   title: "Registros",
   intro:
-    "Lo que cada herramienta ha registrado de sus propias ejecuciones. Una herramienta guarda cada ejecución: las correctas durante 7 días y las fallidas durante 30. Si una herramienta está configurada para guardar solo las fallidas, o es más antigua, verás sobre todo fallos. Es así a propósito; no significa que todo esté roto.",
+    "Lo que cada herramienta ha registrado de sus propias ejecuciones. Una herramienta guarda cada ejecución: las correctas durante 7 días y las fallidas durante 30. Si una herramienta está configurada para guardar solo las fallidas, o es más antigua, verás sobre todo fallos. Es así a propósito y no significa que todo esté roto.",
   howToSearch: "Cómo buscar en los registros",
   live: "En directo",
   liveStop: "Dejar de leer las ejecuciones cada 5 segundos",
@@ -617,7 +617,7 @@ const es: typeof en = {
     </>
   ),
   over: (total, since, failed) =>
-    `de ${plural("es", total, { one: "la última ejecución guardada", other: "las últimas # ejecuciones guardadas" })}${since ? ` desde el ${since}` : ""}; ${plural("es", failed, { one: "# falló", other: "# fallaron" })}`,
+    `de ${plural("es", total, { one: "la última ejecución guardada", other: "las últimas # ejecuciones guardadas" })}${since ? ` desde el ${since}` : ""}, de ellas ${plural("es", failed, { one: "# falló", other: "# fallaron" })}`,
   bareHidden: (n) =>
     plural("es", n, { one: "# ejecución sin comando oculta", other: "# ejecuciones sin comando ocultas" }),
   showThem: "Mostrarlas",
@@ -678,7 +678,7 @@ const es: typeof en = {
   noCommand: "(sin comando)",
   noCommandTyped: (typed) => <>(sin comando {typed})</>,
   commandLabel: (command) => `${command} (sin comando)`,
-  bareHint: "La herramienta se inició sin un comando que conozca; suele ser una errata o que falta el perfil.",
+  bareHint: "La herramienta se inició sin un comando que conozca. Suele ser una errata o que falta el perfil.",
   didNotKnow: (typed) => `No conocía «${typed}».`,
 
   share: "Proporción",
@@ -721,7 +721,7 @@ const es: typeof en = {
     "schedule.start": "Empezó una ejecución programada",
     "schedule.exit": "Terminó una ejecución programada",
     "agent.action": "Una acción que un agente de IA pidió a la herramienta",
-    "events.dropped": "La ejecución tuvo más pasos de los que guarda la herramienta; contó el resto sin guardarlo",
+    "events.dropped": "La ejecución tuvo más pasos de los que guarda la herramienta. Contó el resto sin guardarlo",
   },
   succeededSummary:
     "La ejecución fue correcta, y de las correctas la herramienta solo guarda este resumen, no sus pasos.",
@@ -781,11 +781,11 @@ const es: typeof en = {
     "campo:valor para filtrar, * coincide con cualquier cosa, un - delante excluye. Dos valores del mismo campo coinciden con cualquiera de ellos.",
   unclosedQuote: "Hay unas comillas sin cerrar.",
   needsValue: (field) => `${field}: necesita un valor, como ${field}:algo.`,
-  notANumber: (op, value) => `${op} compara números; «${value}» no lo es.`,
+  notANumber: (op, value) => `${op} compara números, y «${value}» no lo es.`,
   unknownField: (field) => `Ninguna ejecución tiene un campo llamado ${field}.`,
 
   settings: "Ajustes de registros",
-  settingsTrouble: "No se pudieron leer las ejecuciones de una herramienta; abre Ajustes de registros para ver cuál",
+  settingsTrouble: "No se pudieron leer las ejecuciones de una herramienta. Abre Ajustes de registros para ver cuál",
   readingKeeping: "Leyendo qué ejecuciones guarda cada herramienta",
   whichRuns: (tool) => `Qué ejecuciones de ${tool} guardar`,
   refused: (tool) => `${tool} rechazó el cambio.`,
@@ -815,7 +815,7 @@ const es: typeof en = {
     `A partir de ahora ${tool} registra todas las ejecuciones, también las correctas: guarda ${periods} y luego las borra. Mientras tanto, cada ejecución ocupa espacio en la carpeta de la herramienta.`,
   everyProfiles: (record) => (
     <>
-      Un perfil que fija {record} por su cuenta mantiene su elección; cámbiala en la página Ajustes. Las ejecuciones que
+      Un perfil que fija {record} por su cuenta mantiene su elección. Cámbiala en la página Ajustes. Las ejecuciones que
       ya terminaron no se recuperan.
     </>
   ),

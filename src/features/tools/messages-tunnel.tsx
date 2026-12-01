@@ -64,7 +64,7 @@ const en = {
       "On Linux, Tailscale takes orders only from the administrator unless you name your user as its operator. Do this once: it lets WireCat log in and turn Funnel on without asking for your password each time.",
     copyCommand: uiMessages.en.copyCommand,
     operatorHow:
-      "Paste it in a terminal; it asks for your computer password. WireCat does not run it for you, because it changes who controls Tailscale. Then come back here; the step checks itself.",
+      "Paste it in a terminal. It asks for your computer password. WireCat does not run it for you, because it changes who controls Tailscale. Then come back here. The step checks itself.",
     why: "Tailscale gives this computer a fixed https address on the internet, so ChatGPT or Claude in the browser can reach the server.",
     downloadMacos:
       "WireCat downloads Tailscale's official installer into Downloads and opens it. The macOS Installer then asks for your computer password, because Tailscale installs a system service.",
@@ -78,15 +78,15 @@ const en = {
     checksum: "From pkgs.tailscale.com, checked against Tailscale's checksum.",
     saved: (path: ReactNode): ReactNode => <>Saved to {path}.</>,
     openedMacos:
-      "The macOS Installer opened it. Follow its steps; it asks for your computer password itself. Then open Tailscale from Applications.",
+      "The macOS Installer opened it. Follow its steps. It asks for your computer password itself. Then open Tailscale from Applications.",
     openedWindows:
-      "Windows opened it. Follow its steps; it asks for your computer password itself. Then open Tailscale from the Start menu.",
+      "Windows opened it. Follow its steps. It asks for your computer password itself. Then open Tailscale from the Start menu.",
     shown:
       "Your file manager shows it. Double-click it: your Software app installs it and asks for your password. If nothing opens it, run the commands below instead.",
     yourself: (link: ReactNode): ReactNode => <>Or get it yourself from {link}.</>,
     downloadPage: "Tailscale's download page",
     notRunning: "Tailscale is installed but not running.",
-    startService: "Start its service once; it then starts with the computer:",
+    startService: "Start its service once, and it then starts with the computer:",
     openAppMacos: "Open the Tailscale app from Applications, then come back.",
     openAppWindows: "Open the Tailscale app from the Start menu, then come back.",
     approval:
@@ -156,13 +156,13 @@ const en = {
     connect: "Connect Cloudflare",
     noAccount: (signUp: ReactNode, addDomain: ReactNode): ReactNode => (
       <>
-        No account or no domain there yet? {signUp}, then {addDomain}; Cloudflare's own steps include changing the
+        No account or no domain there yet? {signUp}, then {addDomain}. Cloudflare's own steps include changing the
         domain's nameservers where you bought it.
       </>
     ),
     signUp: "Create an account",
     addDomain: "add your domain",
-    name: "Type a new name under the domain you chose in Cloudflare. WireCat makes one tunnel and this one DNS record in your account; nothing else there changes.",
+    name: "Type a new name under the domain you chose in Cloudflare. WireCat makes one tunnel and this one DNS record in your account. Nothing else there changes.",
     nameLabel: "Address on your domain",
     nameEmpty: "Type the address first, such as wirecat.example.com.",
     stays: (host: ReactNode): ReactNode => (
@@ -186,14 +186,14 @@ const ru: typeof en = {
       connect: "Подключите этот сервер",
     },
     missing: {
-      blocked: "Ждёт предыдущего шага.",
+      blocked: "Ждет предыдущего шага.",
       notInstalled: "Tailscale не установлен на этом компьютере.",
       noOperator: "Tailscale установлен, но менять его настройки может только администратор.",
       notRunning: "Tailscale установлен, но не запущен.",
-      needsLogin: "Этот компьютер не вошёл в Tailscale.",
-      needsApproval: "Администратор вашей сети Tailscale ещё не одобрил этот компьютер.",
+      needsLogin: "Этот компьютер не вошел в Tailscale.",
+      needsApproval: "Администратор вашей сети Tailscale еще не одобрил этот компьютер.",
       stopped: "Tailscale выключен на этом компьютере.",
-      starting: "Tailscale ещё подключается.",
+      starting: "Tailscale еще подключается.",
       unknown: "Tailscale не сообщил, выполнен ли вход.",
       noHttps: "В вашей сети Tailscale выключены HTTPS-сертификаты.",
       noFunnel: "Ваша сеть Tailscale пока не разрешает Funnel.",
@@ -223,7 +223,7 @@ const ru: typeof en = {
     ),
     linuxPage: "страницу установки для Linux",
     staticBinaries: "статические сборки",
-    nixos: "В NixOS Tailscale — часть конфигурации системы. Добавьте в неё эту строку и пересоберите систему:",
+    nixos: "В NixOS Tailscale — часть конфигурации системы. Добавьте в нее эту строку и пересоберите систему:",
     copyLine: "Скопировать строку",
     scriptTitle: "Установка скриптом Tailscale",
     copyInstall: "Скопировать команду установки",
@@ -239,14 +239,14 @@ const ru: typeof en = {
       "В Linux Tailscale слушается только администратора, пока вы не назначите своего пользователя его оператором. Сделайте это один раз: тогда WireCat сможет входить и включать Funnel, не спрашивая каждый раз пароль.",
     copyCommand: uiMessages.ru.copyCommand,
     operatorHow:
-      "Вставьте её в терминал, она попросит пароль от компьютера. WireCat не выполняет её сам, потому что она меняет, кто управляет Tailscale. Затем вернитесь сюда: шаг проверится сам.",
-    why: "Tailscale даёт этому компьютеру постоянный https-адрес в интернете, чтобы ChatGPT или Claude в браузере могли достучаться до сервера.",
+      "Вставьте ее в терминал, она попросит пароль от компьютера. WireCat не выполняет ее сам, потому что она меняет, кто управляет Tailscale. Затем вернитесь сюда: шаг проверится сам.",
+    why: "Tailscale дает этому компьютеру постоянный https-адрес в интернете, чтобы ChatGPT или Claude в браузере могли достучаться до сервера.",
     downloadMacos:
       "WireCat скачает официальный установщик Tailscale в «Загрузки» и откроет его. Затем установщик macOS попросит пароль от компьютера, потому что Tailscale ставит системную службу.",
     downloadWindows:
       "WireCat скачает официальный установщик Tailscale в «Загрузки» и откроет его. Затем Windows попросит пароль от компьютера, потому что Tailscale ставит системную службу.",
     downloadLinux:
-      "WireCat скачает официальный пакет Tailscale в «Загрузки» и покажет его в файловом менеджере. Дважды щёлкните по нему: менеджер приложений установит его и попросит пароль от компьютера.",
+      "WireCat скачает официальный пакет Tailscale в «Загрузки» и покажет его в файловом менеджере. Дважды щелкните по нему: менеджер приложений установит его и попросит пароль от компьютера.",
     downloading: "Скачиваем…",
     downloadInstaller: "Скачать и открыть установщик",
     downloadPackage: (ext) => `Скачать Tailscale (.${ext})`,
@@ -257,7 +257,7 @@ const ru: typeof en = {
     openedWindows:
       "Windows открыла его. Следуйте его шагам, пароль от компьютера он спросит сам. Затем откройте Tailscale из меню «Пуск».",
     shown:
-      "Файловый менеджер показывает его. Дважды щёлкните по нему: менеджер приложений установит его и попросит пароль. Если ничего не открывается, выполните команды ниже.",
+      "Файловый менеджер показывает его. Дважды щелкните по нему: менеджер приложений установит его и попросит пароль. Если ничего не открывается, выполните команды ниже.",
     yourself: (link) => <>Или скачайте сами со {link}.</>,
     downloadPage: "страницы загрузки Tailscale",
     notRunning: "Tailscale установлен, но не запущен.",
@@ -271,25 +271,25 @@ const ru: typeof en = {
     stoppedWindows: "Tailscale выключен на этом компьютере. Включите его через значок Tailscale рядом с часами.",
     stoppedLinux: "Tailscale выключен на этом компьютере. Включите его через значок Tailscale или этой командой.",
     login:
-      "Нажмите «Войти». В браузере откроется страница tailscale.com, где можно войти через Google, Microsoft, GitHub, Apple или ключ доступа. Впервые в Tailscale? На той же странице создаётся аккаунт. Шаг завершится сам, когда вы закончите там.",
-    waiting: "Ждём вас в браузере…",
-    pageAgain: "Открыть страницу ещё раз",
+      "Нажмите «Войти». В браузере откроется страница tailscale.com, где можно войти через Google, Microsoft, GitHub, Apple или ключ доступа. Впервые в Tailscale? На той же странице создается аккаунт. Шаг завершится сам, когда вы закончите там.",
+    waiting: "Ждем вас в браузере…",
+    pageAgain: "Открыть страницу еще раз",
     stop: "Остановить",
     logIn: "Войти",
     https:
-      "Funnel нужны защищённые (https) адреса в вашей сети Tailscale. На странице DNS включите MagicDNS, если он выключен, затем в разделе HTTPS Certificates выберите Enable HTTPS.",
+      "Funnel нужны защищенные (https) адреса в вашей сети Tailscale. На странице DNS включите MagicDNS, если он выключен, затем в разделе HTTPS Certificates выберите Enable HTTPS.",
     dns: "Открыть страницу DNS",
     certLog: "По словам Tailscale, после этого имена компьютеров попадут в публичный журнал сертификатов.",
     funnel:
       "Funnel позволяет интернету достучаться до одного адреса на этом компьютере. Правила доступа вашей сети должны это разрешать: на странице Access controls откройте раздел Funnel и добавьте Funnel в политику.",
     acls: "Открыть страницу Access controls",
     stepDone: "Готово",
-    stepNotYet: "Ещё нет",
+    stepNotYet: "Еще нет",
     checking: "Проверяем…",
     check: "Проверить",
     checkStep: (title) => `Проверить: ${title}`,
     unreadable: "Не удалось узнать состояние Tailscale.",
-    reading: "Узнаём состояние Tailscale",
+    reading: "Узнаем состояние Tailscale",
     list: "Настройка Tailscale Funnel",
     fullGuide: (link) => <>{link} к этому шагу на wirecat.dev.</>,
     fullGuideLink: "Полная инструкция",
@@ -304,11 +304,11 @@ const ru: typeof en = {
       address: "Выберите адрес",
     },
     missing: {
-      blocked: "Ждёт предыдущего шага.",
+      blocked: "Ждет предыдущего шага.",
       unsupported: "Cloudflare не выпускает cloudflared для процессора этого компьютера.",
-      notInstalled: "cloudflared ещё нет на этом компьютере.",
-      noAccount: "WireCat ещё не подключён к аккаунту Cloudflare.",
-      noAddress: "На вашем домене ещё нет адреса.",
+      notInstalled: "cloudflared еще нет на этом компьютере.",
+      noAccount: "WireCat еще не подключен к аккаунту Cloudflare.",
+      noAddress: "На вашем домене еще нет адреса.",
     },
     unsupported: (link) => (
       <>
@@ -318,33 +318,33 @@ const ru: typeof en = {
     ),
     downloads: "загрузки Cloudflare",
     install:
-      "cloudflared — собственная программа Cloudflare, которая держит туннель открытым. WireCat скачивает её из релизов Cloudflare на GitHub в свою папку. В систему ничего не устанавливается, пароль не нужен.",
+      "cloudflared — собственная программа Cloudflare, которая держит туннель открытым. WireCat скачивает ее из релизов Cloudflare на GitHub в свою папку. В систему ничего не устанавливается, пароль не нужен.",
     downloading: "Скачиваем…",
     download: "Скачать cloudflared",
     stop: "Остановить",
     checksum: "Сверено с контрольной суммой на GitHub.",
     account:
-      "Нужен аккаунт Cloudflare с вашим собственным доменом, то есть DNS домена ведёт Cloudflare. Нажмите «Подключить»: в браузере откроется Cloudflare, вы войдёте, выберете домен для адреса и нажмёте Authorize.",
-    waiting: "Ждём вас в браузере…",
-    pageAgain: "Открыть страницу ещё раз",
+      "Нужен аккаунт Cloudflare с вашим собственным доменом, то есть DNS домена ведет Cloudflare. Нажмите «Подключить»: в браузере откроется Cloudflare, вы войдете, выберете домен для адреса и нажмете Authorize.",
+    waiting: "Ждем вас в браузере…",
+    pageAgain: "Открыть страницу еще раз",
     again: "Подключить снова, чтобы выбрать другое имя",
     connect: "Подключить Cloudflare",
     noAccount: (signUp, addDomain) => (
       <>
-        Нет аккаунта или домена? {signUp}, затем {addDomain}; в шагах Cloudflare есть смена серверов имён (nameservers)
+        Нет аккаунта или домена? {signUp}, затем {addDomain}. В шагах Cloudflare есть смена серверов имен (nameservers)
         домена там, где вы его купили.
       </>
     ),
     signUp: "Создайте аккаунт",
     addDomain: "добавьте свой домен",
-    name: "Введите новое имя на домене, который вы выбрали в Cloudflare. WireCat создаст в вашем аккаунте один туннель и одну эту DNS-запись; больше там ничего не изменится.",
+    name: "Введите новое имя на домене, который вы выбрали в Cloudflare. WireCat создаст в вашем аккаунте один туннель и одну эту DNS-запись. Больше там ничего не изменится.",
     nameLabel: "Адрес на вашем домене",
     nameEmpty: "Сначала введите адрес, например wirecat.example.com.",
     stays: (host) => <>Туннель для {host} останется в вашем аккаунте Cloudflare, пока вы не удалите его там.</>,
-    making: "Создаём адрес…",
+    making: "Создаем адрес…",
     make: "Создать адрес",
     unreadable: "Не удалось узнать состояние cloudflared.",
-    reading: "Узнаём состояние cloudflared",
+    reading: "Узнаем состояние cloudflared",
     list: "Настройка туннеля Cloudflare",
     yours: (host) => <>{host} теперь ваш в Cloudflare.</>,
   },
@@ -414,7 +414,7 @@ const es: typeof en = {
       "En Linux, Tailscale solo obedece al administrador, salvo que nombres a tu usuario como su operador. Hazlo una vez: así WireCat puede iniciar sesión y activar Funnel sin pedirte la contraseña cada vez.",
     copyCommand: uiMessages.es.copyCommand,
     operatorHow:
-      "Pégalo en un terminal; te pedirá la contraseña del ordenador. WireCat no lo ejecuta por ti, porque cambia quién controla Tailscale. Luego vuelve aquí; el paso se comprueba solo.",
+      "Pégalo en un terminal. Te pedirá la contraseña del ordenador. WireCat no lo ejecuta por ti, porque cambia quién controla Tailscale. Luego vuelve aquí. El paso se comprueba solo.",
     why: "Tailscale da a este ordenador una dirección https fija en internet, para que ChatGPT o Claude en el navegador puedan llegar al servidor.",
     downloadMacos:
       "WireCat descarga el instalador oficial de Tailscale en Descargas y lo abre. Después el instalador de macOS te pide la contraseña del ordenador, porque Tailscale instala un servicio del sistema.",
@@ -428,15 +428,15 @@ const es: typeof en = {
     checksum: "Desde pkgs.tailscale.com, verificado con la suma de comprobación de Tailscale.",
     saved: (path) => <>Guardado en {path}.</>,
     openedMacos:
-      "El instalador de macOS lo ha abierto. Sigue sus pasos; te pedirá la contraseña él mismo. Después abre Tailscale desde Aplicaciones.",
+      "El instalador de macOS lo ha abierto. Sigue sus pasos. Te pedirá la contraseña él mismo. Después abre Tailscale desde Aplicaciones.",
     openedWindows:
-      "Windows lo ha abierto. Sigue sus pasos; te pedirá la contraseña él mismo. Después abre Tailscale desde el menú Inicio.",
+      "Windows lo ha abierto. Sigue sus pasos. Te pedirá la contraseña él mismo. Después abre Tailscale desde el menú Inicio.",
     shown:
       "Tu gestor de archivos lo muestra. Haz doble clic: tu app de software lo instala y te pide la contraseña. Si nada lo abre, ejecuta los comandos de abajo.",
     yourself: (link) => <>O descárgalo tú desde la {link}.</>,
     downloadPage: "página de descargas de Tailscale",
     notRunning: "Tailscale está instalado, pero no está en marcha.",
-    startService: "Inicia su servicio una vez; después arrancará con el ordenador:",
+    startService: "Inicia su servicio una vez y después arrancará con el ordenador:",
     openAppMacos: "Abre la app de Tailscale desde Aplicaciones y vuelve aquí.",
     openAppWindows: "Abre la app de Tailscale desde el menú Inicio y vuelve aquí.",
     approval:
@@ -510,13 +510,13 @@ const es: typeof en = {
     connect: "Conectar Cloudflare",
     noAccount: (signUp, addDomain) => (
       <>
-        ¿Aún no tienes cuenta o dominio allí? {signUp} y luego {addDomain}; los pasos de Cloudflare incluyen cambiar los
+        ¿Aún no tienes cuenta o dominio allí? {signUp} y luego {addDomain}. Los pasos de Cloudflare incluyen cambiar los
         servidores de nombres del dominio donde lo compraste.
       </>
     ),
     signUp: "Crea una cuenta",
     addDomain: "añade tu dominio",
-    name: "Escribe un nombre nuevo bajo el dominio que elegiste en Cloudflare. WireCat crea un túnel y este único registro DNS en tu cuenta; nada más cambia allí.",
+    name: "Escribe un nombre nuevo bajo el dominio que elegiste en Cloudflare. WireCat crea un túnel y este único registro DNS en tu cuenta. Nada más cambia allí.",
     nameLabel: "Dirección en tu dominio",
     nameEmpty: "Primero escribe la dirección, por ejemplo wirecat.example.com.",
     stays: (host) => <>El túnel de {host} se queda en tu cuenta de Cloudflare hasta que lo borres allí.</>,

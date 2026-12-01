@@ -72,10 +72,10 @@ const en = {
   switching: "Switching…",
   switched: (minutes: number | null) =>
     minutes === null
-      ? "Switched. Files re-indexes your notes at the next syncs; search keeps working meanwhile."
+      ? "Switched. Files re-indexes your notes at the next syncs. Search keeps working meanwhile."
       : minutes === 0
         ? "Switched. Search already has everything it needs."
-        : `Switched. Re-indexing takes about ${minutes} min at the next syncs; search keeps working meanwhile.`,
+        : `Switched. Re-indexing takes about ${minutes} min at the next syncs. Search keeps working meanwhile.`,
   modelsLabel: "Search models",
   modelStart: (mb: number) => `Download ${mb} MB`,
   modelRunning: (mb: number) => `Downloading ${mb} MB… wcat does not report how far it is. It can take a few minutes.`,
@@ -105,18 +105,18 @@ const en = {
 
 const ru: typeof en = {
   title: "Настройка заметок",
-  what: "Files читает заметки из папок, которые вы выберете, на этом компьютере. Он хранит копию для поиска в своём хранилище и не меняет ваши файлы. Три шага, последний необязательный.",
+  what: "Files читает заметки из папок, которые вы выберете, на этом компьютере. Он хранит копию для поиска в своем хранилище и не меняет ваши файлы. Три шага, последний необязательный.",
   folderTitle: "Выберите папки с заметками",
   folderWhat:
     "Подключите хранилище Obsidian или выберите любую папку с файлами Markdown. WireCat проверяет, входит ли папка в хранилище, и Files читает теги и [[ссылки]] так же, как Obsidian. Можно добавить несколько папок.",
   choose: "Выбрать папку…",
-  chooseAnother: "Добавить ещё папку…",
+  chooseAnother: "Добавить еще папку…",
   chooseVault: "Подключить хранилище Obsidian…",
   vaultsFound: "Хранилища Obsidian на этом компьютере",
   connectVault: "Подключить",
   connectVaultFor: (name: string) => `Подключить хранилище Obsidian ${name}`,
   format: (format: string) => (format === "obsidian" ? "Obsidian" : "Markdown"),
-  picking: "Ждём окно выбора папки…",
+  picking: "Ждем окно выбора папки…",
   adding: "Добавляем папку…",
   foldersLabel: "Папки, которые читает Files",
   noFolder: "Папок пока нет.",
@@ -126,25 +126,25 @@ const ru: typeof en = {
   addPlain: (name: string) => `Добавить ${name} как обычный Markdown`,
   folderAdded: (name: string, format: string, vault: boolean) =>
     format === "obsidian"
-      ? `Папка ${name} добавлена как заметки Obsidian. Следующий шаг её прочитает.`
+      ? `Папка ${name} добавлена как заметки Obsidian. Следующий шаг ее прочитает.`
       : vault
         ? `Папка ${name} добавлена как обычный Markdown: в ней нет папки .obsidian. Для хранилища выберите папку, которую открывает Obsidian.`
-        : `Папка ${name} добавлена как обычные файлы Markdown. Следующий шаг её прочитает.`,
+        : `Папка ${name} добавлена как обычные файлы Markdown. Следующий шаг ее прочитает.`,
   removeKeep: "Убрать",
   removeKeepFor: (name: string) => `Убрать ${name}, заметки останутся в поиске`,
   removeDelete: "Убрать и удалить заметки…",
-  removeDeleteFor: (name: string) => `Убрать ${name} и удалить её заметки`,
+  removeDeleteFor: (name: string) => `Убрать ${name} и удалить ее заметки`,
   removing: "Убираем папку…",
-  removedKept: (name: string) => `Files перестал читать ${name}. Её заметки остаются в поиске.`,
+  removedKept: (name: string) => `Files перестал читать ${name}. Ее заметки остаются в поиске.`,
   removedDeleted: (name: string, notes: number | null) =>
     `Files перестал читать ${name} и удалил ${
       notes === null
-        ? "её заметки"
+        ? "ее заметки"
         : plural("ru", notes, { one: "# заметку", few: "# заметки", many: "# заметок", other: "# заметки" })
     } из своего хранилища.`,
-  confirmTitle: (name: string) => `Убрать ${name} и удалить её заметки?`,
+  confirmTitle: (name: string) => `Убрать ${name} и удалить ее заметки?`,
   confirmWhat: (path: string) =>
-    `Files удалит из своего хранилища все заметки, прочитанные из ${path}, и поиск их больше не найдёт. Ваши файлы на диске не тронут, заметки из других папок останутся.`,
+    `Files удалит из своего хранилища все заметки, прочитанные из ${path}, и поиск их больше не найдет. Ваши файлы на диске не тронут, заметки из других папок останутся.`,
   confirmDelete: "Убрать и удалить заметки",
   confirmCancel: "Отменить",
   syncTitle: "Прочитайте заметки",
@@ -179,8 +179,8 @@ const ru: typeof en = {
   searchNow: "Теперь по ним можно искать по словам. Шаг 3 добавит поиск по смыслу.",
   modelTitle: "Поиск по смыслу (необязательно)",
   modelWhat:
-    "С моделью на этом компьютере запрос «отпуск» найдёт и заметку про каникулы. Она скачивается один раз, работает на вашем компьютере и ничего никуда не отправляет. Без неё поиск идёт только по словам.",
-  modelLighter: "Лёгкая быстрая модель",
+    "С моделью на этом компьютере запрос «отпуск» найдет и заметку про каникулы. Она скачивается один раз, работает на вашем компьютере и ничего никуда не отправляет. Без нее поиск идет только по словам.",
+  modelLighter: "Легкая быстрая модель",
   modelSize: (mb) => `${mb} МБ`,
   inUse: "Используется",
   useModel: "Использовать эту модель",
@@ -188,10 +188,10 @@ const ru: typeof en = {
   switching: "Переключаю…",
   switched: (minutes) =>
     minutes === null
-      ? "Переключено. Files переиндексирует заметки при следующих синхронизациях; поиск всё это время работает."
+      ? "Переключено. Files переиндексирует заметки при следующих синхронизациях. Поиск все это время работает."
       : minutes === 0
-        ? "Переключено. Для поиска уже всё готово."
-        : `Переключено. Переиндексация займёт около ${minutes} мин при следующих синхронизациях; поиск всё это время работает.`,
+        ? "Переключено. Для поиска уже все готово."
+        : `Переключено. Переиндексация займет около ${minutes} мин при следующих синхронизациях. Поиск все это время работает.`,
   modelsLabel: "Модели поиска",
   modelStart: (mb: number) => `Скачать ${mb} МБ`,
   modelRunning: (mb: number) =>
@@ -202,7 +202,7 @@ const ru: typeof en = {
   modelCancel: "Отменить",
   modelStopped: "Загрузка отменена. Ничего не сохранилось, можно начать снова в любой момент.",
   modelDone:
-    "Поиск по смыслу включён. В результатах будет видно, как найдена заметка: по словам, по смыслу или так и так.",
+    "Поиск по смыслу включен. В результатах будет видно, как найдена заметка: по словам, по смыслу или так и так.",
   modelReady: "Модель поиска уже есть на этом компьютере.",
   tryAgain: "Повторить",
   chooseOther: "Выбрать другую папку…",
@@ -212,7 +212,7 @@ const ru: typeof en = {
     `${version ? `Files ${version}` : "Этот Files"} слишком старый для этой настройки. Обновите его до ${need} или новее выше и вернитесь сюда.`,
   problem: {
     folderUnreadable:
-      "WireCat не может прочитать эту папку. Её могли переместить, или система не даёт приложению её открыть. Выберите её снова или другую папку.",
+      "WireCat не может прочитать эту папку. Ее могли переместить, или система не дает приложению ее открыть. Выберите ее снова или другую папку.",
     diskFull: "На компьютере не хватает свободного места. Освободите около 300 МБ и повторите.",
     offline: "Загрузка не дошла до интернета. Проверьте соединение и повторите.",
     tooOld: "В этой версии Files нет такой команды. Обновите Files выше и повторите.",
@@ -292,10 +292,10 @@ const es: typeof en = {
   switching: "Cambiando…",
   switched: (minutes) =>
     minutes === null
-      ? "Cambiado. Files vuelve a indexar las notas en las próximas sincronizaciones; la búsqueda sigue funcionando mientras tanto."
+      ? "Cambiado. Files vuelve a indexar las notas en las próximas sincronizaciones. La búsqueda sigue funcionando mientras tanto."
       : minutes === 0
         ? "Cambiado. La búsqueda ya tiene todo lo que necesita."
-        : `Cambiado. Volver a indexar lleva unos ${minutes} min en las próximas sincronizaciones; la búsqueda sigue funcionando mientras tanto.`,
+        : `Cambiado. Volver a indexar lleva unos ${minutes} min en las próximas sincronizaciones. La búsqueda sigue funcionando mientras tanto.`,
   modelsLabel: "Modelos de búsqueda",
   modelStart: (mb: number) => `Descargar ${mb} MB`,
   modelRunning: (mb: number) => `Descargando ${mb} MB… wcat no indica cuánto lleva. Puede tardar unos minutos.`,

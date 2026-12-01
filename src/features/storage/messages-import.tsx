@@ -60,7 +60,7 @@ const en = {
   waitingFor: (missing: string) => `needs ${missing}`,
   proposed: (n: number) =>
     `${plural("en", n, { one: "# change waits", other: "# changes wait" })} for your review in Memory.`,
-  truncated: "The list stops here; the counts cover the whole file.",
+  truncated: "The list stops here, but the counts cover the whole file.",
 }
 
 const ru: typeof en = {
@@ -75,7 +75,7 @@ const ru: typeof en = {
   comma: "Запятая",
   semicolon: "Точка с запятой (Excel на русском или испанском)",
   download: "Скачать шаблон",
-  saved: (path) => `Шаблон сохранён: ${path}`,
+  saved: (path) => `Шаблон сохранен: ${path}`,
   columns: "Колонки",
   required: "обязательно",
   oneOf: (values) => `одно из: ${values}`,
@@ -119,8 +119,8 @@ const ru: typeof en = {
   waitingList: "Сохранены, ждут то, на что ссылаются",
   waitingFor: (missing) => `нужно: ${missing}`,
   proposed: (n) =>
-    `${pluralRu(n, ["# изменение ждёт", "# изменения ждут", "# изменений ждут"])} вашей проверки в разделе «Память».`,
-  truncated: "Список обрезан; счётчики учитывают весь файл.",
+    `${pluralRu(n, ["# изменение ждет", "# изменения ждут", "# изменений ждут"])} вашей проверки в разделе «Память».`,
+  truncated: "Список обрезан, но счетчики учитывают весь файл.",
 }
 
 const es: typeof en = {
@@ -159,7 +159,7 @@ const es: typeof en = {
   checkFirst: "Comprueba el archivo primero. No se escribe nada hasta que importes.",
   checkedClean: "La comprobación no encontró problemas. Importar escribe estos registros.",
   checkedRefused: (n) =>
-    `${esForms(n, ["# registro rechazado", "# registros rechazados"])}; se omitirán. Corrige el archivo y ` +
+    `${esForms(n, ["# registro rechazado", "# registros rechazados"])} y se omitirán. Corrige el archivo y ` +
     "compruébalo otra vez, o importa el resto.",
   failed: (why) => `wcat no pudo leer el archivo: ${why}`,
   done: "Importado.",
@@ -179,7 +179,7 @@ const es: typeof en = {
   waitingList: "Guardados, esperan aquello a lo que enlazan",
   waitingFor: (missing) => `falta ${missing}`,
   proposed: (n) => `${esForms(n, ["# cambio espera", "# cambios esperan"])} tu revisión en Memoria.`,
-  truncated: "La lista se corta aquí; los totales cubren todo el archivo.",
+  truncated: "La lista se corta aquí, pero los totales cubren todo el archivo.",
 }
 
 export const importMessages: Messages<typeof en> = { en, ru, es }

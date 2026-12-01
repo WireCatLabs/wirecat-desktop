@@ -532,7 +532,7 @@ describe("Telegram's own app keys", () => {
 
     send({ event: "needs", field: "api_hash", secret: true, prompt: "App api_hash (not shown)", hint: null })
     await userEvent.type(hashField(dialog), `${FAKE_HASH.slice(1)}{Enter}`)
-    expect(within(dialog).getByRole("alert")).toHaveTextContent("This has 31 characters; an api_hash has 32")
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("This has 31 characters, but an api_hash has 32")
     expect(platform.signInAnswer).toHaveBeenCalledOnce()
   })
 
@@ -812,7 +812,7 @@ describe("signing in to mail", () => {
     act(() => useSignIn.setState({ method: "gmail" }))
     await settled()
     const dialog = screen.getByRole("dialog")
-    expect(within(dialog).getByText(/This needs Email 0\.22\.0 or newer; this computer has 0\.21\.0/)).toBeVisible()
+    expect(within(dialog).getByText(/This needs Email 0\.22\.0 or newer, but this computer has 0\.21\.0/)).toBeVisible()
     expect(within(dialog).getByRole("button", { name: "Update Email" })).toBeVisible()
     expect(within(dialog).getByRole("button", { name: "Choose the client file" })).toBeVisible()
     await userEvent.type(within(dialog).getByLabelText("Mail address"), "me@gmail.com")

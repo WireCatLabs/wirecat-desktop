@@ -33,8 +33,8 @@ export function fixPrompt(p: Problem, m: Machine): string {
     "",
     "Please find the cause on this computer and fix it.",
     "- Explain what you found before you change anything, and say what each command will do.",
-    "- Ask me before running a command that changes something. Do not use sudo or administrator rights;",
-    "  if that is the only way, tell me what to run myself.",
+    "- Ask me before running a command that changes something. Do not use sudo or administrator rights.",
+    "  If that is the only way, tell me what to run myself.",
     "- Do not delete my data, settings or sign-in tokens.",
     "- When it is fixed, tell me to go back to WireCat and press Try again.",
   ].join("\n")

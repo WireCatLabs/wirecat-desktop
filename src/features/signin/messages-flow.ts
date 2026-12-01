@@ -22,7 +22,7 @@ const en = {
   noImage: "Picture not shown",
   needLater: "You may also need",
   stuck: "This setup goes round in circles. Close it and try again, or tell us with Report a problem.",
-  checkFailed: "The tool could not check the answers. Try again; if it fails again, the details say why.",
+  checkFailed: "The tool could not check the answers. Try again. If it fails again, the details say why.",
   runFailed: "The check failed. Change what it names and continue again.",
   runEnded: "The check failed.",
 }
@@ -37,7 +37,7 @@ const ru: FlowText = {
   done: "Готово",
   close: "Закрыть",
   needed: "Заполните это поле.",
-  keepSecret: "Уже сохранён. Оставьте пустым, чтобы не менять, или введите новый.",
+  keepSecret: "Уже сохранен. Оставьте пустым, чтобы не менять, или введите новый.",
   show: "Показать",
   hide: "Скрыть",
   chooseFile: "Выбрать файл…",
@@ -49,8 +49,8 @@ const ru: FlowText = {
   copy: "Скопировать",
   noImage: "Картинка не показана",
   needLater: "Может понадобиться",
-  stuck: "Настройка ходит по кругу. Закройте её и попробуйте снова или сообщите нам через «Сообщить о проблеме».",
-  checkFailed: "Инструмент не смог проверить ответы. Попробуйте ещё раз; если не выйдет, причина в подробностях.",
+  stuck: "Настройка ходит по кругу. Закройте ее и попробуйте снова или сообщите нам через «Сообщить о проблеме».",
+  checkFailed: "Инструмент не смог проверить ответы. Попробуйте еще раз. Если не выйдет, причина в подробностях.",
   runFailed: "Проверка не прошла. Исправьте то, что в ней названо, и продолжите снова.",
   runEnded: "Проверка не прошла.",
 }
@@ -77,7 +77,7 @@ const es: FlowText = {
   needLater: "También puedes necesitar",
   stuck: "Esta configuración da vueltas. Ciérrala y vuelve a intentarlo, o avísanos con Informar de un problema.",
   checkFailed:
-    "La herramienta no pudo comprobar las respuestas. Vuelve a intentarlo; si falla otra vez, los detalles dicen por qué.",
+    "La herramienta no pudo comprobar las respuestas. Vuelve a intentarlo. Si falla otra vez, los detalles dicen por qué.",
   runFailed: "La comprobación falló. Corrige lo que indica y continúa de nuevo.",
   runEnded: "La comprobación falló.",
 }

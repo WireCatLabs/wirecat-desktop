@@ -56,7 +56,7 @@ const en = {
   missingTitle: "Node.js is needed to install WireCat tools",
   oldTitle: (version: string) => `Node.js ${version} is too old for WireCat tools`,
   adminBody: (prefix: string) =>
-    `npm installs into ${prefix}, a system folder. WireCat can set up its own Node.js in your user folder instead; your current one stays as it is.`,
+    `npm installs into ${prefix}, a system folder. WireCat can set up its own Node.js in your user folder instead. Your current one stays as it is.`,
   needBody: (requirement: string) =>
     `WireCat Desktop runs without it, but its tools need ${requirement}. WireCat can set it up in your user folder, without administrator rights.`,
   setUp: "Set up Node.js for me",
@@ -88,7 +88,7 @@ const en = {
   copyCommand: uiMessages.en.copyCommand,
   install: {
     linux: (requirement: string) =>
-      `Install ${requirement}. Use nvm or fnm, or your distribution's NodeSource package; the version in the default repositories is often too old. Then check again.`,
+      `Install ${requirement}. Use nvm or fnm, or your distribution's NodeSource package. The version in the default repositories is often too old. Then check again.`,
     macos: (requirement: string) =>
       `Install ${requirement}. Use the macOS installer from nodejs.org, Homebrew (brew install node), or nvm. Then check again.`,
     windows: (requirement: string) =>
@@ -122,22 +122,22 @@ const ru: typeof en = {
   removeFromPath: "Убрать из PATH",
   addFolder: (where) => (
     <>
-      «Добавить в PATH» поставит эту папку в начало {where} с пометкой, что её добавил WireCat Desktop, чтобы потом её
+      «Добавить в PATH» поставит эту папку в начало {where} с пометкой, что ее добавил WireCat Desktop, чтобы потом ее
       можно было убрать здесь:
     </>
   ),
   addLine: (where) => (
     <>
-      «Добавить в PATH» допишет эту строку в самый конец, в {where}, с пометкой, что её добавил WireCat Desktop, чтобы
-      потом её можно было убрать здесь:
+      «Добавить в PATH» допишет эту строку в самый конец, в {where}, с пометкой, что ее добавил WireCat Desktop, чтобы
+      потом ее можно было убрать здесь:
     </>
   ),
   shellNotEdited: (shell) =>
-    `WireCat не редактирует настройки вашей оболочки (${shell}). Добавьте эту строку в её файл запуска сами:`,
+    `WireCat не редактирует настройки вашей оболочки (${shell}). Добавьте эту строку в ее файл запуска сами:`,
   copyLine: "Скопировать строку",
   addToPath: "Добавить в PATH",
   removeWarning:
-    "Папка выше и её строка в PATH будут удалены. Инструменты, установленные с этим Node.js, сначала нужно удалить.",
+    "Папка выше и ее строка в PATH будут удалены. Инструменты, установленные с этим Node.js, сначала нужно удалить.",
   keepIt: "Оставить",
   remove: "Удалить",
   removeNode: "Удалить Node.js от WireCat",
@@ -150,7 +150,7 @@ const ru: typeof en = {
   missingTitle: "Для установки инструментов WireCat нужен Node.js",
   oldTitle: (version) => `Node.js ${version} слишком старый для инструментов WireCat`,
   adminBody: (prefix) =>
-    `npm устанавливает в ${prefix}, а это системная папка. Вместо этого WireCat может установить собственный Node.js в вашу папку пользователя; текущий останется как есть.`,
+    `npm устанавливает в ${prefix}, а это системная папка. Вместо этого WireCat может установить собственный Node.js в вашу папку пользователя. Текущий останется как есть.`,
   needBody: (requirement) =>
     `WireCat Desktop работает и без него, но его инструментам нужен ${requirement}. WireCat может установить его в вашу папку пользователя без прав администратора.`,
   setUp: "Установить Node.js за меня",
@@ -161,7 +161,7 @@ const ru: typeof en = {
     </>
   ),
   offerUnknown: (site) => `Последняя LTS-версия с ${site}, сверяется с опубликованными контрольными суммами.`,
-  asking: (site) => `Узнаём у ${site} последнюю LTS-версию…`,
+  asking: (site) => `Узнаем у ${site} последнюю LTS-версию…`,
   steps: { check: "Проверка", download: "Загрузка", verify: "Сверка", unpack: "Распаковка", path: "Добавить в PATH" },
   downloading: "Загрузка Node.js",
   unpacking: "Распаковка Node.js",
@@ -177,7 +177,7 @@ const ru: typeof en = {
   cancel: "Отмена",
   tryAgain: "Повторить",
   adminManual: (bin) => (
-    <>Укажите npm папку в вашем домашнем каталоге, затем добавьте её {bin} в PATH и проверьте снова.</>
+    <>Укажите npm папку в вашем домашнем каталоге, затем добавьте ее {bin} в PATH и проверьте снова.</>
   ),
   copyCommand: uiMessages.ru.copyCommand,
   install: {
@@ -243,7 +243,7 @@ const es: typeof en = {
   missingTitle: "Se necesita Node.js para instalar las herramientas de WireCat",
   oldTitle: (version) => `Node.js ${version} es demasiado antiguo para las herramientas de WireCat`,
   adminBody: (prefix) =>
-    `npm instala en ${prefix}, una carpeta del sistema. En su lugar, WireCat puede instalar su propio Node.js en tu carpeta de usuario; el que tienes ahora se queda como está.`,
+    `npm instala en ${prefix}, una carpeta del sistema. En su lugar, WireCat puede instalar su propio Node.js en tu carpeta de usuario. El que tienes ahora se queda como está.`,
   needBody: (requirement) =>
     `WireCat Desktop funciona sin él, pero sus herramientas necesitan ${requirement}. WireCat puede instalarlo en tu carpeta de usuario, sin permisos de administrador.`,
   setUp: "Instalar Node.js por mí",
@@ -281,7 +281,7 @@ const es: typeof en = {
   copyCommand: uiMessages.es.copyCommand,
   install: {
     linux: (requirement) =>
-      `Instala ${requirement}. Usa nvm o fnm, o el paquete NodeSource de tu distribución; la versión de los repositorios por defecto suele ser demasiado antigua. Luego vuelve a comprobar.`,
+      `Instala ${requirement}. Usa nvm o fnm, o el paquete NodeSource de tu distribución. La versión de los repositorios por defecto suele ser demasiado antigua. Luego vuelve a comprobar.`,
     macos: (requirement) =>
       `Instala ${requirement}. Usa el instalador de macOS de nodejs.org, Homebrew (brew install node) o nvm. Luego vuelve a comprobar.`,
     windows: (requirement) =>

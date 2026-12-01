@@ -24,7 +24,7 @@ const en = {
   signingIn: "A sign-in to this tool is open, so it can't be updated or removed right now.",
   signingInHint: "Finish or cancel the sign-in, then try again.",
   busy: "This tool is already being installed, updated or removed.",
-  busyHint: "Wait for that to finish; its progress shows on the tool's row.",
+  busyHint: "Wait for that to finish. Its progress shows on the tool's row.",
 }
 
 const ru: typeof en = {
@@ -44,7 +44,7 @@ const ru: typeof en = {
   syncing:
     "Этот инструмент сейчас синхронизируется, поэтому его нельзя обновить или удалить, пока синхронизация не закончится.",
   syncingHint:
-    "Обновление заменило бы программу, которую выполняет синхронизация. Дождитесь её окончания или остановите её здесь, затем попробуйте снова.",
+    "Обновление заменило бы программу, которую выполняет синхронизация. Дождитесь ее окончания или остановите ее здесь, затем попробуйте снова.",
   signingIn: "Открыт вход в этот инструмент, поэтому сейчас его нельзя обновить или удалить.",
   signingInHint: "Завершите или отмените вход, затем попробуйте снова.",
   busy: "Этот инструмент уже устанавливается, обновляется или удаляется.",
@@ -74,7 +74,7 @@ const es: typeof en = {
   signingIn: "Hay un inicio de sesión abierto en esta herramienta, así que ahora no se puede actualizar ni quitar.",
   signingInHint: "Termina o cancela el inicio de sesión y vuelve a intentarlo.",
   busy: "Esta herramienta ya se está instalando, actualizando o quitando.",
-  busyHint: "Espera a que termine; su progreso se ve en la fila de la herramienta.",
+  busyHint: "Espera a que termine. Su progreso se ve en la fila de la herramienta.",
 }
 
 const failureMessages: Messages<typeof en> = { en, ru, es }

@@ -5,7 +5,7 @@ const en = {
 }
 
 const ru: typeof en = {
-  kept: "Эта папка была до того, как WireCat добавил инструмент, поэтому WireCat её не трогает:",
+  kept: "Эта папка была до того, как WireCat добавил инструмент, поэтому WireCat ее не трогает:",
 }
 
 const es: typeof en = {

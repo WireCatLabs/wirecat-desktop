@@ -23,11 +23,11 @@ export const RU_GIVES: Record<string, string> = {
 }
 
 export const RU_ASKS: Record<string, string> = {
-  tg: "В первый раз — номер телефона и код, который пришлёт Telegram: так регистрируется ваше собственное приложение Telegram. Затем QR-код, который нужно отсканировать в Telegram: «Настройки → Устройства → Подключить устройство».",
+  tg: "В первый раз — номер телефона и код, который пришлет Telegram: так регистрируется ваше собственное приложение Telegram. Затем QR-код, который нужно отсканировать в Telegram: «Настройки → Устройства → Подключить устройство».",
   max: "QR-код, который нужно отсканировать приложением MAX на телефоне.",
   wa: "QR-код, который нужно отсканировать в WhatsApp: «Настройки → Связанные устройства → Привязка устройства».",
-  slk: "User OAuth Token (xoxp-) приложения Slack, которое вы создаёте в своём рабочем пространстве по манифесту из slk.",
-  zm: "Браузер откроет Zoom, чтобы вы разрешили доступ. Сначала Zoom нужно ваше собственное приложение, которое один раз создаётся в Zoom App Marketplace.",
+  slk: "User OAuth Token (xoxp-) приложения Slack, которое вы создаете в своем рабочем пространстве по манифесту из slk.",
+  zm: "Браузер откроет Zoom, чтобы вы разрешили доступ. Сначала Zoom нужно ваше собственное приложение, которое один раз создается в Zoom App Marketplace.",
   drive: "Браузер откроет Google: выберите аккаунт и разрешите доступ к Drive только на чтение.",
   gcal: "Браузер откроет Google: выберите аккаунт и разрешите доступ к Календарю только на чтение.",
   email:
@@ -37,13 +37,13 @@ export const RU_ASKS: Record<string, string> = {
     "OAuth-токен Яндекса от приложения, которое вы один раз регистрируете на oauth.yandex.ru с доступом к Яндекс Диску.",
   bitrix:
     "Адрес входящего вебхука: «Разработчикам → Другое → Входящий вебхук», с правами crm, user_basic и department, task для задач, telephony для звонков, disk и documentgenerator для файлов. Или ID и ключ локального приложения, вход в браузере.",
-  amo: "Адрес аккаунта и долгосрочный токен закрытой интеграции, которую администратор создаёт в amoCRM или Kommo.",
+  amo: "Адрес аккаунта и долгосрочный токен закрытой интеграции, которую администратор создает в amoCRM или Kommo.",
   attio:
     "Токен доступа: в Attio «Workspace settings → Developers → New access token», с правом чтения записей, настроек объектов и пользователей. Создать его может только администратор рабочего пространства.",
   hubspot:
     "Сервисный ключ или токен доступа старого приватного приложения из вашего аккаунта HubSpot, с правами на чтение, а для изменений и на запись.",
   linear:
-    "Личный API-ключ из настроек Linear «Settings → Account → Security & access». Для синхронизации хватает права «Read»; чтобы агент менял задачи, нужно «Write».",
+    "Личный API-ключ из настроек Linear «Settings → Account → Security & access». Для синхронизации хватает права «Read», а чтобы агент менял задачи, нужно «Write».",
   wordpress:
     "Адрес сайта, имя пользователя и пароль приложения: в WordPress «Пользователи → Профиль → Пароли приложений». WordPress 5.7 или новее, по https.",
   pbx: "Путь к Master.csv или адрес базы CDR и пароль пользователя, который может только читать.",
@@ -94,7 +94,7 @@ export const ES_ASKS: Record<string, string> = {
   hubspot:
     "Una clave de servicio o el token de acceso de una aplicación privada antigua de tu cuenta de HubSpot, con permisos de lectura, y de escritura si quieres cambios.",
   linear:
-    "Una clave de API personal, de los ajustes de Linear: Settings → Account → Security & access. Read basta para sincronizar; tu agente necesita Write para cambiar incidencias.",
+    "Una clave de API personal, de los ajustes de Linear: Settings → Account → Security & access. Read basta para sincronizar. Tu agente necesita Write para cambiar incidencias.",
   wordpress:
     "La dirección del sitio, tu nombre de usuario y una contraseña de aplicación: en WordPress, Usuarios → Perfil → Contraseñas de aplicación. WordPress 5.7 o posterior, por https.",
   pbx: "La ruta de Master.csv, o la dirección de la base de datos CDR y la contraseña de un usuario de solo lectura.",
