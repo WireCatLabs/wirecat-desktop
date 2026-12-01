@@ -366,6 +366,15 @@ function createTauri(): Platform {
       call(v.nullable(v.string()), "records_template_save", { kind, format, locale, account: account ?? null }),
     recordPickFile: () => call(v.nullable(v.string()), "records_pick_file"),
     recordRun: (kind, account, dryRun) => call(ImportOutcomeSchema, "records_run", { kind, account, dryRun }),
+    recordPickExport: (folder) => call(v.nullable(v.string()), "records_pick_export", { folder }),
+    recordRunExport: (account, dryRun, { me, dateOrder, region }) =>
+      call(ImportOutcomeSchema, "records_run_export", {
+        account,
+        dryRun,
+        me: me ?? null,
+        dateOrder: dateOrder ?? null,
+        region: region ?? null,
+      }),
     memorySourceShow: (ref) => call(StoredSourceSchema, "memory_source_show", { reference: ref }),
     memoryMentions: (ref) => call(MentionsSchema, "memory_mentions", { reference: ref }),
     memorySourceSuggest: (ref, reader, subjects, again) =>

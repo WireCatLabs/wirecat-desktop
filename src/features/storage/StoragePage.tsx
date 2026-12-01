@@ -20,6 +20,7 @@ import { ErrorNotice } from "@/ui/ErrorNotice"
 import { Skeleton } from "@/ui/Skeleton"
 import { ArchiveSummary } from "./ArchiveSummary"
 import { BackupPanel } from "./BackupPanel"
+import { ExportPanel } from "./ExportPanel"
 import { ImportPanel } from "./ImportPanel"
 import { storageMessages } from "./messages"
 
@@ -88,6 +89,8 @@ export function StoragePage() {
       <ArchiveSummary />
 
       <BackupPanel />
+
+      <ExportPanel />
 
       <ImportPanel />
 

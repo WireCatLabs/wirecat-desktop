@@ -138,7 +138,7 @@ import type {
 import type { Permissions } from "./permissions-schemas"
 import type { OrganizationCard, PersonProfile } from "./person-profile-schemas"
 import type { ShortcutAnswer } from "./quick-search-schemas"
-import type { ImportOutcome, RecordType } from "./records-schemas"
+import type { ExportOptions, ImportOutcome, RecordType } from "./records-schemas"
 import type { Repair } from "./repair-schemas"
 import type { ReportContext, ReportDraft, ReportSent } from "./report-schemas"
 import type { RunDetail, RunsPage } from "./runs-schemas"
@@ -561,6 +561,10 @@ export type Platform = {
   recordPickFile(): Promise<string | null>
   /** Checks (`dryRun`) or imports the last chosen file into the source `account`. */
   recordRun(kind: string | null, account: string, dryRun: boolean): Promise<ImportOutcome>
+  /** The system's window for another app's export: a folder, or a zip, CSV, JSON, vCard, .ics or .txt file. */
+  recordPickExport(folder: boolean): Promise<string | null>
+  /** Checks (`dryRun`) or imports the last chosen export into `import:<name>`; wcat tells what it is. */
+  recordRunExport(account: string, dryRun: boolean, options: ExportOptions): Promise<ImportOutcome>
   /** A source's stored text, what it is and what is kept. */
   memorySourceShow(ref: string): Promise<StoredSource>
   /** People and organizations memo knows whose names appear in a source, found on this computer. */
