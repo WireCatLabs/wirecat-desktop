@@ -118,7 +118,7 @@ describe("the table of digests", () => {
     const user = await openPage(ready([weekly], { morningRests: true }))
     const presets = await screen.findByRole("region", { name: "New digest" })
     expect(within(presets).getByRole("button", { name: "Off schedule" })).toHaveAccessibleDescription(
-      /morning digest is off its schedule; its past days are kept/,
+      /morning digest is off its schedule. Its past days are kept/,
     )
     await user.click(within(presets).getAllByRole("button", { name: "Set up" })[0] as HTMLElement)
     const dialog = await screen.findByRole("dialog", { name: "Create digest" })
@@ -412,7 +412,7 @@ describe("getting a digest now", () => {
     await user.click(screen.getByRole("button", { name: "Other ways to get it now" }))
     await user.click(await screen.findByRole("menuitem", { name: "Only show here" }))
     let dialog = await screen.findByRole("dialog", { name: "Get the digest now?" })
-    expect(dialog).toHaveTextContent("It only shows here; nothing is sent.")
+    expect(dialog).toHaveTextContent("It only shows here. Nothing is sent.")
     await user.click(within(dialog).getByRole("button", { name: /^Get it/ }))
     expect(run).toHaveBeenLastCalledWith("morning-digest", { kind: "here" })
 

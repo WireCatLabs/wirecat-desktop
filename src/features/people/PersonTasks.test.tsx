@@ -14,7 +14,7 @@ describe("A person's tasks", () => {
     const reveal = vi.spyOn(usePeople.getState(), "reveal")
     const user = userEvent.setup()
     render(<PersonTasks reference="person:1" />)
-    expect(await screen.findByText(/This needs wcat 0\.131\.0 or newer; this computer has 0\.120\.0/)).toBeVisible()
+    expect(await screen.findByText(/This needs wcat 0\.131\.0 or newer, but this computer has 0\.120\.0/)).toBeVisible()
     await user.click(screen.getByRole("button", { name: "Update wcat" }))
     expect(reveal).toHaveBeenCalledWith(null)
     expect(useNav.getState().active).toBe("tools")

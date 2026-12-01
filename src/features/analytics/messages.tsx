@@ -41,7 +41,7 @@ const en = {
   noMessengers: "Install Telegram, MAX or WhatsApp on the Tools page to see your messages over time.",
   noMessages: "No messages in this period.",
   sourceNoProfiles: (name: string) => `${name} has no profile yet.`,
-  sourceMore: (name: string) => `${name} has more days than one answer holds; the oldest are left out.`,
+  sourceMore: (name: string) => `${name} has more days than one answer holds, so the oldest are left out.`,
 
   people: "Who you hear from",
   byPeople: "People",
@@ -78,7 +78,7 @@ const en = {
   closedSeries: "Closed",
   madeSeries: "Made",
   madeChart: "Tasks made and closed",
-  allTimeClosed: "Bars for all time come with a WireCat update; the totals above are complete.",
+  allTimeClosed: "Bars for all time come with a WireCat update. The totals above are complete.",
   madeLater: "How many tasks were made each week arrives with a WireCat update.",
   tasksError: "Could not read the tasks.",
 
@@ -97,7 +97,7 @@ const en = {
     rejected: "Rejected",
     reversed: "Reversed",
   } as Record<string, string>,
-  latest500: "From the latest 500 of each; older ones are not counted here yet.",
+  latest500: "From the latest 500 of each. Older ones are not counted here yet.",
   memoryMissing: "Memory comes with wcat. Install it on the Tools page.",
   memoryOld: "Update wcat on the Tools page to see its memory here.",
   memoryError: "Could not read the memory.",
@@ -112,7 +112,7 @@ const en = {
   byAgent: "By agent",
   byTool: "By tool",
   helpsNote:
-    "Counted from the runs each tool keeps, up to 500 per tool; WireCat's own checks are left out. A tool that keeps only failed runs shows fewer.",
+    "Counted from the runs each tool keeps, up to 500 per tool. WireCat's own checks are left out. A tool that keeps only failed runs shows fewer.",
   noRuns: "No agent used the tools in this period.",
   runsError: "Could not read the runs.",
 
@@ -305,7 +305,7 @@ const ru: typeof en = {
   noMessengers: "Установите Telegram, MAX или WhatsApp на странице «Инструменты», чтобы видеть сообщения по времени.",
   noMessages: "За этот период сообщений нет.",
   sourceNoProfiles: (name) => `У ${name} пока нет профиля.`,
-  sourceMore: (name) => `У ${name} больше дней, чем помещается в один ответ; самые старые не вошли.`,
+  sourceMore: (name) => `У ${name} больше дней, чем помещается в один ответ, поэтому самые старые не вошли.`,
 
   people: "Кто вам пишет",
   byPeople: "Люди",
@@ -341,7 +341,7 @@ const ru: typeof en = {
   closedSeries: "Закрыто",
   madeSeries: "Создано",
   madeChart: "Созданные и закрытые задачи",
-  allTimeClosed: "Столбцы за все время появятся с обновлением WireCat; итоги выше полные.",
+  allTimeClosed: "Столбцы за все время появятся с обновлением WireCat. Итоги выше полные.",
   madeLater: "Сколько задач создано за каждую неделю, появится с обновлением WireCat.",
   tasksError: "Не удалось прочитать задачи.",
 
@@ -360,7 +360,7 @@ const ru: typeof en = {
     rejected: "Отклонено",
     reversed: "Отменено",
   },
-  latest500: "По последним 500 каждого вида; более старые здесь пока не считаются.",
+  latest500: "По последним 500 каждого вида. Более старые здесь пока не считаются.",
   memoryMissing: "Память приходит с wcat. Установите его на странице «Инструменты».",
   memoryOld: "Обновите wcat на странице «Инструменты», чтобы видеть здесь память.",
   memoryError: "Не удалось прочитать память.",
@@ -375,7 +375,7 @@ const ru: typeof en = {
   byAgent: "По агентам",
   byTool: "По инструментам",
   helpsNote:
-    "Посчитано по запускам, которые хранит каждый инструмент, до 500 на инструмент; собственные проверки WireCat не учитываются. Инструмент, который хранит только неудачные запуски, покажет меньше.",
+    "Посчитано по запускам, которые хранит каждый инструмент, до 500 на инструмент. Собственные проверки WireCat не учитываются. Инструмент, который хранит только неудачные запуски, покажет меньше.",
   noRuns: "За этот период агенты не пользовались инструментами.",
   runsError: "Не удалось прочитать запуски.",
 
@@ -564,7 +564,8 @@ const es: typeof en = {
   noMessengers: "Instala Telegram, MAX o WhatsApp en Herramientas para ver tus mensajes en el tiempo.",
   noMessages: "No hay mensajes en este periodo.",
   sourceNoProfiles: (name) => `${name} todavía no tiene perfil.`,
-  sourceMore: (name) => `${name} tiene más días de los que caben en una respuesta; los más antiguos quedan fuera.`,
+  sourceMore: (name) =>
+    `${name} tiene más días de los que caben en una respuesta, así que los más antiguos quedan fuera.`,
 
   people: "Quién te escribe",
   byPeople: "Personas",
@@ -602,7 +603,7 @@ const es: typeof en = {
   madeSeries: "Creadas",
   madeChart: "Tareas creadas y cerradas",
   allTimeClosed:
-    "Las barras de todo el periodo llegan con una actualización de WireCat; los totales de arriba están completos.",
+    "Las barras de todo el periodo llegan con una actualización de WireCat. Los totales de arriba están completos.",
   madeLater: "Cuántas tareas se crearon cada semana llega con una actualización de WireCat.",
   tasksError: "No se pudieron leer las tareas.",
 
@@ -621,7 +622,7 @@ const es: typeof en = {
     rejected: "Rechazados",
     reversed: "Revertidos",
   },
-  latest500: "De los últimos 500 de cada tipo; los más antiguos aún no se cuentan aquí.",
+  latest500: "De los últimos 500 de cada tipo. Los más antiguos aún no se cuentan aquí.",
   memoryMissing: "La memoria viene con wcat. Instálalo en Herramientas.",
   memoryOld: "Actualiza wcat en Herramientas para ver aquí su memoria.",
   memoryError: "No se pudo leer la memoria.",
@@ -636,7 +637,7 @@ const es: typeof en = {
   byAgent: "Por agente",
   byTool: "Por herramienta",
   helpsNote:
-    "Contado a partir de las ejecuciones que guarda cada herramienta, hasta 500 por herramienta; las comprobaciones de WireCat quedan fuera. Una herramienta que solo guarda las fallidas muestra menos.",
+    "Contado a partir de las ejecuciones que guarda cada herramienta, hasta 500 por herramienta. Las comprobaciones de WireCat quedan fuera. Una herramienta que solo guarda las fallidas muestra menos.",
   noRuns: "Ningún agente usó las herramientas en este periodo.",
   runsError: "No se pudieron leer las ejecuciones.",
 

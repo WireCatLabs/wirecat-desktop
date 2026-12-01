@@ -17,7 +17,7 @@ const en = {
       `Let ChatGPT or Claude in the browser use ${tool}, within each profile's permissions. WireCat gives this computer an internet address, starts ${bin}'s server, shows what to click in the app and checks that the app gets through. Nothing starts until you press Start the server.`,
     reading: "Reading the server's state",
     stale: (error: string) =>
-      `Could not read the server's state just now (${error}); showing the last answer and trying again.`,
+      `Could not read the server's state just now (${error}). Showing the last answer and trying again.`,
     notYet: (tool: string, bin: string) =>
       `This version of ${tool} cannot do it yet. It arrives with the next update of ${bin}.`,
     details: "Server details",
@@ -123,7 +123,7 @@ const ru: typeof en = {
       `ChatGPT или Claude в браузере смогут работать с ${tool} в рамках разрешений каждого профиля. WireCat даст этому компьютеру адрес в интернете, запустит сервер ${bin}, покажет, что нажать в приложении, и проверит, что приложение достучалось. Ничего не запустится, пока вы не нажмете «Запустить сервер».`,
     reading: "Узнаем состояние сервера",
     stale: (error) =>
-      `Сейчас не удалось узнать состояние сервера (${error}); показываем последний ответ и пробуем снова.`,
+      `Сейчас не удалось узнать состояние сервера (${error}). Показываем последний ответ и пробуем снова.`,
     notYet: (tool, bin) => `Эта версия ${tool} пока так не умеет. Это появится в следующем обновлении ${bin}.`,
     details: "Сведения о сервере",
     list: (tool) => `MCP-сервер ${tool}`,
@@ -220,7 +220,7 @@ const es: typeof en = {
       `Deja que ChatGPT o Claude en el navegador usen ${tool}, dentro de los permisos de cada perfil. WireCat da a este ordenador una dirección de internet, inicia el servidor de ${bin}, te muestra qué pulsar en la app y comprueba que la app llega. No se inicia nada hasta que pulses Iniciar el servidor.`,
     reading: "Leyendo el estado del servidor",
     stale: (error) =>
-      `No se pudo leer el estado del servidor ahora mismo (${error}); se muestra la última respuesta y se vuelve a intentar.`,
+      `No se pudo leer el estado del servidor ahora mismo (${error}). Se muestra la última respuesta y se vuelve a intentar.`,
     notYet: (tool, bin) =>
       `Esta versión de ${tool} todavía no puede hacerlo. Llegará con la próxima actualización de ${bin}.`,
     details: "Detalles del servidor",

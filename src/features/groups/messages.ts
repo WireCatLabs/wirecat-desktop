@@ -4,7 +4,7 @@ const en = {
   title: "Account groups",
   intro:
     "A group is a set of your accounts, such as work or personal. An agent can search one group instead of all. A card is an account with " +
-    "its profiles in each tool. Drag a card to move it to another group; hold Alt or Ctrl while you drop to copy it. " +
+    "its profiles in each tool. Drag a card to move it to another group, or hold Alt or Ctrl while you drop to copy it. " +
     "An account may be in several groups.",
   all: "All",
   allNote: "Every account, always. It is used when no group is named.",
@@ -57,7 +57,7 @@ const ru: typeof en = {
   title: "Группы аккаунтов",
   intro:
     "Группа: набор ваших аккаунтов, например «работа» или «личное». Агент может искать в одной группе, а не во всех. Карточка — это аккаунт с его " +
-    "профилями в каждом инструменте. Перетащите карточку, чтобы перенести ее в другую группу; удерживайте Alt или " +
+    "профилями в каждом инструменте. Перетащите карточку, чтобы перенести ее в другую группу. Удерживайте Alt или " +
     "Ctrl, когда отпускаете, чтобы скопировать. Аккаунт может быть в нескольких группах.",
   all: "Все",
   allNote: "Всегда все аккаунты. Она действует, когда группа не названа.",
@@ -112,7 +112,7 @@ const es: typeof en = {
   title: "Grupos de cuentas",
   intro:
     "Un grupo es un conjunto de tus cuentas, como trabajo o personal. Un agente puede buscar en un solo grupo en vez de en todos. Una tarjeta es una cuenta con sus " +
-    "perfiles en cada herramienta. Arrastra una tarjeta para moverla a otro grupo; mantén Alt o Ctrl al soltarla " +
+    "perfiles en cada herramienta. Arrastra una tarjeta para moverla a otro grupo, o mantén Alt o Ctrl al soltarla " +
     "para copiarla. Una cuenta puede estar en varios grupos.",
   all: "Todas",
   allNote: "Siempre todas las cuentas. Se usa cuando no se nombra ningún grupo.",

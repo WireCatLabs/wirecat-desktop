@@ -247,7 +247,7 @@ const en = {
     },
     searchAsk: {
       title: "Ask in your own words",
-      text: "Describe what you want. Your agent writes it as the query in the box below; nothing is searched until you press Search.",
+      text: "Describe what you want. Your agent writes it as the query in the box below. Nothing is searched until you press Search.",
     },
     searchHit: {
       title: "Open a result",
@@ -580,7 +580,7 @@ const ru: OnboardingText = {
     },
     searchAsk: {
       title: "Спросите своими словами",
-      text: "Опишите, что ищете. Агент запишет это запросом в поле ниже; поиск начнется, только когда вы нажмете «Искать».",
+      text: "Опишите, что ищете. Агент запишет это запросом в поле ниже. Поиск начнется, только когда вы нажмете «Искать».",
     },
     searchHit: {
       title: "Откройте результат",
@@ -875,7 +875,7 @@ const es: OnboardingText = {
     },
     searchAsk: {
       title: "Pregunta con tus palabras",
-      text: "Describe lo que buscas. Tu agente lo escribe como consulta en el cuadro de abajo; no se busca nada hasta que pulsas Buscar.",
+      text: "Describe lo que buscas. Tu agente lo escribe como consulta en el cuadro de abajo. No se busca nada hasta que pulsas Buscar.",
     },
     searchHit: {
       title: "Abre un resultado",

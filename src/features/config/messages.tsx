@@ -55,7 +55,7 @@ const en = {
     title: "Discard unsaved JSON changes?",
     keep: "Keep editing",
     confirm: "Discard changes",
-    body: "The JSON tab has changes that are not saved. Switching drops them; nothing is written to the file.",
+    body: "The JSON tab has changes that are not saved. Switching drops them, and nothing is written to the file.",
   },
   list: {
     origin: {
@@ -113,7 +113,7 @@ const en = {
     heading: "Task categories",
     help: (other: ReactNode): ReactNode => (
       <>
-        A new task takes the category whose trigger words its message matches best; with no match it goes to {other}.
+        A new task takes the category whose trigger words its message matches best. With no match it goes to {other}.
         Order breaks ties.
       </>
     ),
@@ -136,7 +136,7 @@ const en = {
     words: "Trigger words",
     wordsPlaceholder: "flight, hotel, билет, es:vuelo",
     wordsHelp: (tag: ReactNode): ReactNode => (
-      <>Comma-separated. Cyrillic words count as Russian; mark Spanish ones with {tag}.</>
+      <>Comma-separated. Cyrillic words count as Russian. Mark Spanish ones with {tag}.</>
     ),
     save: "Save",
     create: "Add",
@@ -156,14 +156,14 @@ const en = {
     categoriesShape: 'Categories are one object: { "name": "meaning | words" }',
     categoryName: "A category name is one lower-case word: letters, digits and -.",
     categoryText: 'A category is one text: "meaning | trigger words".',
-    categoryHidden: "This category is hidden here; change it in a terminal.",
+    categoryHidden: "This category is hidden here. Change it in a terminal.",
     fallback: "other stays: tasks that match no category go there.",
     categoriesUnread: "The tool could not read the categories, so they cannot be changed.",
-    keepSection: "Keep task_categories; remove categories inside it one by one.",
+    keepSection: "Keep task_categories and remove categories inside it one by one.",
     meaningMissing: "Say what the category is for.",
     meaningPipe: 'The meaning cannot contain "|".',
     noName: "Give the category a name.",
-    exists: (name: string) => `${name} already exists; edit it instead.`,
+    exists: (name: string) => `${name} already exists. Edit it instead.`,
   },
 }
 
@@ -225,7 +225,7 @@ const ru: ConfigText = {
     title: "Отменить несохраненные изменения JSON?",
     keep: "Продолжить правку",
     confirm: "Отменить изменения",
-    body: "Во вкладке JSON есть несохраненные изменения. При переключении они пропадут; в файл ничего не записывается.",
+    body: "Во вкладке JSON есть несохраненные изменения. При переключении они пропадут, а в файл ничего не записывается.",
   },
   list: {
     origin: {
@@ -275,7 +275,7 @@ const ru: ConfigText = {
     line: (n) => `Строка ${n}`,
     note: (set, unset) => (
       <>
-        При сохранении для каждой измененной настройки выполняется {set} или {unset}; сохранение останавливается на
+        При сохранении для каждой измененной настройки выполняется {set} или {unset}. Сохранение останавливается на
         первой, которую инструмент отклонит. Скрытые значения (•••) и заблокированные настройки здесь не изменить.
       </>
     ),
@@ -292,7 +292,7 @@ const ru: ConfigText = {
     heading: "Категории задач",
     help: (other) => (
       <>
-        Новая задача получает категорию, чьи ключевые слова лучше всего совпадают с ее сообщением; без совпадений она
+        Новая задача получает категорию, чьи ключевые слова лучше всего совпадают с ее сообщением. Без совпадений она
         попадает в {other}. При равенстве решает порядок.
       </>
     ),
@@ -314,7 +314,7 @@ const ru: ConfigText = {
     meaningPlaceholder: "перелеты, отели, визы",
     words: "Ключевые слова",
     wordsPlaceholder: "билет, отель, flight, es:vuelo",
-    wordsHelp: (tag) => <>Через запятую. Слова на кириллице считаются русскими; испанские помечайте {tag}.</>,
+    wordsHelp: (tag) => <>Через запятую. Слова на кириллице считаются русскими, а испанские помечайте {tag}.</>,
     save: "Сохранить",
     create: "Добавить",
     cancel: "Отмена",
@@ -334,14 +334,14 @@ const ru: ConfigText = {
     categoriesShape: 'Категории — один объект: { "название": "описание | слова" }',
     categoryName: "Название категории — одно слово в нижнем регистре: латинские буквы, цифры и -.",
     categoryText: 'Категория — одна строка: "описание | ключевые слова".',
-    categoryHidden: "Эта категория здесь скрыта; меняйте ее в терминале.",
+    categoryHidden: "Эта категория здесь скрыта. Меняйте ее в терминале.",
     fallback: "other остается: сюда попадают задачи без подходящей категории.",
     categoriesUnread: "Инструмент не смог прочитать категории, поэтому их нельзя изменить.",
-    keepSection: "Оставьте task_categories; удаляйте категории внутри по одной.",
+    keepSection: "Оставьте task_categories и удаляйте категории внутри по одной.",
     meaningMissing: "Напишите, для чего эта категория.",
     meaningPipe: 'Описание не может содержать "|".',
     noName: "Дайте категории название.",
-    exists: (name) => `Категория ${name} уже есть; измените ее.`,
+    exists: (name) => `Категория ${name} уже есть. Измените ее.`,
   },
 }
 
@@ -400,7 +400,7 @@ const es: ConfigText = {
     title: "¿Descartar los cambios de JSON sin guardar?",
     keep: "Seguir editando",
     confirm: "Descartar cambios",
-    body: "La pestaña JSON tiene cambios sin guardar. Si cambias, se pierden; no se escribe nada en el archivo.",
+    body: "La pestaña JSON tiene cambios sin guardar. Si cambias, se pierden y no se escribe nada en el archivo.",
   },
   list: {
     origin: {
@@ -471,7 +471,7 @@ const es: ConfigText = {
     heading: "Categorías de tareas",
     help: (other) => (
       <>
-        Una tarea nueva recibe la categoría cuyas palabras clave encajan mejor con su mensaje; si ninguna encaja, va a{" "}
+        Una tarea nueva recibe la categoría cuyas palabras clave encajan mejor con su mensaje. Si ninguna encaja, va a{" "}
         {other}. El orden decide los empates.
       </>
     ),
@@ -494,7 +494,7 @@ const es: ConfigText = {
     words: "Palabras clave",
     wordsPlaceholder: "es:vuelo, es:hotel, flight, билет",
     wordsHelp: (tag) => (
-      <>Separadas por comas. Las palabras en cirílico cuentan como rusas; marca las españolas con {tag}.</>
+      <>Separadas por comas. Las palabras en cirílico cuentan como rusas. Marca las españolas con {tag}.</>
     ),
     save: "Guardar",
     create: "Añadir",
@@ -515,14 +515,14 @@ const es: ConfigText = {
     categoriesShape: 'Las categorías son un único objeto: { "nombre": "descripción | palabras" }',
     categoryName: "El nombre de una categoría es una sola palabra en minúsculas: letras, cifras y -.",
     categoryText: 'Una categoría es un solo texto: "descripción | palabras clave".',
-    categoryHidden: "Esta categoría está oculta aquí; cámbiala en una terminal.",
+    categoryHidden: "Esta categoría está oculta aquí. Cámbiala en una terminal.",
     fallback: "other se queda: ahí van las tareas que no encajan en ninguna categoría.",
     categoriesUnread: "La herramienta no pudo leer las categorías, así que no se pueden cambiar.",
-    keepSection: "Deja task_categories; quita las categorías de dentro una a una.",
+    keepSection: "Deja task_categories y quita las categorías de dentro una a una.",
     meaningMissing: "Di para qué es la categoría.",
     meaningPipe: 'La descripción no puede contener "|".',
     noName: "Ponle un nombre a la categoría.",
-    exists: (name) => `${name} ya existe; edítala.`,
+    exists: (name) => `${name} ya existe. Edítala.`,
   },
 }
 

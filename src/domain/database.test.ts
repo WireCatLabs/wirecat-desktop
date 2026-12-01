@@ -98,7 +98,7 @@ describe("health", () => {
     }
     const issues = healthIssues(sick, formatBytes, words)
     expect(issues.map((i) => i.fix)).toEqual(["tg store migrate", "tg store rebuild", null])
-    expect(issues[0]?.text).toContain("schema 31; tg speaks 33")
+    expect(issues[0]?.text).toContain("schema 31, but tg speaks 33")
     expect(issues[2]?.text).toContain("477 MB free")
     expect(healthNotes(sick, words)).toEqual([
       "12 chats have newer messages than storage holds.",

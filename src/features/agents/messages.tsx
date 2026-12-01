@@ -22,7 +22,7 @@ const enCheck: CheckWords = {
     "the folders that openclaw config get tools.exec.pathPrepend already lists, run it, then start the gateway again.",
   notOnPath: (tools) => `A new terminal cannot find ${enList(tools)}`,
   notOnPathDetail: (agent) =>
-    `${agent} runs commands in a terminal. Fix puts the tools' folders on your PATH; then restart ${agent}.`,
+    `${agent} runs commands in a terminal. Fix puts the tools' folders on your PATH. Then restart ${agent}.`,
   skillCurrent: (tool) => `${tool} skill is current`,
   cannotReport: (tools) =>
     tools.length === 1 ? `${enList(tools)} cannot report its skill` : `${enList(tools)} cannot report their skills`,
@@ -38,7 +38,7 @@ const enCheck: CheckWords = {
   permissionsLater: "Permissions are read when you check this agent",
   permissionsLaterDetail: "The check asks each tool which commands every profile allows.",
   skillOld: (tool, version) => `${tool} skill is old (${version})`,
-  skillOldDetail: (agent, folder) => `${agent} reads ${folder}; an old skill may name commands that changed.`,
+  skillOldDetail: (agent, folder) => `${agent} reads ${folder}. An old skill may name commands that changed.`,
   skillUnversioned: (tool) => `${tool} skill has no version`,
   inFolder: (folder) => `In ${folder}.`,
   skillMissing: (tool) => `${tool} skill is not installed`,
@@ -50,14 +50,15 @@ const enCheck: CheckWords = {
 const en = {
   title: "Agents",
   intro:
-    "Give each AI agent the skill for each of your tools. A skill tells the agent which commands a tool has; with it, the agent runs them itself.",
+    "Give each AI agent the skill for each of your tools. A skill tells the agent which commands a tool has, so the agent can run them itself.",
   howAgents: "How agents use your tools",
   checkAgain: "Check again",
   checking: "Checking…",
   checkingLabel: "Checking",
   lookFailed: "Could not look for AI agents.",
-  noAgent: "No AI agent was found on this computer. Skills can still be written; an agent installed later reads them.",
-  noTool: "No WireCat tool is installed yet. Each tool brings its own skill; install one on the Tools page first.",
+  noAgent:
+    "No AI agent was found on this computer. Skills can still be written, and an agent installed later will read them.",
+  noTool: "No WireCat tool is installed yet. Each tool brings its own skill, so install one on the Tools page first.",
   readingElsewhere: "Reading tasks and run logs",
   unknownRuns: (n: number) =>
     plural("en", n, {
@@ -184,7 +185,7 @@ const en = {
   comingRelease: "A coming release will.",
 
   foundProgram: "Program on PATH",
-  foundFolder: "Found by its settings folder; the program is not on PATH",
+  foundFolder: "Found by its settings folder, but the program is not on PATH",
   reads: (found: string, folders: ReactNode): ReactNode => (
     <>
       {found} · reads {folders}
@@ -298,7 +299,7 @@ const en = {
     opened: (commands: readonly string[], tool: string) =>
       `Now allowed and blocked before: ${commands.join(", ")}. Block them again in ${tool}'s Permissions on the Tools page.`,
     allBlocked: "Every command that changes something is blocked.",
-    setUnknown: "Set; this version cannot say which commands it now blocks.",
+    setUnknown: "Set. This version cannot say which commands it now blocks.",
     stillAllowed: (n: number, tool: string) =>
       `Set, but ${plural("en", n, { one: "# command that changes things is", other: "# commands that change things are" })} still allowed. Change them in ${tool}'s Permissions on the Tools page.`,
     noPath: "WireCat could not read the PATH it runs commands with.",
@@ -312,7 +313,7 @@ const en = {
       ? `${enList(agents)} reads ${enList(folders)} too and loses these skills as well.`
       : `${enList(agents)} read ${enList(folders)} too and lose these skills as well.`,
   toolsStay: (agent: string) =>
-    `The tools stay installed, and ${agent} can still run them; without the skill it no longer knows their commands.`,
+    `The tools stay installed, and ${agent} can still run them. Without the skill it no longer knows their commands.`,
 
   skillTitle: (tool: string) => `${tool} skill`,
   comesWith: (bin: string) => `Comes with ${bin}`,
@@ -338,7 +339,7 @@ const ruCheck: CheckWords = {
     "запустите шлюз.",
   notOnPath: (tools) => `Новый терминал не находит ${ruList(tools)}`,
   notOnPathDetail: (agent) =>
-    `${agent} запускает команды в терминале. «Исправить» добавит папки инструментов в PATH; затем перезапустите ${agent}.`,
+    `${agent} запускает команды в терминале. «Исправить» добавит папки инструментов в PATH. Затем перезапустите ${agent}.`,
   skillCurrent: (tool) => `Навык ${tool} актуален`,
   cannotReport: (tools) =>
     tools.length === 1
@@ -358,7 +359,7 @@ const ruCheck: CheckWords = {
   permissionsLaterDetail: "Проверка спрашивает у каждого инструмента, какие команды разрешены в каждом профиле.",
   skillOld: (tool, version) => `Навык ${tool} устарел (${version})`,
   skillOldDetail: (agent, folder) =>
-    `${agent} читает ${folder}; в старом навыке могут быть команды, которые уже изменились.`,
+    `${agent} читает ${folder}. В старом навыке могут быть команды, которые уже изменились.`,
   skillUnversioned: (tool) => `У навыка ${tool} нет версии`,
   inFolder: (folder) => `В ${folder}.`,
   skillMissing: (tool) => `Навык ${tool} не установлен`,
@@ -378,7 +379,7 @@ const ru: typeof en = {
   noAgent:
     "На этом компьютере не найдено ни одного ИИ-агента. Навыки все равно можно записать: агент, установленный позже, их прочитает.",
   noTool:
-    "Ни один инструмент WireCat еще не установлен. Каждый инструмент приносит свой навык; сначала установите его на странице «Инструменты».",
+    "Ни один инструмент WireCat еще не установлен. Каждый инструмент приносит свой навык, поэтому сначала установите его на странице «Инструменты».",
   readingElsewhere: "Читаем задачи и журналы запусков",
   unknownRuns: (n) =>
     plural("ru", n, {
@@ -513,7 +514,7 @@ const ru: typeof en = {
   comingRelease: "Это исправит один из следующих выпусков.",
 
   foundProgram: "Программа есть в PATH",
-  foundFolder: "Найден по папке настроек; программы нет в PATH",
+  foundFolder: "Найден по папке настроек, но программы нет в PATH",
   reads: (found, folders) => (
     <>
       {found} · читает {folders}
@@ -622,7 +623,7 @@ const ru: typeof en = {
     opened: (commands, tool) =>
       `Теперь разрешены, а раньше были заблокированы: ${commands.join(", ")}. Заблокируйте их снова в разрешениях ${tool} на странице «Инструменты».`,
     allBlocked: "Все команды, которые что-то меняют, заблокированы.",
-    setUnknown: "Готово; эта версия не может сказать, какие команды теперь заблокированы.",
+    setUnknown: "Готово. Эта версия не может сказать, какие команды теперь заблокированы.",
     stillAllowed: (n, tool) =>
       `Готово, но еще ${plural("ru", n, { one: "# команда, которая что-то меняет, разрешена", few: "# команды, которые что-то меняют, разрешены", many: "# команд, которые что-то меняют, разрешены", other: "# команды, которые что-то меняют, разрешены" })}. Измените их в разрешениях ${tool} на странице «Инструменты».`,
     noPath: "WireCat не смог прочитать PATH, с которым запускает команды.",
@@ -636,7 +637,7 @@ const ru: typeof en = {
       ? `${ruList(agents)} тоже читает ${ruList(folders)} и тоже потеряет эти навыки.`
       : `${ruList(agents)} тоже читают ${ruList(folders)} и тоже потеряют эти навыки.`,
   toolsStay: (agent) =>
-    `Инструменты останутся установленными, и ${agent} по-прежнему сможет их запускать; без навыка он просто не знает их команд.`,
+    `Инструменты останутся установленными, и ${agent} по-прежнему сможет их запускать. Но без навыка он не знает их команд.`,
 
   skillTitle: (tool) => `Навык ${tool}`,
   comesWith: (bin) => `Идет с ${bin}`,
@@ -662,7 +663,7 @@ const esCheck: CheckWords = {
     "arrancar el gateway.",
   notOnPath: (tools) => `Un terminal nuevo no encuentra ${esList(tools)}`,
   notOnPathDetail: (agent) =>
-    `${agent} ejecuta comandos en un terminal. Arreglar pone las carpetas de las herramientas en tu PATH; luego reinicia ${agent}.`,
+    `${agent} ejecuta comandos en un terminal. Arreglar pone las carpetas de las herramientas en tu PATH. Luego reinicia ${agent}.`,
   skillCurrent: (tool) => `La skill de ${tool} está al día`,
   cannotReport: (tools) =>
     tools.length === 1
@@ -681,7 +682,7 @@ const esCheck: CheckWords = {
   permissionsLaterDetail: "La comprobación pregunta a cada herramienta qué comandos permite cada perfil.",
   skillOld: (tool, version) => `La skill de ${tool} está desactualizada (${version})`,
   skillOldDetail: (agent, folder) =>
-    `${agent} lee ${folder}; una skill antigua puede nombrar comandos que ya han cambiado.`,
+    `${agent} lee ${folder}. Una skill antigua puede nombrar comandos que ya han cambiado.`,
   skillUnversioned: (tool) => `La skill de ${tool} no tiene versión`,
   inFolder: (folder) => `En ${folder}.`,
   skillMissing: (tool) => `La skill de ${tool} no está instalada`,
@@ -692,16 +693,16 @@ const esCheck: CheckWords = {
 const es: typeof en = {
   title: "Agentes",
   intro:
-    "Da a cada agente de IA la skill de cada una de tus herramientas. La skill le dice al agente qué comandos tiene una herramienta; con ella, el agente los ejecuta por su cuenta.",
+    "Da a cada agente de IA la skill de cada una de tus herramientas. La skill le dice al agente qué comandos tiene una herramienta, así que el agente puede ejecutarlos por su cuenta.",
   howAgents: "Cómo usan los agentes tus herramientas",
   checkAgain: "Comprobar de nuevo",
   checking: "Comprobando…",
   checkingLabel: "Comprobando",
   lookFailed: "No se pudieron buscar agentes de IA.",
   noAgent:
-    "No se ha encontrado ningún agente de IA en este ordenador. Las skills se pueden escribir igualmente; un agente instalado más tarde las leerá.",
+    "No se ha encontrado ningún agente de IA en este ordenador. Las skills se pueden escribir igualmente, y un agente instalado más tarde las leerá.",
   noTool:
-    "Aún no hay ninguna herramienta de WireCat instalada. Cada herramienta trae su propia skill; instala una primero en la página Herramientas.",
+    "Aún no hay ninguna herramienta de WireCat instalada. Cada herramienta trae su propia skill, así que instala una primero en la página Herramientas.",
   readingElsewhere: "Leyendo tareas y registros de ejecución",
   unknownRuns: (n) =>
     plural("es", n, {
@@ -833,7 +834,7 @@ const es: typeof en = {
   comingRelease: "Lo arreglará una próxima versión.",
 
   foundProgram: "Programa en el PATH",
-  foundFolder: "Encontrado por su carpeta de ajustes; el programa no está en el PATH",
+  foundFolder: "Encontrado por su carpeta de ajustes, pero el programa no está en el PATH",
   reads: (found, folders) => (
     <>
       {found} · lee {folders}
@@ -944,7 +945,7 @@ const es: typeof en = {
     opened: (commands, tool) =>
       `Ahora permitidos y antes bloqueados: ${commands.join(", ")}. Vuelve a bloquearlos en los Permisos de ${tool}, en la página Herramientas.`,
     allBlocked: "Todos los comandos que cambian algo están bloqueados.",
-    setUnknown: "Hecho; esta versión no puede decir qué comandos bloquea ahora.",
+    setUnknown: "Hecho. Esta versión no puede decir qué comandos bloquea ahora.",
     stillAllowed: (n, tool) =>
       `Hecho, pero ${plural("es", n, { one: "# comando que cambia cosas sigue permitido", other: "# comandos que cambian cosas siguen permitidos" })}. Cámbialos en los Permisos de ${tool}, en la página Herramientas.`,
     noPath: "WireCat no pudo leer el PATH con el que ejecuta los comandos.",
@@ -958,7 +959,7 @@ const es: typeof en = {
       ? `${esList(agents)} también lee ${esList(folders)} y pierde también estas skills.`
       : `${esList(agents)} también leen ${esList(folders)} y pierden también estas skills.`,
   toolsStay: (agent) =>
-    `Las herramientas siguen instaladas y ${agent} puede seguir ejecutándolas; sin la skill ya no conoce sus comandos.`,
+    `Las herramientas siguen instaladas y ${agent} puede seguir ejecutándolas. Sin la skill ya no conoce sus comandos.`,
 
   skillTitle: (tool) => `Skill de ${tool}`,
   comesWith: (bin) => `Viene con ${bin}`,

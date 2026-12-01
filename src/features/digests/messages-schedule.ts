@@ -55,7 +55,7 @@ const en = {
   confirmRun: (price: string | null) => (price ? `Run for about ${price}` : "Run"),
   cancel: "Cancel",
   others: "Other schedules",
-  othersHint: "Other jobs WireCat runs on a schedule. They are shown here only; each is changed where it was set up.",
+  othersHint: "Other jobs WireCat runs on a schedule. They are shown here only. Each is changed where it was set up.",
   changeMailAgent: (tool: string) => `Change in Tools → ${tool} → Mail agent`,
   othersCol: { name: "Name", when: "How often", last: "Last run", spent: "Spent today", change: "Changed in" },
   every: (minutes: number) => {
@@ -92,7 +92,7 @@ const en = {
     priceNote: "The price is the last run's cost for each day.",
     build: (price: string | null) => (price ? `Build for about ${price}` : "Build"),
     building: (days: number) =>
-      `Building ${plural("en", days, { one: "# day", other: "# days" })}… each takes a minute or two. You can close this; it keeps going.`,
+      `Building ${plural("en", days, { one: "# day", other: "# days" })}… each takes a minute or two. You can close this. It keeps going.`,
     done: (built: number, cost: string | null) =>
       `Built ${plural("en", built, { one: "# day", other: "# days" })}${cost ? ` for ${cost}` : ""}. They are in the list, marked “built later”.`,
     failed: (message: string) => `The build stopped: ${message}. The days built before it stopped are kept.`,
@@ -270,7 +270,7 @@ const es: typeof en = {
   cancel: "Cancelar",
   others: "Otros horarios",
   othersHint:
-    "Otras tareas que WireCat ejecuta según un horario. Aquí solo se ven; cada una se cambia donde se configuró.",
+    "Otras tareas que WireCat ejecuta según un horario. Aquí solo se ven. Cada una se cambia donde se configuró.",
   changeMailAgent: (tool) => `Cambiar en Herramientas → ${tool} → Agente de correo`,
   othersCol: {
     name: "Nombre",
@@ -315,7 +315,7 @@ const es: typeof en = {
     priceNote: "El precio es el coste de la última ejecución por cada día.",
     build: (price) => (price ? `Crear por unos ${price}` : "Crear"),
     building: (days) =>
-      `Creando ${plural("es", days, { one: "# día", other: "# días" })}… cada uno tarda un minuto o dos. Puedes cerrar esto; sigue en marcha.`,
+      `Creando ${plural("es", days, { one: "# día", other: "# días" })}… cada uno tarda un minuto o dos. Puedes cerrar esto y seguirá en marcha.`,
     done: (built, cost) =>
       `Creados ${plural("es", built, { one: "# día", other: "# días" })}${cost ? ` por ${cost}` : ""}. Están en la lista, marcados “creado después”.`,
     failed: (message) => `La creación se detuvo: ${message}. Se conservan los días creados antes.`,

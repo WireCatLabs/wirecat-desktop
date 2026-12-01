@@ -467,9 +467,9 @@ export const MORE_GUIDES: Guide[] = [
     steps: [
       {
         text: {
-          en: "Creates the daily run; the agent it starts can read but not send",
-          ru: "Создает ежедневный запуск; агент в нем может читать, но не отправлять",
-          es: "Crea la ejecución diaria; el agente que inicia puede leer, pero no enviar",
+          en: "Creates the daily run. The agent it starts can read but not send",
+          ru: "Создает ежедневный запуск. Агент в нем может читать, но не отправлять",
+          es: "Crea la ejecución diaria. El agente que inicia puede leer, pero no enviar",
         },
         run: '{cli} <profile> schedule agent morning claude "…" --at 08:30 --max-cost 1',
       },

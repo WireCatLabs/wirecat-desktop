@@ -350,7 +350,7 @@ it("names the variable instead of a field when wcat cannot store a key, and keep
   }
   vi.spyOn(platform, "enrichmentStatus").mockResolvedValue({ state: "ready", status: env })
   render(<Enrichment tool={memo} />)
-  expect(await screen.findByText(/This key comes from OPENAI_API_KEY; remove it there/)).toBeInTheDocument()
+  expect(await screen.findByText(/This key comes from OPENAI_API_KEY. Remove it there/)).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Remove key" })).toBeNull()
 })
 
@@ -381,7 +381,7 @@ it("words a sync's reason by its id in the window's language", async () => {
   })
 
   expect(
-    await screen.findByText("Last sync could not rewrite: the provider refused the API key; save a new one"),
+    await screen.findByText("Last sync could not rewrite: the provider refused the API key, so save a new one"),
   ).toBeInTheDocument()
   expect(screen.queryByText(/HTTP 401/)).toBeNull()
 })

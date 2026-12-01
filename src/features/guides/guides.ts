@@ -325,9 +325,9 @@ const FIRST_GUIDES: Guide[] = [
       es: "Las decisiones y próximos pasos de una llamada: tareas y un borrador de seguimiento.",
     },
     prompt: {
-      en: "Use zm CLI and wcat CLI. Take today's call with the Harbour team. List the decisions and who agreed to do what, quoting the transcript. Propose a task for each action, and create only the ones I approve. Then draft a short follow-up message; do not send it.",
-      ru: "Используй zm CLI и wcat CLI. Возьми сегодняшний звонок с командой Harbour. Перечисли решения и кто что взялся сделать, с цитатами из расшифровки. Предложи задачу на каждое действие и создай только те, что я одобрю. Потом набросай короткое письмо-итог; не отправляй его.",
-      es: "Usa zm CLI y wcat CLI. Toma la llamada de hoy con el equipo de Harbour. Enumera las decisiones y quién se comprometió a qué, citando la transcripción. Propón una tarea por cada acción y crea solo las que yo apruebe. Luego redacta un breve mensaje de seguimiento; no lo envíes.",
+      en: "Use zm CLI and wcat CLI. Take today's call with the Harbour team. List the decisions and who agreed to do what, quoting the transcript. Propose a task for each action, and create only the ones I approve. Then draft a short follow-up message, but do not send it.",
+      ru: "Используй zm CLI и wcat CLI. Возьми сегодняшний звонок с командой Harbour. Перечисли решения и кто что взялся сделать, с цитатами из расшифровки. Предложи задачу на каждое действие и создай только те, что я одобрю. Потом набросай короткое письмо-итог, но не отправляй его.",
+      es: "Usa zm CLI y wcat CLI. Toma la llamada de hoy con el equipo de Harbour. Enumera las decisiones y quién se comprometió a qué, citando la transcripción. Propón una tarea por cada acción y crea solo las que yo apruebe. Luego redacta un breve mensaje de seguimiento, pero no lo envíes.",
     },
     steps: [
       {
@@ -477,9 +477,9 @@ const FIRST_GUIDES: Guide[] = [
       es: "Lo que prometiste, lo que está hecho y un borrador que envías tú.",
     },
     prompt: {
-      en: "Use {cli} CLI. Before I reply to the contractor, check our chat and the Renovation group for the last two weeks. What did we promise, what is done, and what needs clarifying? Draft a reply that cites those messages. Show the draft; do not send it.",
+      en: "Use {cli} CLI. Before I reply to the contractor, check our chat and the Renovation group for the last two weeks. What did we promise, what is done, and what needs clarifying? Draft a reply that cites those messages. Show the draft, but do not send it.",
       ru: "Используй {cli} CLI. Прежде чем я отвечу подрядчику, проверь наш чат и группу «Ремонт» за последние две недели. Что мы обещали, что сделано и что нужно уточнить? Набросай ответ со ссылками на эти сообщения. Покажи черновик, не отправляй.",
-      es: "Usa {cli} CLI. Antes de responder al contratista, revisa nuestro chat y el grupo Reforma de las últimas dos semanas. ¿Qué prometimos, qué está hecho y qué hay que aclarar? Redacta una respuesta que cite esos mensajes. Muéstrame el borrador; no lo envíes.",
+      es: "Usa {cli} CLI. Antes de responder al contratista, revisa nuestro chat y el grupo Reforma de las últimas dos semanas. ¿Qué prometimos, qué está hecho y qué hay que aclarar? Redacta una respuesta que cite esos mensajes. Muéstrame el borrador, pero no lo envíes.",
     },
     steps: [
       {

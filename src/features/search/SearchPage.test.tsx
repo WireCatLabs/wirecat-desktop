@@ -206,7 +206,7 @@ describe("Search", () => {
     await waitFor(() => expect(bar).toHaveValue('from:"Ana Ruiz" has:photo date>=7d'))
     expect(bar).toHaveFocus()
     expect(
-      screen.getByText(/Claude Code, with your Claude plan, wrote the query below; it finds [\d,]+ results/),
+      screen.getByText(/Claude Code, with your Claude plan, wrote the query below. It finds [\d,]+ results/),
     ).toBeInTheDocument()
     expect(search).toHaveBeenCalledTimes(1)
     expect(search).toHaveBeenCalledWith("tg", "personal", 'from:"Ana Ruiz" has:photo date>=7d', 1, 1)

@@ -37,7 +37,7 @@ const en = {
   ),
   restoreSealed: (ext: ReactNode, command: ReactNode): ReactNode => (
     <>
-      To restore a {ext}: run {command}; it asks for the password.
+      To restore a {ext}: run {command}. It asks for the password.
     </>
   ),
   openBackups: "Open backups folder",
@@ -268,7 +268,7 @@ const es: typeof en = {
   ),
   restoreSealed: (ext, command) => (
     <>
-      Para restaurar un {ext}: ejecuta {command}; te pedirá la contraseña.
+      Para restaurar un {ext}: ejecuta {command}. Te pedirá la contraseña.
     </>
   ),
   openBackups: "Abrir la carpeta de copias",

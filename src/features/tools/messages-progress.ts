@@ -23,7 +23,7 @@ const en = {
     `Still installing: ${name} ${pct}${more ? `, ${plural("en", more, { one: "# more waits", other: "# more wait" })}` : ""}`,
   /** What is happening, in one sentence, under the bar. */
   now: {
-    waiting: "One install runs at a time; this one starts when the one before it ends.",
+    waiting: "One install runs at a time, so this one starts when the one before it ends.",
     check: "Looking up the newest version and checking where npm may install it.",
     resolve: "npm is checking what the tool needs.",
     fetch: "npm is fetching the tool and everything it needs.",
@@ -58,7 +58,7 @@ const ru: ProgressText = {
   labelFor: (name) => `Установка ${name}`,
   still: (name, pct, more) => `Еще устанавливается: ${name} ${pct}${more ? `, в очереди ${more}` : ""}`,
   now: {
-    waiting: "Установки идут по одной; эта начнется, когда закончится предыдущая.",
+    waiting: "Установки идут по одной, поэтому эта начнется, когда закончится предыдущая.",
     check: "Узнаем последнюю версию и проверяем, куда npm может ее установить.",
     resolve: "npm выясняет, что нужно инструменту.",
     fetch: "npm получает инструмент и все, что ему нужно.",
@@ -89,7 +89,7 @@ const es: ProgressText = {
   labelFor: (name) => `Instalando ${name}`,
   still: (name, pct, more) => `Aún se instala: ${name} ${pct}${more ? `, ${more} más en espera` : ""}`,
   now: {
-    waiting: "Las instalaciones van de una en una; esta empieza cuando termine la anterior.",
+    waiting: "Las instalaciones van de una en una, así que esta empieza cuando termine la anterior.",
     check: "Buscando la versión más reciente y comprobando dónde puede instalarla npm.",
     resolve: "npm está comprobando qué necesita la herramienta.",
     fetch: "npm está obteniendo la herramienta y todo lo que necesita.",

@@ -34,7 +34,7 @@ const en = {
   skippedUnknown: (ago: string) => `Last start skipped ${ago}.`,
   // Keyed by the reason id memo sends with a skip; an id missing here shows memo's own sentence under Details.
   skipReasons: {
-    "cost.day-cap": "the daily cost limit is reached; it runs again tomorrow",
+    "cost.day-cap": "the daily cost limit is reached, so it runs again tomorrow",
     "mail.none-new": "no new mail since the last check",
     "mail.below-threshold": "some mail is waiting, but not enough of it yet to start a run",
   } as Record<string, string>,
@@ -90,7 +90,7 @@ const ru: typeof en = {
   skipped: (ago, why) => `Запуск пропущен ${ago}: ${why}`,
   skippedUnknown: (ago) => `Запуск пропущен ${ago}.`,
   skipReasons: {
-    "cost.day-cap": "дневной лимит расходов исчерпан; завтра запуск продолжится",
+    "cost.day-cap": "дневной лимит расходов исчерпан, поэтому запуск продолжится завтра",
     "mail.none-new": "с прошлой проверки новой почты нет",
     "mail.below-threshold": "почта ждет, но ее пока слишком мало для запуска",
   },
@@ -144,7 +144,7 @@ const es: typeof en = {
   skipped: (ago, why) => `Ejecución omitida ${ago}: ${why}`,
   skippedUnknown: (ago) => `Ejecución omitida ${ago}.`,
   skipReasons: {
-    "cost.day-cap": "se alcanzó el límite diario de gasto; mañana se ejecuta de nuevo",
+    "cost.day-cap": "se alcanzó el límite diario de gasto, así que mañana se ejecuta de nuevo",
     "mail.none-new": "no hay correo nuevo desde la última revisión",
     "mail.below-threshold": "hay correo esperando, pero aún es poco para iniciar una ejecución",
   },

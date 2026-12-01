@@ -28,7 +28,7 @@ const en = {
     `Next, WireCat adds ${bin}'s paths to its Tailscale connection and starts ${bin}'s server in the background. The first call can take a minute while Tailscale makes the HTTPS certificate.`,
   startStep: (bin: string) => `Add ${bin}'s address to WireCat's Tailscale connection`,
   off: (app: string) =>
-    `WireCat's Tailscale connection is off, so ${app} cannot reach this server. Turn it on again; the address stays the same.`,
+    `WireCat's Tailscale connection is off, so ${app} cannot reach this server. Turn it on again. The address stays the same.`,
   turnOn: "Turn it on",
   turningOn: "Turning it on…",
 }
@@ -95,7 +95,7 @@ const es: typeof en = {
     `Después, WireCat añade las rutas de ${bin} a su conexión de Tailscale e inicia el servidor de ${bin} en segundo plano. La primera llamada puede tardar un minuto mientras Tailscale crea el certificado HTTPS.`,
   startStep: (bin) => `Añadir la dirección de ${bin} a la conexión de WireCat a Tailscale`,
   off: (app) =>
-    `La conexión de WireCat a Tailscale está apagada, así que ${app} no llega a este servidor. Enciéndela otra vez; la dirección sigue siendo la misma.`,
+    `La conexión de WireCat a Tailscale está apagada, así que ${app} no llega a este servidor. Enciéndela otra vez. La dirección sigue siendo la misma.`,
   turnOn: "Encenderla",
   turningOn: "Encendiendo…",
 }

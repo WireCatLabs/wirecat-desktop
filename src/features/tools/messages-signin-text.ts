@@ -43,7 +43,7 @@ export const RU_ASKS: Record<string, string> = {
   hubspot:
     "Сервисный ключ или токен доступа старого приватного приложения из вашего аккаунта HubSpot, с правами на чтение, а для изменений и на запись.",
   linear:
-    "Личный API-ключ из настроек Linear «Settings → Account → Security & access». Для синхронизации хватает права «Read»; чтобы агент менял задачи, нужно «Write».",
+    "Личный API-ключ из настроек Linear «Settings → Account → Security & access». Для синхронизации хватает права «Read», а чтобы агент менял задачи, нужно «Write».",
   wordpress:
     "Адрес сайта, имя пользователя и пароль приложения: в WordPress «Пользователи → Профиль → Пароли приложений». WordPress 5.7 или новее, по https.",
   pbx: "Путь к Master.csv или адрес базы CDR и пароль пользователя, который может только читать.",
@@ -94,7 +94,7 @@ export const ES_ASKS: Record<string, string> = {
   hubspot:
     "Una clave de servicio o el token de acceso de una aplicación privada antigua de tu cuenta de HubSpot, con permisos de lectura, y de escritura si quieres cambios.",
   linear:
-    "Una clave de API personal, de los ajustes de Linear: Settings → Account → Security & access. Read basta para sincronizar; tu agente necesita Write para cambiar incidencias.",
+    "Una clave de API personal, de los ajustes de Linear: Settings → Account → Security & access. Read basta para sincronizar. Tu agente necesita Write para cambiar incidencias.",
   wordpress:
     "La dirección del sitio, tu nombre de usuario y una contraseña de aplicación: en WordPress, Usuarios → Perfil → Contraseñas de aplicación. WordPress 5.7 o posterior, por https.",
   pbx: "La ruta de Master.csv, o la dirección de la base de datos CDR y la contraseña de un usuario de solo lectura.",

@@ -174,7 +174,7 @@ const en = {
     },
     zm: {
       steps: [
-        "The first time: an app of your own in the Zoom App Marketplace. Zoom lets a program in only through such an app, and it has not approved a WireCat app for everyone yet. You make it once; the guide shows each screen.",
+        "The first time: an app of your own in the Zoom App Marketplace. Zoom lets a program in only through such an app, and it has not approved a WireCat app for everyone yet. You make it once, and the guide shows each screen.",
         "Paste its Public Client ID here when asked. Not the Client ID or the Client Secret: the tool uses neither.",
         "Your browser opens Zoom to approve access. You approve it there, not here.",
       ],
@@ -295,7 +295,7 @@ const en = {
       steps: [
         "Open your site's dashboard, signed in as the user your agent should act as, and go to Users → Profile, or Profile if you are not an administrator.",
         "Under Application Passwords, type a name such as WireCat and add a new application password.",
-        "Copy the password WordPress shows. It is shown only this once; the spaces in it can stay.",
+        "Copy the password WordPress shows. It is shown only this once. The spaces in it can stay.",
         "Type the site's address and your user name below, and paste the password. wordpress checks them with your site before it keeps them.",
       ],
       guide: { url: WORDPRESS_GUIDE, label: "WordPress's guide to application passwords" },
@@ -313,7 +313,7 @@ const en = {
       ],
       kept: [
         "Your Microsoft password is typed only on Microsoft's own page.",
-        "Microsoft asks for three things: to stay signed in, so a sync needs no new sign-in; to read and change your mail; to send mail as you. A sync only reads. Mail is sent only when you or your agent ask for it.",
+        "Microsoft asks for three things: to stay signed in (so a sync needs no new sign-in), to read and change your mail, and to send mail as you. A sync only reads. Mail is sent only when you or your agent ask for it.",
         "Your mail is copied to this computer only. A sync never changes your mailbox.",
         "The sign-in is saved in your system's password store, or in the tool's own folder when there is none.",
       ],
@@ -465,7 +465,7 @@ const ru: PlanText = {
     },
     zm: {
       steps: [
-        "В первый раз: свое приложение в Zoom App Marketplace. Zoom пускает программу только через такое приложение, а приложение WireCat для всех еще не одобрил. Вы создаете его один раз; в инструкции показан каждый экран.",
+        "В первый раз: свое приложение в Zoom App Marketplace. Zoom пускает программу только через такое приложение, а приложение WireCat для всех еще не одобрил. Вы создаете его один раз, а инструкция показывает каждый экран.",
         "Когда спросят, вставьте его Public Client ID. Не Client ID и не Client Secret: инструмент не использует ни то, ни другое.",
         "Браузер откроет Zoom, чтобы разрешить доступ. Разрешаете вы там, а не здесь.",
       ],
@@ -588,7 +588,7 @@ const ru: PlanText = {
       steps: [
         "Откройте консоль сайта под пользователем, от имени которого будет работать агент, и перейдите в «Пользователи → Профиль», а если вы не администратор, в «Профиль».",
         "В разделе «Пароли приложений» введите название, например WireCat, и добавьте новый пароль приложения.",
-        "Скопируйте пароль, который покажет WordPress. Он показывается только один раз; пробелы в нем можно оставить.",
+        "Скопируйте пароль, который покажет WordPress. Он показывается только один раз. Пробелы в нем можно оставить.",
         "Введите ниже адрес сайта и имя пользователя и вставьте пароль. wordpress проверит их на вашем сайте, прежде чем сохранить.",
       ],
       guide: { url: WORDPRESS_GUIDE, label: "Руководство WordPress по паролям приложений" },
@@ -606,7 +606,7 @@ const ru: PlanText = {
       ],
       kept: [
         "Пароль от Microsoft вводится только на странице самого Microsoft.",
-        "Microsoft попросит три разрешения: оставаться в системе, чтобы синхронизация не требовала нового входа; читать и изменять почту; отправлять письма от вашего имени. Синхронизация только читает. Письмо уходит, только когда об этом попросите вы или ваш агент.",
+        "Microsoft попросит три разрешения: оставаться в системе (чтобы синхронизация не требовала нового входа), читать и изменять почту, отправлять письма от вашего имени. Синхронизация только читает. Письмо уходит, только когда об этом попросите вы или ваш агент.",
         "Почта копируется только на этот компьютер. Синхронизация никогда не меняет ваш ящик.",
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
@@ -757,7 +757,7 @@ const es: PlanText = {
     },
     zm: {
       steps: [
-        "La primera vez: una app propia en Zoom App Marketplace. Zoom solo deja entrar a un programa a través de una app así, y aún no ha aprobado una app de WireCat para todos. La creas una vez; la guía muestra cada pantalla.",
+        "La primera vez: una app propia en Zoom App Marketplace. Zoom solo deja entrar a un programa a través de una app así, y aún no ha aprobado una app de WireCat para todos. La creas una vez, y la guía muestra cada pantalla.",
         "Cuando se pida, pega su Public Client ID. No el Client ID ni el Client Secret: la herramienta no usa ninguno.",
         "El navegador abre Zoom para aprobar el acceso. Lo apruebas allí, no aquí.",
       ],
@@ -880,7 +880,7 @@ const es: PlanText = {
       steps: [
         "Abre el escritorio de tu sitio con la sesión del usuario con el que actuará tu agente y ve a Usuarios → Perfil, o a Perfil si no eres administrador.",
         "En Contraseñas de aplicación, escribe un nombre como WireCat y añade una nueva contraseña de aplicación.",
-        "Copia la contraseña que muestra WordPress. Solo se muestra esta vez; los espacios pueden quedarse.",
+        "Copia la contraseña que muestra WordPress. Solo se muestra esta vez. Los espacios pueden quedarse.",
         "Escribe abajo la dirección del sitio y tu nombre de usuario, y pega la contraseña. wordpress los comprueba con tu sitio antes de guardarlos.",
       ],
       guide: { url: WORDPRESS_GUIDE, label: "Guía de WordPress sobre contraseñas de aplicación" },
@@ -898,7 +898,7 @@ const es: PlanText = {
       ],
       kept: [
         "Tu contraseña de Microsoft solo se escribe en la propia página de Microsoft.",
-        "Microsoft pide tres cosas: mantener la sesión, para que la sincronización no pida entrar de nuevo; leer y cambiar tu correo; enviar correo en tu nombre. La sincronización solo lee. Un correo se envía solo cuando tú o tu agente lo pedís.",
+        "Microsoft pide tres cosas: mantener la sesión (para que la sincronización no pida entrar de nuevo), leer y cambiar tu correo, y enviar correo en tu nombre. La sincronización solo lee. Un correo se envía solo cuando tú o tu agente lo pedís.",
         "Tu correo se copia solo a este equipo. La sincronización nunca cambia tu buzón.",
         "El inicio de sesión se guarda en el almacén de contraseñas del sistema, o en la carpeta de la propia herramienta si no hay ninguno.",
       ],

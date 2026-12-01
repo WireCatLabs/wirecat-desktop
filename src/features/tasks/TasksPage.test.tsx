@@ -817,7 +817,7 @@ describe("Tasks", () => {
   it("offers the update when wcat is too old, and nothing else", async () => {
     vi.spyOn(platform, "taskList").mockResolvedValue({ kind: "old", version: "0.131.2", need: "0.131.4" })
     render(<TasksPage />)
-    expect(await screen.findByText(/needs wcat 0.131.4 or newer; this computer has 0.131.2/)).toBeInTheDocument()
+    expect(await screen.findByText(/needs wcat 0.131.4 or newer, but this computer has 0.131.2/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Update wcat" })).toBeInTheDocument()
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
   })

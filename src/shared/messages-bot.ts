@@ -6,7 +6,7 @@ type Tool = "tg" | "max" | "wa"
 const en = {
   title: (name: string) => `Add a ${name} bot`,
   intro: (name: string, bin: string) =>
-    `A bot is a separate ${name} account that your agent runs. ${bin} keeps its token; your own account stays as it is.`,
+    `A bot is a separate ${name} account that your agent runs. ${bin} keeps its token, and your own account stays as it is.`,
   steps: { name: "Name", token: "Token", done: "Connected" },
   nameLabel: "Bot name on this computer",
   nameExample: "sales",
@@ -88,7 +88,7 @@ const en = {
   after: {
     tg: "A Telegram bot cannot start a chat: ask people to write to it first, or add it to a group.",
     max: "Add the bot to a chat or a channel, or ask people to write to it first.",
-    wa: "Send the hello_world template to a number you added in API Setup. Receiving messages needs a webhook; the bot guide explains it.",
+    wa: "Send the hello_world template to a number you added in API Setup. Receiving messages needs a webhook, which the bot guide explains.",
   } satisfies Record<Tool, string>,
   tryIt: "Check which bot it is:",
   copyCommand: uiMessages.en.copyCommand,
@@ -121,7 +121,7 @@ const en = {
   removeConfirm: "Remove bot",
   removing: "Removing…",
   removeFailed:
-    "The bot was not removed. Check again in a moment; if it keeps failing, unlock the system password store.",
+    "The bot was not removed. Check again in a moment. If it keeps failing, unlock the system password store.",
   details: "Details",
   announce: {
     checking: "Checking the token.",
@@ -248,7 +248,7 @@ const ru: typeof en = {
   removeConfirm: "Удалить бота",
   removing: "Удаляю…",
   removeFailed:
-    "Бот не удален. Попробуйте еще раз через минуту; если не выходит, разблокируйте системное хранилище паролей.",
+    "Бот не удален. Попробуйте еще раз через минуту. Если не выходит, разблокируйте системное хранилище паролей.",
   details: "Подробнее",
   announce: {
     checking: "Проверяем токен.",
@@ -259,7 +259,7 @@ const ru: typeof en = {
 const es: typeof en = {
   title: (name) => `Añadir un bot de ${name}`,
   intro: (name, bin) =>
-    `Un bot es una cuenta aparte de ${name} que maneja tu agente. ${bin} guarda su token; tu propia cuenta no cambia.`,
+    `Un bot es una cuenta aparte de ${name} que maneja tu agente. ${bin} guarda su token, y tu propia cuenta no cambia.`,
   steps: { name: "Nombre", token: "Token", done: "Conectado" },
   nameLabel: "Nombre del bot en este ordenador",
   nameExample: "ventas",
@@ -341,7 +341,7 @@ const es: typeof en = {
   after: {
     tg: "Un bot de Telegram no puede iniciar un chat: pide a la gente que le escriba primero o añádelo a un grupo.",
     max: "Añade el bot a un chat o un canal, o pide a la gente que le escriba primero.",
-    wa: "Envía la plantilla hello_world a un número que añadiste en API Setup. Para recibir mensajes hace falta un webhook; lo explica la guía del bot.",
+    wa: "Envía la plantilla hello_world a un número que añadiste en API Setup. Para recibir mensajes hace falta un webhook, que se explica en la guía del bot.",
   },
   tryIt: "Comprueba qué bot es:",
   copyCommand: uiMessages.es.copyCommand,
@@ -374,7 +374,7 @@ const es: typeof en = {
   removeConfirm: "Eliminar el bot",
   removing: "Eliminando…",
   removeFailed:
-    "El bot no se eliminó. Inténtalo de nuevo en un momento; si sigue fallando, desbloquea el almacén de contraseñas del sistema.",
+    "El bot no se eliminó. Inténtalo de nuevo en un momento. Si sigue fallando, desbloquea el almacén de contraseñas del sistema.",
   details: "Detalles",
   announce: {
     checking: "Comprobando el token.",

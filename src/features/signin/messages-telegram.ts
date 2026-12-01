@@ -22,7 +22,7 @@ const en = {
   ],
   createWarning: {
     title: "Fill in the form carefully: Telegram blocks quickly",
-    body: 'One refused attempt can lock you out of my.telegram.org/apps with "Too many attempts. Please try again later." Nothing can undo it but waiting. Telegram does not say for how long; people report from a few hours to about a day. Check each field against the rules above before you press Create application. If you see that error, close the page and come back later: every new try can make the wait longer.',
+    body: 'One refused attempt can lock you out of my.telegram.org/apps with "Too many attempts. Please try again later." Nothing can undo it but waiting. Telegram does not say for how long. People report from a few hours to about a day. Check each field against the rules above before you press Create application. If you see that error, close the page and come back later: every new try can make the wait longer.',
   },
   guideTitle: "Your own Telegram app keys",
   shots: {
@@ -86,11 +86,11 @@ const en = {
       case "idNotDigits":
         return "The api_id is a number: digits only, with no letters."
       case "idTooLong":
-        return `This has ${p.length} digits; an api_id has at most 12. Check that only the api_id was copied.`
+        return `This has ${p.length} digits, but an api_id has at most 12. Check that only the api_id was copied.`
       case "idIsHash":
         return "This looks like the api_hash. The api_id is the short number above it."
       case "hashLength":
-        return `This has ${p.length} characters; an api_hash has 32. Copy it again in full.`
+        return `This has ${p.length} characters, but an api_hash has 32. Copy it again in full.`
       case "hashNotHex":
         return "An api_hash has only digits and the letters a to f. Copy it again from my.telegram.org."
       case "hashIsId":
@@ -99,9 +99,9 @@ const en = {
   },
   keyHintsLead: "Also check:",
   keyHints: {
-    idShort: "The api_id has fewer than 5 digits; most have 8, so a digit may be missing.",
-    idLong: "The api_id has more than 10 digits; it may have another number stuck to it.",
-    hashCapitals: "The api_hash has capital letters; my.telegram.org shows it in small letters.",
+    idShort: "The api_id has fewer than 5 digits. Most have 8, so a digit may be missing.",
+    idLong: "The api_id has more than 10 digits. It may have another number stuck to it.",
+    hashCapitals: "The api_hash has capital letters, but my.telegram.org shows it in small letters.",
   } as Record<KeyHint, string>,
   scanPhone: "Your phone",
   scanSteps: {
@@ -274,8 +274,8 @@ const ru: typeof en = {
   },
   keyHintsLead: "Проверьте также:",
   keyHints: {
-    idShort: "В api_id меньше 5 цифр; обычно их 8, возможно, одна потерялась.",
-    idLong: "В api_id больше 10 цифр; возможно, к нему приклеилось другое число.",
+    idShort: "В api_id меньше 5 цифр, а обычно их 8. Возможно, одна потерялась.",
+    idLong: "В api_id больше 10 цифр. Возможно, к нему приклеилось другое число.",
     hashCapitals: "В api_hash есть заглавные буквы, а my.telegram.org показывает его строчными.",
   },
   scanPhone: "Ваш телефон",
@@ -380,7 +380,7 @@ const es: typeof en = {
   ],
   createWarning: {
     title: "Rellena el formulario con cuidado: Telegram bloquea enseguida",
-    body: "Un solo intento rechazado puede bloquearte my.telegram.org/apps con el error «Too many attempts. Please try again later.» No hay forma de deshacerlo: solo queda esperar. Telegram no dice cuánto; quienes lo han visto hablan de unas horas a un día. Revisa cada campo con las reglas de arriba antes de pulsar Create application. Si ves ese error, cierra la página y vuelve más tarde: cada nuevo intento puede alargar la espera.",
+    body: "Un solo intento rechazado puede bloquearte my.telegram.org/apps con el error «Too many attempts. Please try again later.» No hay forma de deshacerlo: solo queda esperar. Telegram no dice cuánto. Quienes lo han visto hablan de unas horas a un día. Revisa cada campo con las reglas de arriba antes de pulsar Create application. Si ves ese error, cierra la página y vuelve más tarde: cada nuevo intento puede alargar la espera.",
   },
   guideTitle: "Tus propias claves de app de Telegram",
   shots: {
@@ -444,11 +444,11 @@ const es: typeof en = {
       case "idNotDigits":
         return "El api_id es un número: solo cifras, sin letras."
       case "idTooLong":
-        return `Tiene ${p.length} cifras; un api_id tiene como mucho 12. Comprueba que copiaste solo el api_id.`
+        return `Tiene ${p.length} cifras, pero un api_id tiene como mucho 12. Comprueba que copiaste solo el api_id.`
       case "idIsHash":
         return "Parece el api_hash. El api_id es el número corto que está encima."
       case "hashLength":
-        return `Tiene ${p.length} caracteres; un api_hash tiene 32. Cópialo de nuevo entero.`
+        return `Tiene ${p.length} caracteres, pero un api_hash tiene 32. Cópialo de nuevo entero.`
       case "hashNotHex":
         return "Un api_hash solo tiene cifras y las letras de la a a la f. Cópialo de nuevo desde my.telegram.org."
       case "hashIsId":
@@ -457,9 +457,9 @@ const es: typeof en = {
   },
   keyHintsLead: "Revisa también:",
   keyHints: {
-    idShort: "El api_id tiene menos de 5 cifras; casi todos tienen 8, quizá falte una.",
-    idLong: "El api_id tiene más de 10 cifras; quizá lleva otro número pegado.",
-    hashCapitals: "El api_hash tiene mayúsculas; my.telegram.org lo muestra en minúsculas.",
+    idShort: "El api_id tiene menos de 5 cifras y casi todos tienen 8, así que quizá falte una.",
+    idLong: "El api_id tiene más de 10 cifras. Quizá lleva otro número pegado.",
+    hashCapitals: "El api_hash tiene mayúsculas, pero my.telegram.org lo muestra en minúsculas.",
   },
   scanPhone: "Tu teléfono",
   scanSteps: {

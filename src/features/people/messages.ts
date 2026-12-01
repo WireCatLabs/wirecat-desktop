@@ -459,7 +459,7 @@ const ru: typeof en = {
   },
   kindsLabel: "Кого показать",
   kindHelp: {
-    person: "Люди, с которыми вы общаетесь; первыми те, кто пишет больше всех.",
+    person: "Люди, с которыми вы общаетесь. Первыми идут те, кто пишет больше всех.",
     organization: "Компании и общие адреса вроде info@ или sales@.",
     automated: "Боты, рассылки и адреса no-reply.",
     unsorted: "Ни имени, ни контакта: номера и аккаунты, которые никто не назвал.",
@@ -791,7 +791,7 @@ const es: typeof en = {
   },
   kindsLabel: "A quién mostrar",
   kindHelp: {
-    person: "Las personas con las que hablas; primero las que más escriben.",
+    person: "Las personas con las que hablas. Primero, las que más escriben.",
     organization: "Empresas y direcciones compartidas como info@ o sales@.",
     automated: "Bots, boletines y remitentes no-reply.",
     unsorted: "Sin nombre ni contacto: números y cuentas que nadie nombró.",

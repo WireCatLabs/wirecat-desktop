@@ -111,7 +111,7 @@ const en = {
     tasks
       ? `Suggested: ${plural("en", facts, { one: "# fact", other: "# facts" })} and ${plural("en", tasks, { one: "# task", other: "# tasks" })}.`
       : `Suggested: ${plural("en", facts, { one: "# fact", other: "# facts" })}.`,
-  tickHint: "Tick the ones to keep. Only the ticked ones count; the rest are dropped.",
+  tickHint: "Tick the ones to keep. Only the ticked ones count. The rest are dropped.",
   tickAll: "Tick all",
   untickAll: "Untick all",
   reused: "It was read with this reader before, so these are the same suggestions.",
@@ -439,7 +439,7 @@ const es: typeof en = {
     tasks
       ? `Propuestos: ${plural("es", facts, { one: "# hecho", other: "# hechos" })} y ${plural("es", tasks, { one: "# tarea", other: "# tareas" })}.`
       : `Propuestos: ${plural("es", facts, { one: "# hecho", other: "# hechos" })}.`,
-  tickHint: "Marca los que quieres guardar. Solo cuentan los marcados; el resto se descarta.",
+  tickHint: "Marca los que quieres guardar. Solo cuentan los marcados. El resto se descarta.",
   tickAll: "Marcar todos",
   untickAll: "Desmarcar todos",
   reused: "Este lector ya lo leyó, así que son las mismas propuestas.",

@@ -20,7 +20,7 @@ describe("ToolNeeded", () => {
     const install = vi.fn(async () => {})
     useTools.setState({ install })
     render(<ToolNeeded gap={{ kind: "old", tool: "memo", version: "0.131.2", need: "0.131.72" }} />)
-    expect(screen.getByText(/needs wcat 0\.131\.72 or newer; this computer has 0\.131\.2/)).toBeInTheDocument()
+    expect(screen.getByText(/needs wcat 0\.131\.72 or newer, but this computer has 0\.131\.2/)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Update wcat" }))
     expect(install).toHaveBeenCalledWith("memo")
     expect(useTools.getState().expanded).toBe("memo")

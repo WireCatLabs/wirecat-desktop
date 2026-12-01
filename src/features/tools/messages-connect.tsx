@@ -40,14 +40,14 @@ const en = {
       name: "ChatGPT",
       hint: "chatgpt.com, as a plugin",
       limits:
-        "On ChatGPT in the browser for Business, Enterprise and Edu; on Pro it can only read. Workspace admins may have to allow it.",
+        "On ChatGPT in the browser for Business, Enterprise and Edu. On Pro it can only read. Workspace admins may have to allow it.",
       help: "OpenAI's help page",
     },
     claude: {
       name: "Claude",
       hint: "claude.ai, as a connector",
       limits:
-        "On every plan; the free plan allows one custom connector. On Team and Enterprise an owner adds it under Organization settings, then each member presses “Connect”.",
+        "On every plan. The free plan allows one custom connector. On Team and Enterprise an owner adds it under Organization settings, then each member presses “Connect”.",
       help: "Anthropic's help page",
     },
     other: {
@@ -88,11 +88,11 @@ const en = {
 
   address: {
     intro: (tool: string, app: string) =>
-      `${tool} runs on this computer and ${app} runs on its own servers, so it needs an address on the internet that leads here. It stays the same, and only the paths of this server are open; every app still has to log in with a code from WireCat.`,
+      `${tool} runs on this computer and ${app} runs on its own servers, so it needs an address on the internet that leads here. It stays the same, and only the paths of this server are open. Every app still has to log in with a code from WireCat.`,
     willBe: (address: ReactNode): ReactNode => <>The address will be {address}.</>,
     onTailscaleName: "The address will be on this computer's Tailscale name.",
     cloudflareNext: (bin: string) =>
-      `Next, WireCat starts the Cloudflare tunnel for it and ${bin}'s server in the background. Both keep running until you stop them; after a restart of the computer, start them here again.`,
+      `Next, WireCat starts the Cloudflare tunnel for it and ${bin}'s server in the background. Both keep running until you stop them. After a restart of the computer, start them here again.`,
     tailscaleNext: (bin: string) =>
       `Next, WireCat turns on Tailscale Funnel for it and starts ${bin}'s server in the background. It keeps running until you stop it, and the address stays the same next time.`,
     start: "Start the server",
@@ -160,11 +160,11 @@ const en = {
           : "A new DNS record usually appears within minutes."
       } ${
         minutes > 0
-          ? `WireCat checks every 15 seconds and moves on by itself; ${minutes} min so far.`
+          ? `WireCat checks every 15 seconds and moves on by itself. ${minutes} min so far.`
           : "WireCat checks every 15 seconds and moves on by itself."
       } Until then ${app} would say it cannot reach the address, so the next step waits.`,
     slowFunnel:
-      "It is taking longer than Tailscale says. Keep this open; turning Funnel off and on again starts the wait over.",
+      "It is taking longer than Tailscale says. Keep this open. Turning Funnel off and on again starts the wait over.",
     slowDns: (host: string) =>
       `It is taking longer than usual. Check that ${host} is listed on Cloudflare's DNS page for your domain.`,
     selfUnreachable: (app: string) =>
@@ -172,7 +172,7 @@ const en = {
     wrongFunnel: (bin: string, status: number) =>
       `The address answers, but not with ${bin}'s server (it said ${status}). Another Funnel or tunnel may use it. Check Server details, or go back and use another port.`,
     wrongTunnel: (bin: string, status: number, app: string) =>
-      `The address answers, but not with ${bin}'s server (it said ${status}). Cloudflare may be checking visitors on your domain (Bot Fight Mode, or "I'm Under Attack" mode), which stops ${app} too; turn it off for the domain in Cloudflare's Security settings. Or another tunnel uses the name.`,
+      `The address answers, but not with ${bin}'s server (it said ${status}). Cloudflare may be checking visitors on your domain (Bot Fight Mode, or "I'm Under Attack" mode), which stops ${app} too. Turn it off for the domain in Cloudflare's Security settings. Or another tunnel uses the name.`,
     checking: "Checking…",
     again: "Check again",
     goOn: "Go on anyway",
@@ -185,7 +185,7 @@ const en = {
 
   connect: {
     intro: (bin: string, app: string) =>
-      `${bin}'s server is running. Do this in ${app}; WireCat watches for it to log in.`,
+      `${bin}'s server is running. Do this in ${app}. WireCat watches for it to log in.`,
     added: "I added it, test the connection",
     discovery: (app: string) => `If ${app} says it couldn't discover OAuth settings`,
     discoveryWhy:
@@ -204,11 +204,11 @@ const en = {
 
   off: {
     funnel: (app: string) =>
-      `Tailscale Funnel is off for this server, so ${app} cannot reach it. Turn it on again; the address stays the same, though it can take up to 10 minutes to be reachable again.`,
+      `Tailscale Funnel is off for this server, so ${app} cannot reach it. Turn it on again. The address stays the same, though it can take up to 10 minutes to be reachable again.`,
     turningOn: "Turning Funnel on…",
     turnOn: "Turn Funnel on",
     tunnel: (app: string) =>
-      `The Cloudflare tunnel is not running, so ${app} cannot reach this server. Start it again; the address stays the same.`,
+      `The Cloudflare tunnel is not running, so ${app} cannot reach this server. Start it again. The address stays the same.`,
     starting: "Starting the tunnel…",
     start: "Start the tunnel",
   },
@@ -249,7 +249,7 @@ const en = {
     unreachableFix: (url: ReactNode): ReactNode => (
       <>
         check the address is exactly {url}, with /mcp at the end. A new address can also take up to 10 minutes to appear
-        on the internet; try again in the app after that.
+        on the internet. Try again in the app after that.
       </>
     ),
     badCode: "The login page says the code is wrong or expired:",
@@ -303,14 +303,14 @@ const ru: typeof en = {
       name: "ChatGPT",
       hint: "chatgpt.com, как плагин",
       limits:
-        "В ChatGPT в браузере на тарифах Business, Enterprise и Edu; на Pro — только чтение. Возможно, это должен разрешить администратор рабочего пространства.",
+        "В ChatGPT в браузере на тарифах Business, Enterprise и Edu. На Pro — только чтение. Возможно, это должен разрешить администратор рабочего пространства.",
       help: "Справка OpenAI",
     },
     claude: {
       name: "Claude",
       hint: "claude.ai, как коннектор",
       limits:
-        "На всех тарифах; на бесплатном можно добавить один свой коннектор. В Team и Enterprise его добавляет владелец в Organization settings, затем каждый участник нажимает «Connect».",
+        "На всех тарифах. На бесплатном можно добавить один свой коннектор. В Team и Enterprise его добавляет владелец в Organization settings, затем каждый участник нажимает «Connect».",
       help: "Справка Anthropic",
     },
     other: {
@@ -356,7 +356,7 @@ const ru: typeof en = {
     willBe: (address) => <>Адрес будет {address}.</>,
     onTailscaleName: "Адрес будет на имени этого компьютера в Tailscale.",
     cloudflareNext: (bin) =>
-      `Дальше WireCat запустит для него туннель Cloudflare и сервер ${bin} в фоне. Оба работают, пока вы их не остановите; после перезагрузки компьютера запустите их здесь снова.`,
+      `Дальше WireCat запустит для него туннель Cloudflare и сервер ${bin} в фоне. Оба работают, пока вы их не остановите. После перезагрузки компьютера запустите их здесь снова.`,
     tailscaleNext: (bin) =>
       `Дальше WireCat включит для него Tailscale Funnel и запустит сервер ${bin} в фоне. Он работает, пока вы его не остановите, а адрес в следующий раз будет тем же.`,
     start: "Запустить сервер",
@@ -425,7 +425,7 @@ const ru: typeof en = {
           : "Новая DNS-запись обычно появляется за несколько минут."
       } ${
         minutes > 0
-          ? `WireCat проверяет каждые 15 секунд и сам перейдет дальше; прошло ${minutes} мин.`
+          ? `WireCat проверяет каждые 15 секунд и сам перейдет дальше. Прошло ${minutes} мин.`
           : "WireCat проверяет каждые 15 секунд и сам перейдет дальше."
       } До этого ${app} сообщит, что не может открыть адрес, поэтому следующий шаг ждет.`,
     slowFunnel:
@@ -436,7 +436,7 @@ const ru: typeof en = {
     wrongFunnel: (bin, status) =>
       `Адрес отвечает, но это не сервер ${bin} (ответ: ${status}). Возможно, его занял другой Funnel или туннель. Посмотрите «Сведения о сервере» или вернитесь и выберите другой порт.`,
     wrongTunnel: (bin, status, app) =>
-      `Адрес отвечает, но это не сервер ${bin} (ответ: ${status}). Возможно, Cloudflare проверяет посетителей вашего домена (Bot Fight Mode или режим "I'm Under Attack") и не пускает ${app}; отключите это для домена в разделе Security в Cloudflare. Или это имя занял другой туннель.`,
+      `Адрес отвечает, но это не сервер ${bin} (ответ: ${status}). Возможно, Cloudflare проверяет посетителей вашего домена (Bot Fight Mode или режим "I'm Under Attack") и не пускает ${app}. Отключите это для домена в разделе Security в Cloudflare. Или это имя занял другой туннель.`,
     checking: "Проверяем…",
     again: "Проверить снова",
     goOn: "Все равно продолжить",
@@ -448,7 +448,8 @@ const ru: typeof en = {
   },
 
   connect: {
-    intro: (bin, _app) => `Сервер ${bin} работает. Сделайте следующее в приложении; WireCat заметит, когда оно войдет.`,
+    intro: (bin, _app) =>
+      `Сервер ${bin} работает. Сделайте следующее в приложении, и WireCat заметит, когда оно войдет.`,
     added: "Готово, проверить связь",
     discovery: (app) => `Если ${app} пишет, что не удалось найти настройки OAuth (couldn't discover OAuth settings)`,
     discoveryWhy:
@@ -512,7 +513,7 @@ const ru: typeof en = {
     unreachableFix: (url) => (
       <>
         проверьте, что адрес в точности {url}, с /mcp в конце. Новый адрес также может появляться в интернете до 10
-        минут; после этого попробуйте в приложении снова.
+        минут. После этого попробуйте в приложении снова.
       </>
     ),
     badCode: "Страница входа пишет, что код неверный или устарел:",
@@ -566,14 +567,14 @@ const es: typeof en = {
       name: "ChatGPT",
       hint: "chatgpt.com, como plugin",
       limits:
-        "En ChatGPT en el navegador para Business, Enterprise y Edu; en Pro solo puede leer. Puede que los administradores del espacio de trabajo tengan que permitirlo.",
+        "En ChatGPT en el navegador para Business, Enterprise y Edu. En Pro solo puede leer. Puede que los administradores del espacio de trabajo tengan que permitirlo.",
       help: "Ayuda de OpenAI",
     },
     claude: {
       name: "Claude",
       hint: "claude.ai, como conector",
       limits:
-        "En todos los planes; el plan gratuito permite un conector personalizado. En Team y Enterprise lo añade un propietario en Organization settings y luego cada miembro pulsa «Connect».",
+        "En todos los planes. El plan gratuito permite un conector personalizado. En Team y Enterprise lo añade un propietario en Organization settings y luego cada miembro pulsa «Connect».",
       help: "Ayuda de Anthropic",
     },
     other: {
@@ -616,11 +617,11 @@ const es: typeof en = {
 
   address: {
     intro: (tool, app) =>
-      `${tool} funciona en este ordenador y ${app} en sus propios servidores, así que necesita una dirección en internet que lleve hasta aquí. No cambia, y solo quedan abiertas las rutas de este servidor; cada app sigue teniendo que iniciar sesión con un código de WireCat.`,
+      `${tool} funciona en este ordenador y ${app} en sus propios servidores, así que necesita una dirección en internet que lleve hasta aquí. No cambia, y solo quedan abiertas las rutas de este servidor. Cada app sigue teniendo que iniciar sesión con un código de WireCat.`,
     willBe: (address) => <>La dirección será {address}.</>,
     onTailscaleName: "La dirección estará en el nombre de Tailscale de este ordenador.",
     cloudflareNext: (bin) =>
-      `A continuación, WireCat inicia el túnel de Cloudflare para ella y el servidor de ${bin} en segundo plano. Los dos siguen funcionando hasta que los detengas; si reinicias el ordenador, vuelve a iniciarlos aquí.`,
+      `A continuación, WireCat inicia el túnel de Cloudflare para ella y el servidor de ${bin} en segundo plano. Los dos siguen funcionando hasta que los detengas. Si reinicias el ordenador, vuelve a iniciarlos aquí.`,
     tailscaleNext: (bin) =>
       `A continuación, WireCat activa Tailscale Funnel para ella e inicia el servidor de ${bin} en segundo plano. Sigue funcionando hasta que lo detengas, y la dirección será la misma la próxima vez.`,
     start: "Iniciar el servidor",
@@ -692,11 +693,11 @@ const es: typeof en = {
           : "Un registro DNS nuevo suele aparecer en pocos minutos."
       } ${
         minutes > 0
-          ? `WireCat comprueba cada 15 segundos y sigue solo; van ${minutes} min.`
+          ? `WireCat comprueba cada 15 segundos y sigue solo. Van ${minutes} min.`
           : "WireCat comprueba cada 15 segundos y sigue solo."
       } Hasta entonces ${app} diría que no puede llegar a la dirección, así que el paso siguiente espera.`,
     slowFunnel:
-      "Está tardando más de lo que dice Tailscale. Deja esto abierto; si apagas y vuelves a encender Funnel, la espera empieza de nuevo.",
+      "Está tardando más de lo que dice Tailscale. Deja esto abierto. Si apagas y vuelves a encender Funnel, la espera empieza de nuevo.",
     slowDns: (host) =>
       `Está tardando más de lo normal. Comprueba que ${host} aparece en la página DNS de tu dominio en Cloudflare.`,
     selfUnreachable: (app) =>
@@ -704,7 +705,7 @@ const es: typeof en = {
     wrongFunnel: (bin, status) =>
       `La dirección responde, pero no con el servidor de ${bin} (respondió ${status}). Puede que la use otro Funnel o túnel. Mira «Detalles del servidor» o vuelve atrás y usa otro puerto.`,
     wrongTunnel: (bin, status, app) =>
-      `La dirección responde, pero no con el servidor de ${bin} (respondió ${status}). Puede que Cloudflare esté comprobando a los visitantes de tu dominio (Bot Fight Mode o el modo "I'm Under Attack"), lo que también frena a ${app}; desactívalo para el dominio en los ajustes de Security de Cloudflare. O bien otro túnel usa el nombre.`,
+      `La dirección responde, pero no con el servidor de ${bin} (respondió ${status}). Puede que Cloudflare esté comprobando a los visitantes de tu dominio (Bot Fight Mode o el modo "I'm Under Attack"), lo que también frena a ${app}. Desactívalo para el dominio en los ajustes de Security de Cloudflare. O bien otro túnel usa el nombre.`,
     checking: "Comprobando…",
     again: "Volver a comprobar",
     goOn: "Seguir de todos modos",
@@ -717,7 +718,7 @@ const es: typeof en = {
 
   connect: {
     intro: (bin, app) =>
-      `El servidor de ${bin} está en marcha. Haz esto en ${app}; WireCat estará atento a cuando inicie sesión.`,
+      `El servidor de ${bin} está en marcha. Haz esto en ${app}. WireCat estará atento a que inicie sesión.`,
     added: "Ya lo añadí, probar la conexión",
     discovery: (app) => `Si ${app} dice que no pudo descubrir los ajustes de OAuth (couldn't discover OAuth settings)`,
     discoveryWhy:
@@ -736,11 +737,11 @@ const es: typeof en = {
 
   off: {
     funnel: (app) =>
-      `Tailscale Funnel está desactivado para este servidor, así que ${app} no puede llegar a él. Vuelve a activarlo; la dirección sigue siendo la misma, aunque puede tardar hasta 10 minutos en volver a estar accesible.`,
+      `Tailscale Funnel está desactivado para este servidor, así que ${app} no puede llegar a él. Vuelve a activarlo. La dirección sigue siendo la misma, aunque puede tardar hasta 10 minutos en volver a estar accesible.`,
     turningOn: "Activando Funnel…",
     turnOn: "Activar Funnel",
     tunnel: (app) =>
-      `El túnel de Cloudflare no está en marcha, así que ${app} no puede llegar a este servidor. Vuelve a iniciarlo; la dirección sigue siendo la misma.`,
+      `El túnel de Cloudflare no está en marcha, así que ${app} no puede llegar a este servidor. Vuelve a iniciarlo. La dirección sigue siendo la misma.`,
     starting: "Iniciando el túnel…",
     start: "Iniciar el túnel",
   },
@@ -780,7 +781,7 @@ const es: typeof en = {
     unreachableFix: (url) => (
       <>
         comprueba que la dirección es exactamente {url}, con /mcp al final. Una dirección nueva también puede tardar
-        hasta 10 minutos en aparecer en internet; después, vuelve a intentarlo en la app.
+        hasta 10 minutos en aparecer en internet. Después, vuelve a intentarlo en la app.
       </>
     ),
     badCode: "La página de inicio de sesión dice que el código es incorrecto o ha caducado:",

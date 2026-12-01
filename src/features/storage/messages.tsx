@@ -62,7 +62,7 @@ const en = {
   readFailed: "Could not read the folders on this computer.",
   actionFailed: "That did not work. The folder is as it was.",
   intro:
-    "What WireCat tools keep on this computer: settings, sessions, shared storage and caches. Uninstalling a tool keeps its data; once no installed tool uses it, you can delete it here. Sign-in tokens in your system keyring are not touched.",
+    "What WireCat tools keep on this computer: settings, sessions, shared storage and caches. Uninstalling a tool keeps its data. Once no installed tool uses it, you can delete it here. Sign-in tokens in your system keyring are not touched.",
   deleteAll: "Delete all leftover data",
   areasLabel: "Data on this computer",
   shared: "Shared storage",
@@ -207,7 +207,7 @@ const en = {
   ),
   unusedSpace: (size: ReactNode, free: number, total: number): ReactNode => (
     <>
-      {size} in {plural("en", free, { one: "# free page", other: "# free pages" })} of {formatNumber(total, "en")}; a
+      {size} in {plural("en", free, { one: "# free page", other: "# free pages" })} of {formatNumber(total, "en")}. A
       clean-up (VACUUM) would give it back
     </>
   ),
@@ -232,13 +232,13 @@ const en = {
     backup: backupLine("en", enWhen),
     backupStale: (at, days, checked) =>
       `${backupLine("en", enWhen)(at, days, checked)}. The backup job has not finished since`,
-    schemaBehind: (speaks) => `newer tools use ${speaks}; storage moves to it the next time one writes`,
-    schemaAhead: "newer than some installed tools know; update them on the Tools page",
+    schemaBehind: (speaks) => `newer tools use ${speaks}, and storage moves to it the next time one writes`,
+    schemaAhead: "newer than some installed tools know, so update them on the Tools page",
     didNotOpen: (problem) => `Storage did not open: ${problem}`,
     schemaOld: (schema, bin, speaks) =>
-      `Storage is at schema ${schema}; ${bin} speaks ${speaks}. Back it up, then bring it up to date.`,
+      `Storage is at schema ${schema}, but ${bin} speaks ${speaks}. Back it up, then bring it up to date.`,
     schemaTooNew: (schema, needs, bin, speaks) =>
-      `Storage is at schema ${schema} and needs a tool that speaks at least ${needs ?? "—"}; ${bin} speaks ${speaks}.`,
+      `Storage is at schema ${schema} and needs a tool that speaks at least ${needs ?? "—"}, but ${bin} speaks ${speaks}.`,
     damaged: (details) => `SQLite found damage in the file: ${details}. Restore a backup.`,
     danglingRows: (n) =>
       plural("en", n, {
@@ -250,7 +250,7 @@ const en = {
         one: `# search index is damaged: ${names}. Search may miss messages until it is rebuilt.`,
         other: `# search indexes are damaged: ${names}. Search may miss messages until they are rebuilt.`,
       }),
-    lowDisk: (free, needed) => `Only ${free} free on the disk; a backup or a clean-up needs about ${needed}.`,
+    lowDisk: (free, needed) => `Only ${free} free on the disk, but a backup or a clean-up needs about ${needed}.`,
     toolSuggests: "The tool suggests:",
     chatsBehind: (n) =>
       plural("en", n, {
@@ -294,7 +294,7 @@ const en = {
   searchTables: (n: number) => `Search index tables (${n})`,
   searchTablesLabel: "Search index tables",
   searchNote:
-    "Built from the data above so search is fast; rebuilding them loses nothing. Their rows are not counted, which would read every index in full.",
+    "Built from the data above so search is fast. Rebuilding them loses nothing. Their rows are not counted, which would read every index in full.",
   measure: "Measure sizes",
   measureAgain: "Measure again",
   measuring: "Measuring…",
@@ -337,7 +337,7 @@ const ru: typeof en = {
   readFailed: "Не получилось прочитать папки на этом компьютере.",
   actionFailed: "Не получилось. Папка осталась как была.",
   intro:
-    "Что инструменты WireCat хранят на этом компьютере: настройки, сеансы, общее хранилище и кеш. После удаления инструмента его данные остаются; когда их не использует ни один установленный инструмент, их можно удалить здесь. Токены входа в системном хранилище ключей не затрагиваются.",
+    "Что инструменты WireCat хранят на этом компьютере: настройки, сеансы, общее хранилище и кеш. После удаления инструмента его данные остаются. Когда их не использует ни один установленный инструмент, их можно удалить здесь. Токены входа в системном хранилище ключей не затрагиваются.",
   deleteAll: "Удалить все оставшиеся данные",
   areasLabel: "Данные на этом компьютере",
   shared: "Общее хранилище",
@@ -381,7 +381,7 @@ const ru: typeof en = {
     driveStore: "Старое собственное хранилище Drive, из времен до общего хранилища",
     maxCache: "Старый кеш сообщений отдельного профиля, из времен до общего хранилища",
     folders: "Какие папки заметок читает wcat и докуда дошел",
-    mailTrash: "Письма, перенесенные в корзину; хранятся, чтобы перенос можно было отменить",
+    mailTrash: "Письма, перенесенные в корзину. Они хранятся, чтобы перенос можно было отменить",
     domainAges: "Запомненный возраст домена каждого отправителя писем",
     auto: "Когда wcat последний раз синхронизировался сам",
     importLock: "Блокировка, оставшаяся после импорта",
@@ -480,7 +480,7 @@ const ru: typeof en = {
   unusedSpace: (size, free, total) => (
     <>
       {size} в {pluralRu(free, ["# свободной странице", "# свободных страницах", "# свободных страницах"])} из{" "}
-      {formatNumber(total, "ru")}; очистка (VACUUM) вернет это место
+      {formatNumber(total, "ru")}. Очистка (VACUUM) вернет это место
     </>
   ),
   migrations: (n) => `История миграций (${n})`,
@@ -505,13 +505,13 @@ const ru: typeof en = {
     backupStale: (at, days, checked) =>
       `${backupLine("ru", ruWhen)(at, days, checked)}. С тех пор задание резервного копирования не завершалось`,
     schemaBehind: (speaks) =>
-      `новые инструменты используют схему ${speaks}; хранилище перейдет на нее, когда один из них что-нибудь запишет`,
-    schemaAhead: "новее, чем знают некоторые установленные инструменты; обновите их на странице «Инструменты»",
+      `новые инструменты используют схему ${speaks}, и хранилище перейдет на нее, когда один из них что-нибудь запишет`,
+    schemaAhead: "новее, чем знают некоторые установленные инструменты, поэтому обновите их на странице «Инструменты»",
     didNotOpen: (problem) => `Хранилище не открылось: ${problem}`,
     schemaOld: (schema, bin, speaks) =>
       `Хранилище на схеме ${schema}, а ${bin} знает схему ${speaks}. Сделайте резервную копию, затем обновите хранилище.`,
     schemaTooNew: (schema, needs, bin, speaks) =>
-      `Хранилище на схеме ${schema}, ему нужен инструмент, который знает хотя бы схему ${needs ?? "—"}; ${bin} знает ${speaks}.`,
+      `Хранилище на схеме ${schema}, ему нужен инструмент, который знает хотя бы схему ${needs ?? "—"}, а ${bin} знает ${speaks}.`,
     damaged: (details) => `SQLite нашел повреждения в файле: ${details}. Восстановите резервную копию.`,
     danglingRows: (n) =>
       pluralRu(n, [
@@ -522,7 +522,7 @@ const ru: typeof en = {
     brokenIndexes: (n, names) =>
       `Повреждены поисковые индексы (${n}): ${names}. Пока их не перестроят, поиск может пропускать сообщения.`,
     lowDisk: (free, needed) =>
-      `На диске свободно только ${free}; для резервной копии или очистки нужно около ${needed}.`,
+      `На диске свободно только ${free}, а для резервной копии или очистки нужно около ${needed}.`,
     toolSuggests: "Инструмент предлагает:",
     chatsBehind: (n) =>
       pluralRu(n, [
@@ -568,7 +568,7 @@ const ru: typeof en = {
   searchTables: (n) => `Таблицы поисковых индексов (${n})`,
   searchTablesLabel: "Таблицы поисковых индексов",
   searchNote:
-    "Строятся из данных выше, чтобы поиск работал быстро; при перестройке ничего не теряется. Строки в них не считаются: для этого пришлось бы прочитать каждый индекс целиком.",
+    "Строятся из данных выше, чтобы поиск работал быстро. При перестройке ничего не теряется. Строки в них не считаются: для этого пришлось бы прочитать каждый индекс целиком.",
   measure: "Измерить размеры",
   measureAgain: "Измерить снова",
   measuring: "Измеряем…",
@@ -611,7 +611,7 @@ const es: typeof en = {
   readFailed: "No se pudieron leer las carpetas de este equipo.",
   actionFailed: "No funcionó. La carpeta sigue como estaba.",
   intro:
-    "Lo que las herramientas de WireCat guardan en este ordenador: ajustes, sesiones, almacenamiento compartido y cachés. Al desinstalar una herramienta, sus datos se conservan; cuando ninguna herramienta instalada los usa, puedes borrarlos aquí. Los tokens de inicio de sesión del llavero del sistema no se tocan.",
+    "Lo que las herramientas de WireCat guardan en este ordenador: ajustes, sesiones, almacenamiento compartido y cachés. Al desinstalar una herramienta, sus datos se conservan. Cuando ninguna herramienta instalada los usa, puedes borrarlos aquí. Los tokens de inicio de sesión del llavero del sistema no se tocan.",
   deleteAll: "Borrar todos los datos sobrantes",
   areasLabel: "Datos en este ordenador",
   shared: "Almacenamiento compartido",
@@ -756,7 +756,7 @@ const es: typeof en = {
   unusedSpace: (size, free, total) => (
     <>
       {size} en {plural("es", free, { one: "# página libre", other: "# páginas libres" })} de{" "}
-      {formatNumber(total, "es")}; una limpieza (VACUUM) lo recuperaría
+      {formatNumber(total, "es")}. Una limpieza (VACUUM) lo recuperaría
     </>
   ),
   migrations: (n) => `Historial de migraciones (${n})`,
@@ -782,13 +782,14 @@ const es: typeof en = {
     backupStale: (at, days, checked) =>
       `${backupLine("es", esWhen)(at, days, checked)}. La tarea de copia no ha terminado desde entonces`,
     schemaBehind: (speaks) =>
-      `las herramientas nuevas usan el ${speaks}; el almacenamiento pasará a él la próxima vez que una escriba`,
-    schemaAhead: "más nuevo de lo que conocen algunas herramientas instaladas; actualízalas en la página Herramientas",
+      `las herramientas nuevas usan el ${speaks}, y el almacenamiento pasará a él la próxima vez que una escriba`,
+    schemaAhead:
+      "más nuevo de lo que conocen algunas herramientas instaladas, así que actualízalas en la página Herramientas",
     didNotOpen: (problem) => `El almacenamiento no se abrió: ${problem}`,
     schemaOld: (schema, bin, speaks) =>
-      `El almacenamiento está en el esquema ${schema}; ${bin} usa el ${speaks}. Haz una copia y luego actualízalo.`,
+      `El almacenamiento está en el esquema ${schema}, pero ${bin} usa el ${speaks}. Haz una copia y luego actualízalo.`,
     schemaTooNew: (schema, needs, bin, speaks) =>
-      `El almacenamiento está en el esquema ${schema} y necesita una herramienta que use al menos el ${needs ?? "—"}; ${bin} usa el ${speaks}.`,
+      `El almacenamiento está en el esquema ${schema} y necesita una herramienta que use al menos el ${needs ?? "—"}, pero ${bin} usa el ${speaks}.`,
     damaged: (details) => `SQLite encontró daños en el archivo: ${details}. Restaura una copia de seguridad.`,
     danglingRows: (n) =>
       plural("es", n, {
@@ -801,7 +802,7 @@ const es: typeof en = {
         other: `Hay # índices de búsqueda dañados: ${names}. La búsqueda puede omitir mensajes hasta que se reconstruyan.`,
       }),
     lowDisk: (free, needed) =>
-      `Solo quedan ${free} libres en el disco; una copia o una limpieza necesita unos ${needed}.`,
+      `Solo quedan ${free} libres en el disco, pero una copia o una limpieza necesita unos ${needed}.`,
     toolSuggests: "La herramienta sugiere:",
     chatsBehind: (n) =>
       plural("es", n, {
@@ -845,7 +846,7 @@ const es: typeof en = {
   searchTables: (n) => `Tablas de índices de búsqueda (${n})`,
   searchTablesLabel: "Tablas de índices de búsqueda",
   searchNote:
-    "Se construyen a partir de los datos de arriba para que la búsqueda sea rápida; reconstruirlas no pierde nada. Sus filas no se cuentan, porque habría que leer cada índice entero.",
+    "Se construyen a partir de los datos de arriba para que la búsqueda sea rápida. Reconstruirlas no pierde nada. Sus filas no se cuentan, porque habría que leer cada índice entero.",
   measure: "Medir tamaños",
   measureAgain: "Medir de nuevo",
   measuring: "Midiendo…",

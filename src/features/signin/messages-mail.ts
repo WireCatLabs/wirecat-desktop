@@ -13,7 +13,7 @@ const en = {
   ways: {
     legend: "How do you want to sign in?",
     others: "Other ways",
-    tooOld: "Signing in with WireCat's app works after the update; your own app below works now.",
+    tooOld: "Signing in with WireCat's app works after the update. Your own app below works now.",
     browser: {
       name: "Sign in with Google",
       badge: "Recommended",
@@ -269,7 +269,7 @@ const es: MailText = {
   ways: {
     legend: "¿Cómo quieres entrar?",
     others: "Otras formas",
-    tooOld: "Entrar con la app de WireCat funcionará tras actualizar; tu propia app abajo funciona ya.",
+    tooOld: "Entrar con la app de WireCat funcionará tras actualizar. Tu propia app abajo funciona ya.",
     browser: {
       name: "Entrar con Google",
       badge: "Recomendado",

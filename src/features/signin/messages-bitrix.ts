@@ -18,7 +18,7 @@ const en = {
       webhook: { name: "Incoming webhook", detail: "Quickest. Acts as the employee who makes it." },
       app: { name: "Local application", detail: "Acts as the employee who signs in, in the browser." },
     },
-    tooOld: "A local application works after the update; the webhook works now.",
+    tooOld: "A local application works after the update, but the webhook works now.",
   },
   webhook: {
     title: "Make an incoming webhook",
@@ -323,7 +323,7 @@ const es: BitrixText = {
       webhook: { name: "Webhook entrante", detail: "Lo más rápido. Actúa como el empleado que lo crea." },
       app: { name: "Aplicación local", detail: "Actúa como el empleado que inicia sesión en el navegador." },
     },
-    tooOld: "La aplicación local funcionará tras actualizar; el webhook funciona ya.",
+    tooOld: "La aplicación local funcionará tras actualizar, pero el webhook funciona ya.",
   },
   webhook: {
     title: "Crea un webhook entrante",

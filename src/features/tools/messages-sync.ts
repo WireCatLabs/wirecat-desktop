@@ -239,7 +239,7 @@ const en = {
           : "Wait a few minutes before you sync again."
       } The sync continues from where it stopped. WireCat does not try again by itself.`,
     dismiss: "Dismiss",
-    rowStopped: "Sync stopped; what came in is kept",
+    rowStopped: "Sync stopped. What came in is kept",
     rowFailed: (title: string) => `Sync: ${title}`,
     stopSyncing: (name: string) => `Stop syncing ${name}`,
     syncNamed: (name: string) => `Sync ${name} now`,
@@ -254,8 +254,8 @@ const en = {
       if (s.failed > 0)
         parts.push(
           what === "meetings"
-            ? `${enNew(what, s.failed)} came with a warning; the next sync tries again.`
-            : `${enCount(s.failed, EN_WHAT[what].place)} could not be read; the next sync tries again.`,
+            ? `${enNew(what, s.failed)} came with a warning. The next sync tries again.`
+            : `${enCount(s.failed, EN_WHAT[what].place)} could not be read. The next sync tries again.`,
         )
       if (s.left > 0) parts.push(`${enNew(what, s.left)} still to come: sync again to continue.`)
       else if (!s.complete && s.failed === 0) parts.push("There is more history: sync again to continue.")
@@ -420,7 +420,7 @@ const es: typeof en = {
     syncNow: "Sincronizar ahora",
     syncAgain: "Sincronizar de nuevo",
     anotherRunning: "Ya hay otra sincronización de esta cuenta en curso. Espera a que termine y vuelve a sincronizar.",
-    stoppingKeeping: "Deteniendo; lo recibido se conserva",
+    stoppingKeeping: "Deteniendo. Lo recibido se conserva",
     starting: "Iniciando",
     syncing: "Sincronizando",
     stopped: "Detenida",
@@ -436,7 +436,7 @@ const es: typeof en = {
           : "Espera unos minutos antes de volver a sincronizar."
       } La sincronización sigue desde donde se detuvo. WireCat no lo reintenta por sí solo.`,
     dismiss: "Descartar",
-    rowStopped: "Sincronización detenida; lo recibido se conserva",
+    rowStopped: "Sincronización detenida. Lo recibido se conserva",
     rowFailed: (title) => `Sincronización: ${title}`,
     stopSyncing: (name) => `Detener la sincronización de ${name}`,
     syncNamed: (name) => `Sincronizar ${name} ahora`,

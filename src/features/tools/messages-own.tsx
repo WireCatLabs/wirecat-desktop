@@ -23,8 +23,7 @@ const en = {
   name: "npm package name",
   namePlaceholder: "@scope/name",
   nameEmpty: "Type the package name first, for example @scope/name.",
-  nameHelp:
-    "A scoped package built for WireCat, such as @scope/name. WireCat only reads npm now; nothing is installed.",
+  nameHelp: "A scoped package built for WireCat, such as @scope/name. WireCat only reads npm now and installs nothing.",
   check: "Check package",
   reading: (pkg: string) => `Reading ${pkg} from npm…`,
   publisher: "Published by",
@@ -36,7 +35,7 @@ const en = {
   notBuilt: "No record of where npm built it",
   provenanceInfo: "About where npm built it",
   provenanceHelp:
-    "npm records which repository and workflow built this package. That shows where the code came from, not that it is safe. What it asks for is what the tool says about itself; WireCat cannot prove that it does only that.",
+    "npm records which repository and workflow built this package. That shows where the code came from, not that it is safe. What it asks for is what the tool says about itself. WireCat cannot prove that it does only that.",
   docs: "How adding your own tool works",
   asksFor: "What it asks for",
   reads: "Reads your service",
@@ -179,7 +178,7 @@ const ru: typeof en = {
   notBuilt: "Нет записи о том, где npm его собрал",
   provenanceInfo: "О том, где npm его собрал",
   provenanceHelp:
-    "npm записывает, какой репозиторий и какой процесс сборки создали этот пакет. Это показывает, откуда взят код, но не то, что он безопасен. «Что он запрашивает» — это то, что инструмент сообщает о себе сам; WireCat не может доказать, что он делает только это.",
+    "npm записывает, какой репозиторий и какой процесс сборки создали этот пакет. Это показывает, откуда взят код, но не то, что он безопасен. «Что он запрашивает» — это то, что инструмент сообщает о себе сам. WireCat не может доказать, что он делает только это.",
   docs: "Как работает добавление своего инструмента",
   asksFor: "Что он запрашивает",
   reads: "Читает данные сервиса",
@@ -305,7 +304,7 @@ const es: typeof en = {
   name: "Nombre del paquete en npm",
   namePlaceholder: "@scope/name",
   nameEmpty: "Escribe primero el nombre del paquete, por ejemplo @scope/name.",
-  nameHelp: "Un paquete con ámbito hecho para WireCat, como @scope/name. Ahora WireCat solo lee npm; no instala nada.",
+  nameHelp: "Un paquete con ámbito hecho para WireCat, como @scope/name. Ahora WireCat solo lee npm y no instala nada.",
   check: "Comprobar paquete",
   reading: (pkg) => `Leyendo ${pkg} en npm…`,
   publisher: "Publicado por",
@@ -317,7 +316,7 @@ const es: typeof en = {
   notBuilt: "No hay registro de dónde lo compiló npm",
   provenanceInfo: "Sobre dónde lo compiló npm",
   provenanceHelp:
-    "npm registra qué repositorio y qué flujo de trabajo compilaron este paquete. Eso muestra de dónde viene el código, no que sea seguro. Lo que pide es lo que la herramienta dice de sí misma; WireCat no puede demostrar que haga solo eso.",
+    "npm registra qué repositorio y qué flujo de trabajo compilaron este paquete. Eso muestra de dónde viene el código, no que sea seguro. Lo que pide es lo que la herramienta dice de sí misma. WireCat no puede demostrar que haga solo eso.",
   docs: "Cómo funciona añadir tu propia herramienta",
   asksFor: "Qué pide",
   reads: "Lee tu servicio",

@@ -19,7 +19,7 @@ const en = {
   installAt: (agent: string, page: string) => `To install ${agent}, follow the steps on ${page}, then restart WireCat.`,
   why: {
     missing: (agent: string, bin: string) =>
-      `${agent} is not on this computer's PATH, so WireCat cannot start it. Open a new terminal and run ${bin}: if it is not found, install ${agent} again; if it starts, restart WireCat so it sees the new PATH.`,
+      `${agent} is not on this computer's PATH, so WireCat cannot start it. Open a new terminal and run ${bin}: if it is not found, install ${agent} again. If it starts, restart WireCat so it sees the new PATH.`,
     terminal:
       "WireCat could not open a terminal window. Open a terminal yourself, start your agent there and paste the prompt into it.",
     automation:
@@ -51,7 +51,7 @@ const ru: typeof en = {
     `Чтобы установить ${agent}, выполните шаги со страницы ${page}, затем перезапустите WireCat.`,
   why: {
     missing: (agent, bin) =>
-      `${agent} нет в PATH этого компьютера, поэтому WireCat не может его запустить. Откройте новый терминал и выполните ${bin}: если команда не найдена, установите ${agent} заново; если запустился — перезапустите WireCat, чтобы он увидел новый PATH.`,
+      `${agent} нет в PATH этого компьютера, поэтому WireCat не может его запустить. Откройте новый терминал и выполните ${bin}: если команда не найдена, установите ${agent} заново. Если запустился — перезапустите WireCat, чтобы он увидел новый PATH.`,
     terminal:
       "WireCat не смог открыть окно терминала. Откройте терминал сами, запустите там агента и вставьте в него промпт.",
     automation:
@@ -81,7 +81,7 @@ const es: typeof en = {
   installAt: (agent, page) => `Para instalar ${agent}, sigue los pasos de ${page} y reinicia WireCat.`,
   why: {
     missing: (agent, bin) =>
-      `${agent} no está en el PATH de este equipo, así que WireCat no puede iniciarlo. Abre un terminal nuevo y ejecuta ${bin}: si no se encuentra, instala ${agent} de nuevo; si arranca, reinicia WireCat para que vea el PATH nuevo.`,
+      `${agent} no está en el PATH de este equipo, así que WireCat no puede iniciarlo. Abre un terminal nuevo y ejecuta ${bin}: si no se encuentra, instala ${agent} de nuevo. Si arranca, reinicia WireCat para que vea el PATH nuevo.`,
     terminal:
       "WireCat no pudo abrir una ventana de terminal. Abre un terminal tú mismo, inicia allí tu agente y pega en él el prompt.",
     automation:

@@ -100,7 +100,7 @@ const en: Words = {
   ownAccount: "Your own",
   allAccounts: "Every account",
   readFailed: "Could not read the deals.",
-  crmWhy: "Deals you add here work without one; a CRM brings in the deals and leads you keep there.",
+  crmWhy: "Deals you add here work without one. A CRM brings in the deals and leads you keep there.",
   notices: "Notices",
   crmChip: {
     missing: (tool) => `${tool} not installed`,
@@ -208,7 +208,7 @@ const ru: Words = {
   ownAccount: "Ваша собственная",
   allAccounts: "Все аккаунты",
   readFailed: "Не удалось прочитать сделки.",
-  crmWhy: "Сделки, добавленные здесь, работают и без нее; CRM приносит сделки и лиды, которые вы ведете там.",
+  crmWhy: "Сделки, добавленные здесь, работают и без нее. CRM приносит сделки и лиды, которые вы ведете там.",
   notices: "Уведомления",
   crmChip: {
     missing: (tool) => `${tool} не установлен`,
@@ -320,7 +320,7 @@ const es: Words = {
   allAccounts: "Todas las cuentas",
   readFailed: "No se pudieron leer las negociaciones.",
   crmWhy:
-    "Las negociaciones que añades aquí funcionan sin él; un CRM trae las negociaciones y los leads que llevas allí.",
+    "Las negociaciones que añades aquí funcionan sin él. Un CRM trae las negociaciones y los leads que llevas allí.",
   notices: "Avisos",
   crmChip: {
     missing: (tool) => `${tool} no está instalado`,

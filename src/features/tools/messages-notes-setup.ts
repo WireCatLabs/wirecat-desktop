@@ -72,10 +72,10 @@ const en = {
   switching: "Switching…",
   switched: (minutes: number | null) =>
     minutes === null
-      ? "Switched. Files re-indexes your notes at the next syncs; search keeps working meanwhile."
+      ? "Switched. Files re-indexes your notes at the next syncs. Search keeps working meanwhile."
       : minutes === 0
         ? "Switched. Search already has everything it needs."
-        : `Switched. Re-indexing takes about ${minutes} min at the next syncs; search keeps working meanwhile.`,
+        : `Switched. Re-indexing takes about ${minutes} min at the next syncs. Search keeps working meanwhile.`,
   modelsLabel: "Search models",
   modelStart: (mb: number) => `Download ${mb} MB`,
   modelRunning: (mb: number) => `Downloading ${mb} MB… wcat does not report how far it is. It can take a few minutes.`,
@@ -188,10 +188,10 @@ const ru: typeof en = {
   switching: "Переключаю…",
   switched: (minutes) =>
     minutes === null
-      ? "Переключено. Files переиндексирует заметки при следующих синхронизациях; поиск все это время работает."
+      ? "Переключено. Files переиндексирует заметки при следующих синхронизациях. Поиск все это время работает."
       : minutes === 0
         ? "Переключено. Для поиска уже все готово."
-        : `Переключено. Переиндексация займет около ${minutes} мин при следующих синхронизациях; поиск все это время работает.`,
+        : `Переключено. Переиндексация займет около ${minutes} мин при следующих синхронизациях. Поиск все это время работает.`,
   modelsLabel: "Модели поиска",
   modelStart: (mb: number) => `Скачать ${mb} МБ`,
   modelRunning: (mb: number) =>
@@ -292,10 +292,10 @@ const es: typeof en = {
   switching: "Cambiando…",
   switched: (minutes) =>
     minutes === null
-      ? "Cambiado. Files vuelve a indexar las notas en las próximas sincronizaciones; la búsqueda sigue funcionando mientras tanto."
+      ? "Cambiado. Files vuelve a indexar las notas en las próximas sincronizaciones. La búsqueda sigue funcionando mientras tanto."
       : minutes === 0
         ? "Cambiado. La búsqueda ya tiene todo lo que necesita."
-        : `Cambiado. Volver a indexar lleva unos ${minutes} min en las próximas sincronizaciones; la búsqueda sigue funcionando mientras tanto.`,
+        : `Cambiado. Volver a indexar lleva unos ${minutes} min en las próximas sincronizaciones. La búsqueda sigue funcionando mientras tanto.`,
   modelsLabel: "Modelos de búsqueda",
   modelStart: (mb: number) => `Descargar ${mb} MB`,
   modelRunning: (mb: number) => `Descargando ${mb} MB… wcat no indica cuánto lleva. Puede tardar unos minutos.`,

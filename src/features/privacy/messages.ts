@@ -19,11 +19,11 @@ const en = {
     report: {
       name: "Bug report",
       when: "Only when you send one",
-      text: "Your text, the versions, and recent failed runs with personal details hidden. The public GitHub issue has no logs; the logs are kept privately and deleted after 90 days, and from backups 14 days later.",
+      text: "Your text, the versions, and recent failed runs with personal details hidden. The public GitHub issue has no logs. The logs are kept privately and deleted after 90 days, and from backups 14 days later.",
     } as Sent,
     tools: {
       name: "Tool versions",
-      when: "When you open Tools; kept for an hour",
+      when: "When you open Tools. The answer is kept for an hour",
       text: "Your npm asks its registry for the newest version of each WireCat tool. WireCat adds nothing to that request.",
     } as Sent,
     update: {
@@ -41,7 +41,7 @@ const en = {
   },
   logs: {
     title: "Logs on this computer",
-    text: "Each WireCat tool keeps a log of its runs in its own folder: by default, successful runs for 7 days and failed ones for 30. Read them on the Logs page; the Storage tab of Analytics shows the folders. The app itself keeps no log, apart from the Cloudflare tunnel's log if you use one.",
+    text: "Each WireCat tool keeps a log of its runs in its own folder: by default, successful runs for 7 days and failed ones for 30. Read them on the Logs page. The Storage tab of Analytics shows the folders. The app itself keeps no log, apart from the Cloudflare tunnel's log if you use one.",
   },
   never: {
     title: "Never collected",
@@ -68,11 +68,11 @@ const ru: typeof en = {
     report: {
       name: "Отчет об ошибке",
       when: "Только когда вы его отправляете",
-      text: "Ваш текст, версии и последние упавшие запуски, где личные данные скрыты. В публичном обращении на GitHub логов нет; логи хранятся закрыто и удаляются через 90 дней, а из резервных копий — еще через 14 дней.",
+      text: "Ваш текст, версии и последние упавшие запуски, где личные данные скрыты. В публичном обращении на GitHub логов нет. Логи хранятся закрыто и удаляются через 90 дней, а из резервных копий — еще через 14 дней.",
     },
     tools: {
       name: "Версии инструментов",
-      when: "Когда вы открываете «Инструменты»; ответ хранится час",
+      when: "Когда вы открываете «Инструменты». Ответ хранится час",
       text: "Ваш npm спрашивает у своего реестра последнюю версию каждого инструмента WireCat. WireCat ничего не добавляет к этому запросу.",
     },
     update: {
@@ -90,7 +90,7 @@ const ru: typeof en = {
   },
   logs: {
     title: "Логи на этом компьютере",
-    text: "Каждый инструмент WireCat ведет лог своих запусков в своей папке: по умолчанию успешные хранятся 7 дней, упавшие — 30. Читайте их на странице «Журнал»; папки видно в «Аналитике», на вкладке «Хранилище». Само приложение логов не ведет, кроме лога туннеля Cloudflare, если вы им пользуетесь.",
+    text: "Каждый инструмент WireCat ведет лог своих запусков в своей папке: по умолчанию успешные хранятся 7 дней, упавшие — 30. Читайте их на странице «Журнал», а папки видно в «Аналитике», на вкладке «Хранилище». Само приложение логов не ведет, кроме лога туннеля Cloudflare, если вы им пользуетесь.",
   },
   never: {
     title: "Никогда не собирается",
@@ -117,11 +117,11 @@ const es: typeof en = {
     report: {
       name: "Informe de error",
       when: "Solo cuando envías uno",
-      text: "Tu texto, las versiones y las últimas ejecuciones fallidas, con los datos personales ocultos. La incidencia pública de GitHub no lleva logs; los logs se guardan en privado y se borran a los 90 días, y de las copias de seguridad 14 días después.",
+      text: "Tu texto, las versiones y las últimas ejecuciones fallidas, con los datos personales ocultos. La incidencia pública de GitHub no lleva logs. Los logs se guardan en privado y se borran a los 90 días, y de las copias de seguridad 14 días después.",
     },
     tools: {
       name: "Versiones de las herramientas",
-      when: "Al abrir Herramientas; se guarda una hora",
+      when: "Al abrir Herramientas. La respuesta se guarda una hora",
       text: "Tu npm pregunta a su registro por la versión más reciente de cada herramienta de WireCat. WireCat no añade nada a esa petición.",
     },
     update: {
@@ -139,7 +139,7 @@ const es: typeof en = {
   },
   logs: {
     title: "Registros en este ordenador",
-    text: "Cada herramienta de WireCat guarda un registro de sus ejecuciones en su propia carpeta: por defecto, las correctas 7 días y las fallidas 30. Léelos en la página Registros; la pestaña Almacenamiento de Analítica muestra las carpetas. La aplicación no guarda ningún log propio, salvo el del túnel de Cloudflare si lo usas.",
+    text: "Cada herramienta de WireCat guarda un registro de sus ejecuciones en su propia carpeta: por defecto, las correctas 7 días y las fallidas 30. Léelos en la página Registros. La pestaña Almacenamiento de Analítica muestra las carpetas. La aplicación no guarda ningún log propio, salvo el del túnel de Cloudflare si lo usas.",
   },
   never: {
     title: "Nunca se recoge",

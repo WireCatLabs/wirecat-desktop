@@ -23,7 +23,7 @@ const EN_KINDS: Record<string, string> = {
 }
 
 const en = {
-  intro: "What your agents know about you and the people around you. Agents suggest; you decide what is true.",
+  intro: "What your agents know about you and the people around you. Agents suggest. You decide what is true.",
   how: [
     { title: "An agent suggests", body: "from a chat, an email, a document or a meeting" },
     { title: "You check it", body: "see where it came from, edit it if needed, then approve or reject" },
@@ -195,7 +195,7 @@ const ru: typeof en = {
 
 const es: typeof en = {
   intro:
-    "Lo que tus agentes saben de ti y de las personas a tu alrededor. Los agentes proponen; tú decides qué es cierto.",
+    "Lo que tus agentes saben de ti y de las personas a tu alrededor. Los agentes proponen y tú decides qué es cierto.",
   how: [
     { title: "Un agente propone", body: "a partir de un chat, un correo, un documento o una reunión" },
     { title: "Tú lo revisas", body: "mira de dónde viene, corrígelo si hace falta, y apruébalo o recházalo" },

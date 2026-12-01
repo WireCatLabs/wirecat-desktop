@@ -76,7 +76,7 @@ const en: Words = {
     unsorted: "Unsorted is not a stage: drop the card on a stage.",
     unmapped: "no stage of this card's pipeline belongs to this column yet.",
     unconfirmed: "this column's stage for this pipeline is only suggested: confirm it first.",
-    toUnmapped: "a stage goes onto a base stage; Unmapped is only for what has none yet.",
+    toUnmapped: "a stage goes onto a base stage. Unmapped is only for what has none yet.",
   },
   unconfirmed: "Not confirmed",
   confirmCard: (base) => `Suggested for this stage: ${base}. Confirm it in Map stages`,
@@ -110,7 +110,7 @@ const en: Words = {
     "stage.model-agent":
       "WireCat was started from an AI agent's terminal, so the model is not asked. Start WireCat from the app menu and try again.",
   },
-  suggestFailed: "The suggestions did not come. Try again; the details say why.",
+  suggestFailed: "The suggestions did not come. Try again. The details say why.",
   goAiModel: "Open AI model settings",
   suggested: "Suggested",
   chooseOther: (stage) => `Another stage for ${stage}`,
@@ -147,7 +147,7 @@ const en: Words = {
   moveLeft: "Move left",
   moveRight: "Move right",
   remove: "Remove",
-  keepOne: (outcome) => `This is the last "${outcome}" stage; the set keeps one of each kind.`,
+  keepOne: (outcome) => `This is the last "${outcome}" stage, and the set keeps one of each kind.`,
   nameProblem: {
     empty: "Give it a name.",
     long: "Use one short line that does not start with a dash.",
@@ -210,7 +210,7 @@ const ru: Words = {
     "stage.model-agent":
       "WireCat запущен из терминала ИИ-агента, поэтому модель не спрашивают. Запустите WireCat из меню приложений и повторите.",
   },
-  suggestFailed: "Предложения не пришли. Повторите; причина в подробностях.",
+  suggestFailed: "Предложения не пришли. Повторите попытку. Причина указана в подробностях.",
   goAiModel: "Открыть настройки модели ИИ",
   suggested: "Предложение",
   chooseOther: (stage) => `Другой этап для «${stage}»`,
@@ -279,7 +279,7 @@ const es: Words = {
     unsorted: "«Sin etapa» no es una etapa: suelta la tarjeta en una etapa.",
     unmapped: "ninguna etapa del embudo de esta tarjeta pertenece aún a esta columna.",
     unconfirmed: "la etapa de este embudo para esta columna solo está sugerida: confírmala primero.",
-    toUnmapped: "una etapa va sobre una etapa base; «Sin asignar» es solo para las que aún no tienen.",
+    toUnmapped: "una etapa va sobre una etapa base. «Sin asignar» es solo para las que aún no tienen.",
   },
   unconfirmed: "Sin confirmar",
   confirmCard: (base) => `Sugerida para esta etapa: ${base}. Confírmala en Asignar etapas`,
@@ -314,7 +314,7 @@ const es: Words = {
     "stage.model-agent":
       "WireCat se abrió desde la terminal de un agente de IA, así que no se pregunta al modelo. Ábrelo desde el menú de aplicaciones y vuelve a intentarlo.",
   },
-  suggestFailed: "Las sugerencias no llegaron. Vuelve a intentarlo; los detalles dicen por qué.",
+  suggestFailed: "Las sugerencias no llegaron. Vuelve a intentarlo. Los detalles dicen por qué.",
   goAiModel: "Abrir los ajustes del modelo de IA",
   suggested: "Sugerencia",
   chooseOther: (stage) => `Otra etapa para ${stage}`,
@@ -351,7 +351,7 @@ const es: Words = {
   moveLeft: "Mover a la izquierda",
   moveRight: "Mover a la derecha",
   remove: "Quitar",
-  keepOne: (outcome) => `Es la última etapa «${outcome}»; el conjunto conserva una de cada tipo.`,
+  keepOne: (outcome) => `Es la última etapa «${outcome}», y el conjunto conserva una de cada tipo.`,
   nameProblem: {
     empty: "Ponle un nombre.",
     long: "Una línea corta que no empiece con guion.",

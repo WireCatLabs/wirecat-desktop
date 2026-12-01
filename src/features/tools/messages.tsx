@@ -37,7 +37,7 @@ const en = {
   },
   intro: {
     label: "About WireCat",
-    text: "WireCat gives your AI agent your messengers, meetings, mail and documents. Each service has a small command-line tool that your agent runs; everything stays on this computer.",
+    text: "WireCat gives your AI agent your messengers, meetings, mail and documents. Each service has a small command-line tool that your agent runs. Everything stays on this computer.",
     install: (em: Em): ReactNode => <>{em("Install")} the tools for the services you use.</>,
     signIn: (em: Em): ReactNode => <>{em("Sign in")} to an account under Manage.</>,
     connect: (link: Em): ReactNode => <>{link("Connect your agent")} on the Agents tab.</>,
@@ -106,7 +106,7 @@ const en = {
     networkHint: "Check your internet connection or proxy, then try again.",
     unconfirmed: "This release could not be confirmed as built by its own repository, so it was not installed.",
     unconfirmedHint:
-      "Nothing on your computer changed. Try again later; if it keeps happening, tell us with Report a problem.",
+      "Nothing on your computer changed. Try again later. If it keeps happening, tell us with Report a problem.",
     shadowed: (path: ReactNode): ReactNode => <>WireCat runs another copy of the same or a newer version, at {path}.</>,
     skillsRefreshed: (agents: string) => `Updated the instructions for ${agents} to this version.`,
     skillsFailed: "The update is installed, but the instructions for your AI agents are still the old ones:",
@@ -176,7 +176,8 @@ const en = {
     alsoDelete: (name: string) => `Also delete ${name}'s data`,
     noData: "It has no data on this computer.",
     dataWhat: "Its settings, sign-in sessions and caches. Deleted only if the uninstall succeeds.",
-    sharedStays: "Messages in the shared storage stay; other tools use it. Clear them on the Storage tab of Analytics.",
+    sharedStays:
+      "Messages in the shared storage stay, because other tools use it. Clear them on the Storage tab of Analytics.",
     foldersFailed: "Could not read its folders.",
     readingFolders: "Reading its folders",
     folders: (name: string) => `${name}'s data folders`,
@@ -212,9 +213,9 @@ const en = {
     ),
     terminalFailed: "The terminal window did not open:",
     signedInNow: (profile: string, tool: string) =>
-      `${profile} is signed in to ${tool}. Your agents can use this account now; you can close the terminal window.`,
+      `${profile} is signed in to ${tool}. Your agents can use this account now, and you can close the terminal window.`,
     checkSignIn: "Check sign-in",
-    manual: "Add an account from a terminal; this has no sign-in window yet.",
+    manual: "Add an account from a terminal. This tool has no sign-in window yet.",
     howToSetUp: "How to set it up",
     copyAddAccount: (name: string) => `Copy the command that adds a ${name} account`,
     checkAgain: "Check again",
@@ -227,8 +228,8 @@ const en = {
     nameEmpty: "Type a name for this account first, such as personal.",
     nameHintHere: (command: ReactNode): ReactNode => (
       <>
-        Any short name, such as personal or work: one name per account. Sign in here shows the QR code in this window;
-        the terminal runs {command}.
+        Any short name, such as personal or work: one name per account. Sign in here shows the QR code in this window,
+        while the terminal runs {command}.
       </>
     ),
     nameHintTerminal: (command: ReactNode): ReactNode => (
@@ -291,7 +292,8 @@ const en = {
       schema === null ? "Can't read storage." : `Can't read storage (schema ${schema}).`,
     updateName: (name: string) => `Update ${name}.`,
     noNewer: "No newer version is out yet.",
-    moves: (to: number, names: string) => `Its next run moves storage to schema ${to}; ${names} will stop reading it.`,
+    moves: (to: number, names: string) =>
+      `Its next run moves storage to schema ${to}, and ${names} will stop reading it.`,
     labelCannotRead: "Can't read storage",
     labelMoves: "Will move storage past what other tools read",
     labelUnknown: "Can't say whether it reads storage",
@@ -300,7 +302,7 @@ const en = {
     unknown: (name: string, canUpdate: boolean) =>
       `This version of ${name} can't say whether it reads storage. ${canUpdate ? `Updating ${name} adds the check.` : "A later version adds the check."}`,
     locksOut: (name: string, to: number, min: number | null, names: string) =>
-      `The next time ${name} runs, it moves storage to schema ${to}; reading it will take schema ${min} or later. ${names} read only older schemas and will stop reading storage. Update them first.`,
+      `The next time ${name} runs, it moves storage to schema ${to}. Reading it will then take schema ${min} or later. ${names} read only older schemas and will stop reading storage. Update them first.`,
     movesAlone: (to: number) => `Reads storage, and moves it to schema ${to} when it next runs.`,
     movesAll: (to: number) =>
       `Reads storage, and moves it to schema ${to} when it next runs. Every other installed tool can read that.`,
@@ -308,13 +310,13 @@ const en = {
       const written =
         schema === null
           ? `Storage needs a tool that reads schema ${needs} or later`
-          : `A newer WireCat tool moved storage to schema ${schema}; reading it takes schema ${needs} or later`
+          : `A newer WireCat tool moved storage to schema ${schema}, so reading it takes schema ${needs} or later`
       return `${written}${speaks === null ? "" : `, and this ${name} reads up to ${speaks}`}.`
     },
     updateToRead: (name: string) => `Update ${name} to read it again.`,
     noNewerOf: (name: string) => `No newer ${name} is out yet.`,
     allRead: "All installed tools can read storage.",
-    cantSayYet: (_n: number, names: string) => `${names} can't say yet; a newer version adds the check.`,
+    cantSayYet: (_n: number, names: string) => `${names} can't say yet. A newer version adds the check.`,
     needUpdate: (n: number, names: string) =>
       n === 1
         ? `1 tool needs an update to read storage: ${names}.`
@@ -341,7 +343,7 @@ const en = {
     keep: "Keep data",
     delete: (size: string) => `Delete ${size}`,
     text: (size: string) =>
-      `The tools left ${size} on this computer: shared storage, sessions, settings and caches. Keep it if you may install them again; delete it to remove everything. Sign-in tokens in your system keyring are not touched.`,
+      `The tools left ${size} on this computer: shared storage, sessions, settings and caches. Keep it if you may install them again, or delete it to remove everything. Sign-in tokens in your system keyring are not touched.`,
   },
 }
 
@@ -387,7 +389,7 @@ const ru: typeof en = {
   },
   intro: {
     label: "О WireCat",
-    text: "WireCat дает вашему ИИ-агенту доступ к мессенджерам, встречам, почте и документам. У каждого сервиса есть небольшой инструмент командной строки, который запускает агент; все остается на этом компьютере.",
+    text: "WireCat дает вашему ИИ-агенту доступ к мессенджерам, встречам, почте и документам. У каждого сервиса есть небольшой инструмент командной строки, который запускает агент. Все остается на этом компьютере.",
     install: (em) => <>{em("Установите")} инструменты для сервисов, которыми пользуетесь.</>,
     signIn: (em) => <>{em("Войдите")} в аккаунт в разделе «Управление».</>,
     connect: (link) => <>{link("Подключите агента")} на вкладке «Агенты».</>,
@@ -454,7 +456,7 @@ const ru: typeof en = {
     networkHint: "Проверьте подключение к интернету или прокси и попробуйте снова.",
     unconfirmed: "Не удалось подтвердить, что выпуск собран из его репозитория, поэтому он не установлен.",
     unconfirmedHint:
-      "На компьютере ничего не изменилось. Попробуйте позже; если повторится, напишите нам через «Сообщить о проблеме».",
+      "На компьютере ничего не изменилось. Попробуйте позже. Если повторится, напишите нам через «Сообщить о проблеме».",
     shadowed: (path) => <>WireCat запускает другую копию той же или более новой версии: {path}.</>,
     skillsRefreshed: (agents) => `Инструкции для ${agents} обновлены до этой версии.`,
     skillsFailed: "Обновление установлено, но у ИИ-агентов остались старые инструкции:",
@@ -561,7 +563,7 @@ const ru: typeof en = {
     ),
     terminalFailed: "Окно терминала не открылось:",
     signedInNow: (profile, tool) =>
-      `Аккаунт ${profile} вошел в ${tool}. Теперь агенты могут им пользоваться; окно терминала можно закрыть.`,
+      `Аккаунт ${profile} вошел в ${tool}. Теперь агенты могут им пользоваться, а окно терминала можно закрыть.`,
     checkSignIn: "Проверить вход",
     manual: "Добавьте аккаунт из терминала: окна входа для этого инструмента пока нет.",
     howToSetUp: "Как настроить",
@@ -576,7 +578,7 @@ const ru: typeof en = {
     nameEmpty: "Сначала введите имя для этого аккаунта, например personal.",
     nameHintHere: (command) => (
       <>
-        Любое короткое имя, например personal или work: одно имя на аккаунт. «Войти здесь» покажет QR-код в этом окне;
+        Любое короткое имя, например personal или work: одно имя на аккаунт. «Войти здесь» покажет QR-код в этом окне, а
         терминал запускает {command}.
       </>
     ),
@@ -641,7 +643,7 @@ const ru: typeof en = {
       schema === null ? "Не может прочитать хранилище." : `Не может прочитать хранилище (схема ${schema}).`,
     updateName: (name) => `Обновите ${name}.`,
     noNewer: "Новой версии пока нет.",
-    moves: (to, names) => `При следующем запуске переведет хранилище на схему ${to}; ${names} перестанут его читать.`,
+    moves: (to, names) => `При следующем запуске переведет хранилище на схему ${to}, и ${names} перестанут его читать.`,
     labelCannotRead: "Не может прочитать хранилище",
     labelMoves: "Переведет хранилище на схему, которую другие инструменты не читают",
     labelUnknown: "Не сообщает, читает ли хранилище",
@@ -650,7 +652,7 @@ const ru: typeof en = {
     unknown: (name, canUpdate) =>
       `Эта версия ${name} не сообщает, читает ли она хранилище. ${canUpdate ? `Обновление ${name} добавит эту проверку.` : "Проверка появится в одной из следующих версий."}`,
     locksOut: (name, to, min, names) =>
-      `При следующем запуске ${name} переведет хранилище на схему ${to}; для чтения понадобится схема ${min} или новее. ${names} читают только старые схемы и перестанут читать хранилище. Сначала обновите их.`,
+      `При следующем запуске ${name} переведет хранилище на схему ${to}. После этого для чтения понадобится схема ${min} или новее. ${names} читают только старые схемы и перестанут читать хранилище. Сначала обновите их.`,
     movesAlone: (to) => `Читает хранилище и при следующем запуске переведет его на схему ${to}.`,
     movesAll: (to) =>
       `Читает хранилище и при следующем запуске переведет его на схему ${to}. Все остальные установленные инструменты ее читают.`,
@@ -658,7 +660,7 @@ const ru: typeof en = {
       const written =
         schema === null
           ? `Хранилищу нужен инструмент, который читает схему ${needs} или новее`
-          : `Более новый инструмент WireCat перевел хранилище на схему ${schema}; для чтения нужна схема ${needs} или новее`
+          : `Более новый инструмент WireCat перевел хранилище на схему ${schema}, поэтому для чтения нужна схема ${needs} или новее`
       return `${written}${speaks === null ? "" : `, а этот ${name} читает схемы до ${speaks}`}.`
     },
     updateToRead: (name) => `Обновите ${name}, чтобы он снова мог его читать.`,
@@ -666,8 +668,8 @@ const ru: typeof en = {
     allRead: "Все установленные инструменты могут читать хранилище.",
     cantSayYet: (n, names) =>
       n === 1
-        ? `${names} пока не сообщает об этом; проверка появится в новой версии.`
-        : `${names} пока не сообщают об этом; проверка появится в новой версии.`,
+        ? `${names} пока не сообщает об этом. Проверка появится в новой версии.`
+        : `${names} пока не сообщают об этом. Проверка появится в новой версии.`,
     needUpdate: (n, names) =>
       plural("ru", n, {
         one: `# инструменту нужно обновление, чтобы читать хранилище: ${names}.`,
@@ -701,7 +703,7 @@ const ru: typeof en = {
     keep: "Оставить данные",
     delete: (size) => `Удалить ${size}`,
     text: (size) =>
-      `Инструменты оставили на этом компьютере ${size}: общее хранилище, сеансы, настройки и кэш. Оставьте их, если, возможно, установите инструменты снова; удалите, чтобы убрать все. Токены входа в системном хранилище ключей не затрагиваются.`,
+      `Инструменты оставили на этом компьютере ${size}: общее хранилище, сеансы, настройки и кэш. Оставьте их, если, возможно, установите инструменты снова, или удалите, чтобы убрать все. Токены входа в системном хранилище ключей не затрагиваются.`,
   },
 }
 
@@ -745,7 +747,7 @@ const es: typeof en = {
   },
   intro: {
     label: "Acerca de WireCat",
-    text: "WireCat da a tu agente de IA acceso a tus mensajerías, reuniones, correo y documentos. Cada servicio tiene una pequeña herramienta de línea de comandos que ejecuta tu agente; todo se queda en este ordenador.",
+    text: "WireCat da a tu agente de IA acceso a tus mensajerías, reuniones, correo y documentos. Cada servicio tiene una pequeña herramienta de línea de comandos que ejecuta tu agente. Todo se queda en este ordenador.",
     install: (em) => <>{em("Instala")} las herramientas de los servicios que usas.</>,
     signIn: (em) => <>{em("Inicia sesión")} en una cuenta desde Gestionar.</>,
     connect: (link) => <>{link("Conecta tu agente")} en la pestaña Agentes.</>,
@@ -806,7 +808,7 @@ const es: typeof en = {
     networkHint: "Comprueba tu conexión a internet o el proxy y vuelve a intentarlo.",
     unconfirmed: "No se pudo confirmar que esta versión se compiló desde su propio repositorio, así que no se instaló.",
     unconfirmedHint:
-      "Tu equipo no ha cambiado. Vuelve a intentarlo más tarde; si sigue pasando, avísanos con Informar de un problema.",
+      "Tu equipo no ha cambiado. Vuelve a intentarlo más tarde. Si sigue pasando, avísanos con Informar de un problema.",
     shadowed: (path) => <>WireCat ejecuta otra copia de la misma versión o una más reciente, en {path}.</>,
     skillsRefreshed: (agents) => `Se actualizaron las instrucciones de ${agents} a esta versión.`,
     skillsFailed: "La actualización está instalada, pero tus agentes de IA siguen con las instrucciones antiguas:",
@@ -877,7 +879,7 @@ const es: typeof en = {
     noData: "No tiene datos en este ordenador.",
     dataWhat: "Sus ajustes, sesiones iniciadas y cachés. Solo se borran si la desinstalación sale bien.",
     sharedStays:
-      "Los mensajes del almacenamiento compartido se quedan; otras herramientas lo usan. Puedes vaciarlo en la pestaña Almacenamiento de Analítica.",
+      "Los mensajes del almacenamiento compartido se quedan, porque otras herramientas lo usan. Puedes vaciarlo en la pestaña Almacenamiento de Analítica.",
     foldersFailed: "No se pudieron leer sus carpetas.",
     readingFolders: "Leyendo sus carpetas",
     folders: (name) => `Carpetas de datos de ${name}`,
@@ -915,9 +917,9 @@ const es: typeof en = {
     ),
     terminalFailed: "La ventana del terminal no se abrió:",
     signedInNow: (profile, tool) =>
-      `${profile} ha iniciado sesión en ${tool}. Tus agentes ya pueden usar esta cuenta; puedes cerrar la ventana del terminal.`,
+      `${profile} ha iniciado sesión en ${tool}. Tus agentes ya pueden usar esta cuenta, y puedes cerrar la ventana del terminal.`,
     checkSignIn: "Comprobar sesión",
-    manual: "Añade una cuenta desde un terminal; esta herramienta aún no tiene ventana de inicio de sesión.",
+    manual: "Añade una cuenta desde un terminal. Esta herramienta aún no tiene ventana de inicio de sesión.",
     howToSetUp: "Cómo configurarla",
     copyAddAccount: (name) => `Copiar el comando que añade una cuenta de ${name}`,
     checkAgain: "Comprobar de nuevo",
@@ -931,7 +933,7 @@ const es: typeof en = {
     nameHintHere: (command) => (
       <>
         Cualquier nombre corto, como personal o work: un nombre por cuenta. Iniciar sesión aquí muestra el código QR en
-        esta ventana; el terminal ejecuta {command}.
+        esta ventana, mientras que el terminal ejecuta {command}.
       </>
     ),
     nameHintTerminal: (command) => (
@@ -997,7 +999,7 @@ const es: typeof en = {
       schema === null ? "No puede leer el almacenamiento." : `No puede leer el almacenamiento (esquema ${schema}).`,
     updateName: (name) => `Actualiza ${name}.`,
     noNewer: "Aún no hay una versión más nueva.",
-    moves: (to, names) => `Su próxima ejecución pasa el almacenamiento al esquema ${to}; ${names} dejarán de leerlo.`,
+    moves: (to, names) => `Su próxima ejecución pasa el almacenamiento al esquema ${to}, y ${names} dejarán de leerlo.`,
     labelCannotRead: "No puede leer el almacenamiento",
     labelMoves: "Pasará el almacenamiento a un esquema que otras herramientas no leen",
     labelUnknown: "No dice si lee el almacenamiento",
@@ -1006,7 +1008,7 @@ const es: typeof en = {
     unknown: (name, canUpdate) =>
       `Esta versión de ${name} no dice si lee el almacenamiento. ${canUpdate ? `Actualizar ${name} añade la comprobación.` : "Una versión posterior añade la comprobación."}`,
     locksOut: (name, to, min, names) =>
-      `La próxima vez que se ejecute ${name}, pasará el almacenamiento al esquema ${to}; para leerlo hará falta el esquema ${min} o posterior. ${names} solo leen esquemas anteriores y dejarán de leer el almacenamiento. Actualízalas primero.`,
+      `La próxima vez que se ejecute ${name}, pasará el almacenamiento al esquema ${to}. Después, para leerlo hará falta el esquema ${min} o posterior. ${names} solo leen esquemas anteriores y dejarán de leer el almacenamiento. Actualízalas primero.`,
     movesAlone: (to) => `Lee el almacenamiento y lo pasa al esquema ${to} en su próxima ejecución.`,
     movesAll: (to) =>
       `Lee el almacenamiento y lo pasa al esquema ${to} en su próxima ejecución. Todas las demás herramientas instaladas pueden leerlo.`,
@@ -1014,7 +1016,7 @@ const es: typeof en = {
       const written =
         schema === null
           ? `El almacenamiento necesita una herramienta que lea el esquema ${needs} o posterior`
-          : `Una herramienta de WireCat más nueva pasó el almacenamiento al esquema ${schema}; para leerlo hace falta el esquema ${needs} o posterior`
+          : `Una herramienta de WireCat más nueva pasó el almacenamiento al esquema ${schema}, así que para leerlo hace falta el esquema ${needs} o posterior`
       return `${written}${speaks === null ? "" : `, y este ${name} lee hasta el ${speaks}`}.`
     },
     updateToRead: (name) => `Actualiza ${name} para volver a leerlo.`,
@@ -1022,8 +1024,8 @@ const es: typeof en = {
     allRead: "Todas las herramientas instaladas pueden leer el almacenamiento.",
     cantSayYet: (n, names) =>
       n === 1
-        ? `${names} aún no lo dice; una versión más nueva añade la comprobación.`
-        : `${names} aún no lo dicen; una versión más nueva añade la comprobación.`,
+        ? `${names} aún no lo dice. Una versión más nueva añade la comprobación.`
+        : `${names} aún no lo dicen. Una versión más nueva añade la comprobación.`,
     needUpdate: (n, names) =>
       plural("es", n, {
         one: `# herramienta necesita una actualización para leer el almacenamiento: ${names}.`,
@@ -1055,7 +1057,7 @@ const es: typeof en = {
     keep: "Conservar datos",
     delete: (size) => `Borrar ${size}`,
     text: (size) =>
-      `Las herramientas dejaron ${size} en este ordenador: almacenamiento compartido, sesiones, ajustes y cachés. Consérvalo si puedes volver a instalarlas; bórralo para quitarlo todo. Los tokens de inicio de sesión del llavero del sistema no se tocan.`,
+      `Las herramientas dejaron ${size} en este ordenador: almacenamiento compartido, sesiones, ajustes y cachés. Consérvalo si puedes volver a instalarlas, o bórralo para quitarlo todo. Los tokens de inicio de sesión del llavero del sistema no se tocan.`,
   },
 }
 
