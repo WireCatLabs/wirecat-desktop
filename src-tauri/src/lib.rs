@@ -196,6 +196,7 @@ pub fn run() {
         .manage(quick_search::QuickSearch::default())
         .manage(memory_add::PickedFile::default())
         .manage(records_import::PickedSheet::default())
+        .manage(records_import::PickedExport::default())
         .setup(|app| {
             // Without a log the app still works; it says why on stderr.
             if let Err(e) = app.path().app_log_dir().map_err(|e| e.to_string()).and_then(|dir| log::init(&dir)) {
@@ -308,6 +309,8 @@ pub fn run() {
             commands::records::records_template_save,
             commands::records::records_pick_file,
             commands::records::records_run,
+            commands::records::records_pick_export,
+            commands::records::records_run_export,
             commands::storage::clear_storage,
             commands::storage::open_folder,
             commands::store::store_info,

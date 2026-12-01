@@ -1,7 +1,9 @@
 // The Storage tab's import in the browser build. `?records=` picks a state: old (memo has no templates), errors (the
-// file has refused lines), fail (memo cannot read the file).
+// file has refused lines), fail (memo cannot read the file). `?export=` does the same for Load an export: whatsapp (a
+// chat whose dates cannot tell, then the --me notice), region (phone numbers without +), telegram (a result.json),
+// fail (wcat cannot read it), old (a wcat without exports); a LinkedIn archive otherwise.
 import { delay } from "./mock-delay"
-import type { ImportOutcome, Receipt, RecordColumn, RecordType } from "./records-schemas"
+import type { ExportOptions, ImportOutcome, Receipt, RecordColumn, RecordType } from "./records-schemas"
 import { RECORDS_TOO_OLD } from "./records-schemas"
 import type { Platform } from "./types"
 
@@ -69,8 +71,78 @@ const receipt = (given: Partial<Receipt>): Receipt => ({
   ...given,
 })
 
+const DOWNLOADS = "/home/owner/Downloads"
+const EXPORT_FILES: Record<string, string> = {
+  whatsapp: `${DOWNLOADS}/WhatsApp Chat with Rowan Pike.txt`,
+  region: `${DOWNLOADS}/contacts.csv`,
+  telegram: `${DOWNLOADS}/ChatExport_2026-12-01/result.json`,
+}
+
+const exportRun = async (state: string | null, dryRun: boolean, o: ExportOptions): Promise<ImportOutcome> => {
+  await delay(dryRun ? 600 : 1000)
+  const batch = (kind: string) => ({ provider: "import", account: "x", batch_id: `${kind}-2026-12-01T09:00:00.000Z` })
+  if (state === "old") return { kind: "failed", message: RECORDS_TOO_OLD }
+  if (state === "fail")
+    return { kind: "failed", message: "the records file cannot be read: give a zip, a folder or a CSV, JSON, vCard" }
+  if (state === "whatsapp") {
+    if (!o.dateOrder)
+      return {
+        kind: "failed",
+        param: "--date-order",
+        message:
+          "WhatsApp Chat with Rowan Pike.txt: its dates cannot tell day from month: pass --date-order dmy or mdy; " +
+          "nothing was imported",
+      }
+    const notices = o.me
+      ? []
+      : [
+          {
+            file: "WhatsApp Chat with Rowan Pike.txt",
+            line: 1,
+            message: "no --me was given: every message is read as incoming, the owner's too",
+          },
+        ]
+    return {
+      kind: "receipt",
+      receipt: receipt({ dry_run: dryRun, created: 214, source: batch("whatsapp"), export: notices, time_zone: "UTC" }),
+    }
+  }
+  if (state === "region")
+    return {
+      kind: "receipt",
+      receipt: receipt({
+        dry_run: dryRun,
+        created: 38,
+        source: batch("google-contacts"),
+        ignored: o.region
+          ? []
+          : [{ key: "person:c-4", pointer: "/records/3/fields/phones/0", reason: "record.phone-region" }],
+      }),
+    }
+  return {
+    kind: "receipt",
+    receipt: receipt({
+      dry_run: dryRun,
+      created: 412,
+      refused: 1,
+      source: batch("linkedin"),
+      export: [{ file: "Invitations.csv", message: "this file is not read yet: kept as a document" }],
+      errors: [
+        {
+          code: "field.shape",
+          message: "connected_on is a day: 31 Feb 2024",
+          key: "person:li-77",
+          place: { file: "Connections.csv", line: 81, column: "Connected On" },
+        },
+      ],
+    }),
+  }
+}
+
 export function recordsMock(params: URLSearchParams) {
   const state = params.get("records")
+  const exportState = params.get("export")
+  let pickedExport: string | null = null
   let picked: string | null = null
   const run = async (dryRun: boolean): Promise<ImportOutcome> => {
     await delay(dryRun ? 500 : 900)
@@ -128,5 +200,19 @@ export function recordsMock(params: URLSearchParams) {
       if (!picked) throw new Error("Choose a file first")
       return run(dryRun)
     },
-  } satisfies Pick<Platform, "recordTypes" | "recordTemplateSave" | "recordPickFile" | "recordRun">
+    async recordPickExport(folder) {
+      await delay(300)
+      pickedExport = folder
+        ? `${DOWNLOADS}/Basic_LinkedInDataExport_12-01-2026`
+        : (EXPORT_FILES[exportState ?? ""] ?? `${DOWNLOADS}/Basic_LinkedInDataExport_12-01-2026.zip`)
+      return pickedExport
+    },
+    async recordRunExport(_account, dryRun, options) {
+      if (!pickedExport) throw new Error("Choose an export first")
+      return exportRun(exportState, dryRun, options)
+    },
+  } satisfies Pick<
+    Platform,
+    "recordTypes" | "recordTemplateSave" | "recordPickFile" | "recordRun" | "recordPickExport" | "recordRunExport"
+  >
 }

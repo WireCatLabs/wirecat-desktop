@@ -70,3 +70,48 @@ pub async fn records_run(
     })
     .await
 }
+
+/// Opens the system's own window for an export: a folder, or a file of a kind wcat reads. Kept here like the sheet.
+#[tauri::command]
+pub async fn records_pick_export(
+    app: AppHandle,
+    folder: bool,
+    kept: State<'_, records_import::PickedExport>,
+) -> Result<Option<String>, AppError> {
+    crate::log::command("records_pick_export", async move {
+        let picked = blocking(move || {
+            let window = app.dialog().file();
+            if folder {
+                window.blocking_pick_folder()
+            } else {
+                window
+                    .add_filter("ZIP, CSV, JSON, VCF, ICS, TXT", &records_import::EXPORT_EXTENSIONS)
+                    .blocking_pick_file()
+            }
+        })
+        .await?;
+        let Some(path) = picked.and_then(|p| p.into_path().ok()) else { return Ok(None) };
+        let shown = memory_add::picked_path(path.clone())?;
+        *kept.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(path);
+        Ok(Some(shown))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn records_run_export(
+    account: String,
+    dry_run: bool,
+    me: Option<String>,
+    date_order: Option<String>,
+    region: Option<String>,
+    kept: State<'_, records_import::PickedExport>,
+) -> Result<records_import::Outcome, AppError> {
+    let picked = kept.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+    crate::log::command("records_run_export", async move {
+        let path = picked.ok_or("Choose an export first")?;
+        let given = records_import::ExportOptions { me, date_order, region };
+        attempt(move || records_import::run_export(&path, &account, dry_run, &given)).await
+    })
+    .await
+}

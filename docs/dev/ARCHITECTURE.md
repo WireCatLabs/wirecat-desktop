@@ -391,7 +391,10 @@ src-tauri/src/
   memory_preview.rs a source before it is added: a picked file read here, a web page read by memo (never by the app):
                 `sources preview <url> --json --no-record`; a memo without it gives no preview.
   records_import.rs Storage's import: `memo records templates show`, then `records check` and `records import` of the
-                file chosen in the system's window.
+                file chosen in the system's window. Load an export runs the same two on another app's export (a file
+                or a folder) into the `import:<name>` the owner typed; wcat tells the kind from the files. `--me`,
+                `--date-order` and `--region` are sent only after a check asked for them, and the import repeats the
+                check's flags. A Telegram `result.json` (by name) gets the `tg <profile> import` line, never a run.
   config_repair.rs a tool's broken config file mended through its own repair command; values are never printed.
   store_recover.rs a damaged store: the tool's `store recover` report and its steps, each run as the tool wrote it.
   permissions.rs the Permissions block: each command's level per profile, from the tool's own config.
