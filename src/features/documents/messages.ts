@@ -117,7 +117,7 @@ const ru: typeof en = {
     other: "Другое",
   },
   rows: "Документы",
-  columns: { name: "Название", kind: "Тип", where: "Где", changed: "Изменён", size: "Размер" },
+  columns: { name: "Название", kind: "Тип", where: "Где", changed: "Изменен", size: "Размер" },
   found: (n: number, shown: string) => `${shown} ${pluralRu(n, ["документ", "документа", "документов"])}`,
   emptyTitle: "Документов пока нет",
   emptyBody:
@@ -132,7 +132,7 @@ const ru: typeof en = {
   text: "Текст",
   noText: "WireCat не хранит текст этого документа.",
   extractionFailed: "Текст не удалось извлечь из файла.",
-  showMore: "Показать ещё",
+  showMore: "Показать еще",
   textPart: (shown: string, total: string, n: number) =>
     `${shown} из ${total} ${pluralRu(n, ["символа", "символов", "символов"])}`,
   tags: "Теги",
@@ -140,7 +140,7 @@ const ru: typeof en = {
   meetings: "Встречи",
   events: "События календаря",
   nobody: "Люди не связаны.",
-  changedAt: "Изменён",
+  changedAt: "Изменен",
   openPerson: (name: string) => `Открыть ${name} в Контактах`,
   openMeeting: (title: string) => `Открыть «${title}» во Встречах`,
 }

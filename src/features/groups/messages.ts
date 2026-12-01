@@ -57,7 +57,7 @@ const ru: typeof en = {
   title: "Группы аккаунтов",
   intro:
     "Группа: набор ваших аккаунтов, например «работа» или «личное». Агент может искать в одной группе, а не во всех. Карточка — это аккаунт с его " +
-    "профилями в каждом инструменте. Перетащите карточку, чтобы перенести её в другую группу; удерживайте Alt или " +
+    "профилями в каждом инструменте. Перетащите карточку, чтобы перенести ее в другую группу; удерживайте Alt или " +
     "Ctrl, когда отпускаете, чтобы скопировать. Аккаунт может быть в нескольких группах.",
   all: "Все",
   allNote: "Всегда все аккаунты. Она действует, когда группа не названа.",
@@ -87,14 +87,14 @@ const ru: typeof en = {
   nameReserved: "all и bots уже значат другое.",
   nameChars: "Только латинские буквы, цифры, - и _, в начале буква или цифра.",
   nameTaken: "Группа с таким названием уже есть.",
-  moved: (account: string, group: string) => `${account} перенесён в ${group}`,
+  moved: (account: string, group: string) => `${account} перенесен в ${group}`,
   copied: (account: string, group: string) => `${account} скопирован в ${group}`,
   removed: (account: string, group: string) => `${account} убран из ${group}`,
-  putBack: (account: string) => `${account} возвращён на место`,
-  putBackWhy: (account: string, why: string) => `${account} возвращён на место: ${why}`,
+  putBack: (account: string) => `${account} возвращен на место`,
+  putBackWhy: (account: string, why: string) => `${account} возвращен на место: ${why}`,
   allHoldsEvery: "в «Все» всегда есть каждый аккаунт",
   refused: (message: string) => `Группы не изменились: ${message}`,
-  unresolved: (entries: string) => `Сохранённые записи, которые больше не называют аккаунт: ${entries}`,
+  unresolved: (entries: string) => `Сохраненные записи, которые больше не называют аккаунт: ${entries}`,
   readFailed: "Не удалось показать группы.",
   retry: "Повторить",
   dismiss: "Скрыть",

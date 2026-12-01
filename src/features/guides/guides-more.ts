@@ -27,7 +27,7 @@ export const MORE_GUIDES: Guide[] = [
     },
     prompt: {
       en: "Use {cli} CLI. Catch me up on the Renovation group over the last three days: what was decided, who took on what, and which questions still wait for an answer. Give each point its date, author and a link to the message. Do not send anything.",
-      ru: "Используй {cli} CLI. Расскажи, что было в группе «Ремонт» за последние три дня: что решили, кто что взялся сделать и какие вопросы ещё ждут ответа. У каждого пункта — дата, автор и ссылка на сообщение. Ничего не отправляй.",
+      ru: "Используй {cli} CLI. Расскажи, что было в группе «Ремонт» за последние три дня: что решили, кто что взялся сделать и какие вопросы еще ждут ответа. У каждого пункта — дата, автор и ссылка на сообщение. Ничего не отправляй.",
       es: "Usa {cli} CLI. Ponme al día con el grupo Reforma de los últimos tres días: qué se decidió, quién se encargó de qué y qué preguntas siguen sin respuesta. Da a cada punto su fecha, su autor y un enlace al mensaje. No envíes nada.",
     },
     steps: [
@@ -50,7 +50,7 @@ export const MORE_GUIDES: Guide[] = [
     ],
     result: {
       en: "A short report: decisions, who does what, open questions. Each point links to its message.",
-      ru: "Короткий отчёт: решения, кто что делает, открытые вопросы. Каждый пункт ведёт к своему сообщению.",
+      ru: "Короткий отчет: решения, кто что делает, открытые вопросы. Каждый пункт ведет к своему сообщению.",
       es: "Un informe breve: decisiones, quién hace qué y preguntas abiertas. Cada punto enlaza a su mensaje.",
     },
     docs: {
@@ -64,7 +64,7 @@ export const MORE_GUIDES: Guide[] = [
         max: siteDocs(
           "max/recipes",
           "weekly-work-chat-report",
-          "недельный-отчёт-по-рабочему-чату",
+          "недельный-отчет-по-рабочему-чату",
           "informe-semanal-del-trabajo",
         ),
         wa: siteDocs(
@@ -92,7 +92,7 @@ export const MORE_GUIDES: Guide[] = [
     },
     prompt: {
       en: "Use zm CLI. Bring in this week's Zoom meetings and sum up each one: what was decided, the next steps and who owns them. Check anything I should act on against the transcript and quote it. Do not change anything in Zoom.",
-      ru: "Используй zm CLI. Загрузи встречи в Zoom за эту неделю и подведи итог каждой: что решили, какие следующие шаги и кто за них отвечает. Всё, что касается моих действий, сверь с расшифровкой и процитируй. Ничего не меняй в Zoom.",
+      ru: "Используй zm CLI. Загрузи встречи в Zoom за эту неделю и подведи итог каждой: что решили, какие следующие шаги и кто за них отвечает. Все, что касается моих действий, сверь с расшифровкой и процитируй. Ничего не меняй в Zoom.",
       es: "Usa zm CLI. Trae las reuniones de Zoom de esta semana y resume cada una: qué se decidió, los próximos pasos y quién se encarga. Comprueba con la transcripción todo lo que me toque hacer y cítalo. No cambies nada en Zoom.",
     },
     steps: [
@@ -138,7 +138,7 @@ export const MORE_GUIDES: Guide[] = [
     needs: { all: ["memo"] },
     title: {
       en: "Gather everything about a project",
-      ru: "Собрать всё о проекте в одном месте",
+      ru: "Собрать все о проекте в одном месте",
       es: "Reunir todo sobre un proyecto",
     },
     outcome: {
@@ -148,7 +148,7 @@ export const MORE_GUIDES: Guide[] = [
     },
     prompt: {
       en: "Use wcat CLI. Gather what I have on the Harbour project: its key documents, open tasks, and what was said about it in messages, mail and meetings in the last 60 days. Link every source and say which history is missing. Do not confirm or save anything.",
-      ru: "Используй wcat CLI. Собери всё, что у меня есть по проекту Harbour: ключевые документы, открытые задачи и что о нём говорили в сообщениях, письмах и на встречах за последние 60 дней. Дай ссылку на каждый источник и скажи, какой истории не хватает. Ничего не подтверждай и не сохраняй.",
+      ru: "Используй wcat CLI. Собери все, что у меня есть по проекту Harbour: ключевые документы, открытые задачи и что о нем говорили в сообщениях, письмах и на встречах за последние 60 дней. Дай ссылку на каждый источник и скажи, какой истории не хватает. Ничего не подтверждай и не сохраняй.",
       es: "Usa wcat CLI. Reúne lo que tengo sobre el proyecto Harbour: sus documentos clave, las tareas abiertas y lo que se dijo de él en mensajes, correo y reuniones en los últimos 60 días. Enlaza cada fuente y dime qué historial falta. No confirmes ni guardes nada.",
     },
     steps: [
@@ -163,7 +163,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Finds what messages, mail and meetings say about it",
-          ru: "Находит, что о нём говорят сообщения, письма и встречи",
+          ru: "Находит, что о нем говорят сообщения, письма и встречи",
           es: "Encuentra lo que dicen de él los mensajes, el correo y las reuniones",
         },
         run: "wcat projects evidence Harbour --source all --since-time 60d",
@@ -219,7 +219,7 @@ export const MORE_GUIDES: Guide[] = [
     ],
     result: {
       en: "A list of links by site. Each one links back to the message it came in.",
-      ru: "Список ссылок по сайтам. Каждая ведёт к сообщению, в котором пришла.",
+      ru: "Список ссылок по сайтам. Каждая ведет к сообщению, в котором пришла.",
       es: "Una lista de enlaces por sitio. Cada uno lleva al mensaje en el que llegó.",
     },
     docs: {
@@ -259,7 +259,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Ranks them again for the two months before",
-          ru: "Ранжирует их ещё раз за два месяца до этого",
+          ru: "Ранжирует их еще раз за два месяца до этого",
           es: "Vuelve a ordenarlas para los dos meses anteriores",
         },
         run: '{cli} <profile> stats contacts top "kind:private date:[90d TO 30d}" --measure messages --limit 10',
@@ -346,12 +346,12 @@ export const MORE_GUIDES: Guide[] = [
     },
     outcome: {
       en: "Open requests and questions per chat, and how long the oldest one waits.",
-      ru: "Открытые просьбы и вопросы по чатам и сколько ждёт самый старый.",
+      ru: "Открытые просьбы и вопросы по чатам и сколько ждет самый старый.",
       es: "Peticiones y preguntas abiertas por chat, y cuánto espera la más antigua.",
     },
     prompt: {
       en: "Use {cli} CLI. Show which chats have the most open requests and questions, how old the oldest one is, and how long things usually take to close there. Then list the questions from the last 30 days that nobody answered. Do not send anything.",
-      ru: "Используй {cli} CLI. Покажи, в каких чатах больше всего открытых просьб и вопросов, сколько ждёт самый старый и сколько обычно уходит на то, чтобы их закрыть. Потом перечисли вопросы за последние 30 дней, на которые никто не ответил. Ничего не отправляй.",
+      ru: "Используй {cli} CLI. Покажи, в каких чатах больше всего открытых просьб и вопросов, сколько ждет самый старый и сколько обычно уходит на то, чтобы их закрыть. Потом перечисли вопросы за последние 30 дней, на которые никто не ответил. Ничего не отправляй.",
       es: "Usa {cli} CLI. Muéstrame qué chats tienen más peticiones y preguntas abiertas, cuánto lleva esperando la más antigua y cuánto se suele tardar en cerrarlas allí. Después enumera las preguntas de los últimos 30 días que nadie respondió. No envíes nada.",
     },
     steps: [
@@ -374,7 +374,7 @@ export const MORE_GUIDES: Guide[] = [
     ],
     result: {
       en: "A table of chats, worst first, and a list of questions still waiting.",
-      ru: "Таблица чатов, худшие сверху, и список вопросов, которые ещё ждут ответа.",
+      ru: "Таблица чатов, худшие сверху, и список вопросов, которые еще ждут ответа.",
       es: "Una tabla de chats, los peores primero, y una lista de preguntas que siguen esperando.",
     },
     docs: {
@@ -412,7 +412,7 @@ export const MORE_GUIDES: Guide[] = [
     },
     prompt: {
       en: "Use zm CLI. Kai Moreno says we agreed in a call last month to move the Harbour launch to March. Search the meeting transcripts and quote the lines where the launch date came up, with who said them and when. Tell me plainly whether the transcript supports the claim. If you find nothing, tell me what you searched.",
-      ru: "Используй zm CLI. Kai Moreno говорит, что в прошлом месяце на звонке мы договорились перенести запуск Harbour на март. Поищи в расшифровках встреч и процитируй строки, где обсуждали дату запуска, — кто и когда это сказал. Скажи прямо, подтверждает ли это расшифровка. Если ничего не найдёшь, скажи, что искал.",
+      ru: "Используй zm CLI. Kai Moreno говорит, что в прошлом месяце на звонке мы договорились перенести запуск Harbour на март. Поищи в расшифровках встреч и процитируй строки, где обсуждали дату запуска, — кто и когда это сказал. Скажи прямо, подтверждает ли это расшифровка. Если ничего не найдешь, скажи, что искал.",
       es: "Usa zm CLI. Kai Moreno dice que el mes pasado acordamos en una llamada mover el lanzamiento de Harbour a marzo. Busca en las transcripciones de las reuniones y cita las líneas donde salió la fecha de lanzamiento, con quién lo dijo y cuándo. Dime claramente si la transcripción lo respalda. Si no encuentras nada, dime qué buscaste.",
     },
     steps: [
@@ -468,7 +468,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Creates the daily run; the agent it starts can read but not send",
-          ru: "Создаёт ежедневный запуск; агент в нём может читать, но не отправлять",
+          ru: "Создает ежедневный запуск; агент в нем может читать, но не отправлять",
           es: "Crea la ejecución diaria; el agente que inicia puede leer, pero no enviar",
         },
         run: '{cli} <profile> schedule agent morning claude "…" --at 08:30 --max-cost 1',
@@ -476,7 +476,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Shows the schedule and how its last run went",
-          ru: "Показывает расписание и как прошёл последний запуск",
+          ru: "Показывает расписание и как прошел последний запуск",
           es: "Muestra la programación y cómo fue la última ejecución",
         },
         run: "{cli} <profile> schedule list",
@@ -506,19 +506,19 @@ export const MORE_GUIDES: Guide[] = [
     },
     outcome: {
       en: "Chats where you wait for an answer, and reminders for the ones you pick.",
-      ru: "Чаты, где вы ждёте ответа, и напоминания по тем, что вы выберете.",
+      ru: "Чаты, где вы ждете ответа, и напоминания по тем, что вы выберете.",
       es: "Chats donde esperas respuesta y recordatorios para los que elijas.",
     },
     prompt: {
       en: "Use wcat CLI. Find chats where I wrote last and have had no answer for three days or more. Show who it was and what I asked. For the ones I choose, add a task to follow up, linked to my message, with a reminder on Monday at 9:00. Show me first and add them only after I agree.",
-      ru: "Используй wcat CLI. Найди чаты, где я написал последним и мне не отвечают три дня или больше. Покажи, кому и о чём я писал. Для тех, что я выберу, добавь задачу написать ещё раз, со ссылкой на моё сообщение и напоминанием на понедельник, 9:00. Сначала покажи и добавь только после моего согласия.",
+      ru: "Используй wcat CLI. Найди чаты, где я написал последним и мне не отвечают три дня или больше. Покажи, кому и о чем я писал. Для тех, что я выберу, добавь задачу написать еще раз, со ссылкой на мое сообщение и напоминанием на понедельник, 9:00. Сначала покажи и добавь только после моего согласия.",
       es: "Usa wcat CLI. Busca los chats donde escribí yo el último y nadie me responde desde hace tres días o más. Muéstrame a quién y qué pregunté. Para los que elija, añade una tarea de seguimiento enlazada a mi mensaje, con un recordatorio el lunes a las 9:00. Muéstramelo primero y añádelas solo cuando yo esté de acuerdo.",
     },
     steps: [
       {
         text: {
           en: "Lists chats where you wrote last and wait for an answer",
-          ru: "Перечисляет чаты, где вы написали последним и ждёте ответа",
+          ru: "Перечисляет чаты, где вы написали последним и ждете ответа",
           es: "Enumera los chats donde escribiste el último y esperas respuesta",
         },
         run: "wcat tasks agenda --waiting 3d",
@@ -575,7 +575,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Previews the meeting without creating it",
-          ru: "Показывает встречу, не создавая её",
+          ru: "Показывает встречу, не создавая ее",
           es: "Muestra la reunión sin crearla",
         },
         run: 'zm <profile> meetings create --title "Harbour planning" --start-time … --duration-minutes 30 --dry-run',
@@ -583,7 +583,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Creates it once you agree",
-          ru: "Создаёт её после вашего согласия",
+          ru: "Создает ее после вашего согласия",
           es: "La crea cuando estás de acuerdo",
         },
         run: 'zm <profile> meetings create --title "Harbour planning" --start-time … --duration-minutes 30 --yes',
@@ -627,7 +627,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         text: {
           en: "Reads what is overdue or due within a week, and who waits for you",
-          ru: "Читает, что просрочено или нужно сделать за неделю и кто ждёт вашего ответа",
+          ru: "Читает, что просрочено или нужно сделать за неделю и кто ждет вашего ответа",
           es: "Lee lo atrasado o lo que vence en una semana, y quién espera tu respuesta",
         },
         run: "wcat tasks agenda --due-within 7d",

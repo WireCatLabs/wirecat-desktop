@@ -106,14 +106,14 @@ const ru: typeof en = {
     { title: "Агенты используют", body: "одобренное агенты считают правдой, когда отвечают вам" },
   ],
   tabHint: {
-    review: "Это предложили агенты. Пока вы не одобрите запись, агенты считают её неподтверждённой.",
-    inuse: "То, что агенты считают правдой: одобренное вами и то, что сообщают подключённые сервисы.",
+    review: "Это предложили агенты. Пока вы не одобрите запись, агенты считают ее неподтвержденной.",
+    inuse: "То, что агенты считают правдой: одобренное вами и то, что сообщают подключенные сервисы.",
     discarded: "То, что вы отклонили или заменили. Агенты это не используют.",
-    all: "Всё, что есть в памяти, в любом состоянии.",
+    all: "Все, что есть в памяти, в любом состоянии.",
   },
   groupCount: (waiting, total) =>
     waiting > 0
-      ? `${plural("ru", waiting, { one: "# ждёт", few: "# ждут", many: "# ждут", other: "# ждут" })} решения · всего ${total}`
+      ? `${plural("ru", waiting, { one: "# ждет", few: "# ждут", many: "# ждут", other: "# ждут" })} решения · всего ${total}`
       : plural("ru", total, { one: "# запись", few: "# записи", many: "# записей", other: "# записи" }),
   approveAll: (n) => `Одобрить все (${n})`,
   rejectAll: (n) => `Отклонить все (${n})`,
@@ -154,13 +154,13 @@ const ru: typeof en = {
     "member-of": (from, to) => `${guillemets(from)} входит в ${guillemets(to)}`,
     "reports-to": (from, to) => `${guillemets(from)} подчиняется ${guillemets(to)}`,
     "customer-of": (from, to) => `${guillemets(from)} — клиент ${guillemets(to)}`,
-    "partner-of": (from, to) => `${guillemets(from)} и ${guillemets(to)} — партнёры`,
+    "partner-of": (from, to) => `${guillemets(from)} и ${guillemets(to)} — партнеры`,
     other: (from, to) => `${guillemets(from)} связан с ${guillemets(to)}`,
   },
   ifApprove: "Если одобрите",
   ifReject: "Если отклоните",
   approveEffect: "агенты будут считать это правдой, когда отвечают вам.",
-  rejectEffect: "агенты не будут это использовать. Запись перейдёт в «Отклонено», где её по-прежнему видно.",
+  rejectEffect: "агенты не будут это использовать. Запись перейдет в «Отклонено», где ее по-прежнему видно.",
   inUseEffect: "Агенты считают это правдой, когда отвечают вам.",
   reportedEffect: (app) => `Так сообщает ${app}. Агенты считают это правдой, пока ${app} так говорит.`,
   discardedEffect: "Агенты это не используют.",
@@ -182,7 +182,7 @@ const ru: typeof en = {
   addRoleFailed: (why: string) => `Роль не добавлена: ${why}`,
   document: "Документ",
   documentFolder: "Папка",
-  documentChanged: "Изменён",
+  documentChanged: "Изменен",
   documentOpen: "Открыть",
   save: "Сохранить",
   saveAndApprove: "Сохранить и одобрить",

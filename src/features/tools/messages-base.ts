@@ -24,7 +24,7 @@ const ru: typeof en = {
       other: "Установить # инструмента",
     }),
   replace: (program) => `заменит ${program}`,
-  switchTitle: (program) => `${program} заменён на wcat и Files`,
+  switchTitle: (program) => `${program} заменен на wcat и Files`,
   switchText: (program) =>
     `${program} больше не обновляется. Установите инструменты ниже: WireCat удалит ${program}, когда wcat запустится.`,
   notNow: "Не сейчас",
