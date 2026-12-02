@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react"
+import { Plus, X } from "lucide-react"
 import { useId, useState } from "react"
 import { useLang, useMessages } from "@/i18n"
 import type { OwnCompany } from "@/platform/bindings"
@@ -18,7 +18,7 @@ const NONE = ""
 const isRole = (r: string | null): r is Role => (ROLES as readonly (string | null)[]).includes(r)
 
 /** The first own company: name, domains, the owner's role and position, and the text about it. */
-export function CompanyFields({ company }: { company: OwnCompany }) {
+export function CompanyFields({ company, domainsRemovable }: { company: OwnCompany; domainsRemovable: boolean }) {
   const m = useMessages(yourDataMessages)
   const lang = useLang()
   const nameId = useId()
@@ -77,7 +77,7 @@ export function CompanyFields({ company }: { company: OwnCompany }) {
         )}
       </label>
       {need.hint}
-      <Domains company={company} />
+      <Domains company={company} removable={domainsRemovable} />
       <div className="flex flex-wrap gap-3">
         <div className="flex min-w-[10rem] flex-col gap-1 text-[0.9rem] text-ink-soft">
           <span id={roleId}>{m.role}</span>
@@ -121,27 +121,33 @@ export function CompanyFields({ company }: { company: OwnCompany }) {
   )
 }
 
-/** wcat adds domains and has no command to take one away yet, so a chip has no remove button. */
-function Domains({ company }: { company: OwnCompany }) {
+/** A wcat before `--remove-domain` only adds, so its chips have no remove button. */
+function Domains({ company, removable }: { company: OwnCompany; removable: boolean }) {
   const m = useMessages(yourDataMessages)
   const lang = useLang()
   const id = useId()
   const labelId = useId()
   const [typed, setTyped] = useState("")
+  const change = { role: null, position: null, text: null, revision: null }
   const add = useOwnerWrite((domain: string) =>
-    platform.ownerCompanyUpdate(company.ref, {
-      domains: [domain],
-      role: null,
-      position: null,
-      text: null,
-      revision: null,
-    }),
+    platform.ownerCompanyUpdate(company.ref, { ...change, domains: [domain] }),
   )
+  const remove = useOwnerWrite((domain: string) =>
+    platform.ownerCompanyUpdate(company.ref, { ...change, removedDomains: [domain] }),
+  )
+  const error = add.error ?? remove.error
+  const drop = (domain: string) => {
+    if (remove.isPending) return
+    add.reset()
+    // The chip goes with the focused button, so focus moves to the field rather than to the page.
+    remove.mutate(domain, { onSuccess: () => document.getElementById(id)?.focus() })
+  }
   const problem = typed.trim() === "" ? m.domainEmpty : isDomain(typed) ? null : m.domainBad
   const need = useFieldError(id, { live: { problem } })
   const submit = () => {
     if (add.isPending) return
     if (problem) return need.fail()
+    remove.reset()
     add.mutate(typed.trim(), { onSuccess: () => setTyped("") })
   }
   return (
@@ -157,6 +163,18 @@ function Domains({ company }: { company: OwnCompany }) {
             <li key={d}>
               <Pill>
                 <span className="selectable font-mono">{d}</span>
+                {removable && (
+                  <button
+                    type="button"
+                    aria-label={m.removeDomain(d)}
+                    title={m.removeDomain(d)}
+                    aria-busy={remove.isPending && remove.variables === d}
+                    onClick={() => drop(d)}
+                    className="-mr-1 grid size-[1.1rem] cursor-pointer place-items-center rounded-pill text-ink-dim transition-colors duration-(--motion-fast) hover:bg-brand/10 hover:text-ink motion-safe:aria-busy:animate-pulse"
+                  >
+                    <X className="size-[0.8rem]" aria-hidden />
+                  </button>
+                )}
               </Pill>
             </li>
           ))}
@@ -184,7 +202,7 @@ function Domains({ company }: { company: OwnCompany }) {
         </Button>
       </form>
       {need.hint}
-      {add.error && <ErrorNotice inline>{refusalText(lang, add.error)}</ErrorNotice>}
+      {error && <ErrorNotice inline>{refusalText(lang, error)}</ErrorNotice>}
     </div>
   )
 }

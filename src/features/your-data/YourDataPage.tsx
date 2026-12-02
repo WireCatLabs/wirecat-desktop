@@ -61,7 +61,7 @@ function Loading() {
 function Body({ read }: { read: Ready }) {
   const m = useMessages(yourDataMessages)
   const companyTitle = useId()
-  const { profile, files } = read
+  const { profile, files, domainsRemovable } = read
   const [first, ...others] = profile.companies
   return (
     <>
@@ -78,7 +78,7 @@ function Body({ read }: { read: Ready }) {
         <SectionTitle id={companyTitle}>{first ? m.company : m.addCompany}</SectionTitle>
         {first ? (
           <>
-            <CompanyFields key={first.ref} company={first} />
+            <CompanyFields key={first.ref} company={first} domainsRemovable={domainsRemovable} />
             <Attachments
               subject={first.ref}
               files={first.files}

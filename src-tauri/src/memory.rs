@@ -916,10 +916,14 @@ pub(crate) fn with_memo<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result
     f(&|args: &[String]| call_at(&bin, args, WRITE))
 }
 
-/// Notes and notes folders belong to the files CLI since memo's split (cli-core #3383).
-fn with_files<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result<T, String> {
+/// Notes, notes folders and added sources belong to the files CLI since memo's split (cli-core #3383).
+pub(crate) fn files_bin() -> Result<std::path::PathBuf, String> {
     let tool = crate::catalog::tool("files")?;
-    let bin = crate::tools::program(&tool.bin).ok_or("Files is not installed")?;
+    crate::tools::program(&tool.bin).ok_or_else(|| "Files is not installed".into())
+}
+
+fn with_files<T>(f: impl FnOnce(&Call) -> Result<T, String>) -> Result<T, String> {
+    let bin = files_bin()?;
     f(&|args: &[String]| crate::memo_cli::call_at(&bin, args, WRITE).map_err(String::from))
 }
 

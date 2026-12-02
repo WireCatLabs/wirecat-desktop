@@ -291,6 +291,8 @@ export type CommunityStatus = {
 /**  What the page asks to change about one of the owner's companies; `None` leaves it as it is. */
 export type CompanyChange = {
 	domains?: string[],
+	/**  Domains to take back, as `owner show` listed them. */
+	removedDomains?: string[],
 	role: string | null,
 	position: string | null,
 	text: string | null,
@@ -1503,7 +1505,9 @@ export type OwnerProfile = {
 
 export type OwnerRead = { kind: "missing" } | 
 /**  The installed wcat has no `owner` command yet. */
-{ kind: "old"; version: string | null } | { kind: "ready"; profile: OwnerProfile; files: FilesTool };
+{ kind: "old"; version: string | null } | { kind: "ready"; profile: OwnerProfile; files: FilesTool; 
+/**  The installed wcat takes a domain back (`owner organizations update --remove-domain`). */
+domainsRemovable: boolean };
 
 export type OwnerText = {
 	ref: string,

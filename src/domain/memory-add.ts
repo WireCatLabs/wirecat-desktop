@@ -113,3 +113,6 @@ export const MENDED_IN_SETTINGS = [
   "ai.setting-invalid",
   "ai.empty-answer",
 ]
+
+/** Rust's words when the files CLI, which keeps the sources, is not installed. */
+export const FILES_MISSING = "Files is not installed"

@@ -11,6 +11,7 @@ afterEach(() => vi.restoreAllMocks())
 const owner = (companies: number): OwnerRead => ({
   kind: "ready",
   files: { kind: "ready" },
+  domainsRemovable: true,
   profile: {
     ref: "person:1",
     name: "Noor",
