@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react"
 import { useId } from "react"
-import { chosenReader, readerOff } from "@/domain/memory-add"
+import { chosenReader, FILES_MISSING, readerOff } from "@/domain/memory-add"
 import { ReaderChoice } from "@/features/settings"
 import { useMessages } from "@/i18n"
 import type { Reader } from "@/platform/memory-add-schemas"
@@ -19,11 +19,12 @@ export function ReaderLine() {
   const readers = useReaders((s) => s.readers)
   const error = useReaders((s) => s.error)
   const old = useReaders((s) => s.old)
-  const version = useTools((s) => s.installs.memo?.[0]?.version ?? null)
+  const version = useTools((s) => s.installs.files?.[0]?.version ?? null)
   const reader = chosenReader(readers ?? [])
+  if (error === FILES_MISSING) return <ToolNeeded inline gap={{ kind: "missing", tool: "files", others: [] }} />
   if (error)
     return old ? (
-      <ToolNeeded inline gap={{ kind: "old", tool: "memo", version, need: null }}>
+      <ToolNeeded inline gap={{ kind: "old", tool: "files", version, need: null }}>
         <p>{m.tooOldReaders}</p>
       </ToolNeeded>
     ) : (

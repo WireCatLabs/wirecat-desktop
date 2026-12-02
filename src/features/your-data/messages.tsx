@@ -60,6 +60,7 @@ const en = {
   domains: "Website domains",
   domainPlaceholder: "example.com",
   addDomain: "Add",
+  removeDomain: (domain: string) => `Remove ${domain}`,
   domainEmpty: "Enter a domain such as northwind.example",
   domainBad: "This is not a domain. Enter one such as northwind.example",
   noDomains: "No domains yet.",
@@ -69,7 +70,7 @@ const en = {
   position: "Position",
   positionPlaceholder: "CEO",
   others: "Your other companies",
-  othersHint: "This tab edits the first one. Change the others with wcat owner companies.",
+  othersHint: "This tab edits the first one. Change the others with wcat owner organizations.",
   failed: (why: string) => `Not saved. ${why}`,
   refusals: {
     "owner.stale":
@@ -149,6 +150,7 @@ const ru: typeof en = {
   domains: "Домены сайта",
   domainPlaceholder: "example.com",
   addDomain: "Добавить",
+  removeDomain: (domain) => `Убрать ${domain}`,
   domainEmpty: "Введите домен, например northwind.example",
   domainBad: "Это не домен. Введите домен, например northwind.example",
   noDomains: "Доменов пока нет.",
@@ -158,7 +160,7 @@ const ru: typeof en = {
   position: "Должность",
   positionPlaceholder: "Генеральный директор",
   others: "Другие ваши компании",
-  othersHint: "Здесь правится первая. Остальные меняйте командой wcat owner companies.",
+  othersHint: "Здесь правится первая. Остальные меняйте командой wcat owner organizations.",
   failed: (why) => `Не сохранено. ${why}`,
   refusals: {
     "owner.stale":
@@ -232,6 +234,7 @@ const es: typeof en = {
   domains: "Dominios del sitio web",
   domainPlaceholder: "example.com",
   addDomain: "Añadir",
+  removeDomain: (domain) => `Quitar ${domain}`,
   domainEmpty: "Escribe un dominio como northwind.example",
   domainBad: "Esto no es un dominio. Escribe uno como northwind.example",
   noDomains: "Aún no hay dominios.",
@@ -241,7 +244,7 @@ const es: typeof en = {
   position: "Cargo",
   positionPlaceholder: "Director general",
   others: "Tus otras empresas",
-  othersHint: "Aquí se edita la primera. Cambia las demás con wcat owner companies.",
+  othersHint: "Aquí se edita la primera. Cambia las demás con wcat owner organizations.",
   failed: (why) => `No se guardó. ${why}`,
   refusals: {
     "owner.stale":

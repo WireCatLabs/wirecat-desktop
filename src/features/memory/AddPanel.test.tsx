@@ -359,17 +359,27 @@ describe("Add to memory", () => {
     expect(!!within(panel).queryByRole("button", { name: "Open AI model settings" })).toBe(linked)
   })
 
-  it("tells the owner to update wcat when it cannot list readers yet, and still saves", async () => {
+  it("tells the owner to update Files when it cannot list readers yet, and still saves", async () => {
     vi.spyOn(platform, "memoryReaders").mockRejectedValue(new CommandError(TOO_OLD, "error: unknown command 'readers'"))
     vi.spyOn(platform, "memorySourceAdd").mockResolvedValue(ADDED)
     const user = userEvent.setup()
     const panel = await openPanel(user)
     await user.type(within(panel).getByRole("textbox", { name: "Text" }), "notes")
     await user.click(within(panel).getByRole("button", { name: "Save" }))
-    expect(await within(panel).findByText(/This needs a newer wcat than/)).toBeInTheDocument()
+    expect(await within(panel).findByText(/This needs a newer Files than/)).toBeInTheDocument()
     expect(within(panel).getByText("Sources can be read for facts after the update.")).toBeInTheDocument()
-    expect(within(panel).getByRole("button", { name: "Update wcat" })).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "Update Files" })).toBeInTheDocument()
     expect(within(panel).getByRole("button", { name: "Suggest facts" })).toBeEnabled()
+  })
+
+  it("offers to install Files, which keeps the sources, when it is missing", async () => {
+    vi.spyOn(platform, "memoryReaders").mockResolvedValue([reader("ollama", true)])
+    vi.spyOn(platform, "memorySourceAdd").mockRejectedValue(new CommandError("failed", "Files is not installed"))
+    const user = userEvent.setup()
+    const panel = await openPanel(user)
+    await user.type(within(panel).getByRole("textbox", { name: "Text" }), "notes")
+    await user.click(within(panel).getByRole("button", { name: "Save" }))
+    expect(await within(panel).findByRole("button", { name: /Install Files/ })).toBeInTheDocument()
   })
 
   it("reads again with the reader chosen now, says who reads it, and lists only what wcat linked", async () => {

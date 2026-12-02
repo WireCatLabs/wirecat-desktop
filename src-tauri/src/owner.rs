@@ -1,8 +1,9 @@
 //! Settings "Your data" and the Clients card "Which company is yours?" (cli-private#565 §4.4): wcat's `owner show`,
-//! `owner update` and `owner companies add|update`, `organizations rename` and `list`, and the files CLI's
-//! `sources add|remove` and `import --subject` for the files and folders about the owner or a company. Every write
-//! passes `--from-app`: the owner clicked, so wcat records it as his. The about texts go on stdin, never on the command
-//! line. A file or folder path comes only from the system's own window or from wcat's answer, never from the interface.
+//! `owner update` and `owner organizations add|update` (`owner companies` before wcat 3.10.9), `organizations rename`
+//! and `list`, and the files CLI's `sources add|remove` and `import --subject` for the files and folders about the
+//! owner or a company. Every write passes `--from-app`: the owner clicked, so wcat records it as his. The about texts go
+//! on stdin, never on the command line. A file or folder path comes only from the system's own window or from wcat's
+//! answer, never from the interface.
 
 use crate::catalog::Tool;
 use crate::skills::{body, call, call_with_input, failure, reason};
@@ -20,6 +21,9 @@ const QUIET: [&str; 2] = ["--json", "--no-record"];
 const FROM_APP: &str = "--from-app";
 /// The first files CLI whose `import` takes `--subject` (files-cli#37).
 const FILES_SUBJECT: &str = "0.6.2";
+/// The first wcat with `owner organizations`, whose `update` takes `--remove-domain`; before it the group was
+/// `owner companies`, which that wcat still takes, hidden.
+const WCAT_ORGANIZATIONS: &str = "3.10.9";
 const MAX_NAME: usize = 200;
 const MAX_TEXT: usize = 200_000;
 const MAX_DOMAIN: usize = 253;
@@ -117,6 +121,9 @@ pub enum OwnerRead {
     Ready {
         profile: Box<OwnerProfile>,
         files: FilesTool,
+        /// The installed wcat takes a domain back (`owner organizations update --remove-domain`).
+        #[serde(rename = "domainsRemovable")]
+        domains_removable: bool,
     },
 }
 
@@ -142,6 +149,9 @@ pub struct FoundOrganizations {
 pub struct CompanyChange {
     #[serde(default)]
     pub domains: Vec<String>,
+    /// Domains to take back, as `owner show` listed them.
+    #[serde(default)]
+    pub removed_domains: Vec<String>,
     pub role: Option<String>,
     pub position: Option<String>,
     pub text: Option<String>,
@@ -341,11 +351,8 @@ fn with_wcat<T>(timeout: Duration, f: impl FnOnce(&Runner) -> Result<T, String>)
 }
 
 fn with_files<T>(timeout: Duration, f: impl FnOnce(&Runner) -> Result<T, String>) -> Result<T, String> {
-    let tool = files()?;
-    if tools::program(&tool.bin).is_none() {
-        return Err("Files is not installed".into());
-    }
-    with_tool(tool, timeout, f)
+    crate::memory::files_bin()?;
+    with_tool(files()?, timeout, f)
 }
 
 fn files_state() -> FilesTool {
@@ -376,7 +383,11 @@ pub fn read() -> Result<OwnerRead, String> {
     let found = with_wcat(READ, read_with)?;
     Ok(match found {
         None => OwnerRead::Old { version },
-        Some(profile) => OwnerRead::Ready { profile: Box::new(profile), files: files_state() },
+        Some(profile) => OwnerRead::Ready {
+            profile: Box::new(profile),
+            files: files_state(),
+            domains_removable: !tools::older(version.as_deref(), WCAT_ORGANIZATIONS),
+        },
     })
 }
 
@@ -408,14 +419,20 @@ pub fn update(name: Option<&str>, about: Option<&str>, revision: Option<u32>) ->
     with_wcat(WRITE, |w| update_with(w, name, about, revision))
 }
 
-fn add_company_with(wcat: &Runner, company: &str, domain_text: Option<&str>) -> Result<(), String> {
+/// The owner's group of companies as the installed wcat names it.
+fn group() -> &'static str {
+    let version = memo().ok().and_then(tools::installed_version);
+    if tools::older(version.as_deref(), WCAT_ORGANIZATIONS) { "companies" } else { "organizations" }
+}
+
+fn add_company_with(wcat: &Runner, group: &str, company: &str, domain_text: Option<&str>) -> Result<(), String> {
     let company = if company.starts_with("organization:") {
         organization(company)?.to_string()
     } else {
         single_line("company name", company, MAX_NAME)?
     };
     let domain_word = domain_text.map(str::trim).filter(|d| !d.is_empty()).map(domain).transpose()?;
-    let mut parts = vec!["owner".to_string(), "companies".into(), "add".into()];
+    let mut parts = vec!["owner".to_string(), group.into(), "add".into()];
     parts.extend(domain_word.map(|d| format!("--domain={d}")));
     let mut args = write_words(&parts.iter().map(String::as_str).collect::<Vec<_>>());
     args.extend(["--".into(), company]);
@@ -425,13 +442,16 @@ fn add_company_with(wcat: &Runner, company: &str, domain_text: Option<&str>) -> 
 /// Marks a company as the owner's own: `organization:<id>`, or a name wcat looks up by domain and name before it makes
 /// a new one.
 pub fn add_company(company: &str, domain_text: Option<&str>) -> Result<(), String> {
-    with_wcat(WRITE, |w| add_company_with(w, company, domain_text))
+    with_wcat(WRITE, |w| add_company_with(w, group(), company, domain_text))
 }
 
-fn update_company_with(wcat: &Runner, reference: &str, change: &CompanyChange) -> Result<(), String> {
-    let mut parts = vec!["owner".to_string(), "companies".into(), "update".into(), organization(reference)?.into()];
+fn update_company_with(wcat: &Runner, group: &str, reference: &str, change: &CompanyChange) -> Result<(), String> {
+    let mut parts = vec!["owner".to_string(), group.into(), "update".into(), organization(reference)?.into()];
     for d in &change.domains {
         parts.push(format!("--domain={}", domain(d)?));
+    }
+    for d in &change.removed_domains {
+        parts.push(format!("--remove-domain={}", domain(d)?));
     }
     if let Some(r) = &change.role {
         if !ROLES.contains(&r.as_str()) {
@@ -461,7 +481,7 @@ fn update_company_with(wcat: &Runner, reference: &str, change: &CompanyChange) -
 }
 
 pub fn update_company(reference: &str, change: &CompanyChange) -> Result<(), String> {
-    with_wcat(WRITE, |w| update_company_with(w, reference, change))
+    with_wcat(WRITE, |w| update_company_with(w, group(), reference, change))
 }
 
 /// `organizations rename` takes no `--from-app`: wcat writes a rename at once, whoever runs it.
@@ -722,15 +742,15 @@ mod tests {
     fn a_company_is_added_by_name_or_ref_with_its_domain_checked() {
         let fake = Fake::new(|_| Ok(json!({"item": {}})));
         let run = |a: &[String], i: Option<&str>| fake.run(a, i);
-        add_company_with(&run, "Northwind", Some("Northwind.Example.")).unwrap();
+        add_company_with(&run, "companies", "Northwind", Some("Northwind.Example.")).unwrap();
         assert_eq!(
             fake.line(0),
             "owner companies add --domain=northwind.example --from-app --json --no-record -- Northwind"
         );
-        add_company_with(&run, "organization:12", None).unwrap();
-        assert_eq!(fake.line(1), "owner companies add --from-app --json --no-record -- organization:12");
-        assert!(add_company_with(&run, "organization:x", None).is_err());
-        assert!(add_company_with(&run, "Northwind", Some("not a domain")).is_err());
+        add_company_with(&run, "organizations", "organization:12", None).unwrap();
+        assert_eq!(fake.line(1), "owner organizations add --from-app --json --no-record -- organization:12");
+        assert!(add_company_with(&run, "organizations", "organization:x", None).is_err());
+        assert!(add_company_with(&run, "organizations", "Northwind", Some("not a domain")).is_err());
     }
 
     #[test]
@@ -739,21 +759,30 @@ mod tests {
         let run = |a: &[String], i: Option<&str>| fake.run(a, i);
         let change = CompanyChange {
             domains: vec!["acme.example".into()],
+            removed_domains: vec!["Old-Acme.example".into()],
             role: Some("founder".into()),
             position: Some("CEO".into()),
             text: Some("We build.".into()),
             revision: Some(1),
         };
-        update_company_with(&run, "organization:12", &change).unwrap();
+        update_company_with(&run, "organizations", "organization:12", &change).unwrap();
         assert_eq!(
             fake.line(0),
-            "owner companies update organization:12 --domain=acme.example --role=founder --position=CEO \
-             --text-file=- --revision=1 --from-app --json --no-record"
+            "owner organizations update organization:12 --domain=acme.example --remove-domain=old-acme.example \
+             --role=founder --position=CEO --text-file=- --revision=1 --from-app --json --no-record"
         );
+        let removal = CompanyChange { removed_domains: vec!["acme.example".into()], ..CompanyChange::default() };
+        update_company_with(&run, "organizations", "organization:12", &removal).unwrap();
+        assert_eq!(
+            fake.line(1),
+            "owner organizations update organization:12 --remove-domain=acme.example --from-app --json --no-record"
+        );
+        let bad = CompanyChange { removed_domains: vec!["-x".into()], ..CompanyChange::default() };
+        assert!(update_company_with(&run, "organizations", "organization:12", &bad).is_err());
         assert_eq!(fake.input(0).as_deref(), Some("We build."));
         let bad_role = CompanyChange { role: Some("admin".into()), ..CompanyChange::default() };
-        assert!(update_company_with(&run, "organization:12", &bad_role).is_err());
-        assert!(update_company_with(&run, "organization:12", &CompanyChange::default()).is_err());
+        assert!(update_company_with(&run, "organizations", "organization:12", &bad_role).is_err());
+        assert!(update_company_with(&run, "organizations", "organization:12", &CompanyChange::default()).is_err());
     }
 
     #[test]

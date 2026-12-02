@@ -1,7 +1,8 @@
-//! Add to Memory: a file, a web page or pasted text kept by memo as a source of its own (`memo sources …`), the people
-//! and organizations named in it, and facts suggested from it by the reader the owner chose in Settings. Pasted text
-//! and the reader's key go on stdin, never on the command line, which other programs can read. Every call passes
-//! `--no-record`, so neither lands in memo's run log; the text never goes into a log or a report.
+//! Add to Memory: a file, a web page or pasted text kept by the files CLI as a source of its own (`files sources …`),
+//! the people and organizations named in it, and facts suggested from it by the reader the owner chose in Settings;
+//! wcat shows the suggested batch. Pasted text and the reader's key go on stdin, never on the command line, which other
+//! programs can read. Every call passes `--no-record`, so neither lands in a run log; the text never goes into a log or
+//! a report.
 
 use crate::memory::{self, Entry, action, answer, id_of, plain, strings, text, words};
 use crate::skills::body;
@@ -52,18 +53,35 @@ fn panel_answer(out: &run::Output, fed: bool, prefixes: &[&str]) -> Result<Value
     }
 }
 
-fn with_memo<T>(timeout: Duration, f: impl FnOnce(&Feed) -> Result<T, String>) -> Result<T, String> {
-    with_memo_worded(timeout, &WORDED, f)
+/// Sources moved from wcat to the files CLI (wcat 3.10 refuses `sources`); `actions` stays in wcat.
+fn with_files<T>(timeout: Duration, f: impl FnOnce(&Feed) -> Result<T, String>) -> Result<T, String> {
+    with_files_worded(timeout, &WORDED, f)
 }
 
-/// As `with_memo`, for a feature whose refusals carry reasons with other prefixes.
+fn with_files_worded<T>(
+    timeout: Duration,
+    worded: &[&str],
+    f: impl FnOnce(&Feed) -> Result<T, String>,
+) -> Result<T, String> {
+    with_bin_worded(&memory::files_bin()?, timeout, worded, f)
+}
+
+/// As `with_files`, for wcat's own commands whose refusals carry reasons with other prefixes.
 pub(crate) fn with_memo_worded<T>(
     timeout: Duration,
     worded: &[&str],
     f: impl FnOnce(&Feed) -> Result<T, String>,
 ) -> Result<T, String> {
-    let bin = memory::memo_bin()?;
-    f(&|args: &[String], input: Option<&[u8]>| fed(&bin, args, input, timeout, worded))
+    with_bin_worded(&memory::memo_bin()?, timeout, worded, f)
+}
+
+fn with_bin_worded<T>(
+    bin: &Path,
+    timeout: Duration,
+    worded: &[&str],
+    f: impl FnOnce(&Feed) -> Result<T, String>,
+) -> Result<T, String> {
+    f(&|args: &[String], input: Option<&[u8]>| fed(bin, args, input, timeout, worded))
 }
 
 /// The file the owner last chose in the system's file window. Only that path reaches `sources add`: the interface
@@ -236,11 +254,11 @@ fn added(v: &Value) -> Option<Added> {
 fn add_with(feed: &Feed, source: &AddSource, picked: Option<&Path>) -> Result<Added, String> {
     let (args, input) = add_args(source, picked)?;
     let v = feed(&args, input.as_deref().map(str::as_bytes))?;
-    added(&v).ok_or_else(|| "wcat's answer did not describe the source".into())
+    added(&v).ok_or_else(|| "files' answer did not describe the source".into())
 }
 
 pub fn add(source: &AddSource, picked: Option<&Path>) -> Result<Added, String> {
-    with_memo(ADD, |feed| add_with(feed, source, picked))
+    with_files(ADD, |feed| add_with(feed, source, picked))
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -281,7 +299,7 @@ fn mentions_with(feed: &Feed, reference: &str) -> Result<Mentions, String> {
 }
 
 pub fn mentions(reference: &str) -> Result<Mentions, String> {
-    with_memo(READ, |feed| mentions_with(feed, reference))
+    with_files(READ, |feed| mentions_with(feed, reference))
 }
 
 /// The stored text, as memo keeps it: the source opens here, not at a path that may be gone.
@@ -312,7 +330,7 @@ fn show_with(feed: &Feed, reference: &str) -> Result<Shown, String> {
     let v = feed(&words(&["sources", "show", document(reference)?]), None)?;
     let item = body(&v);
     Ok(Shown {
-        reference: text(item, "ref").ok_or("wcat's answer did not describe the source")?,
+        reference: text(item, "ref").ok_or("files' answer did not describe the source")?,
         title: text(item, "title"),
         kind: text(item, "kind"),
         url: text(item, "url"),
@@ -333,7 +351,7 @@ fn show_with(feed: &Feed, reference: &str) -> Result<Shown, String> {
 }
 
 pub fn show(reference: &str) -> Result<Shown, String> {
-    with_memo(READ, |feed| show_with(feed, reference))
+    with_files(READ, |feed| show_with(feed, reference))
 }
 
 /// One way to read a source for facts, as memo found it on this computer. memo never chooses one; the owner does.
@@ -382,7 +400,7 @@ fn reader(v: &Value) -> Option<Reader> {
     })
 }
 
-const READERS: [&str; 2] = ["sources", "readers"];
+const READERS: [&str; 3] = ["sources", "readers", "list"];
 const CHOOSE: [&str; 3] = ["sources", "readers", "set"];
 const SUGGEST_CMD: [&str; 2] = ["sources", "suggest"];
 const BATCH: &str = "batch";
@@ -393,7 +411,7 @@ fn readers_with(feed: &Feed) -> Result<Vec<Reader>, String> {
 }
 
 pub fn readers() -> Result<Vec<Reader>, String> {
-    with_memo(READ, readers_with)
+    with_files(READ, readers_with)
 }
 
 fn choose_with(feed: &Feed, id: &str) -> Result<Vec<Reader>, String> {
@@ -415,7 +433,7 @@ fn choose_with(feed: &Feed, id: &str) -> Result<Vec<Reader>, String> {
 }
 
 pub fn choose(id: &str) -> Result<Vec<Reader>, String> {
-    with_memo(READ, |feed| choose_with(feed, id))
+    with_files(READ, |feed| choose_with(feed, id))
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -439,7 +457,8 @@ fn batch_of(shown: &Value, reference: &str, reused: bool) -> Result<Entry, Strin
 }
 
 fn suggest_with(
-    feed: &Feed,
+    files: &Feed,
+    wcat: &Feed,
     reference: &str,
     reader: &str,
     subjects: &[String],
@@ -457,11 +476,11 @@ fn suggest_with(
     }
     args.push("--from-app".into());
     args.extend(words(&[]));
-    let v = feed(&args, None)?;
+    let v = files(&args, None)?;
     let item = body(&v);
-    let id = id_of(&item[BATCH]).ok_or("wcat did not name the suggested facts")?;
+    let id = id_of(&item[BATCH]).ok_or("files did not name the suggested facts")?;
     let reused = item["reused"].as_bool().unwrap_or(false);
-    let batch = batch_of(&feed(&words(&["actions", "show", &id]), None)?, reference, reused)?;
+    let batch = batch_of(&wcat(&words(&["actions", "show", &id]), None)?, reference, reused)?;
     Ok(Suggested { batch, reused })
 }
 
@@ -477,8 +496,11 @@ fn ai_not_set(e: String) -> String {
 }
 
 pub fn suggest(reference: &str, reader: &str, subjects: &[String], again: bool) -> Result<Suggested, String> {
-    with_memo_worded(SUGGEST, suggest_worded(reader), |feed| suggest_with(feed, reference, reader, subjects, again))
-        .map_err(ai_not_set)
+    let worded = suggest_worded(reader);
+    with_files_worded(SUGGEST, worded, |files| {
+        with_memo_worded(READ, worded, |wcat| suggest_with(files, wcat, reference, reader, subjects, again))
+    })
+    .map_err(ai_not_set)
 }
 
 #[cfg(test)]
@@ -513,7 +535,7 @@ mod tests {
         v.iter().map(|s| (*s).to_string()).collect()
     }
 
-    // Real answers of cli-memo #711 on a throwaway store; see tests/fixtures/memory-add/README.md.
+    // Real answers of the files CLI on a throwaway store; see tests/fixtures/memory-add/README.md.
     fn fixture(name: &str) -> Value {
         serde_json::from_str(match name {
             "add-subject" => include_str!("../tests/fixtures/memory-add/add-subject.json"),
@@ -751,6 +773,7 @@ mod tests {
         });
         let feed = |a: &[String], i: Option<&[u8]>| fake.feed(a, i);
         let r = readers_with(&feed).unwrap();
+        assert_eq!(fake.seen()[0].0, strs(&["sources", "readers", "list", "--json", "--no-record"]));
         assert!(r.iter().all(|r| !r.chosen));
         assert_eq!(r[0].problem.as_deref(), Some("no AI model is chosen: memo models ai set"));
         assert_eq!(r[1].problem, None);
@@ -794,7 +817,8 @@ mod tests {
     #[test]
     fn a_batch_that_is_not_this_sources_proposed_findings_is_refused() {
         let run = |fake: &Fake| {
-            suggest_with(&|a: &[String], i: Option<&[u8]>| fake.feed(a, i), "document:42", "ollama", &[], false)
+            let feed = |a: &[String], i: Option<&[u8]>| fake.feed(a, i);
+            suggest_with(&feed, &feed, "document:42", "ollama", &[], false)
         };
         assert!(run(&suggesting(false, batch("proposed", "document:7"))).is_err(), "cites another source");
         assert!(run(&suggesting(false, batch("approved", "document:42"))).is_err(), "decided, not reused");
@@ -806,9 +830,11 @@ mod tests {
 
     #[test]
     fn suggestions_come_back_as_the_findings_batch_the_owner_ticks() {
-        let fake = suggesting(true, batch("proposed", "document:42"));
+        let files = suggesting(true, Value::Null);
+        let wcat = suggesting(true, batch("proposed", "document:42"));
         let s = suggest_with(
-            &|a: &[String], i: Option<&[u8]>| fake.feed(a, i),
+            &|a: &[String], i: Option<&[u8]>| files.feed(a, i),
+            &|a: &[String], i: Option<&[u8]>| wcat.feed(a, i),
             "document:42",
             "ollama",
             &strs(&["person:7"]),
@@ -818,8 +844,9 @@ mod tests {
         assert!(s.reused);
         assert_eq!(s.batch.reference, "action:9");
         assert_eq!(s.batch.findings.as_ref().unwrap()[0].text, "Delivery is on the 28th");
+        assert_eq!(files.seen().len(), 1, "files reads the source, wcat shows the batch");
         assert_eq!(
-            fake.seen()[0].0,
+            files.seen()[0].0,
             strs(&[
                 "sources",
                 "suggest",
@@ -831,6 +858,6 @@ mod tests {
                 "--no-record"
             ])
         );
-        assert_eq!(fake.seen()[1].0, strs(&["actions", "show", "9", "--json", "--no-record"]));
+        assert_eq!(wcat.seen()[0].0, strs(&["actions", "show", "9", "--json", "--no-record"]));
     }
 }

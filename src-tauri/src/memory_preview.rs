@@ -1,5 +1,5 @@
 //! A look at a source before it is added: the picked file read here (a picture as a thumbnail, a text file's first
-//! lines), a web page read by memo without keeping it. The app never fetches a page itself: memo refuses private
+//! lines), a web page read by the files CLI without keeping it. The app never fetches a page itself: files refuses private
 //! addresses, sign-in pages and long redirect chains, and a page's own pictures would load from someone else's server.
 
 use crate::memory::{answer, text, words};
@@ -100,7 +100,7 @@ pub struct LinkPreview {
 
 type Call<'a> = dyn Fn(&[String]) -> Result<Value, String> + Sync + 'a;
 
-/// `None` from a memo without `sources preview`: the panel then shows the page once it is saved, as before.
+/// `None` from a files CLI without `sources preview`: the panel then shows the page once it is saved, as before.
 fn link_with(call: &Call, url: &str) -> Result<Option<LinkPreview>, String> {
     let u = crate::memory_add::link(url)?;
     let v = match call(&words(&["sources", "preview", u])) {
@@ -121,7 +121,7 @@ fn link_with(call: &Call, url: &str) -> Result<Option<LinkPreview>, String> {
 }
 
 pub fn link(url: &str) -> Result<Option<LinkPreview>, String> {
-    let bin = crate::memory::memo_bin()?;
+    let bin = crate::memory::files_bin()?;
     link_with(
         &|args: &[String]| {
             let refs: Vec<&str> = args.iter().map(String::as_str).collect();

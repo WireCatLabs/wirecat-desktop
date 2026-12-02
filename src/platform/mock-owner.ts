@@ -14,6 +14,7 @@ const params = new URLSearchParams(typeof window === "undefined" ? "" : window.l
 const scenario = params.get("owner") ?? memoDefault({ missing: "missing", old: "old" })
 const filesScenario = params.get("owner-files")
 const fail = params.get("owner-fail")
+const domainsOld = params.get("owner-domains") === "old"
 
 const HOUR = 3_600_000
 const ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString()
@@ -123,7 +124,7 @@ export function ownerMock(): Pick<
       if (scenario === "old") return { kind: "old", version: OLD_MEMO }
       failIfMemoFails()
       if (fail === "read") throw new Error("another process holds the store (store.busy); try again in a minute")
-      const read: OwnerRead = { kind: "ready", profile, files: files() }
+      const read: OwnerRead = { kind: "ready", profile, files: files(), domainsRemovable: !domainsOld }
       return read
     },
     async ownerUpdate({ name, text, revision }) {
@@ -173,7 +174,9 @@ export function ownerMock(): Pick<
       if (change.text != null && fail === "stale") throw new CommandError("failed", "owner.stale")
       company(ref, (c) => ({
         ...c,
-        domains: [...new Set([...c.domains, ...domains.map((d) => d.toLowerCase())])].sort(),
+        domains: [...new Set([...c.domains, ...domains.map((d) => d.toLowerCase())])]
+          .filter((d) => !(change.removedDomains ?? []).includes(d))
+          .sort(),
         role: change.role ?? c.role,
         position: change.position ?? c.position,
         about:

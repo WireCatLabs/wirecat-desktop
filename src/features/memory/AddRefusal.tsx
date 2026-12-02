@@ -1,5 +1,4 @@
-import { findTool } from "@/domain/catalog"
-import { reasonOf } from "@/domain/memory-add"
+import { FILES_MISSING, reasonOf } from "@/domain/memory-add"
 import { useMessages } from "@/i18n"
 import { ReportThis } from "@/shared/ReportThis"
 import { ToolNeeded } from "@/shared/ToolNeeded"
@@ -13,21 +12,22 @@ import { addMessages } from "./messages-add"
 const AI_MODEL_REASONS: string[] = ["reader.no-key", "reader.ai-not-set"]
 
 /**
- * The step's last refusal: memo's reasons in the owner's words, anything else in memo's own. A memo that does not know
- * the command is too old, which the page says as every page does.
+ * The step's last refusal: the files CLI's reasons in the owner's words, anything else in its own. A files CLI that
+ * does not know the command is too old, and a missing one is offered, as every page does.
  */
 export function Refusal() {
   const m = useMessages(addMessages)
   const error = useAddSource((s) => s.error)
   const tooOld = useAddSource((s) => s.old)
-  const version = useTools((s) => s.installs.memo?.[0]?.version ?? null)
-  const need = findTool("memo")?.memory?.minVersion
+  const version = useTools((s) => s.installs.files?.[0]?.version ?? null)
   const reason = error ? reasonOf(error) : null
-  const old = error !== null && !reason && tooOld && need
+  const old = error !== null && !reason && tooOld
   return (
     <Collapse open={error !== null}>
-      {old ? (
-        <ToolNeeded inline gap={{ kind: "old", tool: "memo", version, need }} />
+      {error === FILES_MISSING ? (
+        <ToolNeeded inline gap={{ kind: "missing", tool: "files", others: [] }} />
+      ) : old ? (
+        <ToolNeeded inline gap={{ kind: "old", tool: "files", version, need: null }} />
       ) : (
         error && (
           <ErrorNotice

@@ -1,6 +1,6 @@
 //! Settings "AI model": the one model memo and the other tools share (`memo models ai …`). The key goes on
 //! memo's stdin only, never on the command line, which other programs can read. Runs go through
-//! `memory_add::with_memo`, so a refusal of a run fed the key answers only with a reason the page words.
+//! `memory_add::with_memo_worded`, so a refusal of a run fed the key answers only with a reason the page words.
 
 use crate::memory::{plain, text, words};
 use crate::memory_add::{link, one_line, with_memo_worded};
