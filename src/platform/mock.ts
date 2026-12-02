@@ -32,6 +32,7 @@ import { memoState, OLD_MEMO } from "./mock-memo"
 import { memoryMock } from "./mock-memory"
 import { notesSetupMock } from "./mock-notes-setup"
 import { notificationsMock } from "./mock-notifications"
+import { ownerMock } from "./mock-owner"
 import { peopleMock, peopleProfileMock } from "./mock-people"
 import { permissionsMock } from "./mock-permissions"
 import { pictureReadingMock } from "./mock-picture-reading"
@@ -752,6 +753,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...backups.api,
     ...agents,
     ...groupsMock(),
+    ...ownerMock(),
     ...memoryMock(),
     ...peopleMock(),
     ...senderBotsMock(),

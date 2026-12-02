@@ -355,6 +355,17 @@ function createTauri(): Platform {
     peopleUnmerge: (ref, merge) => call(PersonDetailSchema, "people_unmerge", { reference: ref, merge }),
     peopleProfile: (ref) => call(PersonProfileSchema, "people_profile", { reference: ref }),
     organizationCard: (ref) => call(OrganizationCardSchema, "organization_card", { reference: ref }),
+    ownerRead: () => invoke("owner_read"),
+    ownerUpdate: ({ name, text, revision }) =>
+      invoke("owner_update", { name: name ?? null, text: text ?? null, revision: revision ?? null }),
+    ownerCompanyAdd: (company, domain) => invoke("owner_company_add", { company, domain: domain ?? null }),
+    ownerCompanyUpdate: (ref, change) => invoke("owner_company_update", { reference: ref, change }),
+    ownerCompanyRename: (ref, name) => invoke("owner_company_rename", { reference: ref, name }),
+    ownerOrganizationsFind: (typed) => invoke("owner_organizations_find", { typed }),
+    ownerFilesAdd: (subject) => invoke("owner_files_add", { subject }),
+    ownerFileRemove: (ref) => invoke("owner_file_remove", { reference: ref }),
+    ownerFolderAdd: (subject) => invoke("owner_folder_add", { subject }),
+    ownerFolderRead: (subject, source) => invoke("owner_folder_read", { subject, source }),
     memoryShow: (ref) => call(MemoryEntrySchema, "memory_show", { reference: ref }),
     memoryReviewShow: (ref, id) => call(SourceReviewSchema, "memory_review_show", { reference: ref, id }),
     memoryReviewDecide: (ref, id, answer, reason) =>

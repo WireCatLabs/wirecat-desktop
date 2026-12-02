@@ -82,7 +82,7 @@ describe("Navigation", () => {
       within(pageTabs("Settings"))
         .getAllByRole("tab")
         .map((t) => t.textContent),
-    ).toEqual(["WireCat", "Tool settings"])
+    ).toEqual(["WireCat", "Tool settings", "Your data"])
     expect(await screen.findByRole("region", { name: "Agent for background jobs" })).toBeInTheDocument()
 
     await user.click(within(pageTabs("Settings")).getByRole("tab", { name: /^Tool settings/ }))

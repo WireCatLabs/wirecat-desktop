@@ -215,6 +215,9 @@ src-tauri/src/
   organization_card.rs a company's card, opened from a deal's or lead's company: memo's `organizations context
                 <ref> --limit 20`, slimmed to its people, open deals and leads, and its people's call count. memo lists
                 no calls of a company, so each person's calls are read only when the owner opens that person.
+  owner.rs      Settings "Your data" and the Clients card "Which company is yours?": wcat's `owner show|update`,
+                `owner companies add|update`, `organizations rename|list`, and files' `sources add|remove` and
+                `import --subject`; text on stdin, paths only from the system's window or wcat's answer.
   calls.rs      a client's calls: cli-core's `meetings` on a CRM's `deals show`/`leads show` and on memo's person
                 context (0.650.0 and later; an older CLI names none and the card shows nothing). A call opens in the
                 tool whose catalog `meetings.provider` recorded it, as the profile the owner picks: `meetings show` and

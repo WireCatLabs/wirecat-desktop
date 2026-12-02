@@ -21,6 +21,7 @@ const en = {
     logs: "Logs",
     settings: "Settings",
     "tool-settings": "Tool settings",
+    "your-data": "Your data",
   } satisfies Record<SectionId, string>,
   /** A tab named apart from its section: Analytics' own tab, beside Storage. */
   tabName: { analytics: "Data", "digest-settings": "Settings", settings: "WireCat" } as Partial<
@@ -84,6 +85,7 @@ const ru: typeof en = {
     logs: "Журнал",
     settings: "Настройки",
     "tool-settings": "Настройки инструментов",
+    "your-data": "Ваши данные",
   },
   tabName: {
     analytics: "Данные",
@@ -149,6 +151,7 @@ const es: typeof en = {
     logs: "Registros",
     settings: "Ajustes",
     "tool-settings": "Ajustes de las herramientas",
+    "your-data": "Tus datos",
   },
   tabName: {
     analytics: "Datos",

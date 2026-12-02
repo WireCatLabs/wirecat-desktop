@@ -72,6 +72,7 @@ mod own_scan;
 #[cfg(test)]
 mod own_tool_e2e;
 mod own_tools;
+mod owner;
 mod package_update;
 #[cfg(test)]
 mod page_loads;
@@ -443,6 +444,16 @@ pub fn run() {
             commands::people::people_add,
             commands::people::people_find,
             commands::organization_card::organization_card,
+            commands::owner::owner_read,
+            commands::owner::owner_update,
+            commands::owner::owner_company_add,
+            commands::owner::owner_company_update,
+            commands::owner::owner_company_rename,
+            commands::owner::owner_organizations_find,
+            commands::owner::owner_files_add,
+            commands::owner::owner_file_remove,
+            commands::owner::owner_folder_add,
+            commands::owner::owner_folder_read,
             commands::person_profile::people_profile,
             commands::memory::memory_review_show,
             commands::memory::memory_review_decide,

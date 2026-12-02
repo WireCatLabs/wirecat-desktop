@@ -17,6 +17,7 @@ pub mod node;
 pub mod notes_setup;
 pub mod organization_card;
 pub mod own_tools;
+pub mod owner;
 pub mod people;
 pub mod person_profile;
 pub mod quick_search;
