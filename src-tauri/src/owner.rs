@@ -261,7 +261,7 @@ fn shown(v: &Value) -> Result<OwnerProfile, String> {
 
 fn single_line(what: &str, s: &str, most: usize) -> Result<String, String> {
     let t = s.trim();
-    if t.is_empty() || t.chars().count() > most || t.chars().any(char::is_control) || t.starts_with('-') {
+    if t.is_empty() || t.chars().count() > most || t.chars().any(char::is_control) {
         return Err(format!("not a {what}"));
     }
     Ok(t.to_string())
@@ -308,7 +308,7 @@ fn folder_account(subject: &str, folder: &Path) -> String {
         .unwrap_or_default()
         .to_lowercase()
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .map(|c| if c.is_alphanumeric() { c } else { '-' })
         .collect();
     let slug: String =
         base.split('-').filter(|p| !p.is_empty()).collect::<Vec<_>>().join("-").chars().take(40).collect();
@@ -499,15 +499,15 @@ fn find_with(wcat: &Runner, typed: &str) -> Result<FoundOrganizations, String> {
     if terms.is_empty() {
         return Ok(FoundOrganizations { items: vec![], more: false });
     }
+    // `organizations list` takes no --limit: the query keeps companies only, and the list is cut here.
     let mut args = words(&["organizations", "list"]);
-    args.push("--".into());
+    args.extend(["--".into(), "kind:company".into(), "AND".into()]);
     args.extend(terms);
     let v = wcat(&args, None)?;
     let all: Vec<FoundOrganization> = v["items"]
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|o| o["kind"].as_str().is_none_or(|k| k == "company"))
         .filter_map(|o| {
             Some(FoundOrganization {
                 reference: text(o, "ref").filter(|r| r.starts_with("organization:"))?,
@@ -537,6 +537,27 @@ fn add_files_with(files: &Runner, subject_ref: &str, paths: &[String]) -> Result
 }
 
 /// Files the owner chose in the system's window, kept with a copy and tied to him or his company.
+/// Whom the profile names: the owner and his own companies. A file or folder about anyone else is refused, since the
+/// interface could send any ref.
+fn own_subject(profile: &OwnerProfile, subject_ref: &str) -> Result<(), String> {
+    let known = profile.reference == subject_ref || profile.companies.iter().any(|c| c.reference == subject_ref);
+    if known { Ok(()) } else { Err(format!("{subject_ref} is not you or one of your own companies")) }
+}
+
+fn own_file(profile: &OwnerProfile, reference: &str) -> Result<(), String> {
+    let mut all = profile.files.iter().chain(profile.companies.iter().flat_map(|c| c.files.iter()));
+    if all.any(|f| f.reference == reference) { Ok(()) } else { Err(format!("{reference} is not one of your files")) }
+}
+
+fn profile_now() -> Result<OwnerProfile, String> {
+    with_wcat(READ, read_with)?.ok_or_else(|| "wcat is too old to say who you are".into())
+}
+
+/// Checked before the system's window opens, so the owner never picks files for a refused subject.
+pub fn check_subject(subject_ref: &str) -> Result<(), String> {
+    own_subject(&profile_now()?, subject(subject_ref)?)
+}
+
 pub fn add_files(subject_ref: &str, picked: &[std::path::PathBuf]) -> Result<u32, String> {
     let paths = picked
         .iter()
@@ -557,6 +578,7 @@ fn remove_file_with(files: &Runner, reference: &str) -> Result<(), String> {
 }
 
 pub fn remove_file(reference: &str) -> Result<(), String> {
+    own_file(&profile_now()?, document(reference)?)?;
     with_files(WRITE, |f| remove_file_with(f, reference))
 }
 
@@ -670,6 +692,15 @@ mod tests {
     }
 
     #[test]
+    fn files_and_folders_are_only_about_the_owner_and_his_companies() {
+        let p = profile(&shown_answer()).unwrap();
+        assert!(own_subject(&p, "person:1").is_ok() && own_subject(&p, "organization:12").is_ok());
+        assert!(own_subject(&p, "organization:13").is_err() && own_subject(&p, "person:2").is_err());
+        assert!(own_file(&p, "document:1").is_ok());
+        assert!(own_file(&p, "document:2").is_err());
+    }
+
+    #[test]
     fn a_wcat_without_owner_reads_as_too_old() {
         let fake = Fake::new(|_| Err("\"owner\": unknown command or group — groups here: all".into()));
         assert_eq!(read_with(&|a: &[String], i: Option<&str>| fake.run(a, i)).unwrap(), None);
@@ -691,7 +722,6 @@ mod tests {
     fn a_company_is_added_by_name_or_ref_with_its_domain_checked() {
         let fake = Fake::new(|_| Ok(json!({"item": {}})));
         let run = |a: &[String], i: Option<&str>| fake.run(a, i);
-        add_company_with(&run, "-Northwind", Some("Northwind.Example.")).unwrap_err();
         add_company_with(&run, "Northwind", Some("Northwind.Example.")).unwrap();
         assert_eq!(
             fake.line(0),
@@ -742,7 +772,7 @@ mod tests {
         let fake = Fake::new(move |_| Ok(json!({"items": many.clone()})));
         let found = find_with(&|a: &[String], i: Option<&str>| fake.run(a, i), "acme").unwrap();
         assert_eq!((found.items.len(), found.more), (MAX_FOUND, true));
-        assert_eq!(fake.line(0), "organizations list --json --no-record -- name:*acme*");
+        assert_eq!(fake.line(0), "organizations list --json --no-record -- kind:company AND name:*acme*");
     }
 
     #[test]
@@ -766,7 +796,8 @@ mod tests {
             folder_account("organization:12", Path::new("/home/n/Docs/North Wind")),
             "import:organization-12-north-wind"
         );
-        assert_eq!(folder_account("person:1", Path::new("/home/n/Документы")), "import:person-1-docs");
+        assert_eq!(folder_account("person:1", Path::new("/home/n/Документы")), "import:person-1-документы");
+        assert_eq!(folder_account("person:1", Path::new("/")), "import:person-1-docs");
         let fake = Fake::new(|_| Ok(json!({"item": {"created": 3, "updated": 1, "unchanged": 0}})));
         let read = import_with(&|a: &[String], i: Option<&str>| fake.run(a, i), "person:1", "/d", "import:person-1-d");
         assert_eq!(read.unwrap(), FolderRead { created: 3, updated: 1, unchanged: 0 });

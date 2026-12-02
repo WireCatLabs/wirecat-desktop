@@ -72,7 +72,8 @@ const en = {
   othersHint: "This tab edits the first one. Change the others with wcat owner companies.",
   failed: (why: string) => `Not saved. ${why}`,
   refusals: {
-    "owner.stale": "The text changed since this page read it. Read it again, then edit.",
+    "owner.stale":
+      "The text changed elsewhere after this page read it. Your text is kept here. Save again to replace the other one.",
     "owner.folder-gone": "Folder not found. Its documents stay in WireCat.",
     "organization.domain-free-mail": "Anyone can have an address at this domain, so it names no company.",
     "organization.domain-held": "Another company in WireCat already has this domain.",
@@ -160,7 +161,8 @@ const ru: typeof en = {
   othersHint: "Здесь правится первая. Остальные меняйте командой wcat owner companies.",
   failed: (why) => `Не сохранено. ${why}`,
   refusals: {
-    "owner.stale": "Текст изменился после того, как страница его прочитала. Прочитайте его снова, потом правьте.",
+    "owner.stale":
+      "Текст изменили в другом месте после того, как страница его прочитала. Ваш текст остался здесь. Сохраните снова, чтобы заменить тот.",
     "owner.folder-gone": "Папка не найдена. Ее документы остаются в WireCat.",
     "organization.domain-free-mail":
       "Адрес на этом домене может завести кто угодно, поэтому он не указывает на компанию.",
@@ -242,7 +244,8 @@ const es: typeof en = {
   othersHint: "Aquí se edita la primera. Cambia las demás con wcat owner companies.",
   failed: (why) => `No se guardó. ${why}`,
   refusals: {
-    "owner.stale": "El texto cambió después de que la página lo leyera. Léelo de nuevo y luego edítalo.",
+    "owner.stale":
+      "El texto cambió en otro sitio después de que la página lo leyera. Tu texto sigue aquí. Guarda de nuevo para sustituir el otro.",
     "owner.folder-gone": "No se encuentra la carpeta. Sus documentos siguen en WireCat.",
     "organization.domain-free-mail":
       "Cualquiera puede tener una dirección en este dominio, así que no indica ninguna empresa.",

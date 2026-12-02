@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react"
+import { useId } from "react"
 import { useLang, useMessages } from "@/i18n"
 import type { OwnerProfile } from "@/platform/bindings"
 import { platform } from "@/platform/bridge"
@@ -10,7 +10,7 @@ import { fieldClass } from "@/ui/field"
 import { SectionTitle } from "@/ui/SectionTitle"
 import { refusalText, useOwnerWrite } from "./api"
 import { yourDataMessages } from "./messages"
-import { AboutField, card, Saved } from "./parts"
+import { AboutField, card, Saved, useDraft } from "./parts"
 
 /** The owner's name and the text about him, saved together; the text's revision guards an edit made elsewhere. */
 export function AboutYou({ profile, children }: { profile: OwnerProfile; children: React.ReactNode }) {
@@ -20,13 +20,8 @@ export function AboutYou({ profile, children }: { profile: OwnerProfile; childre
   const nameId = useId()
   const savedName = profile.name ?? ""
   const savedText = profile.about?.text ?? ""
-  const [name, setName] = useState(savedName)
-  const [text, setText] = useState(savedText)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new read replaces the drafts only when wcat's text changed
-  useEffect(() => {
-    setName(savedName)
-    setText(savedText)
-  }, [savedName, savedText, profile.about?.revision])
+  const [name, setName] = useDraft(savedName)
+  const [text, setText] = useDraft(savedText)
   const save = useOwnerWrite(platform.ownerUpdate)
   const nameProblem = name.trim() === "" ? m.nameEmpty : null
   const need = useFieldError(nameId, { live: { problem: nameProblem } })

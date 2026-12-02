@@ -37,6 +37,27 @@ describe("Your data", () => {
     expect(await within(you).findByText("Saved.")).toBeInTheDocument()
   })
 
+  it("keeps the owner's words when the text changed elsewhere since the page read it", async () => {
+    const read = await platform.ownerRead()
+    if (read.kind !== "ready" || !read.profile.about) throw new Error("the mock should have a text")
+    const about = read.profile.about
+    const changed = {
+      ...read,
+      profile: { ...read.profile, about: { ...about, text: "Written by hand.", revision: 4 } },
+    }
+    vi.spyOn(platform, "ownerUpdate").mockRejectedValueOnce(new CommandError("failed", "owner.stale"))
+    const user = await openTab()
+    const you = await screen.findByRole("region", { name: "About you" })
+    vi.spyOn(platform, "ownerRead").mockResolvedValue(changed)
+    const text = within(you).getByRole("textbox", { name: "About you" })
+    await user.clear(text)
+    await user.type(text, "Mine.")
+    await user.click(within(you).getByRole("button", { name: "Save" }))
+    expect(await within(you).findByText(/Your text is kept here/)).toBeInTheDocument()
+    await vi.waitFor(() => expect(platform.ownerRead).toHaveBeenCalled())
+    expect(text).toHaveValue("Mine.")
+  })
+
   it("says nothing changed instead of saving an untouched text", async () => {
     const update = vi.spyOn(platform, "ownerUpdate")
     const user = await openTab()

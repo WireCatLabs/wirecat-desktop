@@ -1,8 +1,15 @@
-import { useId } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useMessages } from "@/i18n"
 import { cx } from "@/ui/cx"
 import { fieldFocus } from "@/ui/field"
 import { yourDataMessages } from "./messages"
+
+/** As owner.rs checks one: labels of letters, digits and inner dashes, at least two of them. */
+const LABEL = /^[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?$/u
+export const isDomain = (typed: string) => {
+  const labels = typed.trim().replace(/\.$/, "").split(".")
+  return labels.length > 1 && labels.every((l) => LABEL.test(l))
+}
 
 export const card = "flex min-w-0 flex-col gap-3 rounded-rack border border-line-strong bg-app px-[1.3rem] py-[1.1rem]"
 const area = `selectable w-full rounded-control border border-line-strong bg-app px-[0.625rem] py-[0.5rem] text-[0.92rem] text-ink placeholder:text-ink-dim ${fieldFocus}`
@@ -46,4 +53,21 @@ export function Saved({ shown }: { shown: boolean }) {
       {shown ? m.saved : ""}
     </span>
   )
+}
+
+/**
+ * A draft of what wcat holds. A new read replaces it only while the owner has not changed it, so a refused or half
+ * done save keeps his words on screen.
+ */
+export function useDraft<T>(saved: T): [T, (next: T) => void] {
+  const [draft, setDraft] = useState(saved)
+  const base = useRef(saved)
+  const key = JSON.stringify(saved)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `saved`, which is a new object on every render
+  useEffect(() => {
+    const before = JSON.stringify(base.current)
+    base.current = saved
+    setDraft((d) => (JSON.stringify(d) === before ? saved : d))
+  }, [key])
+  return [draft, setDraft]
 }

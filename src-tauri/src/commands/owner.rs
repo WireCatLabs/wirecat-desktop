@@ -49,7 +49,8 @@ pub async fn owner_organizations_find(typed: String) -> Result<owner::FoundOrgan
 #[tauri::command]
 pub async fn owner_files_add(app: AppHandle, subject: String) -> Result<u32, AppError> {
     crate::log::command("owner_files_add", async move {
-        owner::subject(&subject)?;
+        let checked = subject.clone();
+        attempt(move || owner::check_subject(&checked)).await?;
         let picked = blocking(move || app.dialog().file().blocking_pick_files()).await?;
         let paths: Vec<_> = picked.unwrap_or_default().into_iter().filter_map(|p| p.into_path().ok()).collect();
         if paths.is_empty() {
@@ -69,7 +70,8 @@ pub async fn owner_file_remove(reference: String) -> Result<(), AppError> {
 #[tauri::command]
 pub async fn owner_folder_add(app: AppHandle, subject: String) -> Result<Option<owner::FolderRead>, AppError> {
     crate::log::command("owner_folder_add", async move {
-        owner::subject(&subject)?;
+        let checked = subject.clone();
+        attempt(move || owner::check_subject(&checked)).await?;
         let picked = blocking(move || app.dialog().file().blocking_pick_folder()).await?;
         let Some(folder) = picked.and_then(|p| p.into_path().ok()) else { return Ok(None) };
         attempt(move || owner::import_folder(&subject, &folder).map(Some)).await

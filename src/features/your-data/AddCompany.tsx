@@ -11,6 +11,7 @@ import { invalidBorder, useFieldError } from "@/ui/FieldError"
 import { fieldClass } from "@/ui/field"
 import { refusalText, useOwnerWrite } from "./api"
 import { yourDataMessages } from "./messages"
+import { isDomain } from "./parts"
 
 const WAIT_MS = 250
 
@@ -47,7 +48,7 @@ export function AddCompany({ onAdded }: { onAdded: (name: string) => void }) {
     platform.ownerCompanyAdd(company, domain),
   )
   const need = useFieldError(nameId, { live: { problem: name.trim() === "" ? m.companyNameEmpty : null } })
-  const domainProblem = domain.trim() !== "" && !/^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+\.?$/u.test(domain.trim())
+  const domainProblem = domain.trim() !== "" && !isDomain(domain)
   const domainNeed = useFieldError(domainId, { live: { problem: domainProblem ? m.domainBad : null } })
   const items = picked ? [] : (found.data?.items ?? [])
 

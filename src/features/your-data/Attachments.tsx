@@ -1,5 +1,5 @@
 import { FilePlus2, FileText, Folder, FolderOpen, RefreshCw, X } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { gapFromRead } from "@/domain/needs"
 import { formatDate, useLang, useMessages } from "@/i18n"
 import type { FilesTool, FolderRead, OwnerFile, OwnerFolder } from "@/platform/bindings"
@@ -7,12 +7,25 @@ import { platform } from "@/platform/bridge"
 import { ToolNeeded } from "@/shared/ToolNeeded"
 import { Button } from "@/ui/Button"
 import { ErrorNotice } from "@/ui/ErrorNotice"
-import { refusalText, useOwnerWrite } from "./api"
+import { readOwnerAgain, refusalText, useOwnerWrite } from "./api"
 import { yourDataMessages } from "./messages"
 
 const DAY = 86_400_000
 /** Folders read again this session because their last read was over a day old: once each, not on every refetch. */
 const refreshed = new Set<string>()
+/**
+ * Those reads run one after another, owner's and company's alike: each import holds the store's write lock. They are
+ * quiet, since nobody clicked: the new count and date show, and a failure waits for the owner's own Read again.
+ */
+let queue: Promise<unknown> = Promise.resolve()
+const readLater = (subject: string, source: string) => {
+  if (refreshed.has(source)) return
+  refreshed.add(source)
+  queue = queue
+    .then(() => platform.ownerFolderRead(subject, source))
+    .catch(() => undefined)
+    .then(() => readOwnerAgain())
+}
 
 type Props = {
   subject: string
@@ -102,18 +115,18 @@ function Folders({ subject, folders, label }: { subject: string; folders: readon
   const lang = useLang()
   const add = useOwnerWrite(platform.ownerFolderAdd)
   const again = useOwnerWrite((source: string) => platform.ownerFolderRead(subject, source))
-  const { mutate } = again
   const stale = folders
-    .filter((f) => !refreshed.has(f.source) && (!f.importedAt || Date.now() - Date.parse(f.importedAt) > DAY))
+    .filter((f) => !f.importedAt || Date.now() - Date.parse(f.importedAt) > DAY)
     .map((f) => f.source)
-  const first = stale[0]
+    .join("\n")
   useEffect(() => {
-    if (first === undefined) return
-    refreshed.add(first)
-    mutate(first)
-  }, [first, mutate])
-  const read: FolderRead | null | undefined = again.data ?? add.data
-  const error = add.error ?? again.error
+    for (const source of stale.split("\n").filter(Boolean)) readLater(subject, source)
+  }, [stale, subject])
+  // What the owner's own last click gave, so an older answer never hides a newer one.
+  const [last, setLast] = useState<"add" | "again">("add")
+  const shown = last === "add" ? add : again
+  const read: FolderRead | null | undefined = shown.data
+  const error = shown.error
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -122,7 +135,10 @@ function Folders({ subject, folders, label }: { subject: string; folders: readon
           size="sm"
           busy={add.isPending}
           icon={<FolderOpen className="size-4" aria-hidden />}
-          onClick={() => add.mutate(subject)}
+          onClick={() => {
+            setLast("add")
+            add.mutate(subject)
+          }}
         >
           {m.chooseFolder}
         </Button>
@@ -147,7 +163,10 @@ function Folders({ subject, folders, label }: { subject: string; folders: readon
                 variant="ghost"
                 busy={again.isPending && again.variables === f.source}
                 icon={<RefreshCw className="size-4" aria-hidden />}
-                onClick={() => again.mutate(f.source)}
+                onClick={() => {
+                  setLast("again")
+                  again.mutate(f.source)
+                }}
               >
                 {again.isPending && again.variables === f.source ? m.reading : m.readAgain}
               </Button>

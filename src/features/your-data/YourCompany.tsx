@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react"
-import { useEffect, useId, useState } from "react"
+import { useId, useState } from "react"
 import { useLang, useMessages } from "@/i18n"
 import type { OwnCompany } from "@/platform/bindings"
 import { platform } from "@/platform/bridge"
@@ -12,11 +12,10 @@ import { Pill } from "@/ui/Pill"
 import { Select } from "@/ui/Select"
 import { refusalText, useOwnerWrite } from "./api"
 import { ROLES, type Role, yourDataMessages } from "./messages"
-import { AboutField, Saved } from "./parts"
+import { AboutField, isDomain, Saved, useDraft } from "./parts"
 
 const NONE = ""
 const isRole = (r: string | null): r is Role => (ROLES as readonly (string | null)[]).includes(r)
-const DOMAIN = /^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+\.?$/u
 
 /** The first own company: name, domains, the owner's role and position, and the text about it. */
 export function CompanyFields({ company }: { company: OwnCompany }) {
@@ -33,9 +32,7 @@ export function CompanyFields({ company }: { company: OwnCompany }) {
     position: company.position ?? "",
     text: company.about?.text ?? "",
   }
-  const [draft, setDraft] = useState(saved)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new read replaces the drafts only when wcat's values changed
-  useEffect(() => setDraft(saved), [saved.name, saved.role, saved.position, saved.text, company.about?.revision])
+  const [draft, setDraft] = useDraft(saved)
   const truncated = company.about?.truncated ?? false
   const nameChanged = !fromCrm && draft.name.trim() !== saved.name
   const roleChanged = draft.role !== saved.role && draft.role !== NONE
@@ -140,7 +137,7 @@ function Domains({ company }: { company: OwnCompany }) {
       revision: null,
     }),
   )
-  const problem = typed.trim() === "" ? m.domainEmpty : DOMAIN.test(typed.trim()) ? null : m.domainBad
+  const problem = typed.trim() === "" ? m.domainEmpty : isDomain(typed) ? null : m.domainBad
   const need = useFieldError(id, { live: { problem } })
   const submit = () => {
     if (add.isPending) return
