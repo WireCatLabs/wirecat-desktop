@@ -4,6 +4,7 @@ import { crmsOf, unconfirmedOf } from "@/domain/base-stages"
 import { crmToolOf, findTool } from "@/domain/catalog"
 import { inScope, KINDS, type Kind, matches } from "@/domain/clients"
 import { gapFromRead } from "@/domain/needs"
+import { useOwner, WhichCompany } from "@/features/your-data"
 import { useMessages } from "@/i18n"
 import { crmNeed, useNeed } from "@/shared/needs"
 import { Page, PageHeader } from "@/shared/Page"
@@ -45,6 +46,9 @@ export function ClientsPage() {
   const waiting = board.data?.kind === "base" ? board.data.unsorted.stages : 0
   const t = useMessages(tableMessages)
   const based = board.data?.kind === "base"
+  // The board, its chips and "Which company is yours?" land in one frame, so none pushes another down.
+  const owner = useOwner()
+  const settled = board.data !== undefined && !owner.isPending
   return (
     <Page fill={view === "board"}>
       <PageHeader
@@ -99,9 +103,10 @@ export function ClientsPage() {
           </>
         }
       />
-      {board.data?.kind === "base" && (
+      {settled && board.data?.kind === "base" && (
         <Notices key={kind} read={board.data} kind={kind} settled={!board.isPlaceholderData} />
       )}
+      <WhichCompany shown={settled} />
       <Body />
       <CardDialog />
       <StageMapDialog />
@@ -243,6 +248,7 @@ function Body() {
   const kind = useClients((s) => s.kind)
   const pipeline = useClients((s) => s.pipeline[kind] ?? null)
   const { data, error, isPending, isFetching } = useBoard(kind, pipeline)
+  const owner = useOwner()
 
   if (error) {
     return (
@@ -251,7 +257,7 @@ function Body() {
       </PageError>
     )
   }
-  if (isPending || !data) return <Loading />
+  if (isPending || !data || owner.isPending) return <Loading />
   if (data.kind === "missing" || data.kind === "old") {
     const gap = gapFromRead(data)
     return gap && <ToolNeeded gap={gap} />

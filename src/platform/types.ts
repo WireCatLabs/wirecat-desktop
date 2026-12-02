@@ -42,6 +42,7 @@ import type {
   ChatPlace,
   ChosenFolders,
   ClientCall,
+  CompanyChange,
   Conversation,
   CrmAccount,
   CrmBaseEdit,
@@ -60,7 +61,9 @@ import type {
   EnrichmentStatus,
   FolderAdded,
   FolderLevel,
+  FolderRead,
   FolderRemoved,
+  FoundOrganizations,
   HarderStatus,
   InboxFilter,
   InboxPage,
@@ -76,6 +79,7 @@ import type {
   NotesModelUsed,
   NotesSetup,
   OwnDiscovery,
+  OwnerRead,
   OwnSignal,
   OwnStatus,
   RouteChoices,
@@ -543,6 +547,23 @@ export type Platform = {
   peopleProfile(ref: string): Promise<PersonProfile>
   /** A company's card: its people, open deals and leads, and its people's call count. */
   organizationCard(ref: string): Promise<OrganizationCard>
+  /** wcat's `owner show`: the owner, the text about him, his files and folders, his own companies by id. */
+  ownerRead(): Promise<OwnerRead>
+  /** The owner's name or the text about him; `revision` is the text's as read, so an edit made since is refused. */
+  ownerUpdate(change: { name?: string; text?: string; revision?: number | null }): Promise<void>
+  /** Marks a company as the owner's own: `organization:<id>`, or a name wcat finds by domain and name or makes. */
+  ownerCompanyAdd(company: string, domain?: string): Promise<void>
+  ownerCompanyUpdate(ref: string, change: CompanyChange): Promise<void>
+  ownerCompanyRename(ref: string, name: string): Promise<void>
+  /** Companies whose name holds every word typed, at most 20. */
+  ownerOrganizationsFind(typed: string): Promise<FoundOrganizations>
+  /** Opens the system's file window and adds the files chosen about `subject`; how many, 0 when it was closed. */
+  ownerFilesAdd(subject: string): Promise<number>
+  ownerFileRemove(ref: string): Promise<void>
+  /** Opens the system's folder window and reads the folder chosen about `subject`; null when it was closed. */
+  ownerFolderAdd(subject: string): Promise<FolderRead | null>
+  /** Reads a folder again from the path wcat keeps for it. */
+  ownerFolderRead(subject: string, source: string): Promise<FolderRead>
   /** One memory or fact as memo now has it. */
   memoryShow(ref: string): Promise<MemoryEntry>
   /** The open source review of a memory or a fact: each source as the record cited it and as it is now. */

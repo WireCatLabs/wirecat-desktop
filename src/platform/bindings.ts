@@ -288,6 +288,15 @@ export type CommunityStatus = {
 	expiresAt: string | null,
 };
 
+/**  What the page asks to change about one of the owner's companies; `None` leaves it as it is. */
+export type CompanyChange = {
+	domains?: string[],
+	role: string | null,
+	position: string | null,
+	text: string | null,
+	revision: number | null,
+};
+
 export type Conversation = { state: "noMemo" } | 
 /**  The installed memo has no `show` or `messages show` yet. */
 { state: "old"; message: string } | { state: "found"; 
@@ -773,6 +782,9 @@ export type FailReason = "requirements" | "permission" | "network" | "timeout" |
 /**  Another install, update or removal of the package runs. */
 "busy" | "failed";
 
+/**  Whether the files CLI is here to add files and read folders, and new enough to tie a folder to someone. */
+export type FilesTool = { kind: "missing" } | { kind: "old"; version: string | null } | { kind: "ready" };
+
 export type Folder = {
 	kind: Kind,
 	path: string,
@@ -790,7 +802,24 @@ export type FolderLevel =
  */
 { result: "listed"; folders: DriveFolder[]; partial: boolean; nextCursor: string | null } | { result: "failed"; message: string; code: string | null; reason: string | null };
 
+export type FolderRead = {
+	created: number,
+	updated: number,
+	unchanged: number,
+};
+
 export type FolderRemoved = { result: "removed" } | { result: "failed"; message: string; code: string | null; reason: string | null };
+
+export type FoundOrganization = {
+	ref: string,
+	name: string,
+};
+
+export type FoundOrganizations = {
+	items: FoundOrganization[],
+	/**  More matched than the list shows: the owner types more of the name. */
+	more: boolean,
+};
 
 /**
  *  What memo's `meta.ranking` says of one search harder: whether the model's order replaced memo's own, and the model
@@ -1298,6 +1327,19 @@ export type OwnCommand = {
 	entity: string | null,
 };
 
+export type OwnCompany = {
+	ref: string,
+	name: string,
+	/**  `owner` when the owner said it, `crm` when a CRM reported it. */
+	ownBy: string | null,
+	domains: string[],
+	role: string | null,
+	position: string | null,
+	about: OwnerText | null,
+	files: OwnerFile[],
+	folders: OwnerFolder[],
+};
+
 export type OwnDiscovery = { outcome: "review"; review: OwnReview } | { outcome: "refused"; refusal: OwnRefusal };
 
 /**  Why GitHub could not be asked, for the interface to say in the owner's language. */
@@ -1431,6 +1473,44 @@ export type OwnUpdate = {
 	changedParts: string[],
 	/**  Anything above changed, or the access is unknown: the owner confirms these changes explicitly. */
 	confirm: boolean,
+};
+
+export type OwnerFile = {
+	ref: string,
+	title: string | null,
+	/**  `copy` when files keeps a copy of the file, `text` when only its text. */
+	kept: string,
+};
+
+export type OwnerFolder = {
+	/**  `import:<name>`, the account files keeps the folder's documents under. */
+	source: string,
+	path: string | null,
+	documents: number,
+	importedAt: string | null,
+};
+
+export type OwnerProfile = {
+	/**  `person:<id>`, the owner's own row. */
+	ref: string,
+	name: string | null,
+	about: OwnerText | null,
+	files: OwnerFile[],
+	folders: OwnerFolder[],
+	/**  By id; the page edits the first and lists the others. */
+	companies: OwnCompany[],
+};
+
+export type OwnerRead = { kind: "missing" } | 
+/**  The installed wcat has no `owner` command yet. */
+{ kind: "old"; version: string | null } | { kind: "ready"; profile: OwnerProfile; files: FilesTool };
+
+export type OwnerText = {
+	ref: string,
+	text: string,
+	revision: number,
+	/**  wcat cut a text over 20 000 characters; saving the cut one would lose the rest, so the page does not offer it. */
+	truncated: boolean,
 };
 
 export type PackageOutcome = { result: "saved"; file: string; 

@@ -15,6 +15,7 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
+  UserRound,
   Users,
   Video,
   Wrench,
@@ -73,6 +74,7 @@ const MemoryPage = lazyPage(() => import("@/features/memory/page").then((m) => (
 const SearchPage = lazyPage(() => import("@/features/search/page").then((m) => ({ default: m.SearchPage })))
 const StoragePage = lazyPage(() => import("@/features/storage/page").then((m) => ({ default: m.StoragePage })))
 const TasksPage = lazyPage(() => import("@/features/tasks/page").then((m) => ({ default: m.TasksPage })))
+const YourDataPage = lazyPage(() => import("@/features/your-data/page").then((m) => ({ default: m.YourDataPage })))
 const ToolsPage = lazyPage(() => import("@/features/tools/page").then((m) => ({ default: m.ToolsPage })))
 
 /** The sections the sidebar lists, each with its name in `app/messages.ts`. */
@@ -95,6 +97,7 @@ export type SectionId =
   | "logs"
   | "settings"
   | "tool-settings"
+  | "your-data"
 
 export type Section = {
   id: SectionId | "open" | "conversation"
@@ -136,6 +139,8 @@ export const sections: readonly Section[] = [
   // WireCat's own preferences, and apart from them each tool's settings, one switch away (owner, 2026-11-17).
   { id: "settings", icon: Settings, page: AppSettingsPage, group: "system" },
   { id: "tool-settings", icon: SlidersHorizontal, page: ConfigPage, tabOf: "settings" },
+  // Who the owner is and his company, for agents to read before they write for him (owner, 2026-12-01).
+  { id: "your-data", icon: UserRound, page: YourDataPage, tabOf: "settings" },
   { id: "open", icon: Link2, page: LinkPage, hidden: true },
   { id: "conversation", icon: MessagesSquare, page: ConversationPage, hidden: true },
 ]
