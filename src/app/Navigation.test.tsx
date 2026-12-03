@@ -35,6 +35,7 @@ describe("Navigation", () => {
       "Clients",
       "Contacts",
       "Meetings",
+      "Recordings",
       "Documents",
       "Memory",
       "Guides",

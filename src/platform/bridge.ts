@@ -75,6 +75,25 @@ import {
 import { PermissionsSchema } from "./permissions-schemas"
 import { OrganizationCardSchema, PersonProfileSchema } from "./person-profile-schemas"
 import { ShortcutAnswerSchema } from "./quick-search-schemas"
+import {
+  DecidedSchema,
+  PromptSavedSchema,
+  PromptShownSchema,
+  PromptsSchema,
+  RecordingRunsSchema,
+  RecordingShownSchema,
+  RecordingsSchema,
+  RetriedSchema,
+  RuleSavedSchema,
+  RuleShownSchema,
+  RulesSchema,
+  RuleTestSchema,
+  RunnerSchema,
+  SpeechKeyRemovedSchema,
+  SpeechKeySchema,
+  SpeechSchema,
+  SpeechSettingSchema,
+} from "./recordings-schemas"
 import { ImportOutcomeSchema, RecordTypesSchema } from "./records-schemas"
 import { ReportContextSchema, ReportSentSchema } from "./report-schemas"
 import { RunDetailSchema, RunsPageSchema } from "./runs-schemas"
@@ -409,6 +428,28 @@ function createTauri(): Platform {
       call(PictureReadingSettingSchema, "picture_reading_set", { mode, agent, model }),
     pictureRead: (ref, attachment) => call(PictureReadSchema, "picture_read", { reference: ref, attachment }),
     attachmentOpen: (ref, attachment) => invoke("attachment_open", { reference: ref, attachment }),
+    speechStatus: () => call(SpeechSchema, "speech_status"),
+    speechSet: (choice) => call(SpeechSettingSchema, "speech_set", { choice }),
+    speechUnset: () => call(SpeechSettingSchema, "speech_unset"),
+    speechKeySet: (origin, key) => call(SpeechKeySchema, "speech_key_set", { origin, key }),
+    speechKeyRemove: (origin) => call(SpeechKeyRemovedSchema, "speech_key_remove", { origin }),
+    recordingsStatus: () => call(RecordingsSchema, "recordings_status"),
+    recordingsSwitch: (on) => call(RunnerSchema, "recordings_switch", { on }),
+    recordingsList: (limit) => call(RecordingRunsSchema, "recordings_list", { limit }),
+    recordingsShow: (ref) => call(RecordingShownSchema, "recordings_show", { reference: ref }),
+    recordingsRetry: (ref, place) => call(RetriedSchema, "recordings_retry", { reference: ref, place }),
+    recordingsDecide: (id, send) => call(DecidedSchema, "recordings_decide", { id, send }),
+    recordingRules: () => call(RulesSchema, "recording_rules"),
+    recordingRuleShow: (name) => call(RuleShownSchema, "recording_rule_show", { name }),
+    recordingRuleSave: (original, name, body, enabled) =>
+      call(RuleSavedSchema, "recording_rule_save", { original, name, body, enabled }),
+    recordingRuleEnable: (name, enabled) => call(RuleSavedSchema, "recording_rule_enable", { name, enabled }),
+    recordingRuleDelete: (name) => call(RetriedSchema, "recording_rule_delete", { name }),
+    recordingRuleTest: (name, meeting, draft) => call(RuleTestSchema, "recording_rule_test", { name, meeting, draft }),
+    recordingPrompts: () => call(PromptsSchema, "recording_prompts"),
+    recordingPromptShow: (name) => call(PromptShownSchema, "recording_prompt_show", { name }),
+    recordingPromptSave: (name, text, create) =>
+      call(PromptSavedSchema, "recording_prompt_save", { name, text, new: create }),
     taskList: (query) => call(TaskReadSchema, "task_list", { query }),
     taskChats: () => call(ChatTasksSchema, "task_chats"),
     taskCounts: (query) => call(TaskCountsSchema, "task_counts", { query }),

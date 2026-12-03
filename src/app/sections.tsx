@@ -1,4 +1,5 @@
 import {
+  AudioLines,
   BookOpenText,
   Bot,
   Brain,
@@ -9,6 +10,7 @@ import {
   HardDrive,
   Inbox,
   Link2,
+  ListFilter,
   ListTodo,
   MessagesSquare,
   Newspaper,
@@ -68,6 +70,8 @@ const DigestSettingsPage = lazyPage(() =>
   import("@/features/digests/page").then((m) => ({ default: m.DigestSettingsPage })),
 )
 const MeetingsPage = lazyPage(() => import("@/features/meetings/page").then((m) => ({ default: m.MeetingsPage })))
+const RecordingsPage = lazyPage(() => import("@/features/recordings/page").then((m) => ({ default: m.RecordingsPage })))
+const RecordingRulesPage = lazyPage(() => import("@/features/recordings/page").then((m) => ({ default: m.RulesPage })))
 const DocumentsPage = lazyPage(() => import("@/features/documents/page").then((m) => ({ default: m.DocumentsPage })))
 const GuidesPage = lazyPage(() => import("@/features/guides/page").then((m) => ({ default: m.GuidesPage })))
 const LogsPage = lazyPage(() => import("@/features/logs/page").then((m) => ({ default: m.LogsPage })))
@@ -94,6 +98,8 @@ export type SectionId =
   | "memory"
   | "people"
   | "meetings"
+  | "recordings"
+  | "recording-rules"
   | "documents"
   | "analytics"
   | "storage"
@@ -134,6 +140,8 @@ export const sections: readonly Section[] = [
   { id: "companies", icon: Building2, page: CompaniesPage, tabOf: "clients" },
   { id: "people", icon: Users, page: PeoplePage },
   { id: "meetings", icon: Video, page: MeetingsPage },
+  { id: "recordings", icon: AudioLines, page: RecordingsPage },
+  { id: "recording-rules", icon: ListFilter, page: RecordingRulesPage, tabOf: "recordings" },
   { id: "documents", icon: FileText, page: DocumentsPage },
   { id: "memory", icon: Brain, page: MemoryPage },
   { id: "guides", icon: BookOpenText, page: GuidesPage },

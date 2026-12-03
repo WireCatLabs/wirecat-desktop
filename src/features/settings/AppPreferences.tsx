@@ -16,6 +16,7 @@ import { settingsMessages } from "./messages"
 import { OwnToolsSetting } from "./OwnToolsSetting"
 import { PictureReadingSetting } from "./PictureReadingSetting"
 import { ReadersSetting } from "./ReadersSetting"
+import { SpeechSetting } from "./SpeechSetting"
 import { DEFAULT_SCALE, MAX_SCALE, MIN_SCALE, SCALE_STEP, useScale } from "./scale"
 
 /** WireCat's own preferences: the Settings page's App tab. The tools' settings are its Tools tab. */
@@ -40,6 +41,7 @@ export function AppPreferences() {
       <div className="mt-6 flex flex-col gap-6">
         <GlobalShortcutSetting />
         <AiModelSetting />
+        <SpeechSetting />
         <BackgroundAgentSetting />
         <ChatAgentSetting />
         <LocalOnlySetting />
