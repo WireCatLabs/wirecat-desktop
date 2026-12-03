@@ -448,6 +448,7 @@ pub fn run() {
             commands::organization_card::organization_card,
             commands::business::companies_list,
             commands::business::company_page,
+            commands::business::company_unmerge,
             commands::business::person_business,
             commands::business::relation_act,
             commands::owner::owner_read,

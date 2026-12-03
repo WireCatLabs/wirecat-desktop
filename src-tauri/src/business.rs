@@ -7,27 +7,25 @@
 //! may name both.
 
 use crate::crm_board::{self, CrmBaseStage, CrmCard, CrmKind};
+use crate::error::AppError;
 use crate::memo_cli::{Call, Failure, with_memo};
 use crate::skills::body;
-use crate::task_board::{self, Unusable, words};
+use crate::task_board::{self, Unusable, with_query, words};
 use serde::Serialize;
 use serde_json::Value;
 use specta::Type;
 use std::time::Duration;
 
 const READ: Duration = Duration::from_mins(1);
-/// The first wcat whose `organizations list` says `own` and takes `own:true` and `category:` (wcat 3.10.6).
-pub const COMPANIES_LIST: &str = "3.10.6";
-/// wcat answers at most this many organizations, by name, and has no page for them.
-const LISTED: usize = 500;
+/// The first wcat whose `organizations list` pages and says each company's categories, whose `show` lists merges and
+/// sources, whose `deals list` takes `person:`, and that has `organizations unmerge` (wcat 3.10.14, wirecat#1003).
+pub const COMPANIES: &str = "3.10.14";
+const PAGE: &str = "100";
 const SECTION: &str = "20";
 const DEALS: &str = "100";
-/// A person's deals and leads read one by one for their stage; past this the page says how many more.
-const PERSON_DEALS: usize = 20;
 const MAX_QUERY: usize = 100;
 const MAX_WORDS: usize = 6;
-const CATEGORIES: [&str; 2] = ["client", "supplier"];
-const FILTERS: [&str; 4] = ["all", "client", "supplier", "own"];
+const FILTERS: [&str; 6] = ["all", "client", "supplier", "partner", "employer", "own"];
 
 #[derive(Serialize, Type, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -38,8 +36,12 @@ pub struct CompanyRow {
     pub own: bool,
     /// `owner` when the owner marked it, `crm` when a CRM reported it.
     pub own_by: Option<String>,
-    /// `client` and `supplier`, as its relationships with the owner's own companies make it.
+    /// `client`, `supplier`, `partner` and `employer`, as its relationships with the owner's own companies make it.
     pub categories: Vec<String>,
+    /// Its website and mail domains, tax ids and registration numbers.
+    pub identifiers: Vec<String>,
+    pub people: u32,
+    pub open_deals: u32,
 }
 
 #[derive(Serialize, Type, Debug, PartialEq)]
@@ -53,9 +55,27 @@ pub enum CompaniesRead {
     #[serde(rename_all = "camelCase")]
     Ready {
         items: Vec<CompanyRow>,
-        /// wcat answered its most: a store with more companies is not listed whole, so the page asks for a search.
-        capped: bool,
+        /// wcat has another page after this one.
+        more: bool,
     },
+}
+
+/// Another company merged into this one, by wcat or by the owner.
+#[derive(Serialize, Type, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CompanyMerge {
+    /// The company that was merged in: `organizations unmerge` takes it, not the kept one.
+    pub merged: String,
+    pub name: Option<String>,
+    /// `domain`, `tax-id`, `registration`, `name+person`, `name+phone` or `owner`.
+    pub method: String,
+    /// wcat's own words for why.
+    pub reason: Option<String>,
+    /// `owner`, or who else merged them.
+    pub author: Option<String>,
+    pub at: Option<String>,
+    /// Set once the merge was taken back; the line stays as history.
+    pub undone_at: Option<String>,
 }
 
 #[derive(Serialize, Type, Debug, PartialEq, Clone)]
@@ -151,6 +171,10 @@ pub struct CompanyPage {
     pub own: bool,
     pub own_by: Option<String>,
     pub categories: Vec<String>,
+    /// `<provider>:<account>` of every account whose records make up the company.
+    pub sources: Vec<String>,
+    /// Merges into this company, newest last as wcat lists them; undone ones included.
+    pub merges: Vec<CompanyMerge>,
     pub people: Vec<Related>,
     pub people_total: u32,
     /// Companies that buy from it.
@@ -183,7 +207,7 @@ pub struct PersonDeal {
     pub reference: String,
     /// What wcat calls it in the person's context: its title with stage and amount.
     pub name: Option<String>,
-    /// The deal or lead itself; `None` past the first few read, or when wcat could not show it.
+    /// The deal or lead itself, from the person's deal and lead lists; `None` when those lists leave it out.
     pub card: Option<CrmCard>,
     pub lines: Vec<RelationLine>,
 }
@@ -258,17 +282,21 @@ fn name_terms(query: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
-fn list_args(filter: Option<&str>, names: &[String]) -> Vec<String> {
-    let mut args = words(&["organizations", "list"]);
+fn list_args(filter: &str, names: Vec<String>, page: u32) -> Vec<String> {
+    let mut args = words(&["organizations", "list", "--limit", PAGE, "--page", &page.to_string()]);
     args.push("--".into());
     args.push("kind:company".into());
     match filter {
-        Some("own") => args.push("own:true".into()),
-        Some(category) => args.push(format!("category:{category}")),
-        None => {}
+        "all" => {}
+        "own" => args.push("own:true".into()),
+        category => args.push(format!("category:{category}")),
     }
-    args.extend(names.iter().cloned());
+    args.extend(names);
     args
+}
+
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array().into_iter().flatten().filter_map(|s| s.as_str().map(str::to_string)).collect()
 }
 
 fn row(v: &Value) -> Option<CompanyRow> {
@@ -277,44 +305,46 @@ fn row(v: &Value) -> Option<CompanyRow> {
         name: text(v, "name")?,
         own: v["own"].as_bool().unwrap_or(false),
         own_by: text(v, "own_by"),
-        categories: Vec::new(),
+        categories: strings(&v["categories"]),
+        identifiers: strings(&v["identifiers"]),
+        people: count(&v["people"]),
+        open_deals: count(&v["open_deals"]),
     })
 }
 
-fn refs(v: &Value) -> Vec<String> {
-    items(v, &["items"]).filter_map(|o| text(o, "ref")).collect()
-}
-
-fn list_with(call: &Call, query: &str, filter: &str) -> Result<CompaniesRead, Failure> {
+fn list_with(call: &Call, query: &str, filter: &str, page: u32) -> Result<CompaniesRead, Failure> {
     if !FILTERS.contains(&filter) {
         return Err(Failure::plain(format!("not a filter of companies: {filter}")));
     }
     let names = name_terms(query).map_err(Failure::plain)?;
-    let listed = call(&list_args((filter != "all").then_some(filter), &names))?;
-    let mut rows: Vec<CompanyRow> = items(&listed, &["items"]).filter_map(row).collect();
-    // wcat's row says no category; each one is a list of its own, read only for the companies the search keeps.
-    for category in CATEGORIES {
-        let holders = if filter == category {
-            rows.iter().map(|r| r.reference.clone()).collect()
-        } else {
-            refs(&call(&list_args(Some(category), &names))?)
-        };
-        for r in rows.iter_mut().filter(|r| holders.contains(&r.reference)) {
-            r.categories.push(category.to_string());
-        }
-    }
-    let capped = rows.len() >= LISTED;
-    Ok(CompaniesRead::Ready { items: rows, capped })
+    let listed = call(&list_args(filter, names, page.max(1)))?;
+    Ok(CompaniesRead::Ready {
+        items: items(&listed, &["items"]).filter_map(row).collect(),
+        more: listed["page"]["has_more"].as_bool().unwrap_or(false),
+    })
 }
 
-pub fn list(query: &str, filter: &str) -> Result<CompaniesRead, String> {
-    if let Some(u) = task_board::memo_unusable(COMPANIES_LIST)? {
+pub fn list(query: &str, filter: &str, page: u32) -> Result<CompaniesRead, String> {
+    if let Some(u) = task_board::memo_unusable(COMPANIES)? {
         return Ok(match u {
             Unusable::Missing => CompaniesRead::Missing,
             Unusable::Old { version, need } => CompaniesRead::Old { version, need },
         });
     }
-    with_memo(READ, |call| list_with(call, query, filter))
+    with_memo(READ, |call| list_with(call, query, filter, page))
+}
+
+/// A company's page and a person's deals read what only wcat 3.10.14 answers; an older one is said to be too old, so
+/// the page offers its update rather than wcat's refusal of a field it does not know.
+fn usable() -> Result<(), AppError> {
+    match task_board::memo_unusable(COMPANIES)? {
+        None => Ok(()),
+        Some(Unusable::Missing) => Err(AppError::NotInstalled("wcat is not installed".into())),
+        Some(Unusable::Old { version, need }) => Err(AppError::TooOld(format!(
+            "wcat {} is older than {need}, the first that shows this",
+            version.as_deref().unwrap_or("here")
+        ))),
+    }
 }
 
 fn totals(v: &Value) -> Vec<FinanceTotal> {
@@ -367,34 +397,48 @@ fn files(notes: &Value) -> Vec<FileLine> {
 
 fn coverage(v: &Value) -> Coverage {
     Coverage {
-        accounts: v["accounts"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|a| a.as_str().map(str::to_string))
-            .collect(),
+        accounts: strings(&v["accounts"]),
         not_read: items(v, &["not_read"])
             .filter_map(|n| Some(NotRead { source: text(n, "source")?, reason: text(n, "reason")? }))
             .collect(),
     }
 }
 
-fn of_company(kind: CrmKind, reference: &str) -> Vec<String> {
+/// The deals or leads of a company or a person: `reference` is checked, and the field is the part before its colon.
+fn deals_of(kind: CrmKind, reference: &str) -> Vec<String> {
     let noun = match kind {
         CrmKind::Deal => "deals",
         CrmKind::Lead => "leads",
     };
-    let mut args = words(&[noun, "list", "--limit", DEALS]);
-    args.extend(["--".into(), format!("organization:\"{reference}\"")]);
-    args
+    let field = reference.split(':').next().unwrap_or_default();
+    with_query(&[noun, "list", "--limit", DEALS], &format!("{field}:\"{reference}\""))
+}
+
+/// `show` also lists a merge that took this company into another and was undone since; only merges into it belong here.
+fn merges(shown: &Value, reference: &str) -> Vec<CompanyMerge> {
+    items(shown, &["merges"])
+        .filter(|m| m["organization"].as_str() == Some(reference))
+        .filter_map(|m| {
+            Some(CompanyMerge {
+                merged: text(m, "merged")?,
+                name: text(m, "merged_name"),
+                method: text(m, "method")?,
+                reason: text(m, "reason"),
+                author: text(m, "author"),
+                at: text(m, "at"),
+                undone_at: text(m, "undone_at"),
+            })
+        })
+        .collect()
 }
 
 fn context_args(reference: &str) -> Vec<String> {
     words(&["organizations", "context", reference, "--limit", SECTION])
 }
 
-fn page_of(context: &Value, deals: &[Value; 2], stages: &[Value; 2], reference: &str) -> CompanyPage {
+fn page_of(context: &Value, shown: &Value, deals: &[Value; 2], stages: &[Value; 2], reference: &str) -> CompanyPage {
     let item = body(context);
+    let shown = body(shown);
     let organization = &item["organization"];
     let mut cards: Vec<CrmCard> = Vec::new();
     let mut deals_more = false;
@@ -407,12 +451,9 @@ fn page_of(context: &Value, deals: &[Value; 2], stages: &[Value; 2], reference: 
         name: text(organization, "name").unwrap_or_else(|| reference.to_string()),
         own: organization["own"].as_bool().unwrap_or(false),
         own_by: text(organization, "own_by"),
-        categories: item["categories"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|c| c.as_str().map(str::to_string))
-            .collect(),
+        categories: strings(&item["categories"]),
+        sources: strings(&shown["sources"]),
+        merges: merges(shown, reference),
         people: related_in(&item["people"]),
         people_total: count(&item["people"]["total"]),
         customers: related_in(&item["customers"]),
@@ -436,33 +477,31 @@ fn page_of(context: &Value, deals: &[Value; 2], stages: &[Value; 2], reference: 
 fn page_with(call: &Call, reference: &str) -> Result<CompanyPage, Failure> {
     let reference = id_ref(reference, "organization").map_err(Failure::plain)?;
     let context = call(&context_args(&reference))?;
-    let deals = [call(&of_company(CrmKind::Deal, &reference))?, call(&of_company(CrmKind::Lead, &reference))?];
+    let shown = call(&words(&["organizations", "show", &reference]))?;
+    let deals = [call(&deals_of(CrmKind::Deal, &reference))?, call(&deals_of(CrmKind::Lead, &reference))?];
     let stages = [call(&crm_board::stages_args(CrmKind::Deal))?, call(&crm_board::stages_args(CrmKind::Lead))?];
-    Ok(page_of(&context, &deals, &stages, &reference))
+    Ok(page_of(&context, &shown, &deals, &stages, &reference))
 }
 
-pub fn page(reference: &str) -> Result<CompanyPage, String> {
-    with_memo(READ, |call| page_with(call, reference))
+pub fn page(reference: &str) -> Result<CompanyPage, AppError> {
+    usable()?;
+    Ok(with_memo(READ, |call| page_with(call, reference))?)
 }
 
-fn show_args(reference: &str) -> Option<Vec<String>> {
-    let noun = if id_ref(reference, "deal").is_ok() {
-        "deals"
-    } else if id_ref(reference, "lead").is_ok() {
-        "leads"
-    } else {
-        return None;
-    };
-    Some(words(&[noun, "show", reference]))
+fn unmerge_with(call: &Call, merged: &str) -> Result<(), Failure> {
+    let merged = id_ref(merged, "organization").map_err(Failure::plain)?;
+    call(&words(&["organizations", "unmerge", &merged, "--from-app"])).map(drop)
 }
 
-fn person_deal(call: &Call, v: &Value, read: bool) -> Option<PersonDeal> {
+/// The owner takes back the merge that took `merged` into another company; wcat refuses while that one is merged on.
+pub fn unmerge(merged: &str) -> Result<(), AppError> {
+    usable()?;
+    Ok(with_memo(READ, |call| unmerge_with(call, merged))?)
+}
+
+fn person_deal(v: &Value, cards: &mut Vec<CrmCard>) -> Option<PersonDeal> {
     let reference = text(v, "ref")?;
-    let card = if read {
-        show_args(&reference).and_then(|args| call(&args).ok()).and_then(|shown| crm_board::card(body(&shown)))
-    } else {
-        None
-    };
+    let card = cards.iter().position(|c| c.reference == reference).map(|at| cards.swap_remove(at));
     Some(PersonDeal { name: text(v, "name"), card, lines: items(v, &["roles"]).filter_map(line).collect(), reference })
 }
 
@@ -470,10 +509,11 @@ fn business_with(call: &Call, reference: &str) -> Result<PersonBusiness, Failure
     let reference = id_ref(reference, "person").map_err(Failure::plain)?;
     let context = call(&words(&["context", &reference]))?;
     let business = &body(&context)["business"];
-    let deals = items(business, &["deals", "items"])
-        .enumerate()
-        .filter_map(|(at, v)| person_deal(call, v, at < PERSON_DEALS))
-        .collect();
+    let mut cards: Vec<CrmCard> = Vec::new();
+    for kind in [CrmKind::Deal, CrmKind::Lead] {
+        cards.extend(items(&call(&deals_of(kind, &reference))?, &["items"]).filter_map(crm_board::card));
+    }
+    let deals = items(business, &["deals", "items"]).filter_map(|v| person_deal(v, &mut cards)).collect();
     Ok(PersonBusiness {
         organizations: related_in(&business["organizations"]),
         reports_to: related_in(&business["reports_to"]),
@@ -483,8 +523,9 @@ fn business_with(call: &Call, reference: &str) -> Result<PersonBusiness, Failure
     })
 }
 
-pub fn person(reference: &str) -> Result<PersonBusiness, String> {
-    with_memo(READ, |call| business_with(call, reference))
+pub fn person(reference: &str) -> Result<PersonBusiness, AppError> {
+    usable()?;
+    Ok(with_memo(READ, |call| business_with(call, reference))?)
 }
 
 #[cfg(test)]
@@ -548,6 +589,24 @@ mod tests {
             "page": {"mode": "page", "limit": 100, "has_more": false}})
     }
 
+    /// wcat 3.10.15's `organizations show organization:1 --json` on a throwaway store, trimmed: one merge into it held,
+    /// one undone, and the undone merge that once took it into organization:3.
+    fn show() -> Value {
+        json!({"item": {"id": "1", "ref": "organization:1", "kind": "company", "name": "Acme Test Ltd",
+            "identifiers": ["acme-test.org"], "people": 3, "open_deals": 1,
+            "sources": ["bitrix24:acme-test.org", "hubspot:4411"],
+            "merges": [
+                {"organization": "organization:3", "merged": "organization:1", "merged_name": "Acme Test Ltd",
+                 "method": "owner", "reason": "the owner merged them", "evidence": null, "author": "owner",
+                 "at": "2026-12-03T13:41:58.870Z", "undone_at": "2026-12-03T13:42:00.322Z"},
+                {"organization": "organization:1", "merged": "organization:2", "merged_name": "Acme Test",
+                 "method": "domain", "reason": "both hold acme-test.org", "evidence": {"domain": "acme-test.org"},
+                 "author": "wirecat", "at": "2026-12-03T13:37:49.647Z", "undone_at": null},
+                {"organization": "organization:1", "merged": "organization:4", "merged_name": "ACME",
+                 "method": "owner", "reason": "the owner merged them", "evidence": null, "author": "owner",
+                 "at": "2026-12-03T13:38:00.000Z", "undone_at": "2026-12-03T13:39:00.000Z"}]}})
+    }
+
     fn stages() -> Value {
         json!({"item": {"kind": "deal", "pipeline": null, "stages": [
             {"ref": "stage:1", "name": "New", "position": 1, "outcome": "open", "open": 0, "mapped": 1},
@@ -559,9 +618,14 @@ mod tests {
     #[test]
     fn a_company_page_keeps_people_by_standing_deals_by_base_stage_money_and_coverage() {
         let empty = json!({"items": [], "page": {"has_more": true}});
-        let page = page_of(&context(), &[deals(), empty], &[stages(), stages()], "organization:1");
+        let page = page_of(&context(), &show(), &[deals(), empty], &[stages(), stages()], "organization:1");
         assert_eq!(page.name, "Acme Test Ltd");
         assert_eq!(page.categories, ["client"]);
+        assert_eq!(page.sources, ["bitrix24:acme-test.org", "hubspot:4411"]);
+        let merged: Vec<_> = page.merges.iter().map(|m| (m.merged.as_str(), m.undone_at.is_some())).collect();
+        assert_eq!(merged, [("organization:2", false), ("organization:4", true)], "not the merge that took it away");
+        assert_eq!(page.merges[0].method, "domain");
+        assert_eq!(page.merges[0].author.as_deref(), Some("wirecat"));
         let lines: Vec<_> = page.people.iter().map(|p| p.lines[0].clone()).collect();
         assert_eq!(lines[0].reference.as_deref(), Some("link:3"));
         assert_eq!(lines[0].position.as_deref(), Some("Head of procurement"));
@@ -586,9 +650,10 @@ mod tests {
         let seen = Mutex::new(Vec::new());
         let call = |args: &[String]| -> Result<Value, Failure> {
             seen.lock().unwrap().push(args.join(" "));
-            Ok(match args[0].as_str() {
-                "organizations" => context(),
-                "stages" => stages(),
+            Ok(match (args[0].as_str(), args[1].as_str()) {
+                ("organizations", "context") => context(),
+                ("organizations", _) => show(),
+                ("stages", _) => stages(),
                 _ => deals(),
             })
         };
@@ -597,6 +662,7 @@ mod tests {
             *seen.lock().unwrap(),
             [
                 "organizations context organization:1 --limit 20 --json --no-record",
+                "organizations show organization:1 --json --no-record",
                 "deals list --limit 100 --json --no-record -- organization:\"organization:1\"",
                 "leads list --limit 100 --json --no-record -- organization:\"organization:1\"",
                 "stages show deal --json --no-record",
@@ -609,57 +675,57 @@ mod tests {
     }
 
     #[test]
-    fn the_list_marks_categories_from_their_own_reads_and_keeps_typed_words_out_of_the_query() {
+    fn the_list_is_one_read_per_page_with_wcat_s_categories_and_keeps_typed_words_out_of_the_query() {
         let seen = Mutex::new(Vec::new());
+        // wcat 3.10.15's `organizations list --limit 100 --page 2 --json`, trimmed; names made up.
         let call = |args: &[String]| -> Result<Value, Failure> {
             seen.lock().unwrap().push(args.join(" "));
-            let query = args.join(" ");
-            Ok(if query.contains("category:client") {
-                json!({"items": [{"ref": "organization:1"}]})
-            } else if query.contains("category:supplier") {
-                json!({"items": []})
-            } else {
-                json!({"items": [
-                    {"id": "1", "ref": "organization:1", "kind": "company", "name": "Acme Test Ltd", "own": false,
-                     "own_by": null},
-                    {"id": "2", "ref": "organization:2", "kind": "company", "name": "Northwind Test", "own": true,
-                     "own_by": "owner"}]})
-            })
+            Ok(json!({"items": [
+                {"id": "1", "ref": "organization:1", "kind": "company", "name": "Acme Test Ltd", "own": false,
+                 "own_by": null, "identifiers": ["acme-test.org"], "people": 3, "open_deals": 1,
+                 "categories": ["client", "partner"]},
+                {"id": "2", "ref": "organization:2", "kind": "company", "name": "Northwind Test", "own": true,
+                 "own_by": "owner", "identifiers": [], "people": 0, "open_deals": 0, "categories": []}],
+                "page": {"mode": "page", "limit": 100, "has_more": true, "next_page": 3}}))
         };
-        let CompaniesRead::Ready { items, capped } = list_with(&call, "acme te\"st) --yes", "all").unwrap() else {
+        let CompaniesRead::Ready { items, more } = list_with(&call, "acme te\"st) --yes", "all", 2).unwrap() else {
             panic!("ready")
         };
-        assert!(!capped);
-        assert_eq!(items[0].categories, ["client"]);
+        assert!(more);
+        assert_eq!(items[0].categories, ["client", "partner"]);
+        assert_eq!(items[0].identifiers, ["acme-test.org"]);
+        assert_eq!((items[0].people, items[0].open_deals), (3, 1));
         assert!(items[1].own && items[1].categories.is_empty());
+        list_with(&call, "", "employer", 0).unwrap();
+        list_with(&call, "", "own", 1).unwrap();
         assert_eq!(
-            seen.lock().unwrap()[0],
-            "organizations list --json --no-record -- kind:company name:*acme* name:*te* name:*st* name:*yes*"
+            *seen.lock().unwrap(),
+            [
+                "organizations list --limit 100 --page 2 --json --no-record -- kind:company name:*acme* name:*te* \
+                 name:*st* name:*yes*",
+                "organizations list --limit 100 --page 1 --json --no-record -- kind:company category:employer",
+                "organizations list --limit 100 --page 1 --json --no-record -- kind:company own:true",
+            ]
         );
-        assert_eq!(
-            seen.lock().unwrap()[1],
-            "organizations list --json --no-record -- kind:company category:client name:*acme* name:*te* name:*st* \
-             name:*yes*"
-        );
-        assert!(list_with(&call, "", "everything").is_err());
+        assert!(list_with(&call, "", "everything", 1).is_err());
     }
 
     #[test]
-    fn a_category_filter_is_its_own_read_and_marks_every_row_it_lists() {
+    fn an_undo_names_the_merged_company_as_the_owner_s_own_act() {
         let seen = Mutex::new(Vec::new());
         let call = |args: &[String]| -> Result<Value, Failure> {
             seen.lock().unwrap().push(args.join(" "));
-            Ok(json!({"items": [{"ref": "organization:1", "name": "Acme Test Ltd", "own": false}]}))
+            Ok(json!({"item": {"organization": "organization:1", "merged": "organization:2"}}))
         };
-        let CompaniesRead::Ready { items, .. } = list_with(&call, "", "supplier").unwrap() else { panic!("ready") };
-        assert_eq!(items[0].categories, ["client", "supplier"]);
-        assert_eq!(seen.lock().unwrap().len(), 2, "the supplier list is not read twice");
-        list_with(&call, "", "own").unwrap();
-        assert!(seen.lock().unwrap()[2].ends_with("-- kind:company own:true"));
+        unmerge_with(&call, "organization:2").unwrap();
+        assert_eq!(*seen.lock().unwrap(), ["organizations unmerge organization:2 --from-app --json --no-record"]);
+        for bad in ["2", "organization:02", "organization:2 --yes", "person:2"] {
+            assert!(unmerge_with(&call, bad).is_err(), "{bad}");
+        }
     }
 
     #[test]
-    fn a_person_s_deals_carry_their_roles_and_the_deal_read_one_by_one() {
+    fn a_person_s_deals_carry_their_roles_and_the_card_from_their_deal_and_lead_lists() {
         let seen = Mutex::new(Vec::new());
         let call = |args: &[String]| -> Result<Value, Failure> {
             seen.lock().unwrap().push(args.join(" "));
@@ -677,8 +743,8 @@ mod tests {
                             {"proposal": "7", "kind": "related-to", "role": "influencer", "standing": "proposed"}]}],
                         "total": 2},
                     "projects": {"items": [], "total": 0}, "categories": []}}}),
-                "deals" => json!({"item": deals()["items"][0].clone()}),
-                _ => Err(Failure::plain("no lead 4"))?,
+                "deals" => deals(),
+                _ => json!({"items": [], "page": {"mode": "page", "limit": 100, "has_more": false}}),
             })
         };
         let b = business_with(&call, "person:2").unwrap();
@@ -686,13 +752,13 @@ mod tests {
             *seen.lock().unwrap(),
             [
                 "context person:2 --json --no-record",
-                "deals show deal:1 --json --no-record",
-                "leads show lead:4 --json --no-record"
+                "deals list --limit 100 --json --no-record -- person:\"person:2\"",
+                "leads list --limit 100 --json --no-record -- person:\"person:2\"",
             ]
         );
         assert_eq!(b.organizations[0].lines[0].role.as_deref(), Some("employee"));
         assert_eq!(b.deals[0].card.as_ref().map(|c| c.stage.as_str()), Some("Proposal"));
-        assert!(b.deals[1].card.is_none(), "a deal wcat cannot show keeps its line");
+        assert!(b.deals[1].card.is_none(), "a deal the lists leave out keeps its line");
         assert_eq!(b.deals[1].lines[0].reference.as_deref(), Some("relationship:7"));
         assert_eq!(b.deals_total, 2);
         assert!(business_with(&call, "organization:2").is_err());

@@ -7,6 +7,7 @@ import { tooOld } from "@/platform/command-error"
 import { closeCompany, openCompany, useCompanyOpen } from "@/shared/company-open"
 import { errorText } from "@/shared/errors"
 import { RelatedList } from "@/shared/Relations"
+import { WcatTooOld } from "@/shared/WcatTooOld"
 import { CopyRef } from "@/ui/CopyRef"
 import { Dialog } from "@/ui/Dialog"
 import { ErrorNotice } from "@/ui/ErrorNotice"
@@ -14,6 +15,7 @@ import { Pill } from "@/ui/Pill"
 import { Skeleton } from "@/ui/Skeleton"
 import { useCompanyPage } from "./api"
 import { Coverage, Deals, Files, History, Money, Section } from "./CompanySections"
+import { Merged } from "./Merged"
 import { companyMessages } from "./messages"
 
 /** One company's page over the Companies tab, from wherever a company shows: its list, a deal, Your data. */
@@ -44,7 +46,7 @@ function Body({ reference }: { reference: string }) {
     return (
       <div className="pb-[1.2rem]">
         {tooOld(read.error) ? (
-          <p className="text-[0.95rem] text-ink-soft">{m.old}</p>
+          <WcatTooOld onGo={closeCompany} />
         ) : (
           <ErrorNotice inline raw={errorText(read.error)}>
             {m.failed}
@@ -79,6 +81,7 @@ function Shown({ page }: { page: CompanyPage }) {
           ))}
         </p>
       )}
+      <Merged page={page} />
       <Section title={m.people} help={m.peopleHelp}>
         {page.people.length === 0 ? (
           <p className="text-[0.9rem] text-ink-soft">{m.noPeople}</p>

@@ -1,7 +1,7 @@
 import { Building2, Star } from "lucide-react"
 import { useEffect, useState } from "react"
 import { gapFromRead } from "@/domain/needs"
-import { useMessages } from "@/i18n"
+import { formatNumber, useLang, useMessages } from "@/i18n"
 import type { CompanyRow } from "@/platform/bindings"
 import { openCompany } from "@/shared/company-open"
 import { Page, PageHeader } from "@/shared/Page"
@@ -10,7 +10,7 @@ import { ToolNeeded } from "@/shared/ToolNeeded"
 import { type Column, DataTable } from "@/ui/DataTable"
 import { EmptyState } from "@/ui/EmptyState"
 import { FilterBar } from "@/ui/FilterBar"
-import { PAGE_SIZES, Pager } from "@/ui/Pager"
+import { Pager } from "@/ui/Pager"
 import { Pill } from "@/ui/Pill"
 import { Segmented } from "@/ui/Segmented"
 import { Skeleton } from "@/ui/Skeleton"
@@ -19,9 +19,8 @@ import { CompanyDialog } from "./CompanyDialog"
 import { type CompanyFilter, companyMessages } from "./messages"
 import { useCompanyList } from "./store"
 
-const FILTERS: readonly CompanyFilter[] = ["all", "client", "supplier", "own"]
+const FILTERS: readonly CompanyFilter[] = ["all", "client", "supplier", "partner", "employer", "own"]
 const WAIT_MS = 300
-const SIZE = PAGE_SIZES[0]
 
 /** Typing reads wcat once it pauses, not on every key. */
 function useSettled(value: string) {
@@ -38,7 +37,7 @@ export function CompaniesPage() {
   const m = useMessages(companyMessages)
   const { query, filter, page, setQuery, setFilter, setPage } = useCompanyList()
   const settled = useSettled(query.trim())
-  const read = useCompanies(settled, filter)
+  const read = useCompanies(settled, filter, page)
   const data = read.data
   return (
     <Page>
@@ -65,9 +64,6 @@ export function CompaniesPage() {
               onChange={setFilter}
               options={FILTERS.map((f) => ({ value: f, label: m.filters[f] }))}
             />
-            <span className="ml-auto min-w-[8rem] text-right font-mono text-[0.85rem] text-ink-dim tabular-nums">
-              {data ? m.count(data.items.length) : null}
-            </span>
           </FilterBar>
           <p className="text-[0.9rem] text-ink-soft">{m.categoryHelp}</p>
           {!data ? (
@@ -75,7 +71,7 @@ export function CompaniesPage() {
           ) : (
             <List
               rows={data.items}
-              capped={data.capped}
+              more={data.more}
               busy={read.isFetching}
               page={page}
               onPage={setPage}
@@ -96,7 +92,7 @@ function Needed({ read }: { read: { kind: "missing" } | { kind: "old"; version: 
 
 function List(props: {
   rows: readonly CompanyRow[]
-  capped: boolean
+  more: boolean
   busy: boolean
   page: number
   onPage: (page: number) => void
@@ -104,16 +100,15 @@ function List(props: {
 }) {
   const m = useMessages(companyMessages)
   const columns = useColumns()
-  if (props.rows.length === 0)
+  if (props.rows.length === 0 && props.page === 1)
     return props.searched ? (
       <p className="text-[0.95rem] text-ink-soft">{m.noMatch}</p>
     ) : (
       <EmptyState title={m.title}>{m.empty}</EmptyState>
     )
-  const pages = Math.max(1, Math.ceil(props.rows.length / SIZE))
-  const at = Math.min(props.page, pages)
   return (
     <>
+      {props.rows.length === 0 && <p className="text-[0.95rem] text-ink-soft">{m.noMatch}</p>}
       <DataTable
         label={m.rows}
         busy={props.busy}
@@ -121,15 +116,22 @@ function List(props: {
         rowKey={(c) => c.ref}
         columns={columns}
         density="compact"
-        minWidth="34rem"
-        page={{ index: at, size: SIZE }}
+        minWidth="44rem"
         onRowClick={(c) => openCompany(c.ref)}
       />
-      {props.rows.length > SIZE && (
-        <Pager page={at} onPage={props.onPage} busy={props.busy} total={props.rows.length} size={SIZE} />
+      {(props.more || props.page > 1) && (
+        <Pager page={props.page} onPage={props.onPage} busy={props.busy} hasMore={props.more} />
       )}
-      {props.capped && <p className="text-[0.9rem] text-ink-dim">{m.capped}</p>}
     </>
+  )
+}
+
+function Count({ n }: { n: number }) {
+  const lang = useLang()
+  return n === 0 ? (
+    <span className="text-ink-dim">—</span>
+  ) : (
+    <span className="font-mono tabular-nums">{formatNumber(n, lang)}</span>
   )
 }
 
@@ -140,7 +142,6 @@ function useColumns(): Column<CompanyRow>[] {
       id: "name",
       head: m.columns.name,
       width: "minmax(16rem,1fr)",
-      sortBy: (c) => c.name.toLocaleLowerCase(),
       cell: (c) => (
         <button
           type="button"
@@ -154,6 +155,7 @@ function useColumns(): Column<CompanyRow>[] {
         >
           <Building2 className="size-4 shrink-0 text-ink-dim" aria-hidden />
           <span className="selectable truncate font-medium group-hover:text-brand">{c.name}</span>
+          {c.identifiers[0] && <span className="truncate text-[0.85rem] text-ink-dim">{c.identifiers[0]}</span>}
           {c.own && (
             <span title={c.ownBy === "crm" ? m.ownCrm : m.own} className="inline-flex shrink-0">
               <Pill size="sm" tone="brand">
@@ -181,6 +183,18 @@ function useColumns(): Column<CompanyRow>[] {
             ))}
           </span>
         ),
+    },
+    {
+      id: "people",
+      head: m.columns.people,
+      width: "6rem",
+      cell: (c) => <Count n={c.people} />,
+    },
+    {
+      id: "openDeals",
+      head: m.columns.openDeals,
+      width: "8rem",
+      cell: (c) => <Count n={c.openDeals} />,
     },
   ]
 }

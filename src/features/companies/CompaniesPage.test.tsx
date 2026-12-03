@@ -2,6 +2,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { App } from "@/app/App"
 import { platform } from "@/platform/bridge"
+import { CommandError, TOO_OLD } from "@/platform/command-error"
 import { useNav } from "@/shared/nav"
 import { useOnboarding } from "@/shared/onboarding-store"
 import { loadPages } from "@/testing/pages"
@@ -21,23 +22,55 @@ describe("Companies", () => {
 
     const table = await screen.findByRole("table", { name: "Companies" })
     const acme = within(table).getByRole("button", { name: "Open Acme Corp" })
+    expect(acme).toHaveTextContent("acme-test.org")
     expect(acme.closest("[role=row]")).toHaveTextContent("Client")
     expect(within(table).getByRole("button", { name: "Open Northwind Studio" })).toHaveTextContent("Your company")
-    expect(screen.getByText("7 companies")).toBeInTheDocument()
+    expect(within(table).getByRole("button", { name: "Open Harbour Studio" }).closest("[role=row]")).toHaveTextContent(
+      "Partner",
+    )
+    expect(screen.queryByRole("navigation", { name: /pages/i })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("radio", { name: "Suppliers" }))
-    expect(await screen.findByText("2 companies")).toBeInTheDocument()
+    expect(await within(table).findByRole("button", { name: "Open Bluefin Logistics" })).toBeInTheDocument()
     expect(within(table).queryByRole("button", { name: "Open Acme Corp" })).not.toBeInTheDocument()
   })
 
-  it("searches by name in wcat, not in the page", async () => {
+  it("searches by name and pages in wcat, not in the page", async () => {
     const list = vi.spyOn(platform, "companiesList")
     const user = userEvent.setup()
     render(<App />)
     act(() => useNav.getState().go("companies"))
     await user.type(await screen.findByRole("searchbox", { name: "Find a company" }), "orchard")
-    expect(await screen.findByText("1 company")).toBeInTheDocument()
-    expect(list).toHaveBeenLastCalledWith("orchard", "all")
+    const table = await screen.findByRole("table", { name: "Companies" })
+    await vi.waitFor(() => expect(list).toHaveBeenLastCalledWith("orchard", "all", 1))
+    expect(await within(table).findByRole("button", { name: "Open Orchard Clinic" })).toBeInTheDocument()
+    expect(within(table).queryByRole("button", { name: "Open Acme Corp" })).not.toBeInTheDocument()
+  })
+
+  it("reads the next page from wcat while it says there is more", async () => {
+    const company = (n: number) => ({
+      ref: `organization:${100 + n}`,
+      name: `Test Company ${String(n).padStart(3, "0")}`,
+      own: false,
+      ownBy: null,
+      categories: [],
+      identifiers: [],
+      people: 0,
+      openDeals: 0,
+    })
+    const list = vi.spyOn(platform, "companiesList").mockImplementation(async (_q, _f, page) => ({
+      kind: "ready",
+      items: [company(page * 100 - 99)],
+      more: page < 3,
+    }))
+    const user = userEvent.setup()
+    render(<App />)
+    act(() => useNav.getState().go("companies"))
+    const table = await screen.findByRole("table", { name: "Companies" })
+    expect(await within(table).findByRole("button", { name: "Open Test Company 001" })).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Next page" }))
+    await vi.waitFor(() => expect(list).toHaveBeenLastCalledWith("", "all", 2))
+    expect(await within(table).findByRole("button", { name: "Open Test Company 101" })).toBeInTheDocument()
   })
 
   it("opens a company's page with its people by standing, deals by base stage, money, files and coverage", async () => {
@@ -75,10 +108,45 @@ describe("Companies", () => {
     expect(within(page).getByRole("region", { name: "What wcat read" })).toHaveTextContent("bitrix24:acme-test.org")
   })
 
-  it("asks for a newer wcat when the installed one lists no own company", async () => {
-    vi.spyOn(platform, "companiesList").mockResolvedValue({ kind: "old", version: "3.10.5", need: "3.10.6" })
+  it("says what a company was merged from and undoes a merge only after the owner confirms", async () => {
+    const unmerge = vi.spyOn(platform, "companyUnmerge").mockResolvedValue()
+    const user = userEvent.setup()
     render(<App />)
     act(() => useNav.getState().go("companies"))
-    expect(await screen.findByText(/3\.10\.5/)).toBeInTheDocument()
+    await user.click(await screen.findByRole("button", { name: "Open Acme Corp" }))
+
+    const page = await screen.findByRole("dialog", { name: "Acme Corp" })
+    const merged = await within(page).findByRole("region", { name: "Merged from 3 sources" })
+    expect(merged).toHaveTextContent("HubSpot")
+    const held = within(merged).getByText("Acme Test Ltd").closest("li") as HTMLElement
+    expect(held).toHaveTextContent("same website or mail domain · by WireCat")
+    const undone = within(merged).getByText("ACME").closest("li") as HTMLElement
+    expect(within(undone).getByText("Undone")).toBeInTheDocument()
+    expect(within(undone).queryByRole("button", { name: "Undo merge" })).not.toBeInTheDocument()
+
+    await user.click(within(held).getByRole("button", { name: "Undo merge" }))
+    expect(unmerge).not.toHaveBeenCalled()
+    expect(within(held).getByText(/becomes a company of its own again/)).toBeInTheDocument()
+    await user.click(within(held).getByRole("button", { name: "Undo merge" }))
+    expect(unmerge).toHaveBeenCalledWith("organization:3")
+    await vi.waitFor(() => expect(within(held).queryByText(/becomes a company of its own again/)).toBeNull())
+  })
+
+  it("asks for a newer wcat when the installed one cannot page the companies", async () => {
+    vi.spyOn(platform, "companiesList").mockResolvedValue({ kind: "old", version: "3.10.6", need: "3.10.14" })
+    render(<App />)
+    act(() => useNav.getState().go("companies"))
+    expect(await screen.findByText(/3\.10\.14/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Update wcat" })).toBeInTheDocument()
+  })
+
+  it("offers the update on a company's page when wcat is too old to read it", async () => {
+    vi.spyOn(platform, "companyPage").mockRejectedValue(new CommandError(TOO_OLD, "wcat 3.10.6 is older than 3.10.14"))
+    const user = userEvent.setup()
+    render(<App />)
+    act(() => useNav.getState().go("companies"))
+    await user.click(await screen.findByRole("button", { name: "Open Acme Corp" }))
+    const page = await screen.findByRole("dialog")
+    expect(await within(page).findByRole("button", { name: "Update wcat" })).toBeInTheDocument()
   })
 })

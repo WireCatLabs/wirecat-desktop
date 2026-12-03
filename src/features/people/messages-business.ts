@@ -3,7 +3,6 @@ import { type Messages, plural } from "@/i18n"
 /** The person's companies, managers and deals on their card (cli-private#565 §4.3, item 2). */
 const en = {
   failed: "Could not read their companies and deals.",
-  old: "This wcat cannot show a person's companies and deals yet. Update wcat on the Tools page.",
   companies: "Companies",
   companiesHelp: "Where they work and in what role. Confirm what a CRM reported, change a role, or say it ended.",
   reportsTo: "Reports to",
@@ -19,7 +18,6 @@ const en = {
 
 const ru: typeof en = {
   failed: "Не удалось прочитать компании и сделки.",
-  old: "Эта версия wcat еще не показывает компании и сделки человека. Обновите wcat на странице «Инструменты».",
   companies: "Компании",
   companiesHelp:
     "Где человек работает и в какой роли. Подтвердите то, что сообщила CRM, смените роль или отметьте, что это в прошлом.",
@@ -36,7 +34,6 @@ const ru: typeof en = {
 
 const es: typeof en = {
   failed: "No se pudieron leer sus empresas y tratos.",
-  old: "Esta versión de wcat aún no muestra las empresas y tratos de una persona. Actualiza wcat en la página Herramientas.",
   companies: "Empresas",
   companiesHelp: "Dónde trabaja y con qué rol. Confirma lo que dijo un CRM, cambia un rol o marca que terminó.",
   reportsTo: "Depende de",

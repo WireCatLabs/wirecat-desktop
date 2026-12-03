@@ -5,36 +5,52 @@ import { failIfMemoFails, memoDefault, OLD_MEMO } from "./mock-memo"
 import type { Platform } from "./types"
 
 // Clients › Companies, a company's page and a person's companies and deals, with made-up companies at acme-test.org
-// and its neighbours. `?companies=none` knows no company, `many` 520 of them (wcat's cap), `old` a wcat before 3.10.6,
-// `missing` no wcat, `fail` every read refused. Acme Corp (organization:2) has the full page; `?company=<ref>` opens one.
+// and its neighbours. `?companies=none` knows no company, `many` 230 of them (three pages), `old` a wcat before
+// 3.10.14, `missing` no wcat, `fail` every read refused, `unmerge-fail` wcat refuses Undo merge. Acme Corp
+// (organization:2) has the full page, merged from three sources; `?company=<ref>` opens one.
 
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search)
 const scenario = params.get("companies") ?? memoDefault({ missing: "missing", old: "old" })
 const BUSY = "another process holds the store (store.busy); try again in a minute"
 const DAY = 86_400_000
+const PAGE = 100
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString()
 
-const row = (ref: string, name: string, categories: string[] = [], own = false): CompanyRow => ({
+const row = (
+  ref: string,
+  name: string,
+  categories: string[] = [],
+  more: { own?: boolean; identifiers?: string[]; people?: number; openDeals?: number } = {},
+): CompanyRow => ({
   ref,
   name,
-  own,
-  ownBy: own ? "owner" : null,
+  own: more.own ?? false,
+  ownBy: more.own ? "owner" : null,
   categories,
+  identifiers: more.identifiers ?? [],
+  people: more.people ?? 0,
+  openDeals: more.openDeals ?? 0,
 })
 
 const ROWS: CompanyRow[] = [
-  row("organization:2", "Acme Corp", ["client"]),
-  row("organization:5", "Bluefin Logistics", ["supplier"]),
-  row("organization:9", "Harbour Studio"),
-  row("organization:1", "Northstar Labs", ["client"]),
-  row("organization:12", "Northwind Studio", [], true),
-  row("organization:7", "Orchard Clinic", ["client", "supplier"]),
-  row("organization:14", "Ромашка", ["client"]),
+  row("organization:2", "Acme Corp", ["client"], { identifiers: ["acme-test.org"], people: 6, openDeals: 3 }),
+  row("organization:5", "Bluefin Logistics", ["supplier"], { identifiers: ["bluefin-test.com"], people: 2 }),
+  row("organization:9", "Harbour Studio", ["partner"], { people: 1 }),
+  row("organization:1", "Northstar Labs", ["client", "employer"], { people: 4, openDeals: 1 }),
+  row("organization:12", "Northwind Studio", [], { own: true, identifiers: ["northwind-test.dev"], people: 3 }),
+  row("organization:7", "Orchard Clinic", ["client", "supplier"], { people: 2, openDeals: 2 }),
+  row("organization:14", "Ромашка", ["client"], { identifiers: ["romashka-test.ru"], people: 1, openDeals: 1 }),
 ]
 
+/** Back in the list once Undo merge takes it out of Acme Corp. */
+const ACME_TEST = row("organization:3", "Acme Test Ltd", ["client"], { identifiers: ["acme-test.org"], people: 1 })
+
 const many = (): CompanyRow[] =>
-  Array.from({ length: 500 }, (_, i) =>
-    row(`organization:${100 + i}`, `Test Company ${String(i + 1).padStart(3, "0")}`),
+  Array.from({ length: 230 }, (_, i) =>
+    row(`organization:${100 + i}`, `Test Company ${String(i + 1).padStart(3, "0")}`, i % 3 ? [] : ["client"], {
+      people: i % 7,
+      openDeals: i % 4 === 0 ? 1 : 0,
+    }),
   )
 
 let links = 40
@@ -101,6 +117,27 @@ const ACME: CompanyPage = {
   own: false,
   ownBy: null,
   categories: ["client"],
+  sources: ["bitrix24:acme-test.org", "email:work", "hubspot:4411"],
+  merges: [
+    {
+      merged: "organization:3",
+      name: "Acme Test Ltd",
+      method: "domain",
+      reason: "both hold acme-test.org",
+      author: "wirecat",
+      at: ago(12),
+      undoneAt: null,
+    },
+    {
+      merged: "organization:6",
+      name: "ACME",
+      method: "owner",
+      reason: "the owner merged them",
+      author: "owner",
+      at: ago(40),
+      undoneAt: ago(39),
+    },
+  ],
   people: [
     linked("person:7", "Lena Ortiz", "member-of", "confirmed", {
       role: "manager",
@@ -177,6 +214,8 @@ const plain = (r: CompanyRow): CompanyPage => ({
   own: r.own,
   ownBy: r.ownBy,
   categories: r.categories,
+  sources: [],
+  merges: [],
   people: [],
   peopleTotal: 0,
   suppliers: [],
@@ -228,32 +267,55 @@ const matches = (r: CompanyRow, query: string) =>
     .filter(Boolean)
     .every((w) => r.name.toLocaleLowerCase().includes(w))
 
-export function companiesMock(): Pick<Platform, "companiesList" | "companyPage" | "personBusiness" | "relationAct"> {
+const TOO_OLD_HERE = `wcat ${OLD_MEMO} is older than 3.10.14, the first that shows this`
+
+export function companiesMock(): Pick<
+  Platform,
+  "companiesList" | "companyPage" | "companyUnmerge" | "personBusiness" | "relationAct"
+> {
   return {
-    async companiesList(query, filter): Promise<CompaniesRead> {
+    async companiesList(query, filter, page): Promise<CompaniesRead> {
       await delay(350)
       failIfMemoFails()
       if (scenario === "missing") return { kind: "missing" }
-      if (scenario === "old") return { kind: "old", version: OLD_MEMO, need: "3.10.6" }
+      if (scenario === "old") return { kind: "old", version: OLD_MEMO, need: "3.10.14" }
       if (scenario === "fail") throw new Error(BUSY)
       const all = scenario === "none" ? [] : scenario === "many" ? many() : ROWS
-      const items = all.filter(
-        (r) => matches(r, query) && (filter === "all" || (filter === "own" ? r.own : r.categories.includes(filter))),
-      )
-      return { kind: "ready", items, capped: items.length >= 500 }
+      const kept = all
+        .filter(
+          (r) => matches(r, query) && (filter === "all" || (filter === "own" ? r.own : r.categories.includes(filter))),
+        )
+        .sort((a, b) => a.name.localeCompare(b.name))
+      const from = (Math.max(1, page) - 1) * PAGE
+      return { kind: "ready", items: kept.slice(from, from + PAGE), more: kept.length > from + PAGE }
     },
     async companyPage(ref) {
       await delay(450)
       failIfMemoFails()
-      if (scenario === "old") throw new CommandError(TOO_OLD, "unknown command 'context'")
+      if (scenario === "old") throw new CommandError(TOO_OLD, TOO_OLD_HERE)
       if (scenario === "fail") throw new Error(BUSY)
       if (ref === ACME.ref) return ACME
-      const found = ROWS.find((r) => r.ref === ref)
+      const found = [...ROWS, ACME_TEST].find((r) => r.ref === ref)
       return plain(found ?? row(ref, "Acme Test Ltd"))
+    },
+    async companyUnmerge(merged) {
+      await delay(600)
+      failIfMemoFails()
+      if (scenario === "fail") throw new Error(BUSY)
+      if (scenario === "unmerge-fail")
+        throw new Error("organization:2 was merged into organization:12 since; undo that merge first")
+      const merge = ACME.merges.find((m) => m.merged === merged && !m.undoneAt)
+      if (!merge) throw new Error(`${merged} was not merged into another organization`)
+      merge.undoneAt = new Date().toISOString()
+      if (merged === ACME_TEST.ref) {
+        ACME.sources = ACME.sources.filter((s) => s !== "hubspot:4411")
+        ROWS.push(ACME_TEST)
+      }
     },
     async personBusiness() {
       await delay(400)
       failIfMemoFails()
+      if (scenario === "old") throw new CommandError(TOO_OLD, TOO_OLD_HERE)
       if (scenario === "fail") throw new Error(BUSY)
       return BUSINESS
     },

@@ -9,6 +9,7 @@ import { tooOld } from "@/platform/command-error"
 import { openCompany } from "@/shared/company-open"
 import { errorText } from "@/shared/errors"
 import { BUSINESS_KEY, RelatedList } from "@/shared/Relations"
+import { WcatTooOld } from "@/shared/WcatTooOld"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { Pill } from "@/ui/Pill"
 import { businessMessages } from "./messages-business"
@@ -29,7 +30,7 @@ export function PersonBusiness({ reference }: { reference: string }) {
   if (read.isPending) return null
   if (read.isError)
     return tooOld(read.error) ? (
-      <p className="text-[0.9rem] text-ink-soft">{m.old}</p>
+      <WcatTooOld onGo={() => usePeople.getState().reveal(null)} />
     ) : (
       <ErrorNotice inline raw={errorText(read.error)}>
         {m.failed}

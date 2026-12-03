@@ -555,10 +555,19 @@ export type Platform = {
   organizationCard(ref: string): Promise<OrganizationCard>
   /** wcat's `owner show`: the owner, the text about him, his files and folders, his own companies by id. */
   ownerRead(): Promise<OwnerRead>
-  /** Clients › Companies: companies whose name holds every word typed, all or one category's, or the owner's own. */
-  companiesList(query: string, filter: "all" | "client" | "supplier" | "own"): Promise<CompaniesRead>
-  /** One company's page from wcat's `organizations context`, its deals and leads, and the base stages. */
+  /**
+   * Clients › Companies, one page of 100 from 1: companies whose name holds every word typed, all or one category's,
+   * or the owner's own.
+   */
+  companiesList(
+    query: string,
+    filter: "all" | "client" | "supplier" | "partner" | "employer" | "own",
+    page: number,
+  ): Promise<CompaniesRead>
+  /** One company's page from wcat's `organizations context` and `show`, its deals and leads, and the base stages. */
   companyPage(ref: string): Promise<CompanyPage>
+  /** Undoes the merge that took `merged` into another company, as the owner. */
+  companyUnmerge(merged: string): Promise<void>
   /** A person's companies, managers, and deals and leads, each relationship with its standing. */
   personBusiness(ref: string): Promise<PersonBusiness>
   /** Confirms a relationship (`link:` or `relationship:`), or says a link no longer holds. */
