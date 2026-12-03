@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { findTool, ownerId, syncNeedsProfile, syncsHere } from "@/domain/catalog"
-import { advice, failureSuperseded, type SyncFailure, type SyncSummary } from "@/domain/sync"
+import { advice, failureSuperseded, type SyncFailure, type SyncProgress, type SyncSummary } from "@/domain/sync"
 import type { SyncSchedule } from "@/platform/bindings"
 import { platform } from "@/platform/bridge"
 import type { LastSync, SyncEvent } from "@/platform/sync-schemas"
@@ -15,7 +15,7 @@ export type SyncRun = {
   endedAt: number | null
   stage: string | null
   /** From a tool that prints cli-core's progress lines; null from one that does not, whose bar stays indeterminate. */
-  progress: { chats: number | null; chatsDone: number | null; fetched: number } | null
+  progress: SyncProgress | null
   stopping: boolean
   summary: SyncSummary | null
   failure: SyncFailure | null
@@ -103,7 +103,12 @@ export const useSync = create<State>()((set, get) => {
       case "stage":
         return patch(key, { stage: e.stage })
       case "progress":
-        return patch(key, { progress: { chats: e.chats, chatsDone: e.chatsDone, fetched: e.fetched } })
+        return patch(key, {
+          progress: { chats: e.chats, chatsDone: e.chatsDone, fetched: e.fetched, total: e.total },
+        })
+      case "counted":
+        if (e.unit !== "files") return
+        return patch(key, { progress: { chats: null, chatsDone: null, fetched: e.done, total: e.total } })
       case "done":
         patch(key, { ...ended, phase: "done", summary: e.summary })
         markStale()

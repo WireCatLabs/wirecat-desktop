@@ -14,6 +14,8 @@ type CompatState = {
   error: string | null
   warning: UpgradeWarning | null
   load(): Promise<void>
+  /** Drops one tool's answer, given before it was updated or removed, until the next `load`. */
+  forget(id: string): void
   /** The schema moves on the tool's next run, not on install, so asking right after the install still warns in time. */
   checkAfterInstall(id: string, installed: () => Record<string, Installed>): Promise<void>
   dismiss(): void
@@ -31,6 +33,9 @@ export const useCompat = create<CompatState>((set, get) => ({
       set({ compat: null, error: errorText(e) })
     }
   },
+
+  forget: (id) =>
+    set(({ compat }) => (compat ? { compat: { ...compat, tools: compat.tools.filter((t) => t.id !== id) } } : {})),
 
   async checkAfterInstall(id, installed) {
     await get().load()

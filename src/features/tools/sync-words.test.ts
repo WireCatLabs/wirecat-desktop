@@ -49,10 +49,17 @@ describe("the words a finished sync ends with", () => {
   })
 
   it("counts chats while it runs", () => {
-    const p = { chats: 40, chatsDone: 3, fetched: 1240 }
-    expect(en.sync.progress(p)).toBe("Chat 4 of 40 · 1,240 new messages")
-    expect(en.sync.progress({ ...p, chatsDone: 40 })).toBe("Chat 40 of 40 · 1,240 new messages")
-    expect(ru.sync.progress({ ...p, fetched: 2 })).toBe("Чат 4 из 40 · 2 новых сообщения")
+    const p = { chats: 40, chatsDone: 3, fetched: 1240, total: null }
+    expect(en.sync.progress("messages", p)).toBe("Chat 4 of 40 · 1,240 new messages")
+    expect(en.sync.progress("messages", { ...p, chatsDone: 40 })).toBe("Chat 40 of 40 · 1,240 new messages")
+    expect(ru.sync.progress("messages", { ...p, fetched: 2 })).toBe("Чат 4 из 40 · 2 новых сообщения")
+  })
+
+  it("counts what the tool stores when it has no chats", () => {
+    const p = { chats: null, chatsDone: null, fetched: 1240, total: null }
+    expect(en.sync.progress("records", p)).toBe("1,240 new records")
+    expect(ru.sync.progress("files", { ...p, fetched: 3 })).toBe("3 файла")
+    expect(en.sync.progress("notes", { ...p, fetched: 120, total: 3400 })).toBe("120 of 3,400 done")
   })
 })
 

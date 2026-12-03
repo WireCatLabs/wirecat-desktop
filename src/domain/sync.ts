@@ -104,12 +104,19 @@ export function clock(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`
 }
 
-export type SyncProgress = { chats: number | null; chatsDone: number | null; fetched: number }
+export type SyncProgress = {
+  chats: number | null
+  chatsDone: number | null
+  fetched: number
+  /** What `fetched` counts up to, when the tool knows it. */
+  total: number | null
+}
 
-/** The bar's share done, when the tool counts chats; null keeps it indeterminate. */
+/** The bar's share done, when the tool counts chats or knows the total; null keeps it indeterminate. */
 export function share(p: SyncProgress | null): number | null {
-  if (!p?.chats || p.chatsDone === null) return null
-  return Math.min(100, Math.round((p.chatsDone / p.chats) * 100))
+  if (!p) return null
+  const [done, of] = p.chats && p.chatsDone !== null ? [p.chatsDone, p.chats] : [p.fetched, p.total]
+  return of ? Math.min(100, Math.round((done / of) * 100)) : null
 }
 
 /**

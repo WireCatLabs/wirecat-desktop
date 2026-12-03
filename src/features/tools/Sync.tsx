@@ -85,7 +85,7 @@ export function SyncStatus({ c }: { c: Control }) {
   return (
     <div className="min-w-0 flex-1" aria-live="polite">
       {run?.phase === "running" ? (
-        <Progress run={run} m={m} />
+        <Progress run={run} what={what} m={m} />
       ) : run ? (
         <Outcome run={run} what={what} m={m} />
       ) : last ? (
@@ -179,9 +179,9 @@ export function SyncControl({ tool, profile }: { tool: CatalogTool; profile: str
 /** A refusal's own words can name chats or people (RISK-44); these kinds speak only of the account or the pause. */
 const OWN_WORDS_SAFE = new Set<AdviceKind>(["signedOut", "keyring", "rateLimited", "unreachable", "timeout"])
 
-function Progress({ run, m }: { run: SyncRun; m: Words }) {
+function Progress({ run, what, m }: { run: SyncRun; what: SyncWhat; m: Words }) {
   const elapsed = useElapsed(run.startedAt)
-  const counted = run.progress ? m.progress(run.progress) : null
+  const counted = run.progress ? m.progress(what, run.progress) : null
   const stage = run.stopping ? m.stoppingKeeping : (counted ?? run.stage ?? m.starting)
   const pct = run.stopping ? null : share(run.progress)
   return (
@@ -383,7 +383,7 @@ export function RowSyncLine({ entry, info }: { entry: CatalogTool; info: NonNull
           {who}
           {info.run.stopping
             ? m.stopping
-            : ((info.run.progress && m.progress(info.run.progress)) ?? `${info.run.stage ?? m.syncing}…`)}{" "}
+            : ((info.run.progress && m.progress(what, info.run.progress)) ?? `${info.run.stage ?? m.syncing}…`)}{" "}
           {clock(elapsed)}
         </span>
       </span>

@@ -86,6 +86,8 @@ pub enum SyncEvent {
         chats: Option<u64>,
         chats_done: Option<u64>,
         fetched: u64,
+        /// What `fetched` counts up to, when the tool knows it.
+        total: Option<u64>,
     },
     /// How far `sync --only notes` is, in files; never what it reads. `label` is a folder id.
     Counted {
@@ -243,7 +245,7 @@ fn stage_of(line: &str) -> Option<&'static str> {
     }
 }
 
-/// `{"event":"progress","step":"sync","chats","chats_done","fetched"}`; any other field is dropped.
+/// `{"event":"progress","step":"sync","chats","chats_done","fetched","total"}`; any other field is dropped.
 fn progress_of(line: &str) -> Option<SyncEvent> {
     let v: Value = serde_json::from_str(line.trim()).ok()?;
     if v.get("event")?.as_str()? != "progress" || v.get("step")?.as_str()? != "sync" {
@@ -253,6 +255,7 @@ fn progress_of(line: &str) -> Option<SyncEvent> {
         chats: v.get("chats").and_then(Value::as_u64),
         chats_done: v.get("chats_done").and_then(Value::as_u64),
         fetched: v.get("fetched").and_then(Value::as_u64)?,
+        total: v.get("total").and_then(Value::as_u64),
     })
 }
 
@@ -675,7 +678,7 @@ mod tests {
         let line = r#"{"event":"progress","step":"sync","chats":40,"chats_done":3,"fetched":1240,"chat":"Family"}"#;
         assert_eq!(
             progress_of(line),
-            Some(SyncEvent::Progress { chats: Some(40), chats_done: Some(3), fetched: 1240 })
+            Some(SyncEvent::Progress { chats: Some(40), chats_done: Some(3), fetched: 1240, total: None })
         );
         let text = serde_json::to_string(&progress_of(line).unwrap()).unwrap();
         assert!(!text.contains("Family") && text.contains("chatsDone"), "{text}");

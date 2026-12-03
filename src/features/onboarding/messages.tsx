@@ -111,16 +111,10 @@ const en = {
   },
   wait: {
     label: "Progress of all installs",
-    of: (n: number, total: number) => `${n} of ${total}`,
     installing: (name: string) => `Installing ${name}`,
     waiting: "Starting",
     finished: (n: number) => plural("en", n, { one: "# tool installed", other: "# tools installed" }),
     failed: (n: number) => plural("en", n, { one: "# did not install", other: "# did not install" }),
-    left: {
-      almost: "Almost done",
-      underMinute: "Less than a minute left",
-      minutes: (n: number) => plural("en", n, { one: "About a minute left", other: "About # minutes left" }),
-    },
     typical: "Usually a minute or two per tool. A slow connection makes it longer.",
     restart: "AI apps and terminals that were already open see the new tools only after you restart them.",
     manual: "Your shell is one WireCat does not edit. Add this line to its startup file, then open a new terminal:",
@@ -432,7 +426,6 @@ const ru: OnboardingText = {
   },
   wait: {
     label: "Ход всех установок",
-    of: (n: number, total: number) => `${n} из ${total}`,
     installing: (name: string) => `Устанавливается ${name}`,
     waiting: "Начинаем",
     finished: (n: number) =>
@@ -443,16 +436,6 @@ const ru: OnboardingText = {
       }),
     failed: (n: number) =>
       plural("ru", n, { one: "# не установился", few: "# не установились", other: "# не установились" }),
-    left: {
-      almost: "Почти готово",
-      underMinute: "Осталось меньше минуты",
-      minutes: (n: number) =>
-        plural("ru", n, {
-          one: "Осталось около # минуты",
-          few: "Осталось около # минут",
-          other: "Осталось около # минут",
-        }),
-    },
     typical: "Обычно минута-две на инструмент. При медленном интернете дольше.",
     restart: "ИИ-приложения и терминалы, открытые до установки, увидят новые инструменты только после перезапуска.",
     manual:
@@ -736,16 +719,10 @@ const es: OnboardingText = {
   },
   wait: {
     label: "Progreso de todas las instalaciones",
-    of: (n: number, total: number) => `${n} de ${total}`,
     installing: (name: string) => `Instalando ${name}`,
     waiting: "Empezando",
     finished: (n: number) => plural("es", n, { one: "# herramienta instalada", other: "# herramientas instaladas" }),
     failed: (n: number) => plural("es", n, { one: "# no se instaló", other: "# no se instalaron" }),
-    left: {
-      almost: "Casi listo",
-      underMinute: "Queda menos de un minuto",
-      minutes: (n: number) => plural("es", n, { one: "Queda un minuto", other: "Quedan unos # minutos" }),
-    },
     typical: "Suele tardar uno o dos minutos por herramienta. Con una conexión lenta, más.",
     restart:
       "Las apps de IA y los terminales que ya estaban abiertos solo ven las herramientas nuevas tras reiniciarlos.",

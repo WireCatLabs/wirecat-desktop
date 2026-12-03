@@ -22,6 +22,16 @@ const en = {
   still: (name: string, pct: string, more: number) =>
     `Still installing: ${name} ${pct}${more ? `, ${plural("en", more, { one: "# more waits", other: "# more wait" })}` : ""}`,
   /** What is happening, in one sentence, under the bar. */
+  updating: (name: string) => `Updating ${name}`,
+  installing: (name: string) => `Installing ${name}`,
+  batch: "Progress of all installs and updates",
+  /** The place in a run of several: `2 of 7`. */
+  place: (n: number, total: number) => `${n} of ${total}`,
+  left: {
+    almost: "Almost done",
+    underMinute: "Less than a minute left",
+    minutes: (n: number) => plural("en", n, { one: "About a minute left", other: "About # minutes left" }),
+  },
   now: {
     waiting: "One install runs at a time, so this one starts when the one before it ends.",
     check: "Looking up the newest version and checking where npm may install it.",
@@ -57,6 +67,20 @@ const ru: ProgressText = {
   percent: (n) => `${n}%`,
   labelFor: (name) => `Установка ${name}`,
   still: (name, pct, more) => `Еще устанавливается: ${name} ${pct}${more ? `, в очереди ${more}` : ""}`,
+  updating: (name) => `Обновляется ${name}`,
+  installing: (name) => `Устанавливается ${name}`,
+  batch: "Ход всех установок и обновлений",
+  place: (n: number, total: number) => `${n} из ${total}`,
+  left: {
+    almost: "Почти готово",
+    underMinute: "Осталось меньше минуты",
+    minutes: (n: number) =>
+      plural("ru", n, {
+        one: "Осталось около # минуты",
+        few: "Осталось около # минут",
+        other: "Осталось около # минут",
+      }),
+  },
   now: {
     waiting: "Установки идут по одной, поэтому эта начнется, когда закончится предыдущая.",
     check: "Узнаем последнюю версию и проверяем, куда npm может ее установить.",
@@ -88,6 +112,15 @@ const es: ProgressText = {
   percent: (n) => `${n} %`,
   labelFor: (name) => `Instalando ${name}`,
   still: (name, pct, more) => `Aún se instala: ${name} ${pct}${more ? `, ${more} más en espera` : ""}`,
+  updating: (name) => `Actualizando ${name}`,
+  installing: (name) => `Instalando ${name}`,
+  batch: "Progreso de todas las instalaciones y actualizaciones",
+  place: (n: number, total: number) => `${n} de ${total}`,
+  left: {
+    almost: "Casi listo",
+    underMinute: "Queda menos de un minuto",
+    minutes: (n: number) => plural("es", n, { one: "Queda un minuto", other: "Quedan unos # minutos" }),
+  },
   now: {
     waiting: "Las instalaciones van de una en una, así que esta empieza cuando termine la anterior.",
     check: "Buscando la versión más reciente y comprobando dónde puede instalarla npm.",

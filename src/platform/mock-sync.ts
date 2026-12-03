@@ -133,7 +133,7 @@ export function syncMock(): Pick<Platform, "syncRun" | "syncStop" | "syncLast" |
       const counts = id === "tg"
       let chatsDone = 0
       let fetched = 0
-      if (counts) onEvent({ event: "progress", chats: 40, chatsDone, fetched })
+      if (counts) onEvent({ event: "progress", chats: 40, chatsDone, fetched, total: null })
       const stages = STAGES[id] ?? []
       for (let n = 0; hold || n < stages.length; n++) {
         const stage = stages[n % Math.max(1, stages.length)]
@@ -142,7 +142,7 @@ export function syncMock(): Pick<Platform, "syncRun" | "syncStop" | "syncLast" |
         if (counts) {
           chatsDone = Math.min(39, chatsDone + 1 + (n % 3))
           fetched += 140 + n * 37
-          onEvent({ event: "progress", chats: 40, chatsDone, fetched })
+          onEvent({ event: "progress", chats: 40, chatsDone, fetched, total: null })
         }
       }
       if (!stopped && stages.length === 0 && (await wait(4000))) stopped = true

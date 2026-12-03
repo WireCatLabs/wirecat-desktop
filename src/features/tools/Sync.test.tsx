@@ -57,7 +57,7 @@ describe("syncing a profile from the Manage panel", () => {
     expect(platform.syncRun).toHaveBeenCalledWith("tg", "personal", expect.any(Function))
     send({ event: "stage", stage: "Fetching messages" })
     expect(screen.getByRole("progressbar", { name: "Syncing" })).toHaveAttribute("aria-valuetext", "Fetching messages")
-    send({ event: "progress", chats: 40, chatsDone: 3, fetched: 1240 })
+    send({ event: "progress", chats: 40, chatsDone: 3, fetched: 1240, total: null })
     expect(screen.getByRole("progressbar", { name: "Syncing" })).toHaveAttribute("aria-valuenow", "8")
     expect(screen.getByText("Chat 4 of 40 · 1,240 new messages")).toBeInTheDocument()
     send({ event: "done", summary: { new: 1240, places: 3, failed: 0, left: 0, complete: true, enrichment: null } })

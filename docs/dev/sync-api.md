@@ -38,10 +38,10 @@ Change it here first, then on both sides.
 ## Progress on stderr
 
 ```json
-{"event":"progress","step":"sync","chats":40,"chats_done":4,"fetched":1240}
+{"event":"progress","step":"sync","chats":40,"chats_done":4,"fetched":1240,"total":null}
 ```
 
-`fetched` is required; `chats` and `chats_done` may be null. Any other field is dropped. memo also prints
+`fetched` is required; `chats`, `chats_done` and `total` (what `fetched` counts up to) may be null or missing. Any other field is dropped. memo also prints
 `{"event":"progress","step":"notes","done","total","unit","label"}`, often redrawn on one line with `\r`: `unit` is
 `files` or `bytes`, and `label` is kept only when it is an id (`26`, `e5-small`), not a path.
 
