@@ -77,23 +77,19 @@ function Progress() {
   )
 }
 
-function Saved() {
+/** The command opened in the user's own terminal, where `sudo` asks for the password (rule 6). */
+function OpenTerminal({ disabled = false }: { disabled?: boolean }) {
   const m = useMessages(updateMessages)
-  const saved = useUpdate((s) => s.saved)
   const refused = useMessages(terminalMessages)
   const terminal = useUpdate((s) => s.terminal)
-  if (!saved) return null
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-ink">{saved.opened ? m.opened(saved.file) : m.revealed(saved.file)}</p>
-      <p className="text-[0.9rem] text-ink-soft">{m.terminal}</p>
-      <CopyField value={saved.command} label={m.copyCommand} wrap />
+    <>
       <div>
         <Button
           variant="secondary"
           size="sm"
           icon={<SquareTerminal className="size-4" aria-hidden />}
-          disabled={terminal === "opening"}
+          disabled={disabled || terminal === "opening"}
           onClick={() => useUpdate.getState().openTerminal()}
         >
           {m.openTerminal}
@@ -108,6 +104,20 @@ function Saved() {
           </div>
         </AutoHeight>
       </div>
+    </>
+  )
+}
+
+function Saved() {
+  const m = useMessages(updateMessages)
+  const saved = useUpdate((s) => s.saved)
+  if (!saved) return null
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-ink">{saved.opened ? m.opened(saved.file) : m.revealed(saved.file)}</p>
+      <p className="text-[0.9rem] text-ink-soft">{m.terminal}</p>
+      <CopyField value={saved.command} label={m.copyCommand} wrap />
+      <OpenTerminal />
     </div>
   )
 }
@@ -312,6 +322,7 @@ export function UpdateDialog() {
             <div className="flex flex-col gap-2">
               <p className="text-[0.9rem] text-ink-soft">{m.terminal}</p>
               <CopyField value={APT_UPGRADE} label={m.copyCommand} wrap />
+              <OpenTerminal disabled={busy} />
             </div>
           )}
           {update.notes && (

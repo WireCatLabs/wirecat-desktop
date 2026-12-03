@@ -12,8 +12,8 @@ export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000
 type Phase = "available" | "downloading" | "restarting" | "saved" | "rejected" | "failed"
 type Saved = Extract<PackageOutcome, { result: "saved" }>
 /**
- * The install command in the user's own terminal: `missing` when none opened, `automation` when macOS refused it, so
- * they copy it instead.
+ * The install command in the user's own terminal, for a saved package or an `apt` copy: `missing` when none opened,
+ * `automation` when macOS refused it, so they copy it instead.
  */
 type Terminal = "idle" | "opening" | "opened" | "missing" | "automation"
 /** A check the user asked for from the Help menu, shown in the dialog; the background check never sets it. */
@@ -109,7 +109,9 @@ export const useUpdate = create<UpdateState>((set, get) => ({
   },
 
   async openTerminal() {
-    if (get().phase !== "saved" || get().terminal === "opening") return
+    const { update, phase, terminal } = get()
+    const ready = update?.kind === "apt" ? phase === "available" || phase === "failed" : phase === "saved"
+    if (!ready || terminal === "opening") return
     set({ terminal: "opening" })
     try {
       const run = await platform.openPackageTerminal()

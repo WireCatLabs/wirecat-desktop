@@ -71,8 +71,8 @@ pub async fn update_apt(
     crate::log::command("update_apt", crate::apt_update::install(version, on_event)).await
 }
 
-/// Opens the user's terminal with the install line for the package `update_download_package` saved; the user types
-/// their password there (rule 6).
+/// Opens the user's terminal with the install line for the package `update_download_package` saved, or for an `apt`
+/// copy the repository update; the user types their password there (rule 6).
 #[tauri::command]
 pub async fn update_package_terminal() -> Result<crate::terminal::Opened, AppError> {
     crate::log::command("update_package_terminal", async move { attempt(package_update::open_terminal).await }).await

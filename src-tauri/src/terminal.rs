@@ -99,7 +99,8 @@ const AUTOMATION: &str = "macOS did not let WireCat open Terminal. Allow it in S
 Automation, under WireCat.";
 
 /// A fixed line from `tailscale::terminal_line` (Tailscale's own install command) or `package_update` (the update
-/// package Rust saved). It asks for the password itself; the app runs no `sudo`. It is written for `sh`, so a fish user's terminal gets it through `/bin/sh`.
+/// package Rust saved, or an `apt` copy's repository update). It asks for the password itself; the app runs no
+/// `sudo`. It is written for `sh`, so a fish user's terminal gets it through `/bin/sh`.
 pub fn open_line(line: &str) -> Result<(), String> {
     launch(paths::user_shell().as_deref(), line, Syntax::Posix).map_err(|e| {
         if e.kind() == std::io::ErrorKind::PermissionDenied {
