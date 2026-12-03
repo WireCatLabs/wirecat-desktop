@@ -289,8 +289,8 @@ export type CommunityStatus = {
 };
 
 export type CompaniesRead = { kind: "missing" } | { kind: "old"; version: string | null; need: string } | { kind: "ready"; items: CompanyRow[]; 
-/**  wcat answered its most: a store with more companies is not listed whole, so the page asks for a search. */
-capped: boolean };
+/**  wcat has another page after this one. */
+more: boolean };
 
 /**  What the page asks to change about one of the owner's companies; `None` leaves it as it is. */
 export type CompanyChange = {
@@ -301,6 +301,22 @@ export type CompanyChange = {
 	position: string | null,
 	text: string | null,
 	revision: number | null,
+};
+
+/**  Another company merged into this one, by wcat or by the owner. */
+export type CompanyMerge = {
+	/**  The company that was merged in: `organizations unmerge` takes it, not the kept one. */
+	merged: string,
+	name: string | null,
+	/**  `domain`, `tax-id`, `registration`, `name+person`, `name+phone` or `owner`. */
+	method: string,
+	/**  wcat's own words for why. */
+	reason: string | null,
+	/**  `owner`, or who else merged them. */
+	author: string | null,
+	at: string | null,
+	/**  Set once the merge was taken back; the line stays as history. */
+	undoneAt: string | null,
 };
 
 export type CompanyMoney = {
@@ -318,6 +334,10 @@ export type CompanyPage = {
 	own: boolean,
 	ownBy: string | null,
 	categories: string[],
+	/**  `<provider>:<account>` of every account whose records make up the company. */
+	sources: string[],
+	/**  Merges into this company, newest last as wcat lists them; undone ones included. */
+	merges: CompanyMerge[],
 	people: Related[],
 	peopleTotal: number,
 	/**  Companies that buy from it. */
@@ -349,8 +369,12 @@ export type CompanyRow = {
 	own: boolean,
 	/**  `owner` when the owner marked it, `crm` when a CRM reported it. */
 	ownBy: string | null,
-	/**  `client` and `supplier`, as its relationships with the owner's own companies make it. */
+	/**  `client`, `supplier`, `partner` and `employer`, as its relationships with the owner's own companies make it. */
 	categories: string[],
+	/**  Its website and mail domains, tax ids and registration numbers. */
+	identifiers: string[],
+	people: number,
+	openDeals: number,
 };
 
 export type Conversation = { state: "noMemo" } | 
@@ -1658,7 +1682,7 @@ export type PersonDeal = {
 	ref: string,
 	/**  What wcat calls it in the person's context: its title with stage and amount. */
 	name: string | null,
-	/**  The deal or lead itself; `None` past the first few read, or when wcat could not show it. */
+	/**  The deal or lead itself, from the person's deal and lead lists; `None` when those lists leave it out. */
 	card: CrmCard | null,
 	lines: RelationLine[],
 };

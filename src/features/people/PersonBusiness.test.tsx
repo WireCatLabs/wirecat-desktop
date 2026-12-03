@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vitest"
 import { platform } from "@/platform/bridge"
+import { CommandError, TOO_OLD } from "@/platform/command-error"
 import { useCompanyOpen } from "@/shared/company-open"
 import { useNav } from "@/shared/nav"
 import { render, screen, within } from "@/testing/render"
@@ -41,4 +42,10 @@ it("says so when wcat approved a proposal but refused its new role", async () =>
   await user.click(within(lead).getByRole("button", { name: "Change role" }))
   await user.click(within(lead).getByRole("button", { name: "Save" }))
   expect(await within(lead).findByText("wcat did not save it.")).toBeInTheDocument()
+})
+
+it("offers the wcat update when the installed one cannot list a person's deals", async () => {
+  vi.spyOn(platform, "personBusiness").mockRejectedValue(new CommandError(TOO_OLD, "wcat 3.10.6 is older than 3.10.14"))
+  render(<PersonBusiness reference="person:7" />)
+  expect(await screen.findByRole("button", { name: "Update wcat" })).toBeInTheDocument()
 })

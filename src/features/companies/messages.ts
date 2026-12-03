@@ -1,6 +1,6 @@
 import { type Messages, plural, pluralRu } from "@/i18n"
 
-export type CompanyFilter = "all" | "client" | "supplier" | "own"
+export type CompanyFilter = "all" | "client" | "supplier" | "partner" | "employer" | "own"
 
 const en = {
   title: "Companies",
@@ -10,29 +10,59 @@ const en = {
   search: "Find a company",
   searchHint: "Name",
   filterLabel: "Which companies",
-  filters: { all: "All", client: "Clients", supplier: "Suppliers", own: "Yours" } satisfies Record<
-    CompanyFilter,
-    string
-  >,
-  columns: { name: "Company", category: "Category" },
+  filters: {
+    all: "All",
+    client: "Clients",
+    supplier: "Suppliers",
+    partner: "Partners",
+    employer: "Employers",
+    own: "Yours",
+  } satisfies Record<CompanyFilter, string>,
+  columns: { name: "Company", category: "Category", people: "People", openDeals: "Open deals" },
   rows: "Companies",
-  count: (n: number) => plural("en", n, { one: "# company", other: "# companies" }),
   loading: "Reading companies…",
   readFailed: "Could not read the companies.",
   empty: "wcat knows no company yet. They come from a CRM, an import or the mail you sync.",
   noMatch: "No company matches.",
-  capped: "wcat lists at most 500 companies. Type a name to find the others.",
   own: "Your company",
   ownCrm: "Your company, as your CRM says",
-  categories: { client: "Client", supplier: "Supplier" } as Record<string, string>,
+  categories: { client: "Client", supplier: "Supplier", partner: "Partner", employer: "Employer" } as Record<
+    string,
+    string
+  >,
   categoryHelp:
-    "A company is a client or a supplier by its links with your own company. Mark yours in Settings › Your data.",
+    "A company's category comes from its links with your own company: a client, a supplier, a partner or where " +
+    "you work. Mark yours in Settings › Your data.",
   open: (name: string) => `Open ${name}`,
+  merged: {
+    title: (n: number) =>
+      n > 1 ? plural("en", n, { one: "Merged from # source", other: "Merged from # sources" }) : "Merges",
+    help: "wcat made one company of records that name the same company. Undo a merge that was wrong.",
+    sources: "Sources",
+    method: {
+      domain: "same website or mail domain",
+      "tax-id": "same tax id",
+      registration: "same registration number",
+      "name+person": "same name and a person in common",
+      "name+phone": "same name and phone",
+      owner: "you merged them",
+    } as Record<string, string>,
+    byWirecat: "by WireCat",
+    byYou: "by you",
+    undone: "Undone",
+    undo: "Undo merge",
+    undoTitle: (name: string) => `Undo the merge of ${name}`,
+    confirm: (name: string) =>
+      `${name} becomes a company of its own again, with the people, deals and records it brought. ` +
+      "What was added here since stays here.",
+    confirmUndo: "Undo merge",
+    cancel: "Cancel",
+    failed: "Could not undo this merge.",
+  },
   page: {
     loading: "Reading the company…",
     untitled: "Company",
     failed: "Could not read this company.",
-    old: "This wcat cannot show a company's page yet. Update wcat on the Tools page.",
     people: "People",
     peopleHelp: "Who works there and in what role. Confirm what a CRM reported, change a role, or say it ended.",
     noPeople: "wcat knows nobody at this company yet.",
@@ -90,26 +120,56 @@ const ru: typeof en = {
   search: "Найти компанию",
   searchHint: "Название",
   filterLabel: "Какие компании",
-  filters: { all: "Все", client: "Клиенты", supplier: "Поставщики", own: "Ваши" },
-  columns: { name: "Компания", category: "Категория" },
+  filters: {
+    all: "Все",
+    client: "Клиенты",
+    supplier: "Поставщики",
+    partner: "Партнеры",
+    employer: "Работодатели",
+    own: "Ваши",
+  },
+  columns: { name: "Компания", category: "Категория", people: "Люди", openDeals: "Открытые сделки" },
   rows: "Компании",
-  count: (n) => pluralRu(n, ["# компания", "# компании", "# компаний"]),
   loading: "Читаем компании…",
   readFailed: "Не удалось прочитать компании.",
   empty: "wcat пока не знает ни одной компании. Они приходят из CRM, импорта или почты, которую вы синхронизируете.",
   noMatch: "Такой компании нет.",
-  capped: "wcat показывает не больше 500 компаний. Введите название, чтобы найти остальные.",
   own: "Ваша компания",
   ownCrm: "Ваша компания, по данным CRM",
-  categories: { client: "Клиент", supplier: "Поставщик" },
+  categories: { client: "Клиент", supplier: "Поставщик", partner: "Партнер", employer: "Работодатель" },
   categoryHelp:
-    "Клиент или поставщик определяется по связям с вашей компанией. Отметьте свою в Настройках › Ваши данные.",
+    "Категория компании определяется по связям с вашей компанией: клиент, поставщик, партнер или место работы. " +
+    "Отметьте свою в Настройках › Ваши данные.",
   open: (name) => `Открыть ${name}`,
+  merged: {
+    title: (n) =>
+      n > 1 ? `Объединена из ${pluralRu(n, ["# источника", "# источников", "# источников"])}` : "Объединения",
+    help: "wcat собрал в одну компанию записи об одной и той же компании. Отмените объединение, если оно ошибочное.",
+    sources: "Источники",
+    method: {
+      domain: "один домен сайта или почты",
+      "tax-id": "один ИНН",
+      registration: "один регистрационный номер",
+      "name+person": "одно название и общий человек",
+      "name+phone": "одно название и телефон",
+      owner: "вы объединили их",
+    },
+    byWirecat: "объединил WireCat",
+    byYou: "объединили вы",
+    undone: "Отменено",
+    undo: "Отменить объединение",
+    undoTitle: (name) => `Отменить объединение с ${name}`,
+    confirm: (name) =>
+      `${name} снова станет отдельной компанией, с людьми, сделками и записями, которые принесла. ` +
+      "То, что добавлено сюда после объединения, останется здесь.",
+    confirmUndo: "Отменить объединение",
+    cancel: "Не отменять",
+    failed: "Не удалось отменить объединение.",
+  },
   page: {
     loading: "Читаем компанию…",
     untitled: "Компания",
     failed: "Не удалось прочитать эту компанию.",
-    old: "Эта версия wcat еще не показывает страницу компании. Обновите wcat на странице «Инструменты».",
     people: "Люди",
     peopleHelp:
       "Кто там работает и в какой роли. Подтвердите то, что сообщила CRM, смените роль или отметьте, что это в прошлом.",
@@ -166,26 +226,56 @@ const es: typeof en = {
   search: "Buscar una empresa",
   searchHint: "Nombre",
   filterLabel: "Qué empresas",
-  filters: { all: "Todas", client: "Clientes", supplier: "Proveedores", own: "Tuyas" },
-  columns: { name: "Empresa", category: "Categoría" },
+  filters: {
+    all: "Todas",
+    client: "Clientes",
+    supplier: "Proveedores",
+    partner: "Socios",
+    employer: "Empleadores",
+    own: "Tuyas",
+  },
+  columns: { name: "Empresa", category: "Categoría", people: "Personas", openDeals: "Tratos abiertos" },
   rows: "Empresas",
-  count: (n) => plural("es", n, { one: "# empresa", other: "# empresas" }),
   loading: "Leyendo empresas…",
   readFailed: "No se pudieron leer las empresas.",
   empty: "wcat aún no conoce ninguna empresa. Llegan de un CRM, una importación o el correo que sincronizas.",
   noMatch: "Ninguna empresa coincide.",
-  capped: "wcat lista como mucho 500 empresas. Escribe un nombre para encontrar las demás.",
   own: "Tu empresa",
   ownCrm: "Tu empresa, según tu CRM",
-  categories: { client: "Cliente", supplier: "Proveedor" },
+  categories: { client: "Cliente", supplier: "Proveedor", partner: "Socio", employer: "Empleador" },
   categoryHelp:
-    "Una empresa es cliente o proveedor por sus vínculos con tu empresa. Marca la tuya en Ajustes › Tus datos.",
+    "La categoría de una empresa sale de sus vínculos con tu empresa: cliente, proveedor, socio o donde trabajas. " +
+    "Marca la tuya en Ajustes › Tus datos.",
   open: (name) => `Abrir ${name}`,
+  merged: {
+    title: (n) =>
+      n > 1 ? plural("es", n, { one: "Unida desde # fuente", other: "Unida desde # fuentes" }) : "Uniones",
+    help: "wcat hizo una sola empresa de registros que nombran la misma empresa. Deshaz una unión que esté mal.",
+    sources: "Fuentes",
+    method: {
+      domain: "mismo dominio web o de correo",
+      "tax-id": "mismo número fiscal",
+      registration: "mismo número de registro",
+      "name+person": "mismo nombre y una persona en común",
+      "name+phone": "mismo nombre y teléfono",
+      owner: "las uniste tú",
+    },
+    byWirecat: "por WireCat",
+    byYou: "por ti",
+    undone: "Deshecha",
+    undo: "Deshacer unión",
+    undoTitle: (name) => `Deshacer la unión de ${name}`,
+    confirm: (name) =>
+      `${name} vuelve a ser una empresa aparte, con las personas, tratos y registros que trajo. ` +
+      "Lo que se añadió aquí después se queda aquí.",
+    confirmUndo: "Deshacer unión",
+    cancel: "Cancelar",
+    failed: "No se pudo deshacer esta unión.",
+  },
   page: {
     loading: "Leyendo la empresa…",
     untitled: "Empresa",
     failed: "No se pudo leer esta empresa.",
-    old: "Esta versión de wcat aún no muestra la página de una empresa. Actualiza wcat en la página Herramientas.",
     people: "Personas",
     peopleHelp: "Quién trabaja allí y con qué rol. Confirma lo que dijo un CRM, cambia un rol o marca que terminó.",
     noPeople: "wcat aún no conoce a nadie de esta empresa.",

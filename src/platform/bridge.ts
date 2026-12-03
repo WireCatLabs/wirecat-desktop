@@ -356,8 +356,9 @@ function createTauri(): Platform {
     peopleProfile: (ref) => call(PersonProfileSchema, "people_profile", { reference: ref }),
     organizationCard: (ref) => call(OrganizationCardSchema, "organization_card", { reference: ref }),
     ownerRead: () => invoke("owner_read"),
-    companiesList: (query, filter) => invoke("companies_list", { query, filter }),
+    companiesList: (query, filter, page) => invoke("companies_list", { query, filter, page }),
     companyPage: (ref) => invoke("company_page", { reference: ref }),
+    companyUnmerge: (merged) => invoke("company_unmerge", { merged }),
     personBusiness: (ref) => invoke("person_business", { reference: ref }),
     relationAct: (ref, action) => invoke("relation_act", { reference: ref, action }),
     ownerUpdate: ({ name, text, revision }) =>

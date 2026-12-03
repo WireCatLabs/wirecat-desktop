@@ -3,16 +3,23 @@ use crate::business;
 use crate::error::AppError;
 use crate::memory_edit;
 
-/// The Companies tab: companies whose name holds the words, all or one category's, or the owner's own.
+/// The Companies tab, one page of it: companies whose name holds the words, all or one category's, or the owner's own.
 #[tauri::command]
-pub async fn companies_list(query: String, filter: String) -> Result<business::CompaniesRead, AppError> {
-    crate::log::command("companies_list", async move { attempt(move || business::list(&query, &filter)).await }).await
+pub async fn companies_list(query: String, filter: String, page: u32) -> Result<business::CompaniesRead, AppError> {
+    crate::log::command("companies_list", async move { attempt(move || business::list(&query, &filter, page)).await })
+        .await
 }
 
 /// One company's page: its people, companies, deals by base stage, money, what its people wrote, files, coverage.
 #[tauri::command]
 pub async fn company_page(reference: String) -> Result<business::CompanyPage, AppError> {
     crate::log::command("company_page", async move { attempt(move || business::page(&reference)).await }).await
+}
+
+/// The owner undoes the merge that took `merged` into another company.
+#[tauri::command]
+pub async fn company_unmerge(merged: String) -> Result<(), AppError> {
+    crate::log::command("company_unmerge", async move { attempt(move || business::unmerge(&merged)).await }).await
 }
 
 /// A person's companies, managers and deals with each relationship's standing.
