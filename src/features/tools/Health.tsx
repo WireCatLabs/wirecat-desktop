@@ -281,6 +281,11 @@ export function NewProfile(props: { tool: CatalogTool; onCheck: () => void; labe
   })
   const refuse = () => need.fail()
   const open = () => useTerminal.getState().open(tool.id, name)
+  // onFinish also runs when the owner closes the dialog mid-way: only a finished sign-in clears the name.
+  const finished = () => {
+    if (useSignIn.getState().phase === "done") setName("")
+    props.onCheck()
+  }
 
   const here = signsInHere(tool)
 
@@ -290,7 +295,7 @@ export function NewProfile(props: { tool: CatalogTool; onCheck: () => void; labe
       onSubmit={(e) => {
         e.preventDefault()
         if (!valid) return refuse()
-        if (here) useSignIn.getState().start(tool.id, name, props.onCheck)
+        if (here) useSignIn.getState().start(tool.id, name, finished)
         else open()
       }}
     >
