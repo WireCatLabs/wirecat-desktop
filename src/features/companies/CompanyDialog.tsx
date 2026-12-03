@@ -19,7 +19,8 @@ import { companyMessages } from "./messages"
 /** One company's page over the Companies tab, from wherever a company shows: its list, a deal, Your data. */
 export function CompanyDialog() {
   const ref = useCompanyOpen((s) => s.ref)
-  const name = useCompanyPage(ref).data?.name ?? ""
+  const m = useMessages(companyMessages).page
+  const name = useCompanyPage(ref).data?.name ?? m.untitled
   return (
     <Dialog
       open={ref !== null}

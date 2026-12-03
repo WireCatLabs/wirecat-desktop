@@ -86,7 +86,7 @@ const deal = (
   closedReason: null,
   projectName: null,
   account: { provider: "bitrix24", account: "acme-test.org" },
-  baseStage: base ? { ref: `stage:${base.length}`, name: base } : null,
+  baseStage: base ? { ref: `stage:${base}`, name: base } : null,
   createdAt: ago(30),
   updatedAt: ago(2),
 })

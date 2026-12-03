@@ -30,6 +30,7 @@ const en = {
   open: (name: string) => `Open ${name}`,
   page: {
     loading: "Reading the company…",
+    untitled: "Company",
     failed: "Could not read this company.",
     old: "This wcat cannot show a company's page yet. Update wcat on the Tools page.",
     people: "People",
@@ -106,6 +107,7 @@ const ru: typeof en = {
   open: (name) => `Открыть ${name}`,
   page: {
     loading: "Читаем компанию…",
+    untitled: "Компания",
     failed: "Не удалось прочитать эту компанию.",
     old: "Эта версия wcat еще не показывает страницу компании. Обновите wcat на странице «Инструменты».",
     people: "Люди",
@@ -181,6 +183,7 @@ const es: typeof en = {
   open: (name) => `Abrir ${name}`,
   page: {
     loading: "Leyendo la empresa…",
+    untitled: "Empresa",
     failed: "No se pudo leer esta empresa.",
     old: "Esta versión de wcat aún no muestra la página de una empresa. Actualiza wcat en la página Herramientas.",
     people: "Personas",

@@ -11,7 +11,6 @@ import { errorText } from "@/shared/errors"
 import { BUSINESS_KEY, RelatedList } from "@/shared/Relations"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { Pill } from "@/ui/Pill"
-import { Skeleton } from "@/ui/Skeleton"
 import { businessMessages } from "./messages-business"
 import { usePeople } from "./store"
 
@@ -26,7 +25,8 @@ export function PersonBusiness({ reference }: { reference: string }) {
     queryFn: () => platform.personBusiness(reference),
     staleTime: 30_000,
   })
-  if (read.isPending) return <Skeleton className="h-[5rem] w-full rounded-control" label={m.loading} />
+  // Most people have no company or deal, so a placeholder would only open a gap that closes again.
+  if (read.isPending) return null
   if (read.isError)
     return tooOld(read.error) ? (
       <p className="text-[0.9rem] text-ink-soft">{m.old}</p>

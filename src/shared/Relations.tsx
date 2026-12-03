@@ -22,8 +22,16 @@ const NONE = "__none"
 
 type Change = { op: "confirm" | "end" | "reject" } | { op: "role"; role: string | null }
 
-function apply(reference: string, change: Change): Promise<unknown> {
-  if (change.op === "role") return platform.memoryRelationEdit(reference, change.role)
+/** Clients cards show a deal's people with their roles, so a decision here refreshes them too. */
+const CLIENTS_KEY = ["clients"] as const
+
+async function apply(reference: string, change: Change): Promise<unknown> {
+  if (change.op === "role") {
+    // A proposal is approved before its role is set, so a refused role still answers with the approval done.
+    const edited = await platform.memoryRelationEdit(reference, change.role)
+    if (edited.error) throw new Error(edited.error)
+    return edited
+  }
   if (change.op === "reject") return platform.memoryRelationRemove(reference)
   return platform.relationAct(reference, change.op)
 }
@@ -95,8 +103,14 @@ function Line({ line, name, roles }: { line: RelationLine; name: string; roles: 
   const save = useMutation({
     mutationFn: (change: Change) => apply(line.ref ?? "", change),
     onSuccess: () => setEditing(false),
-    onSettled: () => void queryClient().invalidateQueries({ queryKey: BUSINESS_KEY }),
+    onSettled: () => {
+      void queryClient().invalidateQueries({ queryKey: BUSINESS_KEY })
+      void queryClient().invalidateQueries({ queryKey: CLIENTS_KEY })
+    },
   })
+  const decide = (change: Change) => {
+    if (!save.isPending) save.mutate(change)
+  }
   const standing = standingOf(line.standing)
   const can = relationActions(line.standing, line.ref)
   const busy = save.isPending ? save.variables?.op : null
@@ -117,7 +131,7 @@ function Line({ line, name, roles }: { line: RelationLine; name: string; roles: 
               size="sm"
               icon={<Check className="size-4" aria-hidden />}
               busy={busy === "confirm"}
-              onClick={() => save.mutate({ op: "confirm" })}
+              onClick={() => decide({ op: "confirm" })}
             >
               {m.confirm}
             </Button>
@@ -127,7 +141,7 @@ function Line({ line, name, roles }: { line: RelationLine; name: string; roles: 
               size="sm"
               icon={<X className="size-4" aria-hidden />}
               busy={busy === "reject"}
-              onClick={() => save.mutate({ op: "reject" })}
+              onClick={() => decide({ op: "reject" })}
             >
               {m.reject}
             </Button>
@@ -138,7 +152,7 @@ function Line({ line, name, roles }: { line: RelationLine; name: string; roles: 
             </Button>
           )}
           {can.end && (
-            <Button size="sm" busy={busy === "end"} title={m.endTitle} onClick={() => save.mutate({ op: "end" })}>
+            <Button size="sm" busy={busy === "end"} title={m.endTitle} onClick={() => decide({ op: "end" })}>
               {m.end}
             </Button>
           )}
@@ -150,7 +164,7 @@ function Line({ line, name, roles }: { line: RelationLine; name: string; roles: 
           current={line.role}
           roles={roles}
           busy={busy === "role"}
-          onSave={(role) => save.mutate({ op: "role", role })}
+          onSave={(role) => decide({ op: "role", role })}
           onCancel={() => setEditing(false)}
         />
       )}

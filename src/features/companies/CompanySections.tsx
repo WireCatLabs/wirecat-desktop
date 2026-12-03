@@ -33,11 +33,17 @@ const UNSORTED = "__unsorted"
 
 /** The deals and the leads by base stage, each set in its own order; rows on no confirmed stage come last. */
 function groups(page: CompanyPage) {
-  const order = [...page.dealStages, ...page.leadStages].map((s: CrmBaseStage) => s.name)
-  const by = new Map<string, CrmCard[]>()
+  const keyOf = (card: CrmCard) =>
+    card.baseStage ? `${card.ref.startsWith("lead:") ? "lead" : "deal"}:${card.baseStage.ref}` : UNSORTED
+  const order = [
+    ...page.dealStages.map((s: CrmBaseStage) => `deal:${s.ref}`),
+    ...page.leadStages.map((s: CrmBaseStage) => `lead:${s.ref}`),
+  ]
+  const by = new Map<string, { name: string; cards: CrmCard[] }>()
   for (const card of page.deals) {
-    const key = card.baseStage?.name ?? UNSORTED
-    by.set(key, [...(by.get(key) ?? []), card])
+    const key = keyOf(card)
+    const group = by.get(key) ?? { name: card.baseStage?.name ?? "", cards: [] }
+    by.set(key, { ...group, cards: [...group.cards, card] })
   }
   const rank = (key: string) =>
     key === UNSORTED ? Number.MAX_SAFE_INTEGER : order.indexOf(key) + 1 || order.length + 1
@@ -53,10 +59,10 @@ export function Deals({ page }: { page: CompanyPage }) {
         <p className="text-[0.9rem] text-ink-soft">{m.noDeals}</p>
       ) : (
         <div className="flex flex-col gap-[0.8rem]">
-          {groups(page).map(([stage, cards]) => (
-            <div key={stage} className="flex flex-col gap-[0.3rem]">
+          {groups(page).map(([key, { name, cards }]) => (
+            <div key={key} className="flex flex-col gap-[0.3rem]">
               <h4 className="font-medium text-[0.88rem] text-ink-soft uppercase tracking-wide">
-                {stage === UNSORTED ? m.unsorted : stage}
+                {key === UNSORTED ? m.unsorted : name}
                 <span className="ml-2 font-mono text-ink-dim normal-case">{cards.length}</span>
               </h4>
               <ul className="flex flex-col rounded-inset border border-line">
