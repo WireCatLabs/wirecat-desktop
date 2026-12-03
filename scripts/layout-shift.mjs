@@ -3,7 +3,7 @@
 //   node scripts/layout-shift.mjs [page…] --port 1478 [--lang en|ru|es] [--slow 1] [--width 1536] [--height 1024]
 //                                 [--dark]
 //                                 [--sources 5] [--shots ms,ms,…] [--out dir] [--budget 0.01] [--grow 8]
-// Pages: tools tools-manage tools-accounts tools-mail-rules agents agents-revisit storage clients clients-which logs digests inbox inbox-nomodel settings your-data settings-telegram onboarding-<step> report
+// Pages: tools tools-manage tools-accounts tools-mail-rules agents agents-revisit storage clients clients-which companies company-page logs digests inbox inbox-nomodel settings your-data settings-telegram onboarding-<step> report
 // (default: all).
 // Needs a local Chrome.
 // Prints the Cumulative Layout Shift (CLS: the sum of every shift's score, 0 = nothing moved) per page, and the
@@ -66,6 +66,8 @@ const PAGES = {
   "tool-settings": { query: "?onboarding=off&section=tools", clicks: [nav("settings"), tab("tool-settings")] },
   "your-data": { query: "?onboarding=off&section=tools", clicks: [nav("settings"), tab("your-data")] },
   "clients-which": { query: "?onboarding=off&section=clients&owner=none" },
+  companies: { query: "?onboarding=off&section=companies" },
+  "company-page": { query: "?onboarding=off&section=companies&company=organization:2" },
   "settings-telegram": {
     query: "?onboarding=off&section=tools",
     clicks: [nav("settings"), tab("tool-settings"), 'label:has-text("Telegram")'],

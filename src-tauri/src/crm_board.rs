@@ -283,7 +283,7 @@ fn pipeline(v: &Value) -> Option<CrmPipeline> {
     Some(CrmPipeline { reference: text(v, "ref")?, name: text(v, "name")?, account, open, movable, writes_with })
 }
 
-fn card(v: &Value) -> Option<CrmCard> {
+pub(crate) fn card(v: &Value) -> Option<CrmCard> {
     let people = v["people"].as_array().map_or_else(Vec::new, |a| {
         a.iter()
             .filter_map(|p| {
@@ -311,6 +311,15 @@ fn card(v: &Value) -> Option<CrmCard> {
         created_at: text(v, "created_at").unwrap_or_default(),
         updated_at: text(v, "updated_at").unwrap_or_default(),
     })
+}
+
+/// `stages show <kind>`: the base set in its order, for a page that groups deals or leads by it.
+pub(crate) fn stages_args(kind: CrmKind) -> Vec<String> {
+    base::show_args(kind)
+}
+
+pub(crate) fn base_stages(shown: &Value) -> Vec<CrmBaseStage> {
+    base::columns(shown).0
 }
 
 /// Whether a CRM's CLI can write, by provider; the real one asks once per provider and read.

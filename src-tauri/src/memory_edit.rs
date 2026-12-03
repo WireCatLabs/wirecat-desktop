@@ -98,6 +98,28 @@ pub fn remove(reference: &str) -> Result<(), String> {
     with_memo(|call| remove_with(call, reference))
 }
 
+/// Confirms a link a CRM reported, or a proposal through review; ends a link that holds. Ending a proposal is a
+/// reject, which `remove` does.
+fn act_with(call: &Call, reference: &str, end: bool) -> Result<(), String> {
+    if let Some(id) = id_after(reference, LINK) {
+        let verb = if end { "end" } else { "confirm" };
+        return call(&decision(&["relationships", verb, id])).map(drop);
+    }
+    let id = id_after(reference, PROPOSAL).ok_or_else(|| format!("not a relationship: {reference}"))?;
+    if end {
+        return Err(format!("a proposal is turned down, not ended: {reference}"));
+    }
+    confirm_proposal(call, id).map(drop)
+}
+
+pub fn confirm(reference: &str) -> Result<(), String> {
+    with_memo(|call| act_with(call, reference, false))
+}
+
+pub fn end(reference: &str) -> Result<(), String> {
+    with_memo(|call| act_with(call, reference, true))
+}
+
 const ROLE_LISTS: [&str; 5] = ["organization", "project", "deal", "contract", "related"];
 const MAX_ROLE_ID: usize = 40;
 
@@ -342,5 +364,30 @@ mod tests {
         let (out, seen) = run(|_| json!({}), |c| decide_with(c, &strs(&["link:3"]), true));
         assert!(out.is_err());
         assert_eq!(seen, Vec::<Vec<String>>::new());
+    }
+
+    #[test]
+    fn confirms_or_ends_a_link_and_confirms_a_proposal_through_review() {
+        let seen = std::sync::Mutex::new(Vec::new());
+        let call = |a: &[String]| {
+            seen.lock().unwrap().push(a.join(" "));
+            Ok(
+                serde_json::json!({"item": {"decided": [{"id": "7", "status": "confirmed", "made": ["relationship:12"]}],
+                                           "refused": []}}),
+            )
+        };
+        act_with(&call, "link:9", false).unwrap();
+        act_with(&call, "link:9", true).unwrap();
+        act_with(&call, "relationship:7", false).unwrap();
+        assert!(act_with(&call, "relationship:7", true).is_err());
+        assert!(act_with(&call, "link:9 --yes", false).is_err());
+        assert_eq!(
+            *seen.lock().unwrap(),
+            [
+                "relationships confirm 9 --from-app --json --no-record",
+                "relationships end 9 --from-app --json --no-record",
+                "review confirm 7 --from-app --json --no-record",
+            ]
+        );
     }
 }

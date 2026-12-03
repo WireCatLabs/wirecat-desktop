@@ -11,6 +11,7 @@ mod backup;
 #[cfg(test)]
 mod bindings;
 mod bots;
+mod business;
 mod cache;
 mod call_recording;
 mod calls;
@@ -444,6 +445,10 @@ pub fn run() {
             commands::people::people_add,
             commands::people::people_find,
             commands::organization_card::organization_card,
+            commands::business::companies_list,
+            commands::business::company_page,
+            commands::business::person_business,
+            commands::business::relation_act,
             commands::owner::owner_read,
             commands::owner::owner_update,
             commands::owner::owner_company_add,

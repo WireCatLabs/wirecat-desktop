@@ -288,6 +288,10 @@ export type CommunityStatus = {
 	expiresAt: string | null,
 };
 
+export type CompaniesRead = { kind: "missing" } | { kind: "old"; version: string | null; need: string } | { kind: "ready"; items: CompanyRow[]; 
+/**  wcat answered its most: a store with more companies is not listed whole, so the page asks for a search. */
+capped: boolean };
+
 /**  What the page asks to change about one of the owner's companies; `None` leaves it as it is. */
 export type CompanyChange = {
 	domains?: string[],
@@ -297,6 +301,56 @@ export type CompanyChange = {
 	position: string | null,
 	text: string | null,
 	revision: number | null,
+};
+
+export type CompanyMoney = {
+	invoices: FinanceTotal[],
+	payments: FinanceTotal[],
+	/**  Invoices and payments still proposed: the totals leave them out. */
+	unconfirmed: number,
+	/**  `false` when a read stopped at the store's page, so the totals may leave rows out. */
+	complete: boolean,
+};
+
+export type CompanyPage = {
+	ref: string,
+	name: string,
+	own: boolean,
+	ownBy: string | null,
+	categories: string[],
+	people: Related[],
+	peopleTotal: number,
+	/**  Companies that buy from it. */
+	customers: Related[],
+	/**  Companies it buys from. */
+	suppliers: Related[],
+	partners: Related[],
+	deals: CrmCard[],
+	/**  wcat has more deals or leads of it than the page read. */
+	dealsMore: boolean,
+	/**  The base stages of deals and of leads, in their order: the page groups the deals by them. */
+	dealStages: CrmBaseStage[],
+	leadStages: CrmBaseStage[],
+	money: CompanyMoney,
+	messages: number,
+	mail: number,
+	meetings: number,
+	/**  What its people wrote and the meetings they had, newest first. */
+	history: Touch[],
+	historyTotal: number,
+	/**  Notes and documents about it. */
+	files: FileLine[],
+	coverage: Coverage,
+};
+
+export type CompanyRow = {
+	ref: string,
+	name: string,
+	own: boolean,
+	/**  `owner` when the owner marked it, `crm` when a CRM reported it. */
+	ownBy: string | null,
+	/**  `client` and `supplier`, as its relationships with the owner's own companies make it. */
+	categories: string[],
 };
 
 export type Conversation = { state: "noMemo" } | 
@@ -325,6 +379,12 @@ export type CopyRemoval = {
 };
 
 export type CountUnit = "files" | "bytes";
+
+export type Coverage = {
+	/**  `<provider>:<account>` of every account wcat read. */
+	accounts: string[],
+	notRead: NotRead[],
+};
 
 export type CrmAccount = {
 	provider: string,
@@ -784,8 +844,22 @@ export type FailReason = "requirements" | "permission" | "network" | "timeout" |
 /**  Another install, update or removal of the package runs. */
 "busy" | "failed";
 
+export type FileLine = {
+	/**  `document:<id>` or `note:<id>`. */
+	ref: string,
+	title: string | null,
+	path: string | null,
+};
+
 /**  Whether the files CLI is here to add files and read folders, and new enough to tie a folder to someone. */
 export type FilesTool = { kind: "missing" } | { kind: "old"; version: string | null } | { kind: "ready" };
+
+export type FinanceTotal = {
+	status: string,
+	currency: string,
+	rows: number,
+	total: string,
+};
 
 export type Folder = {
 	kind: Kind,
@@ -1205,6 +1279,11 @@ export type NodeStep = "check" | "download" | "verify" | "unpack" |
 /**  Putting Node.js's folder on the user's PATH (`terminal_path::after_node_setup`, run by `set_up`). */
 "path";
 
+export type NotRead = {
+	source: string,
+	reason: string,
+};
+
 export type NotesFolder = {
 	id: string,
 	/**  Its last path part; the owner's own words for it. */
@@ -1552,6 +1631,23 @@ export type PathPlan = {
 	automatic: boolean,
 };
 
+export type PersonBusiness = {
+	organizations: Related[],
+	reportsTo: Related[],
+	directReports: Related[],
+	deals: PersonDeal[],
+	dealsTotal: number,
+};
+
+export type PersonDeal = {
+	ref: string,
+	/**  What wcat calls it in the person's context: its title with stage and amount. */
+	name: string | null,
+	/**  The deal or lead itself; `None` past the first few read, or when wcat could not show it. */
+	card: CrmCard | null,
+	lines: RelationLine[],
+};
+
 export type PictureRead = 
 /**  The messenger is older than `need`, or `need` is `None`: no version with `images read` is released yet. */
 { state: "old"; tool: string; version: string | null; need: string | null } | { state: "read"; 
@@ -1655,6 +1751,27 @@ tooLarge: boolean };
 export type Rejected = {
 	source: ToolSource,
 	text: string,
+};
+
+export type Related = {
+	ref: string,
+	name: string | null,
+	lines: RelationLine[],
+};
+
+export type RelationLine = {
+	/**  `link:<id>` or `relationship:<id>`; `None` when wcat gave neither, and then nothing can change it here. */
+	ref: string | null,
+	/**  `member-of`, `reports-to`, `customer-of`, `partner-of` or `related-to`. */
+	kind: string,
+	role: string | null,
+	/**  `proposed`, `confirmed`, `reported` or `ended`. */
+	standing: string,
+	/**  A job title the source gave; never a role. */
+	position: string | null,
+	/**  `<provider>:<account>` of the source that reported it. */
+	account: string | null,
+	endsAt: string | null,
 };
 
 export type Removal = {
@@ -1919,6 +2036,15 @@ export type ToolState = {
 	 *  `installs`, as every page would run them as this tool.
 	 */
 	switchFrom: string | null,
+};
+
+export type Touch = {
+	/**  `message`, `mail` or `meeting`. */
+	kind: string,
+	ref: string,
+	title: string | null,
+	text: string | null,
+	at: string | null,
 };
 
 export type Transcript = {
