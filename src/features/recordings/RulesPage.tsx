@@ -9,6 +9,7 @@ import { EmptyState } from "@/ui/EmptyState"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { Skeleton } from "@/ui/Skeleton"
 import { Switch } from "@/ui/Switch"
+import { DAILY_TOKENS } from "./draft"
 import { Gate } from "./Gate"
 import { recordingsMessages } from "./messages"
 import { WcatError } from "./parts"
@@ -82,7 +83,7 @@ function RunnerCard() {
         <Switch
           id={switchId}
           checked={runner.on}
-          disabled={busy === "switch"}
+          disabled={busy !== null}
           onChange={(on) => void useRecordings.getState().switchRunner(on)}
           aria-describedby={stateId}
         />
@@ -106,7 +107,7 @@ function RunnerCard() {
                 <span className="text-ink-soft">
                   {" · "}
                   {m.waiting(r.waiting)} ·{" "}
-                  {m.today(formatNumber(r.tokens_today, lang), formatNumber(r.tokens_per_day ?? 0, lang))}
+                  {m.today(formatNumber(r.tokens_today, lang), formatNumber(r.tokens_per_day ?? DAILY_TOKENS, lang))}
                 </span>
               </span>
               {r.problem && <span className="selectable whitespace-pre-line text-warn">{r.problem}</span>}
@@ -140,7 +141,15 @@ function Rules({ onEdit, onTest }: { onEdit: (rule: string) => void; onTest: (ru
 
   if (error)
     return (
-      <ErrorNotice raw={error} inline>
+      <ErrorNotice
+        raw={error}
+        inline
+        action={
+          <Button size="sm" onClick={() => void useRecordings.getState().loadRules()}>
+            {m.readAgain}
+          </Button>
+        }
+      >
         {m.rulesFailed}
       </ErrorNotice>
     )
@@ -180,32 +189,22 @@ function RuleCard({
     [m.sources, rule.sources.join(", ") || m.none],
     [m.stepsTitle, rule.steps.join(", ") || m.none],
     [m.sendTo, rule.deliver.map((d) => m.placeNames[d as keyof typeof m.placeNames] ?? d).join(", ") || m.none],
-    [m.dailyLimit, formatNumber(rule.limits.tokens_per_day ?? 1_000_000, lang)],
+    [m.dailyLimit, formatNumber(rule.limits.tokens_per_day ?? DAILY_TOKENS, lang)],
   ] as const
   return (
     <li className="flex flex-col gap-2 rounded-control border border-line px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
         <Switch
           checked={rule.enabled}
-          disabled={busy === `enable:${rule.name}`}
+          disabled={busy !== null}
           onChange={(on) => void useRecordings.getState().enable(rule.name, on)}
           aria-label={m.ruleSwitch(rule.name)}
         />
         <span className="min-w-0 flex-1 truncate font-medium">{rule.name}</span>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<FlaskConical className="size-4" aria-hidden />}
-          onClick={() => onTest(rule.name)}
-        >
+        <Button size="sm" icon={<FlaskConical className="size-4" aria-hidden />} onClick={() => onTest(rule.name)}>
           {m.testRule}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<Pencil className="size-4" aria-hidden />}
-          onClick={() => onEdit(rule.name)}
-        >
+        <Button size="sm" icon={<Pencil className="size-4" aria-hidden />} onClick={() => onEdit(rule.name)}>
           {m.edit}
         </Button>
         <Button
@@ -243,10 +242,16 @@ function DeleteRule({ rule, onClose }: { rule: string | null; onClose: () => voi
       onClose={onClose}
       actions={
         <>
-          <Button size="sm" variant="ghost" onClick={onClose}>
+          <Button size="sm" onClick={onClose}>
             {m.cancel}
           </Button>
-          <Button size="sm" variant="danger" busy={busy === `delete:${rule}`} onClick={() => void remove()}>
+          <Button
+            size="sm"
+            variant="danger"
+            busy={busy === `delete:${rule}`}
+            disabled={busy !== null && busy !== `delete:${rule}`}
+            onClick={() => void remove()}
+          >
             {m.delete}
           </Button>
         </>

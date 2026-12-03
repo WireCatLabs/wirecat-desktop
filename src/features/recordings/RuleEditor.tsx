@@ -1,6 +1,6 @@
 import { CircleCheck } from "lucide-react"
 import { type FormEvent, useEffect, useId, useState } from "react"
-import { formatNumber, useMessages } from "@/i18n"
+import { formatNumber, useLang, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import { errorText } from "@/shared/errors"
 import { Button } from "@/ui/Button"
@@ -14,7 +14,7 @@ import { fieldClass } from "@/ui/field"
 import { NumberField } from "@/ui/NumberField"
 import { Skeleton } from "@/ui/Skeleton"
 import { Switch } from "@/ui/Switch"
-import { bodyOf, DAILY_TOKENS, type Draft, draftOf, fresh, MAX_DAILY_TOKENS } from "./draft"
+import { bodyOf, DAILY_TOKENS, type Draft, draftOf, fresh, MAX_DAILY_TOKENS, RULE_NAME } from "./draft"
 import { recordingsMessages } from "./messages"
 import { PromptEditor } from "./PromptEditor"
 import { WcatError } from "./parts"
@@ -34,12 +34,15 @@ export function RuleEditor({
   onTest: (rule: string) => void
 }) {
   const m = useMessages(recordingsMessages)
+  const lang = useLang()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [prompt, setPrompt] = useState<{ name: string | null } | null>(null)
+  // The rule as wcat has it now: a second save in the same dialog updates what the first one wrote.
+  const [original, setOriginal] = useState<string | null>(rule)
   const nameId = useId()
   const limitId = useId()
   const onId = useId()
@@ -47,17 +50,26 @@ export function RuleEditor({
 
   useEffect(() => {
     if (!open) return
+    let live = true
     setSaved(null)
     setRefused(null)
     setReadError(null)
+    setPrompt(null)
+    setOriginal(rule)
     noName.clear()
     void useRecordings.getState().loadPrompts()
-    if (rule === null) return setDraft(fresh())
+    if (rule === null) {
+      setDraft(fresh())
+      return
+    }
     setDraft(null)
     platform.recordingRuleShow(rule).then(
-      (r) => setDraft(draftOf(r.name, r.enabled, r.body)),
-      (e) => setReadError(errorText(e)),
+      (r) => live && setDraft(draftOf(r.name, r.enabled, r.body)),
+      (e) => live && setReadError(errorText(e)),
     )
+    return () => {
+      live = false
+    }
   }, [open, rule, noName.clear])
 
   const change = (patch: Partial<Draft>) => {
@@ -69,11 +81,14 @@ export function RuleEditor({
   const save = async (e: FormEvent) => {
     e.preventDefault()
     if (!draft || saving) return
-    if (!draft.name.trim()) return noName.fail((lang) => recordingsMessages[lang].enterName)
+    const name = draft.name.trim()
+    if (!name) return noName.fail((lang) => recordingsMessages[lang].enterName)
+    if (!RULE_NAME.test(name)) return noName.fail((lang) => recordingsMessages[lang].badRuleName)
     setSaving(true)
     setRefused(null)
     try {
-      const done = await platform.recordingRuleSave(rule, draft.name.trim(), bodyOf(draft), draft.enabled)
+      const done = await platform.recordingRuleSave(original, name, bodyOf(draft), draft.enabled)
+      setOriginal(done.name)
       setSaved(done.name)
       await Promise.all([useRecordings.getState().loadRules(), useRecordings.getState().load()])
     } catch (err) {
@@ -85,7 +100,7 @@ export function RuleEditor({
 
   return (
     <>
-      <Dialog open={open} title={rule ? m.editRule(rule) : m.newRule} onClose={onClose} wide="xl" scroll tall>
+      <Dialog open={open} title={original ? m.editRule(original) : m.newRule} onClose={onClose} wide="xl" scroll tall>
         {readError ? (
           <ErrorNotice raw={readError} inline>
             {m.ruleReadFailed}
@@ -150,7 +165,7 @@ export function RuleEditor({
                   step={100_000}
                   className="w-[12rem]"
                 />
-                <p className="text-[0.85rem] text-ink-soft">{m.dailyLimitHelp(formatNumber(DAILY_TOKENS))}</p>
+                <p className="text-[0.85rem] text-ink-soft">{m.dailyLimitHelp(formatNumber(DAILY_TOKENS, lang))}</p>
               </div>
             </Group>
             <Collapse open={refused !== null}>{refused && <WcatError text={refused} />}</Collapse>
@@ -177,7 +192,7 @@ export function RuleEditor({
               <Button type="submit" variant="primary" size="sm" busy={saving}>
                 {m.saveRule}
               </Button>
-              <Button size="sm" variant="ghost" onClick={onClose}>
+              <Button size="sm" onClick={onClose}>
                 {m.cancel}
               </Button>
             </div>

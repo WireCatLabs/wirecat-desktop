@@ -108,6 +108,32 @@ describe("Transcription", () => {
     expect(keySet).toHaveBeenCalledWith("https://api.openai.com", "sk-test-123")
   })
 
+  it("saves the key, not the setting, on Enter in the key field", async () => {
+    vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "ready", setting: openai })
+    const set = vi.spyOn(platform, "speechSet")
+    const keySet = vi.spyOn(platform, "speechKeySet").mockResolvedValue({ stored: true, source: "keyring" })
+    const user = userEvent.setup()
+    render(<SpeechSetting />)
+
+    await user.type(await screen.findByLabelText("API key"), "sk-test-456{Enter}")
+
+    expect(keySet).toHaveBeenCalledWith("https://api.openai.com", "sk-test-456")
+    expect(set).not.toHaveBeenCalled()
+  })
+
+  it("puts an address that is not http or https on the field before asking wcat", async () => {
+    vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "ready", setting: openai })
+    const set = vi.spyOn(platform, "speechSet")
+    const user = userEvent.setup()
+    render(<SpeechSetting />)
+
+    await user.type(await screen.findByLabelText("Service address"), "ftp://speech.acme-test.org")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    expect(set).not.toHaveBeenCalled()
+    expect(screen.getByLabelText("Service address")).toHaveAccessibleDescription(/wcat does not take this address/)
+  })
+
   it("offers the wcat update when wcat has no models speech", async () => {
     vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "old", version: "3.10.2", need: "3.10.16" })
     render(<SpeechSetting />)

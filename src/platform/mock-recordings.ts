@@ -334,7 +334,7 @@ export function recordingsMock(
     },
     async recordingsList(limit) {
       await delay(350)
-      if (empty) return []
+      if (empty) return { runs: [], hasMore: false }
       const rows: RecordingRun[] = CALLS.flatMap((c) => {
         const n = Number(c.ref.split("/")[1])
         return [
@@ -352,7 +352,7 @@ export function recordingsMock(
           },
         ]
       })
-      return rows.slice(0, limit)
+      return { runs: rows.slice(0, limit), hasMore: rows.length > limit }
     },
     async recordingsShow(ref) {
       await delay(300)

@@ -36,24 +36,28 @@ describe("wcat's recordings answers", () => {
         },
       }),
     ).not.toThrow()
-    const runs = v.parse(RecordingRunsSchema, [
-      {
-        ref: "meeting:1/1",
-        title: "Call with Dana Ortiz (Acme Test)",
-        provider: "beeline",
-        started_at: "2026-12-03T16:26:06.000Z",
-        started_at_local: "2026-12-03T17:26:06.000+01:00",
-        rule: "follow ups",
-        status: "done",
-        steps: { summary: "done", todo: "done" },
-        tokens: 0,
-        cost_usd: 0,
-        problem: null,
-        updated_at: "2026-12-03T21:27:10.611Z",
-        untrusted: ["title"],
-      },
-    ])
+    const { runs, hasMore } = v.parse(RecordingRunsSchema, {
+      hasMore: true,
+      runs: [
+        {
+          ref: "meeting:1/1",
+          title: "Call with Dana Ortiz (Acme Test)",
+          provider: "beeline",
+          started_at: "2026-12-03T16:26:06.000Z",
+          started_at_local: "2026-12-03T17:26:06.000+01:00",
+          rule: "follow ups",
+          status: "done",
+          steps: { summary: "done", todo: "done" },
+          tokens: 0,
+          cost_usd: 0,
+          problem: null,
+          updated_at: "2026-12-03T21:27:10.611Z",
+          untrusted: ["title"],
+        },
+      ],
+    })
     expect(runs[0]?.steps).toEqual({ summary: "done", todo: "done" })
+    expect(hasMore).toBe(true)
 
     const shown = v.parse(RecordingShownSchema, {
       ref: "meeting:1/1",

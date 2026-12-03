@@ -255,12 +255,7 @@ export function Steps({
         >
           {m.addStep}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<Plus className="size-4" aria-hidden />}
-          onClick={() => onEditPrompt(null)}
-        >
+        <Button size="sm" icon={<Plus className="size-4" aria-hidden />} onClick={() => onEditPrompt(null)}>
           {m.newPrompt}
         </Button>
       </div>

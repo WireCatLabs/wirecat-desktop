@@ -10,7 +10,7 @@ import { ErrorNotice } from "@/ui/ErrorNotice"
 import { useFieldError } from "@/ui/FieldError"
 import { fieldClass } from "@/ui/field"
 import { Skeleton } from "@/ui/Skeleton"
-import { EXAMPLE } from "./draft"
+import { EXAMPLE, PROMPT_NAME } from "./draft"
 import { recordingsMessages } from "./messages"
 import { WcatError } from "./parts"
 
@@ -41,31 +41,44 @@ export function PromptEditor({
   const noName = useFieldError(nameId)
   const noText = useFieldError(textId)
 
+  // A new prompt, once saved, is edited from then on: wcat refuses to create the same name twice.
+  const [created, setCreated] = useState<string | null>(null)
+
   useEffect(() => {
     if (!open) return
+    let live = true
     setRefused(null)
     setSaved(false)
     setReadError(null)
     setNewName("")
+    setCreated(null)
     noName.clear()
     noText.clear()
-    if (name === null) return setText("")
+    if (name === null) {
+      setText("")
+      return
+    }
     setText(null)
     platform.recordingPromptShow(name).then(
-      (p) => setText(p.body),
-      (e) => setReadError(errorText(e)),
+      (p) => live && setText(p.body),
+      (e) => live && setReadError(errorText(e)),
     )
+    return () => {
+      live = false
+    }
   }, [open, name, noName.clear, noText.clear])
 
   const save = async () => {
     if (text === null || saving) return
-    const key = name ?? newName.trim()
+    const key = name ?? created ?? newName.trim()
     if (!key) return noName.fail((lang) => recordingsMessages[lang].enterPromptName)
+    if (!PROMPT_NAME.test(key)) return noName.fail((lang) => recordingsMessages[lang].badPromptName)
     if (!text.trim()) return noText.fail((lang) => recordingsMessages[lang].enterPrompt)
     setSaving(true)
     setRefused(null)
     try {
-      await platform.recordingPromptSave(key, text, name === null)
+      await platform.recordingPromptSave(key, text, name === null && created === null)
+      if (name === null) setCreated(key)
       setSaved(true)
       onSaved()
     } catch (e) {
@@ -76,7 +89,13 @@ export function PromptEditor({
   }
 
   return (
-    <Dialog open={open} title={name ? m.promptTitle(name) : m.newPrompt} onClose={onClose} wide scroll>
+    <Dialog
+      open={open}
+      title={(name ?? created) ? m.promptTitle(name ?? created ?? "") : m.newPrompt}
+      onClose={onClose}
+      wide
+      scroll
+    >
       {readError ? (
         <ErrorNotice raw={readError} inline>
           {m.promptReadFailed}
@@ -85,7 +104,7 @@ export function PromptEditor({
         <Skeleton className="h-[14rem] w-full" label={m.looking} />
       ) : (
         <div className="flex flex-col gap-3">
-          {name === null && (
+          {name === null && created === null && (
             <div className="flex max-w-[22rem] flex-col gap-[0.3rem]">
               <label htmlFor={nameId} className="text-[0.9rem] text-ink-dim">
                 {m.promptName}
@@ -131,7 +150,7 @@ export function PromptEditor({
             <Button size="sm" variant="primary" busy={saving} onClick={() => void save()}>
               {m.savePrompt}
             </Button>
-            <Button size="sm" variant="ghost" onClick={onClose}>
+            <Button size="sm" onClick={onClose}>
               {saved ? m.close : m.cancel}
             </Button>
             {saved && (

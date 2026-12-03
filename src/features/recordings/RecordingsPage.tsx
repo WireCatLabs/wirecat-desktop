@@ -79,6 +79,7 @@ function Runs() {
   const runs = useRecordings((s) => s.runs)
   const error = useRecordings((s) => s.runsError)
   const limit = useRecordings((s) => s.limit)
+  const hasMore = useRecordings((s) => s.hasMore)
   const [open, setOpen] = useState<string | null>(null)
 
   useEffect(() => {
@@ -106,7 +107,7 @@ function Runs() {
           />
         ))}
       </ul>
-      {runs.length >= limit && (
+      {hasMore && (
         <div>
           <Button size="sm" onClick={() => void useRecordings.getState().loadRuns(limit + PAGE)}>
             {m.showMore}

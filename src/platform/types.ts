@@ -153,7 +153,7 @@ import type {
   Prompt,
   PromptSaved,
   PromptShown,
-  RecordingRun,
+  RecordingRuns,
   RecordingShown,
   RecordingsState,
   Rule,
@@ -825,7 +825,7 @@ export type Platform = {
   /** `recordings start|stop`: processing in the background every 15 minutes; answers the whole status. */
   recordingsSwitch(on: boolean): Promise<Runner>
   /** `recordings list --limit`: wcat has no page option yet, so more is a bigger limit. */
-  recordingsList(limit: number): Promise<RecordingRun[]>
+  recordingsList(limit: number): Promise<RecordingRuns>
   /** One recording's run log: per rule each step and delivery with its state and failure. */
   recordingsShow(ref: string): Promise<RecordingShown>
   /** `recordings retry <ref> [place]`: failed writes again, as a new attempt. */

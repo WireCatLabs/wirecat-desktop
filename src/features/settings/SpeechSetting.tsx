@@ -120,6 +120,8 @@ function SpeechForm({ saved }: { saved: Setting }) {
     e.preventDefault()
     badUrl.clear()
     setJustSaved(false)
+    if (engine === "openai" && baseUrl.trim() && !/^https?:\/\/[^\s/]/i.test(baseUrl.trim()))
+      return badUrl.fail((lang) => speechMessages[lang].reasons["model.address-refused"])
     const ok = await useSpeech.getState().set({
       engine,
       model: engine === "openai" ? model.trim() || null : null,
@@ -131,107 +133,109 @@ function SpeechForm({ saved }: { saved: Setting }) {
   const fallback = saved.addressFrom === "ai-model" ? m.fromAiModel : m.fromOpenai
 
   return (
-    <form onSubmit={save} className="flex max-w-[44rem] flex-col gap-[0.9rem]" noValidate>
-      <Where saved={saved} />
-      <Segmented
-        label={m.engine}
-        size="md"
-        value={engine}
-        options={ENGINES.map((value) => ({ value, label: m.engines[value] }))}
-        onChange={(next) => {
-          setJustSaved(false)
-          setEngine(next)
-        }}
-        disabled={busy !== null}
-      />
-      <AutoHeight swap={engine}>
-        {engine === "local" ? (
-          <p className="text-[0.9rem] text-ink-soft">{m.localLine}</p>
-        ) : (
-          <div className="flex flex-col gap-[0.9rem]">
-            <p className="text-[0.9rem] text-ink-soft">{m.serviceLine}</p>
-            <div className="flex flex-col gap-[0.3rem]">
-              <label htmlFor={urlId} className="text-[0.9rem] text-ink-dim">
-                {m.baseUrl}
-              </label>
-              <input
-                id={urlId}
-                type="url"
-                inputMode="url"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={OPENAI_URL}
-                value={baseUrl}
-                onChange={(e) => {
-                  badUrl.clear()
-                  setBaseUrl(e.target.value)
-                }}
-                {...badUrl.field}
-                className={cx(fieldClass, "selectable font-mono", badUrl.error !== null && "border-bad")}
-              />
-              {badUrl.hint}
-              <p className="text-[0.85rem] text-ink-soft">{m.baseUrlHelp(fallback)}</p>
+    <div className="flex max-w-[44rem] flex-col gap-[0.9rem]">
+      <form onSubmit={save} className="flex flex-col gap-[0.9rem]" noValidate>
+        <Where saved={saved} />
+        <Segmented
+          label={m.engine}
+          size="md"
+          value={engine}
+          options={ENGINES.map((value) => ({ value, label: m.engines[value] }))}
+          onChange={(next) => {
+            setJustSaved(false)
+            setEngine(next)
+          }}
+          disabled={busy !== null}
+        />
+        <AutoHeight swap={engine}>
+          {engine === "local" ? (
+            <p className="text-[0.9rem] text-ink-soft">{m.localLine}</p>
+          ) : (
+            <div className="flex flex-col gap-[0.9rem]">
+              <p className="text-[0.9rem] text-ink-soft">{m.serviceLine}</p>
+              <div className="flex flex-col gap-[0.3rem]">
+                <label htmlFor={urlId} className="text-[0.9rem] text-ink-dim">
+                  {m.baseUrl}
+                </label>
+                <input
+                  id={urlId}
+                  type="url"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={OPENAI_URL}
+                  value={baseUrl}
+                  onChange={(e) => {
+                    badUrl.clear()
+                    setBaseUrl(e.target.value)
+                  }}
+                  {...badUrl.field}
+                  className={cx(fieldClass, "selectable font-mono", badUrl.error !== null && "border-bad")}
+                />
+                {badUrl.hint}
+                <p className="text-[0.85rem] text-ink-soft">{m.baseUrlHelp(fallback)}</p>
+              </div>
+              <div className="flex max-w-[22rem] flex-col gap-[0.3rem]">
+                <label htmlFor={modelId} className="text-[0.9rem] text-ink-dim">
+                  {m.model}
+                </label>
+                <input
+                  id={modelId}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={DEFAULT_MODEL}
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className={cx(fieldClass, "selectable font-mono")}
+                />
+                <p className="text-[0.85rem] text-ink-soft">{m.modelHelp}</p>
+              </div>
             </div>
-            <div className="flex max-w-[22rem] flex-col gap-[0.3rem]">
-              <label htmlFor={modelId} className="text-[0.9rem] text-ink-dim">
-                {m.model}
-              </label>
-              <input
-                id={modelId}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={DEFAULT_MODEL}
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                className={cx(fieldClass, "selectable font-mono")}
-              />
-              <p className="text-[0.85rem] text-ink-soft">{m.modelHelp}</p>
-            </div>
-          </div>
-        )}
-      </AutoHeight>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" variant="primary" busy={busy === "save"} disabled={busy !== null}>
-          {m.save}
-        </Button>
-        {saved.chosen && (
-          <Button
-            size="sm"
-            variant="ghost"
-            title={m.clearHelp}
-            busy={busy === "unset"}
-            disabled={busy !== null}
-            onClick={() => void useSpeech.getState().unset()}
-          >
-            {m.clear}
+          )}
+        </AutoHeight>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" size="sm" variant="primary" busy={busy === "save"} disabled={busy !== null}>
+            {m.save}
           </Button>
-        )}
-        {justSaved && !actionError && (
-          <span role="status" className="text-[0.9rem] text-ink-soft">
-            {m.saved}
-          </span>
-        )}
-      </div>
-      <Collapse open={actionError !== null && actionError !== "model.address-refused"}>
-        {actionError && (
-          <ErrorNotice
-            inline
-            action={
-              actionError === INVALID ? (
-                <Button size="sm" onClick={() => void useSpeech.getState().unset()}>
-                  {m.clear}
-                </Button>
-              ) : undefined
-            }
-          >
-            {worded(actionError) ? m.reasons[actionError] : actionError === REFUSED ? m.refused : actionError}
-          </ErrorNotice>
-        )}
-      </Collapse>
+          {saved.chosen && (
+            <Button
+              size="sm"
+              variant="ghost"
+              title={m.clearHelp}
+              busy={busy === "unset"}
+              disabled={busy !== null}
+              onClick={() => void useSpeech.getState().unset()}
+            >
+              {m.clear}
+            </Button>
+          )}
+          {justSaved && !actionError && (
+            <span role="status" className="text-[0.9rem] text-ink-soft">
+              {m.saved}
+            </span>
+          )}
+        </div>
+        <Collapse open={actionError !== null && actionError !== "model.address-refused"}>
+          {actionError && (
+            <ErrorNotice
+              inline
+              action={
+                actionError === INVALID ? (
+                  <Button size="sm" onClick={() => void useSpeech.getState().unset()}>
+                    {m.clear}
+                  </Button>
+                ) : undefined
+              }
+            >
+              {worded(actionError) ? m.reasons[actionError] : actionError === REFUSED ? m.refused : actionError}
+            </ErrorNotice>
+          )}
+        </Collapse>
+      </form>
       <Collapse open={saved.engine === "openai" && saved.origin !== null}>
         {saved.origin && <SpeechKey saved={saved} host={host} />}
       </Collapse>
-    </form>
+    </div>
   )
 }
 
@@ -282,7 +286,8 @@ function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
         ? m.keyStored(source && source in m.keySources ? m.keySources[source] : (saved.key.source ?? ""))
         : m.keyMissing
 
-  const saveKey = async () => {
+  const saveKey = async (e: FormEvent) => {
+    e.preventDefault()
     setStored(false)
     if (!key.trim()) return empty.fail((lang) => speechMessages[lang].enterKey)
     const ok = await useSpeech.getState().keySet(key)
@@ -293,7 +298,11 @@ function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-[0.6rem] rounded-control border border-line px-3 py-3">
+    <form
+      onSubmit={saveKey}
+      noValidate
+      className="flex flex-col gap-[0.6rem] rounded-control border border-line px-3 py-3"
+    >
       <span className="font-medium">{m.keyHeading(host)}</span>
       <p className={cx("text-[0.9rem]", saved.key.stored === null ? "text-warn" : "text-ink-soft")}>{status}</p>
       <div className="flex flex-col gap-[0.3rem]">
@@ -320,7 +329,7 @@ function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button size="sm" busy={busy === "key"} disabled={busy !== null} onClick={() => void saveKey()}>
+        <Button type="submit" size="sm" busy={busy === "key"} disabled={busy !== null}>
           {m.saveKey}
         </Button>
         {saved.key.stored && saved.key.source !== "environment" && (
@@ -341,6 +350,6 @@ function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
         )}
       </div>
       {stillFound && <p className="text-[0.9rem] text-warn">{m.stillFound}</p>}
-    </div>
+    </form>
   )
 }

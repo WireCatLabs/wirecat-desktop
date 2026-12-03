@@ -2,6 +2,7 @@ import { type ReactNode, useEffect } from "react"
 import { useMessages } from "@/i18n"
 import { ToolNeeded } from "@/shared/ToolNeeded"
 import { useTools } from "@/shared/tools-store"
+import { Button } from "@/ui/Button"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { recordingsMessages } from "./messages"
 import { useRecordings } from "./store"
@@ -24,7 +25,15 @@ export function Gate({ children, skeleton }: { children: ReactNode; skeleton: Re
   if (known && !memo) return <ToolNeeded gap={{ kind: "missing", tool: "memo", others: [] }} />
   if (error)
     return (
-      <ErrorNotice raw={error} inline>
+      <ErrorNotice
+        raw={error}
+        inline
+        action={
+          <Button size="sm" onClick={() => void useRecordings.getState().load()}>
+            {m.readAgain}
+          </Button>
+        }
+      >
         {m.readFailed}
       </ErrorNotice>
     )

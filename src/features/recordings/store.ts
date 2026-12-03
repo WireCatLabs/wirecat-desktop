@@ -15,6 +15,7 @@ type RecordingsStore = {
   runs: RecordingRun[] | null
   runsError: string | null
   limit: number
+  hasMore: boolean
   rules: Rule[] | null
   rulesError: string | null
   prompts: Prompt[] | null
@@ -57,6 +58,7 @@ export const useRecordings = create<RecordingsStore>((set, get) => {
     runs: null,
     runsError: null,
     limit: PAGE,
+    hasMore: false,
     rules: null,
     rulesError: null,
     prompts: null,
@@ -74,7 +76,8 @@ export const useRecordings = create<RecordingsStore>((set, get) => {
     async loadRuns(limit = get().limit) {
       set({ runsError: null, limit })
       try {
-        set({ runs: await platform.recordingsList(limit) })
+        const { runs, hasMore } = await platform.recordingsList(limit)
+        set({ runs, hasMore })
       } catch (e) {
         set({ runsError: message(e) })
       }

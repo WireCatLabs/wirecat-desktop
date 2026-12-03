@@ -195,10 +195,14 @@ pub fn rule_test(name: &str, meeting: Option<&str>, draft: bool) -> Result<Value
     answer(&test_args(name, meeting, draft)?, if draft { SEND } else { READ }).map(|v| item(&v))
 }
 
-/// wcat's list has `--limit` and no page: the page asks for more with a bigger limit.
+/// wcat's list has `--limit` and no page: the page asks for more with a bigger limit, while wcat says more exist.
 pub fn list(limit: u32) -> Result<Value, String> {
     let limit = limit.clamp(1, MAX_LIMIT).to_string();
-    answer(&args(&["recordings", "list", "--limit", &limit]), READ).map(|v| items(&v))
+    answer(&args(&["recordings", "list", "--limit", &limit]), READ).map(|v| runs(&v))
+}
+
+fn runs(v: &Value) -> Value {
+    serde_json::json!({ "runs": items(v), "hasMore": v["page"]["has_more"].as_bool().unwrap_or(false) })
 }
 
 pub fn show(reference: &str) -> Result<Value, String> {
@@ -308,5 +312,8 @@ mod tests {
         let list = json!({"items":[{"ref":"meeting:1/1","status":"done"}],"page":{"has_more":false}});
         assert_eq!(items(&list), json!([{"ref":"meeting:1/1","status":"done"}]));
         assert_eq!(items(&json!({})), json!([]));
+        let more = json!({"items":[],"page":{"mode":"page","limit":2,"has_more":true,"next_page":2}});
+        assert_eq!(runs(&more), json!({"runs":[],"hasMore":true}));
+        assert_eq!(runs(&json!({})), json!({"runs":[],"hasMore":false}));
     }
 }

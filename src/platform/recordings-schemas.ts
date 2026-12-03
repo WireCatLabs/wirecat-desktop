@@ -127,7 +127,7 @@ export const RecordingRunSchema = v.object({
   problem: at,
 })
 
-export const RecordingRunsSchema = v.array(RecordingRunSchema)
+export const RecordingRunsSchema = v.object({ runs: v.array(RecordingRunSchema), hasMore: v.boolean() })
 
 /** wcat's failure record on a ledger row: what happened, why, the fix and what happens next. */
 export const FailureSchema = v.looseObject({
@@ -217,6 +217,7 @@ export type Step = v.InferOutput<typeof StepSchema>
 export type Destination = v.InferOutput<typeof DestinationSchema>
 export type RuleSaved = v.InferOutput<typeof RuleSavedSchema>
 export type RecordingRun = v.InferOutput<typeof RecordingRunSchema>
+export type RecordingRuns = v.InferOutput<typeof RecordingRunsSchema>
 export type RecordingShown = v.InferOutput<typeof RecordingShownSchema>
 export type LogEntry = v.InferOutput<typeof LogEntrySchema>
 export type Failure = v.InferOutput<typeof FailureSchema>

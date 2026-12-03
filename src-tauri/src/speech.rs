@@ -71,7 +71,6 @@ pub struct SpeechKeyRemoved {
     pub still_found: bool,
 }
 
-/// No `Debug`: it holds the key, and a stray `{:?}` would print it.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SpeechChoice {
@@ -209,12 +208,17 @@ pub fn key_set(origin: &str, key: &str) -> Result<SpeechKey, String> {
     }
 }
 
+/// cli-core names where the key is still found (`"environment"`), or gives null; a bool is read as itself.
+fn found_still(v: &Value) -> bool {
+    v.as_bool().unwrap_or_else(|| v.as_str().is_some_and(|s| !s.is_empty()))
+}
+
 pub fn key_remove(origin: &str) -> Result<SpeechKeyRemoved, String> {
     let v = answer(memo()?, &key_args("remove", origin)?)?;
     let item = body(&v);
     Ok(SpeechKeyRemoved {
         removed: item["removed"].as_bool().unwrap_or(false),
-        still_found: item["still_found"].as_bool().unwrap_or(false),
+        still_found: found_still(&item["still_found"]),
     })
 }
 
@@ -289,5 +293,13 @@ mod tests {
         assert_eq!(refusal(&out, Some(&invalid)), "ai.setting-invalid");
         let other = json!({"error":{"code":"x","reason":"store.locked","message":"the store is busy"}});
         assert_eq!(refusal(&out, Some(&other)), "the store is busy");
+    }
+
+    #[test]
+    fn a_key_is_still_found_where_wcat_names_its_place() {
+        assert!(found_still(&json!("environment")));
+        assert!(found_still(&json!(true)));
+        assert!(!found_still(&json!(null)));
+        assert!(!found_still(&json!(false)));
     }
 }

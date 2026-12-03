@@ -16,6 +16,10 @@ export type Place = (typeof PLACES)[number]
 const CATALOG_ID: Record<string, string> = { b24: "bitrix" }
 export const catalogId = (tool: string) => CATALOG_ID[tool] ?? tool
 
+/** The names wcat takes, checked here too so the owner reads why at the field, in their language. */
+export const RULE_NAME = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,63}$/u
+export const PROMPT_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/
+
 /** Placeholders: the shape of a value wcat takes, the same in every language. */
 export const EXAMPLE = {
   address: "http://localhost:11434/v1",

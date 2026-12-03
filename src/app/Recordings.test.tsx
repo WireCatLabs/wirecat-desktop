@@ -71,6 +71,29 @@ describe("Recordings", () => {
     expect(await within(dialog).findByText(/name at least one source/)).toBeInTheDocument()
   })
 
+  it("saves a renamed rule twice in one dialog under the name wcat holds now", async () => {
+    const save = vi.spyOn(platform, "recordingRuleSave")
+    const user = await open(/^Rules/)
+
+    const rules = await screen.findByRole("region", { name: "Rules" })
+    const card = (await within(rules).findByText("sales notes")).closest("li") as HTMLElement
+    await user.click(within(card).getByRole("button", { name: "Edit" }))
+    const dialog = await screen.findByRole("dialog", { name: "Rule “sales notes”" })
+    const name = await within(dialog).findByLabelText("Name")
+    await user.clear(name)
+    await user.type(name, "sales calls")
+    await user.click(within(dialog).getByRole("button", { name: "Save rule" }))
+    expect(await within(dialog).findByText("Saved rule “sales calls”.")).toBeInTheDocument()
+    await user.click(within(dialog).getByLabelText("On"))
+    await user.click(within(dialog).getByRole("button", { name: "Save rule" }))
+
+    expect(save.mock.calls.map((c) => [c[0], c[1]])).toEqual([
+      ["sales notes", "sales calls"],
+      ["sales calls", "sales calls"],
+    ])
+    expect(await within(dialog).findByText("Saved rule “sales calls”.")).toBeInTheDocument()
+  })
+
   it("tests a rule without sending, and drafts with the models only after the owner agrees", async () => {
     const test = vi.spyOn(platform, "recordingRuleTest")
     const user = await open(/^Rules/)

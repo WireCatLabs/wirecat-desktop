@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { formatNumber, useLang, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import type { RuleTest as Tested } from "@/platform/recordings-schemas"
@@ -29,27 +29,36 @@ export function RuleTest({ rule, onClose }: { rule: string | null; onClose: () =
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
 
+  // An answer for a rule the dialog no longer shows is dropped.
+  const shown = useRef(rule)
+
   useEffect(() => {
+    shown.current = rule
     setWeek(null)
     setError(null)
     setOne(null)
     setAsking(false)
+    setBusy(false)
     if (rule === null) return
-    platform.recordingRuleTest(rule, null, false).then(setWeek, (e) => setError(errorText(e)))
+    platform.recordingRuleTest(rule, null, false).then(
+      (w) => shown.current === rule && setWeek(w),
+      (e) => shown.current === rule && setError(errorText(e)),
+    )
   }, [rule])
 
   const pick = async (ref: string, draft: boolean) => {
     if (rule === null || busy) return
+    const still = () => shown.current === rule
     setBusy(true)
     setAsking(false)
     setOne((o) => ({ ref, answer: draft && o?.ref === ref ? o.answer : null, error: null, drafted: draft }))
     try {
       const answer = await platform.recordingRuleTest(rule, ref, draft)
-      setOne({ ref, answer, error: null, drafted: draft })
+      if (still()) setOne({ ref, answer, error: null, drafted: draft })
     } catch (e) {
-      setOne({ ref, answer: null, error: errorText(e), drafted: draft })
+      if (still()) setOne({ ref, answer: null, error: errorText(e), drafted: draft })
     } finally {
-      setBusy(false)
+      if (still()) setBusy(false)
     }
   }
 
@@ -155,7 +164,7 @@ function OneRecording({
                 <Button size="sm" variant="primary" busy={busy} onClick={onDraft}>
                   {m.draftNow}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>
+                <Button size="sm" onClick={() => setAsking(false)}>
                   {m.cancel}
                 </Button>
               </div>
