@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { findTool, ownerId, runTool, tools } from "@/domain/catalog"
-import { cliCommand, NO_COMMAND_HIDDEN, type RangeId, type Run } from "@/domain/runs"
+import { cliCommand, NO_COMMAND_HIDDEN, type RangeId, type Run, withoutOwnerList } from "@/domain/runs"
 import { platform } from "@/platform/bridge"
 import { tooOld } from "@/platform/command-error"
 import type { RunDetail, RunItem } from "@/platform/runs-schemas"
@@ -98,7 +98,7 @@ export const runKey = (run: Pick<Run, "tool" | "run_id">) => `${run.tool}:${run.
 const toRun = (tool: string) => {
   const bin = findTool(tool)?.bin ?? tool
   return (item: RunItem): Run => ({
-    ...item,
+    ...withoutOwnerList(item),
     tool: runTool(tool, item.command),
     // Newer CLIs record the command with their own name; older ones only the words after it.
     cli_command:
@@ -336,7 +336,10 @@ export const useLogs = create<LogsState>((set, get) => {
       if (known && known.state !== "error") return
       set((st) => ({ details: { ...st.details, [key]: { state: "loading", item: null, error: null } } }))
       platform.showRun(ownerId(run.tool), run.run_id).then(
-        (d) => set((st) => ({ details: { ...st.details, [key]: { state: "ready", item: d.item, error: null } } })),
+        (d) =>
+          set((st) => ({
+            details: { ...st.details, [key]: { state: "ready", item: withoutOwnerList(d.item), error: null } },
+          })),
         (e) => set((st) => ({ details: { ...st.details, [key]: { state: "error", item: null, error: message(e) } } })),
       )
     },

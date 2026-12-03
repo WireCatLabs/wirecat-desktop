@@ -119,6 +119,27 @@ const parts = (v: string) =>
     ?.split(".")
     .map((n) => Number.parseInt(n, 10) || 0) ?? []
 
+/**
+ * Whether `version` meets `min` as Rust's semver gates read it (src-tauri/src/tools.rs `older`), so a gate the window
+ * draws agrees with the commands behind it: a pre-release such as 0.12.0-dev comes before 0.12.0, and a version that
+ * cannot be read does not meet any minimum.
+ */
+export function meetsMin(version: string | null | undefined, min: string): boolean {
+  const read = (v: string) => /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(v.trim())
+  const want = read(min)
+  if (!want) return true
+  const have = version ? read(version) : null
+  if (!have) return false
+  for (let i = 1; i <= 3; i++) {
+    const x = Number(have[i])
+    const y = Number(want[i])
+    if (x !== y) return x > y
+  }
+  const [a, b] = [have[4], want[4]]
+  if (!a || !b) return !a
+  return a.localeCompare(b, "en", { numeric: true }) >= 0
+}
+
 export function isNewer(candidate: string, current: string): boolean {
   const a = parts(candidate)
   const b = parts(current)

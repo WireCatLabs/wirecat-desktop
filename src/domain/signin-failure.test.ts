@@ -13,6 +13,15 @@ const base: FailureInput = {
 const explain = (f: Partial<FailureInput>) => explainFailure({ ...base, ...f })
 
 describe("explaining a failed sign-in", () => {
+  it("words an owner refusal itself and sends the owner to a terminal, never to Details or a report", () => {
+    for (const reason of ["hubspot.owner-missing", "hubspot.owner-unknown"])
+      expect(explain({ tool: "hubspot", code: "validation_error", reason })).toEqual({
+        reason: "owner",
+        primary: "terminal",
+        fallback: null,
+      })
+  })
+
   it("sends a tool too old for the window's sign-in to its update, with the terminal meanwhile (RISK-18)", () => {
     expect(explain({ code: "needs_update" })).toEqual({
       reason: "needsUpdate",

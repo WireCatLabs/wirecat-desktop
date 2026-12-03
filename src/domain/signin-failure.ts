@@ -1,3 +1,5 @@
+import { ownerRefusal } from "./crm-owner"
+
 /**
  * Why a sign-in failed, in words the window can explain, and what it offers to do about it. The tools report a failure
  * as an English line and, since cli-core's sign-in steps, often a `code`; the code wins when it is there, the line is
@@ -21,6 +23,7 @@ export type FailureReason =
   | "network"
   | "cancelled"
   | "ended"
+  | "owner"
   | "unknown"
 
 /**
@@ -107,6 +110,8 @@ export function explainFailure(f: FailureInput): ExplainedFailure {
   })
   if (f.code === NEEDS_UPDATE)
     return { reason: "needsUpdate", primary: "update", fallback: f.terminal ? "terminal" : null }
+  // The tool's message lists the account's users: the window words it, and only a terminal sign-in can ask which is you.
+  if (ownerRefusal(f.reason)) return { reason: "owner", primary: "terminal", fallback: null }
   if (zoomNeedsClientId(f.tool, f.message, f.reason))
     return { reason: "clientIdMissing", primary: "retry", fallback: null }
   // mail-cli PR #128 and drive-cli PR #335: stable reasons, so their server's wording never has to be read.

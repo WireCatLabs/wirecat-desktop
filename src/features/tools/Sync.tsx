@@ -272,14 +272,16 @@ function Next(props: { run: SyncRun; tool: CatalogTool; profile: string | null; 
             {[failure.code, failure.reason].filter(Boolean).join(" · ")}
           </p>
         )}
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<ScrollText className="size-4" strokeWidth={1.8} aria-hidden />}
-          onClick={() => openRun(entry, failure.run)}
-        >
-          {m.openRun}
-        </Button>
+        {a.kind !== "owner" && (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<ScrollText className="size-4" strokeWidth={1.8} aria-hidden />}
+            onClick={() => openRun(entry, failure.run)}
+          >
+            {m.openRun}
+          </Button>
+        )}
       </div>
     )
     body =

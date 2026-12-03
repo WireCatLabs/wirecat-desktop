@@ -25,6 +25,7 @@ import {
   toggleTerm,
   unknownFields,
   withConversations,
+  withoutOwnerList,
   withZeros,
 } from "./runs"
 
@@ -403,5 +404,25 @@ describe("steps", () => {
       counts: null,
     })
     expect(stepOf({ event: "cache.answered" })).toMatchObject({ kind: "other", name: "cache.answered" })
+  })
+})
+
+describe("withoutOwnerList", () => {
+  it("drops the message of a run refused for want of a CRM owner, and keeps every other run whole", () => {
+    const refused = {
+      run_id: "r1",
+      status: "failed",
+      error: { class: "CliError", code: "validation_error", reason: "hubspot.owner-unknown", message: "101 (Alice)" },
+    }
+    expect(withoutOwnerList(refused).error).toEqual({
+      class: "CliError",
+      code: "validation_error",
+      reason: "hubspot.owner-unknown",
+    })
+    const other = { run_id: "r2", error: { class: "CliError", reason: "oauth.expired", message: "sign in again" } }
+    expect(withoutOwnerList(other)).toBe(other)
+    expect(errorOf({ ...refused, tool: "hubspot", command: "crm sync", started_at: "" })?.reason).toBe(
+      "hubspot.owner-unknown",
+    )
   })
 })

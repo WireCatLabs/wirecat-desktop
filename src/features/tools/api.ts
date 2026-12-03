@@ -197,13 +197,24 @@ export function useFunnelHelper(active: boolean, every: number | false = false) 
 
 export type Helper = ReturnType<typeof useFunnelHelper>
 
-/** The CRM account's active owners: the owner's colleagues, shown in the window only. */
-export const useCrmOwners = (id: string, profile: string) =>
-  useQuery({ queryKey: toolKeys.crmOwners(id, profile), queryFn: () => platform.crmOwnersList(id, profile) })
+/**
+ * The CRM account's active owners: the owner's colleagues, shown in the window only. `fresh` reads them again on mount,
+ * for the caller to wait on `isFetchedAfterMount`.
+ */
+export const useCrmOwners = (id: string, profile: string, fresh = false) =>
+  useQuery({
+    queryKey: toolKeys.crmOwners(id, profile),
+    queryFn: () => platform.crmOwnersList(id, profile),
+    refetchOnMount: fresh ? "always" : true,
+  })
 
-/** The owner the profile names; null until the owner chooses one. */
-export const useCrmOwner = (id: string, profile: string) =>
-  useQuery({ queryKey: toolKeys.crmOwner(id, profile), queryFn: () => platform.crmOwnerShow(id, profile) })
+/** The owner the profile names; null until the owner chooses one. `fresh` as for `useCrmOwners`. */
+export const useCrmOwner = (id: string, profile: string, fresh = false) =>
+  useQuery({
+    queryKey: toolKeys.crmOwner(id, profile),
+    queryFn: () => platform.crmOwnerShow(id, profile),
+    refetchOnMount: fresh ? "always" : true,
+  })
 
 export function useCrmOwnerSet(id: string, profile: string) {
   const client = useQueryClient()

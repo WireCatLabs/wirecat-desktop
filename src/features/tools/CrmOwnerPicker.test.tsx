@@ -62,6 +62,28 @@ describe("the HubSpot owner picker", () => {
     expect(screen.getByRole("radio", { name: /Boris Example/ })).not.toBeChecked()
   })
 
+  it("chooses nobody when the owner named before is no longer in the list, and never sends it again", async () => {
+    const gone: CrmOwner = { id: "103", name: "Carmen Example", email: "carmen@example.org" }
+    render(<CrmOwnerPicker tool={hubspot()} profile="work" current={gone} />)
+    const group = await screen.findByRole("radiogroup", { name: "Owners in HubSpot" })
+    for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByText("Choose yourself in the list.")).toBeVisible()
+    expect(platform.crmOwnerSet).not.toHaveBeenCalled()
+  })
+
+  it("offers to install a hubspot that is not installed", async () => {
+    vi.mocked(platform.crmOwnersList).mockResolvedValue({
+      result: "failed",
+      message: "It is not installed. Install it on the Tools page.",
+      code: "not_installed",
+      reason: null,
+    })
+    render(<CrmOwnerPicker tool={hubspot()} profile="work" current={null} />)
+    expect(await screen.findByText("HubSpot is not installed. Install it, then choose.")).toBeVisible()
+    expect(screen.getByRole("button", { name: "Install HubSpot" })).toBeVisible()
+  })
+
   it("asks for an update on a hubspot without the owner commands", async () => {
     vi.mocked(platform.crmOwnersList).mockResolvedValue({
       result: "failed",
@@ -119,9 +141,12 @@ describe("a HubSpot sync with no owner named", () => {
       message: "Name your owner: Alice Example, Boris Example",
       code: "validation_error",
       reason: "hubspot.owner-missing",
-      run: null,
+      run: "20261203T020000-crm-sync-a1b2",
       retryAfterMs: null,
     })
+    const details = await screen.findByText("Details")
+    await userEvent.click(details)
+    expect(screen.queryByRole("button", { name: /Open the run|Open run/ })).not.toBeInTheDocument()
     await userEvent.click(await screen.findByRole("button", { name: "Choose who you are" }))
     expect(useOwnerPanel.getState().open).toBe("hubspot:work")
     expect(useNav.getState().active).toBe("tools")

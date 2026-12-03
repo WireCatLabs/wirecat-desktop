@@ -10,7 +10,6 @@ import { platform } from "@/platform/bridge"
 import { CommandError, TOO_OLD } from "@/platform/command-error"
 import type { SignInEvent } from "@/platform/signin-schemas"
 import { useOnboarding } from "@/shared/onboarding-store"
-import { queryClient } from "@/shared/query"
 import { useSandbox } from "@/shared/sandbox-store"
 import { useSignIn } from "@/shared/signin-store"
 import { useTools } from "@/shared/tools-store"
@@ -646,6 +645,17 @@ describe("HubSpot's sign-in from the release that names the owner", () => {
     expect(within(dialog).queryByRole("button", { name: "Start sign-in" })).not.toBeInTheDocument()
   })
 
+  it("loads the flow on Try again once the tool answers", async () => {
+    hubspotAt("0.12.0")
+    const show = vi.spyOn(platform, "setupShow").mockRejectedValue(new Error("setup show timed out"))
+    const dialog = await open("hubspot")
+    show.mockResolvedValue({ document: HUBSPOT_FLOW, images: {} })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Try again" }))
+    // The flow draws its own dialog in place of this one.
+    expect(await screen.findByLabelText("Service key", { selector: "input" })).toBeVisible()
+    expect(screen.queryByText("HubSpot's sign-in could not open in this window.")).not.toBeInTheDocument()
+  })
+
   it("keeps the hand-made form on an older hubspot, and words an owner refusal without the tool's list or a report", async () => {
     hubspotAt("0.11.0")
     vi.spyOn(platform, "setupShow").mockRejectedValue(new CommandError(TOO_OLD, "unknown command 'setup'"))
@@ -664,6 +674,10 @@ describe("HubSpot's sign-in from the release that names the owner", () => {
     )
     expect(within(dialog).queryByText(/Alice Example/)).not.toBeInTheDocument()
     expect(within(dialog).queryByRole("button", { name: "Report this" })).not.toBeInTheDocument()
+    expect(within(dialog).getByText("HubSpot needs to know who you are in the account.")).toBeVisible()
+    expect(within(dialog).queryByText(/under Details/)).not.toBeInTheDocument()
+    expect(within(dialog).getByRole("button", { name: "Sign in from a terminal" })).toBeVisible()
+    expect(within(dialog).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
   })
 
   it("ends an older hubspot's hand-made sign-in as before, with no owner picker", async () => {
@@ -696,10 +710,12 @@ describe("the owner step after HubSpot signs in again", () => {
     expect(await screen.findByRole("radio", { name: /Boris Example/ })).toBeChecked()
     expect(screen.getByRole("radio", { name: /Alice Example/ })).not.toBeChecked()
     unmount()
+    // A new key for the same profile names nobody yet: the cached Boris must not come back.
     show.mockResolvedValue({ result: "shown", owner: null })
-    queryClient().clear()
-    render(<OwnerAfterSignIn tool="hubspot" profile="other" />)
+    render(<OwnerAfterSignIn tool="hubspot" profile="work" />)
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument()
     const group = await screen.findByRole("radiogroup", { name: "Owners in HubSpot" })
     for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
+    expect(screen.queryByText("Chosen now")).not.toBeInTheDocument()
   })
 })

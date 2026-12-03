@@ -278,8 +278,9 @@ function Actions() {
   }
   if (phase === "failed") {
     const explained = explainView(s)
-    // A tool too old to sign in here still signs in at a terminal.
-    const terminal = s.failure?.code === NEEDS_UPDATE && tool && profile && entry?.setup
+    // A tool too old to sign in here, or one that must ask which user is you, still signs in at a terminal.
+    const owner = explained?.reason === "owner"
+    const terminal = (s.failure?.code === NEEDS_UPDATE || owner) && tool && profile && entry?.setup
     return (
       <>
         <BackButton onClick={s.toPlan} />
@@ -296,12 +297,12 @@ function Actions() {
               close()
             }}
           >
-            {m.openTerminal}
+            {owner ? wm.actions.terminal : m.openTerminal}
           </Button>
         )}
         {/* With a provider to pick, the address or password may be what was wrong: back to the plan to change them. */}
         {/* Zoom's missing app has its own Save and sign in; a bare retry would fail the same way. */}
-        {explained?.reason !== "clientIdMissing" && (
+        {explained?.reason !== "clientIdMissing" && !owner && (
           <Button
             variant="secondary"
             onClick={entry?.signIn?.pick ? () => useSignIn.setState({ phase: "plan", failure: null }) : s.again}

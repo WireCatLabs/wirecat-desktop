@@ -23,6 +23,7 @@ const en = {
   menu: (tool: string) => `Who you are in ${tool}`,
   choose: "Choose who you are",
   problem: {
+    missing: (tool: string) => `${tool} is not installed. Install it, then choose.`,
     tooOld: (tool: string) => `This version of ${tool} cannot name who you are yet. Update it, then choose.`,
     unknown: (tool: string) => `${tool} says that owner is no longer active. The list is read again: choose once more.`,
     offline: (tool: string) => `${tool} could not be reached. Check the internet connection, then try again.`,
@@ -30,6 +31,7 @@ const en = {
     failed: (tool: string) => `${tool} did not answer as expected. Try again.`,
   } as Record<OwnerProblem, (tool: string) => string>,
   update: (tool: string) => `Update ${tool}`,
+  install: (tool: string) => `Install ${tool}`,
 }
 
 const ru: typeof en = {
@@ -55,6 +57,7 @@ const ru: typeof en = {
   menu: (tool) => `Кто вы в ${tool}`,
   choose: "Выбрать, кто вы",
   problem: {
+    missing: (tool) => `${tool} не установлен. Установите его и выберите.`,
     tooOld: (tool) => `Эта версия ${tool} пока не умеет запоминать, кто вы. Обновите ее и выберите.`,
     unknown: (tool) => `${tool} говорит, что этот владелец больше не активен. Список прочитан снова: выберите еще раз.`,
     offline: (tool) => `Не удалось связаться с ${tool}. Проверьте подключение к интернету и попробуйте снова.`,
@@ -62,6 +65,7 @@ const ru: typeof en = {
     failed: (tool) => `${tool} ответил не так, как ожидалось. Попробуйте снова.`,
   },
   update: (tool) => `Обновить ${tool}`,
+  install: (tool) => `Установить ${tool}`,
 }
 
 const es: typeof en = {
@@ -87,6 +91,7 @@ const es: typeof en = {
   menu: (tool) => `Quién eres en ${tool}`,
   choose: "Elegir quién eres",
   problem: {
+    missing: (tool) => `${tool} no está instalado. Instálalo y luego elige.`,
     tooOld: (tool) => `Esta versión de ${tool} aún no puede guardar quién eres. Actualízala y luego elige.`,
     unknown: (tool) =>
       `${tool} dice que ese propietario ya no está activo. La lista se ha leído de nuevo: elige otra vez.`,
@@ -95,6 +100,7 @@ const es: typeof en = {
     failed: (tool) => `${tool} no respondió como se esperaba. Vuelve a intentarlo.`,
   },
   update: (tool) => `Actualizar ${tool}`,
+  install: (tool) => `Instalar ${tool}`,
 }
 
 export const crmOwnerMessages: Messages<typeof en> = { en, ru, es }
