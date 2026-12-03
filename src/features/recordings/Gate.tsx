@@ -3,15 +3,14 @@ import { useMessages } from "@/i18n"
 import { ToolNeeded } from "@/shared/ToolNeeded"
 import { useTools } from "@/shared/tools-store"
 import { ErrorNotice } from "@/ui/ErrorNotice"
-import { Skeleton } from "@/ui/Skeleton"
 import { recordingsMessages } from "./messages"
 import { useRecordings } from "./store"
 
 /**
  * What both tabs need first: wcat installed and new enough to list `recordings rules`. Until wcat answers, the frame
- * of the page holds its place.
+ * tab's own skeleton holds its place, the same one the tab shows while its list loads, so nothing moves in between.
  */
-export function Gate({ children }: { children: ReactNode }) {
+export function Gate({ children, skeleton }: { children: ReactNode; skeleton: ReactNode }) {
   const m = useMessages(recordingsMessages)
   const memo = useTools((s) => (s.installs.memo?.length ?? 0) > 0)
   const known = useTools((s) => s.installs.memo !== undefined)
@@ -29,14 +28,7 @@ export function Gate({ children }: { children: ReactNode }) {
         {m.readFailed}
       </ErrorNotice>
     )
-  if (state === null)
-    return (
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-[3.2rem] w-full" label={m.looking} />
-        <Skeleton className="h-[3.2rem] w-full" />
-        <Skeleton className="h-[3.2rem] w-full" />
-      </div>
-    )
+  if (state === null) return skeleton
   if (state.state === "old")
     return <ToolNeeded gap={{ kind: "old", tool: "memo", version: state.version, need: state.need }} />
   return <>{children}</>

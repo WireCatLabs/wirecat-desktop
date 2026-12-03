@@ -36,7 +36,7 @@ export function RecordingsPage() {
           <RefreshButton busy={reading} onClick={() => void refresh()} label={m.readAgain} busyLabel={m.reading} />
         }
       />
-      <Gate>
+      <Gate skeleton={<RunsSkeleton />}>
         <Problems />
         <Runs />
       </Gate>
@@ -62,6 +62,18 @@ function Problems() {
   )
 }
 
+/** Rows at the height of a recording's row: title, details and steps. */
+function RunsSkeleton() {
+  const m = useMessages(recordingsMessages)
+  return (
+    <div className="flex flex-col gap-2">
+      {[0, 1, 2, 3].map((i) => (
+        <Skeleton key={i} className="h-[5.4rem] w-full" label={i === 0 ? m.looking : undefined} />
+      ))}
+    </div>
+  )
+}
+
 function Runs() {
   const m = useMessages(recordingsMessages)
   const runs = useRecordings((s) => s.runs)
@@ -79,14 +91,7 @@ function Runs() {
         {m.listFailed}
       </ErrorNotice>
     )
-  if (runs === null)
-    return (
-      <div className="flex flex-col gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[3.4rem] w-full" label={i === 0 ? m.looking : undefined} />
-        ))}
-      </div>
-    )
+  if (runs === null) return <RunsSkeleton />
   if (runs.length === 0) return <EmptyState title={m.noRuns}>{m.noRunsHint}</EmptyState>
   const key = (r: RecordingRun) => `${r.ref}|${r.rule}`
   return (

@@ -38,7 +38,14 @@ export function RulesPage() {
           </Button>
         }
       />
-      <Gate>
+      <Gate
+        skeleton={
+          <>
+            <Skeleton className="h-[6.45rem] w-full" label={m.looking} />
+            <RulesSkeleton />
+          </>
+        }
+      >
         <RunnerCard />
         <Rules onEdit={(rule) => setEditing({ rule })} onTest={setTesting} />
       </Gate>
@@ -111,6 +118,16 @@ function RunnerCard() {
   )
 }
 
+/** Cards at the height of a rule's card: its name line and four lines of what it does. */
+function RulesSkeleton() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-[9.7rem] w-full" />
+      <Skeleton className="h-[9.7rem] w-full" />
+    </div>
+  )
+}
+
 function Rules({ onEdit, onTest }: { onEdit: (rule: string) => void; onTest: (rule: string) => void }) {
   const m = useMessages(recordingsMessages)
   const rules = useRecordings((s) => s.rules)
@@ -127,13 +144,7 @@ function Rules({ onEdit, onTest }: { onEdit: (rule: string) => void; onTest: (ru
         {m.rulesFailed}
       </ErrorNotice>
     )
-  if (rules === null)
-    return (
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-[5rem] w-full" label={m.looking} />
-        <Skeleton className="h-[5rem] w-full" />
-      </div>
-    )
+  if (rules === null) return <RulesSkeleton />
   return (
     <section aria-label={m.rules} className="flex flex-col gap-2">
       {rules.length === 0 ? (

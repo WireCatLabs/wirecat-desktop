@@ -1,4 +1,4 @@
-//! Settings "Transcription": wcat's `models speech show|set|unset`, the one engine every WireCat tool transcribes
+//! Settings "Transcription": wcat's `models speech show|set|unset`, the one engine every tool transcribes
 //! calls and meetings with (a profile's own `transcribe_*` settings still win), and the key for its address through
 //! `models ai keys set|remove`. The key goes on stdin only and never comes back. Only the owner changes it; the window
 //! says so with `--from-app`.
@@ -42,7 +42,7 @@ pub struct SpeechSetting {
     pub chosen: bool,
     pub model: Option<String>,
     pub base_url: Option<String>,
-    /// Where the address came from: `speech` (set here), `ai-model` (the shared AI model's), `openai` (OpenAI's).
+    /// Where the address came from: `speech` (set here), `ai-model` (the shared AI model's), `openai` (the provider's own).
     pub address_from: Option<String>,
     /// The address's scheme and host, which the key is stored for.
     pub origin: Option<String>,
