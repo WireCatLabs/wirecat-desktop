@@ -268,10 +268,13 @@ src-tauri/src/
   crm_owner.rs  who in a CRM account the owner is, for a CRM whose key belongs to the account (HubSpot, NEED-2966 A,
                 catalog `crm.owner`): the active owners (`users list`), the profile's owner (`session status --check`)
                 and `session update --owner <id>`, the id checked as a number first. After sign-in the done step shows
-                the picker (`tools/CrmOwnerPicker.tsx` in `signin/OwnerAfterSignIn.tsx`, in the setup flow and the
-                hand-made form); later an account row's "Who you are in HubSpot" opens `CrmOwnerSettings.tsx`, and a
-                sync refused with `hubspot.owner-missing` (advice `owner`) opens the same panel. Nothing is ever
-                chosen for the owner. Owner names and addresses reach the window only, never a log or a report.
+                the picker (`tools/CrmOwnerPicker.tsx` in `signin/OwnerAfterSignIn.tsx`; an older hubspot ends its
+                sign-in as before, with no picker); later an account row's "Who you are in HubSpot" opens
+                `CrmOwnerSettings.tsx`, and a sync refused with `hubspot.owner-missing` or `hubspot.owner-unknown`
+                (advice `owner`) goes to that panel from any page. From 0.12.0 hubspot signs in only through its own
+                flow: its plain `session start` refuses without an owner, so a flow that does not load offers the
+                terminal instead of the hand-made form. A sign-in again marks the owner the account kept. Nothing is
+                ever chosen for the owner. Owner names and addresses reach the window only, never a log or a report.
   drive_folders.rs Drive's or Yandex Disk's folders, or Notion's pages and databases, for one profile: `folders browse` and `add` (the
                 picker; `--cursor` for the rest of a level when the tool gives `next_cursor`), `folders list` with each
                 name from `catalog show --offline` (none until a sync copied it), and `folders remove`, after which drive's

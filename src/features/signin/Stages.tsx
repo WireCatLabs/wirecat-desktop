@@ -1,6 +1,7 @@
 import { CheckCircle2, LoaderCircle } from "lucide-react"
 import type { ReactNode } from "react"
 import { findTool, screenOf } from "@/domain/catalog"
+import { namesOwner } from "@/domain/crm-owner"
 import { MAIL_PROVIDERS_LIST, readMailNotes } from "@/domain/mail-signin"
 import { checkPhone, formatPhone, phoneTyped } from "@/domain/phone"
 import { qrModules, qrPath } from "@/domain/qr"
@@ -33,6 +34,7 @@ import {
   running,
   useSignIn,
 } from "@/shared/signin-store"
+import { useTools } from "@/shared/tools-store"
 import { useNow } from "@/shared/use-elapsed"
 import { AutoHeight } from "@/ui/AutoHeight"
 import { Button } from "@/ui/Button"
@@ -95,6 +97,7 @@ export function Stage({ name, s }: { name: string; s: SignInView }) {
   const pm = useMessages(planMessages)
   const sm = useMessages(setupMessages)
   const mm = useMessages(mailMessages)
+  const installed = useTools((st) => (s.tool ? st.installs[s.tool]?.[0]?.version : undefined))
   if (isKeys(s)) return <KeysStage name={name} s={s} />
   if (s.phase === "starting") {
     const switching = s.switchingTo ? tm.switching[s.switchingTo] : undefined
@@ -204,7 +207,7 @@ export function Stage({ name, s }: { name: string; s: SignInView }) {
           {alreadyLinked ? m.alreadySignedIn(name, s.profile ?? "") : m.signedIn(name, s.profile ?? "")}
         </p>
         {received && <p className="tabular-nums">{m.received(received)}</p>}
-        {s.tool && s.profile && findTool(s.tool)?.crm?.owner ? (
+        {s.tool && s.profile && namesOwner(findTool(s.tool), installed) ? (
           <OwnerAfterSignIn tool={s.tool} profile={s.profile} />
         ) : s.tool && s.profile && findTool(s.tool)?.folderPicker ? (
           <DriveFolders tool={s.tool} profile={s.profile} name={name} />

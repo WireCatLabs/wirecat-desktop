@@ -1,10 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query"
 import { LoaderCircle } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { type CatalogTool, findTool, isCommunity, isOwn } from "@/domain/catalog"
+import { namesOwner } from "@/domain/crm-owner"
 import { knownOf, own, type SetupDocument, textsOf } from "@/domain/setup-flow"
-import { useToolName } from "@/features/tools"
+import { useTerminal, useToolName } from "@/features/tools"
 import { useLang, useMessages } from "@/i18n"
 import { running, useSignIn } from "@/shared/signin-store"
+import { useTools } from "@/shared/tools-store"
 import { AutoHeight } from "@/ui/AutoHeight"
 import { BackButton } from "@/ui/BackButton"
 import { Button } from "@/ui/Button"
@@ -32,6 +35,7 @@ export function SetupFlowDialog({ doc, images }: { doc: SetupDocument; images: R
   const named = useToolName()
   const name = tool ? named(tool) : (s.tool ?? "")
   const body = useRef<HTMLDivElement>(null)
+  const installed = useTools((st) => (s.tool ? st.installs[s.tool]?.[0]?.version : undefined))
 
   useEffect(() => {
     if (useSetupFlow.getState().doc !== doc) useSetupFlow.getState().open(doc)
@@ -77,7 +81,7 @@ export function SetupFlowDialog({ doc, images }: { doc: SetupDocument; images: R
                 {flow.notice && <NoticeView notice={flow.notice} ended={step.kind === "done"} />}
                 <Blocks blocks={step.blocks ?? []} view={view} />
                 {runs && <Stage name={name} s={s} />}
-                {step.kind === "done" && s.phase === "done" && tool?.crm?.owner && s.profile && (
+                {step.kind === "done" && s.phase === "done" && tool && namesOwner(tool, installed) && s.profile && (
                   <OwnerAfterSignIn tool={tool.id} profile={s.profile} />
                 )}
               </section>
@@ -162,6 +166,68 @@ export function SetupLoading() {
       <div className="flex min-h-[19rem] flex-col items-center justify-center gap-3 text-[1.1rem]">
         <LoaderCircle className="size-8 text-brand motion-safe:animate-spin" aria-hidden />
         <p role="status">{fm.loading(name)}</p>
+      </div>
+    </Dialog>
+  )
+}
+
+/**
+ * A tool that names its CRM owner signs in only through its own flow: its plain `session start` refuses without the
+ * owner, and its refusal lists the account's owners. When the flow does not load, the way left is the tool's own
+ * setup in a terminal.
+ */
+export function SetupUnavailable() {
+  const s = useSignIn()
+  const m = useMessages(signinMessages)
+  const fm = useMessages(flowMessages)
+  const named = useToolName()
+  const client = useQueryClient()
+  const tool = s.tool ? findTool(s.tool) : undefined
+  const name = tool ? named(tool) : (s.tool ?? "")
+  const { tool: id, profile } = s
+  return (
+    <Dialog
+      open={s.tool !== null}
+      wide="xl"
+      scroll
+      title={m.title(name)}
+      onClose={s.close}
+      actions={
+        <Button variant="secondary" onClick={s.close}>
+          {fm.close}
+        </Button>
+      }
+    >
+      <div className="flex min-h-[19rem] flex-col justify-center gap-4 text-[1.1rem]">
+        <ErrorNotice
+          detail={<p>{fm.unavailableWhy(name)}</p>}
+          action={
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                data-autofocus
+                onClick={() => void client.resetQueries({ queryKey: ["tool", id ?? "", "setup", profile ?? ""] })}
+              >
+                {fm.tryAgain}
+              </Button>
+              {tool?.setup && id && profile && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    void useTerminal.getState().open(id, profile)
+                    s.close()
+                  }}
+                >
+                  {fm.terminal}
+                </Button>
+              )}
+            </div>
+          }
+        >
+          <span className="font-medium">{fm.unavailable(name)}</span>
+        </ErrorNotice>
       </div>
     </Dialog>
   )

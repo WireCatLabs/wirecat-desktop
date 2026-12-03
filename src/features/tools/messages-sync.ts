@@ -299,7 +299,7 @@ const en = {
         case "refused":
           return "The tool did not accept the sync command WireCat sent. It is likely older or newer than this app expects."
         case "owner":
-          return "The key belongs to the whole account, so the sync needs to know which owner is you. It then copies only your deals and the deals nobody owns."
+          return "The key belongs to the whole account, so the sync needs to know which owner is you, and none is chosen or the one chosen is no longer active. Then it copies only your deals and the deals nobody owns."
         case "failed":
           return `${message || "The sync ended without saying how."}${logs ? " Its run on the Logs page shows what happened." : ""}`
       }
@@ -402,7 +402,7 @@ const ru: typeof en = {
         case "refused":
           return "Инструмент не принял команду синхронизации от WireCat. Скорее всего, он старее или новее, чем ожидает это приложение."
         case "owner":
-          return "Ключ принадлежит всему аккаунту, поэтому синхронизации нужно знать, какой владелец — вы. Тогда она скопирует только ваши сделки и сделки без владельца."
+          return "Ключ принадлежит всему аккаунту, поэтому синхронизации нужно знать, какой владелец это вы, а он не выбран или больше не активен. Тогда она скопирует только ваши сделки и сделки без владельца."
         case "failed":
           return `${message || "Синхронизация закончилась без объяснений."}${logs ? " Что произошло, видно в ее запуске на странице «Журнал»." : ""}`
       }
@@ -504,7 +504,7 @@ const es: typeof en = {
         case "refused":
           return "La herramienta no aceptó el comando de sincronización que envió WireCat. Probablemente es más antigua o más nueva de lo que espera esta app."
         case "owner":
-          return "La clave es de toda la cuenta, así que la sincronización necesita saber qué propietario eres tú. Luego copia solo tus negocios y los que no tienen propietario."
+          return "La clave es de toda la cuenta, así que la sincronización necesita saber qué propietario eres tú, y no hay ninguno elegido o el elegido ya no está activo. Luego copia solo tus negocios y los que no tienen propietario."
         case "failed":
           return `${message || "La sincronización terminó sin decir cómo."}${logs ? " Su ejecución en la página Registros muestra qué pasó." : ""}`
       }

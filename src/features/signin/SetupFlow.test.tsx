@@ -10,11 +10,14 @@ import { platform } from "@/platform/bridge"
 import { CommandError, TOO_OLD } from "@/platform/command-error"
 import type { SignInEvent } from "@/platform/signin-schemas"
 import { useOnboarding } from "@/shared/onboarding-store"
+import { queryClient } from "@/shared/query"
 import { useSandbox } from "@/shared/sandbox-store"
 import { useSignIn } from "@/shared/signin-store"
+import { useTools } from "@/shared/tools-store"
 import { reduceMotion } from "@/testing/motion"
 import { act, render, screen, within } from "@/testing/render"
 import { openSignIn } from "@/testing/signin"
+import { OwnerAfterSignIn } from "./OwnerAfterSignIn"
 import { Blocks, type FlowView } from "./SetupBlocks"
 import { SignInDialog } from "./SignInDialog"
 import { useSetupFlow } from "./setup-flow-store"
@@ -613,6 +616,11 @@ describe("a CRM whose key belongs to the account", () => {
     vi.spyOn(platform, "crmOwnersList").mockResolvedValue({
       result: "listed",
       owners: [{ id: "101", name: "Alice Example", email: "alice@example.org" }],
+      partial: false,
+    })
+    vi.spyOn(platform, "crmOwnerShow").mockResolvedValue({ result: "shown", owner: null })
+    useTools.setState({
+      installs: { hubspot: [{ path: "~/bin/hubspot", version: "0.12.0", manager: "npm", problem: null }] },
     })
     const dialog = await open("hubspot")
     await userEvent.type(within(dialog).getByLabelText("Service key", { selector: "input" }), "sample-service-key")
@@ -622,5 +630,76 @@ describe("a CRM whose key belongs to the account", () => {
     expect(heading(dialog)).toBe("Connected")
     const owners = await within(dialog).findByRole("radiogroup", { name: "Owners in HubSpot" })
     expect(within(owners).getByRole("radio", { name: /Alice Example/ })).not.toBeChecked()
+  })
+})
+
+const hubspotAt = (version: string) =>
+  useTools.setState({ installs: { hubspot: [{ path: "~/bin/hubspot", version, manager: "npm", problem: null }] } })
+
+describe("HubSpot's sign-in from the release that names the owner", () => {
+  it("never falls back to the hand-made form, whose session start refuses without an owner", async () => {
+    hubspotAt("0.12.0")
+    vi.spyOn(platform, "setupShow").mockRejectedValue(new Error("setup show timed out"))
+    const dialog = await open("hubspot")
+    expect(within(dialog).getByText("HubSpot's sign-in could not open in this window.")).toBeVisible()
+    expect(within(dialog).getByRole("button", { name: "Sign in from a terminal" })).toBeVisible()
+    expect(within(dialog).queryByRole("button", { name: "Start sign-in" })).not.toBeInTheDocument()
+  })
+
+  it("keeps the hand-made form on an older hubspot, and words an owner refusal without the tool's list or a report", async () => {
+    hubspotAt("0.11.0")
+    vi.spyOn(platform, "setupShow").mockRejectedValue(new CommandError(TOO_OLD, "unknown command 'setup'"))
+    const dialog = await open("hubspot")
+    expect(within(dialog).getByRole("button", { name: "Start sign-in" })).toBeVisible()
+    act(() =>
+      useSignIn.setState({
+        phase: "failed",
+        failure: {
+          event: "failed",
+          message: "Name the owner that is you: Alice Example, Boris Example",
+          code: "validation_error",
+          reason: "hubspot.owner-missing",
+        },
+      }),
+    )
+    expect(within(dialog).queryByText(/Alice Example/)).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole("button", { name: "Report this" })).not.toBeInTheDocument()
+  })
+
+  it("ends an older hubspot's hand-made sign-in as before, with no owner picker", async () => {
+    hubspotAt("0.11.0")
+    vi.spyOn(platform, "setupShow").mockRejectedValue(new CommandError(TOO_OLD, "unknown command 'setup'"))
+    const list = vi.spyOn(platform, "crmOwnersList")
+    const dialog = await open("hubspot")
+    act(() => useSignIn.setState({ phase: "done", done: { event: "done", alreadyLinked: false, received: null } }))
+    expect(within(dialog).getByText(/HubSpot is signed in/)).toBeVisible()
+    expect(within(dialog).queryByRole("radiogroup")).not.toBeInTheDocument()
+    expect(list).not.toHaveBeenCalled()
+  })
+})
+
+describe("the owner step after HubSpot signs in again", () => {
+  it("marks the owner the account named before, and chooses nobody when there is none", async () => {
+    vi.spyOn(platform, "crmOwnersList").mockResolvedValue({
+      result: "listed",
+      owners: [
+        { id: "101", name: "Alice Example", email: "alice@example.org" },
+        { id: "102", name: "Boris Example", email: "boris@example.org" },
+      ],
+      partial: false,
+    })
+    const show = vi.spyOn(platform, "crmOwnerShow").mockResolvedValue({
+      result: "shown",
+      owner: { id: "102", name: "Boris Example", email: "boris@example.org" },
+    })
+    const { unmount } = render(<OwnerAfterSignIn tool="hubspot" profile="work" />)
+    expect(await screen.findByRole("radio", { name: /Boris Example/ })).toBeChecked()
+    expect(screen.getByRole("radio", { name: /Alice Example/ })).not.toBeChecked()
+    unmount()
+    show.mockResolvedValue({ result: "shown", owner: null })
+    queryClient().clear()
+    render(<OwnerAfterSignIn tool="hubspot" profile="other" />)
+    const group = await screen.findByRole("radiogroup", { name: "Owners in HubSpot" })
+    for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
   })
 })

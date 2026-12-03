@@ -460,7 +460,9 @@ export type CrmOwnerSaved = { result: "saved"; owner: CrmOwner } | { result: "fa
 /**  `owner` is `None` until the owner names one: nothing is ever chosen for them. */
 export type CrmOwnerShown = { result: "shown"; owner: CrmOwner | null } | { result: "failed"; message: string; code: string | null; reason: string | null };
 
-export type CrmOwners = { result: "listed"; owners: CrmOwner[] } | { result: "failed"; message: string; code: string | null; reason: string | null };
+export type CrmOwners = 
+/**  `partial` when the tool says there are more owners than one page holds. */
+{ result: "listed"; owners: CrmOwner[]; partial: boolean } | { result: "failed"; message: string; code: string | null; reason: string | null };
 
 export type CrmPerson = {
 	/**  `person:<id>`; the page asks memo for this person's tasks with it. */

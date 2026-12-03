@@ -2,6 +2,7 @@ import { Bot, Terminal } from "lucide-react"
 import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
 import { findTool, screenOf, signInMethods } from "@/domain/catalog"
+import { namesOwner } from "@/domain/crm-owner"
 import { readMailNotes } from "@/domain/mail-signin"
 import { keyringFallback } from "@/domain/signin-notes"
 import { isNewer } from "@/domain/status"
@@ -39,7 +40,7 @@ import { planMessages } from "./messages-plan"
 import { telegramMessages } from "./messages-telegram"
 import { wizardMessages } from "./messages-wizard"
 import { Plan } from "./Plan"
-import { SetupFlowDialog, SetupLoading } from "./SetupFlow"
+import { SetupFlowDialog, SetupLoading, SetupUnavailable } from "./SetupFlow"
 import { SignInPath } from "./SignInPath"
 import { checksInPlan, type SignInView, Stage, stageKey } from "./Stages"
 import { KeyringNotice } from "./TelegramGuide"
@@ -57,16 +58,19 @@ export function SignInDialog() {
   // Only a tool whose catalog entry names the version that describes its flow is asked; an unknown installed version is
   // asked too, and an older one refuses with "unknown command" anyway.
   const describes = from !== undefined && (!installed || !isNewer(from, installed))
+  // A tool that names its CRM owner has no hand-made form: its plain sign-in refuses without the owner.
+  const flowOnly = describes && namesOwner(tool ? findTool(tool) : undefined, installed)
   // Asked only when the dialog opens on its plan: a retry or a switch of method is the hand-made form's own.
-  const flow = useSetupDocument(describes ? tool : null, profile, phase === "plan" || setup)
+  const flow = useSetupDocument(describes ? tool : null, profile, flowOnly || phase === "plan" || setup)
+  const fallback = flowOnly ? <SetupUnavailable /> : <HandMadeSignIn />
   if (flow.kind === "flow")
     return (
-      <FlowBoundary key={`${tool}:${profile}`} fallback={<HandMadeSignIn />}>
+      <FlowBoundary key={`${tool}:${profile}`} fallback={fallback}>
         <SetupFlowDialog doc={flow.document} images={flow.images} />
       </FlowBoundary>
     )
   if (flow.kind === "loading") return <SetupLoading />
-  return <HandMadeSignIn />
+  return fallback
 }
 
 /**

@@ -4,6 +4,7 @@ import { findTool } from "@/domain/catalog"
 import type { CrmOwner } from "@/platform/bindings"
 import { platform } from "@/platform/bridge"
 import type { SyncEvent } from "@/platform/sync-schemas"
+import { useNav } from "@/shared/nav"
 import { act, render, screen, within } from "@/testing/render"
 import { CrmOwnerPicker } from "./CrmOwnerPicker"
 import { CrmOwnerSettings } from "./CrmOwnerSettings"
@@ -19,7 +20,7 @@ const hubspot = () => {
 }
 
 beforeEach(() => {
-  vi.spyOn(platform, "crmOwnersList").mockResolvedValue({ result: "listed", owners: [ALICE, BORIS] })
+  vi.spyOn(platform, "crmOwnersList").mockResolvedValue({ result: "listed", owners: [ALICE, BORIS], partial: false })
   vi.spyOn(platform, "crmOwnerShow").mockResolvedValue({ result: "shown", owner: null })
   vi.spyOn(platform, "crmOwnerSet").mockImplementation(async (_id, _profile, owner) => ({
     result: "saved",
@@ -73,6 +74,25 @@ describe("the HubSpot owner picker", () => {
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
   })
 
+  it("says why the list could not be read, and reads it again", async () => {
+    vi.mocked(platform.crmOwnersList).mockResolvedValueOnce({
+      result: "failed",
+      message: "cannot reach api.hubapi.com",
+      code: "network_error",
+      reason: null,
+    })
+    render(<CrmOwnerPicker tool={hubspot()} profile="work" current={null} />)
+    expect(await screen.findByText(/could not be reached/)).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "Read again" }))
+    expect(await screen.findByRole("radiogroup", { name: "Owners in HubSpot" })).toBeVisible()
+  })
+
+  it("says when the account has more owners than the list shows", async () => {
+    vi.mocked(platform.crmOwnersList).mockResolvedValue({ result: "listed", owners: [ALICE], partial: true })
+    render(<CrmOwnerPicker tool={hubspot()} profile="work" current={null} />)
+    expect(await screen.findByText(/more active owners than the 1 shown/)).toBeVisible()
+  })
+
   it("shows the owner chosen before and lets it change", async () => {
     vi.mocked(platform.crmOwnerShow).mockResolvedValue({ result: "shown", owner: ALICE })
     render(<CrmOwnerSettings tool={hubspot()} profile="work" onClose={() => undefined} />)
@@ -104,6 +124,7 @@ describe("a HubSpot sync with no owner named", () => {
     })
     await userEvent.click(await screen.findByRole("button", { name: "Choose who you are" }))
     expect(useOwnerPanel.getState().open).toBe("hubspot:work")
+    expect(useNav.getState().active).toBe("tools")
     expect(screen.queryByText(/Alice Example/)).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Report/ })).not.toBeInTheDocument()
   })

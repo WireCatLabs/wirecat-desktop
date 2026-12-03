@@ -8,7 +8,7 @@ import { useNotifications } from "@/features/notifications"
 import { useSearch } from "@/features/search"
 import { useSetupFlow } from "@/features/signin"
 import { useTasks } from "@/features/tasks"
-import { useOwnerPanel, useSync } from "@/features/tools"
+import { openOwnerPanel, useSync } from "@/features/tools"
 import { platform } from "@/platform/bridge"
 import { SAMPLE_PROMPTED } from "@/platform/mock-clients"
 import { showcase, showcaseQuery } from "@/platform/mock-showcase"
@@ -137,16 +137,27 @@ export async function runMockScenario() {
   // Tools page opens HubSpot's account with its owner panel (`chosen`) or a sync that needs an owner (`missing`).
   const hubspotOwner = params.get("hubspot-owner")
   if (hubspotOwner === "chosen" || hubspotOwner === "missing") {
-    useNav.getState().go("tools")
     await useTools.getState().refresh()
-    useTools.setState({ expanded: "hubspot" })
-    if (hubspotOwner === "chosen") useOwnerPanel.getState().show("hubspot", "personal")
-    else useSync.getState().start("hubspot", "personal")
+    if (hubspotOwner === "chosen") openOwnerPanel("hubspot", "personal")
+    else {
+      useNav.getState().go("tools")
+      useTools.setState({ expanded: "hubspot" })
+      useSync.getState().start("hubspot", "personal")
+    }
   } else if (hubspotOwner && !signIn) {
     await useTools.getState().refresh()
     useSignIn.getState().start("hubspot", "personal")
-    setPassword("sample-service-key")
-    useSignIn.getState().begin()
+    if (hubspotOwner !== "unavailable") {
+      await new Promise<void>((done) => {
+        const stop = useSetupFlow.subscribe((flow) => {
+          if (!flow.doc) return
+          stop()
+          done()
+        })
+      })
+      useSetupFlow.getState().secret("token", "sample-service-key")
+      void useSetupFlow.getState().next()
+    }
   }
   // `?setup=pbx` or `?setup=amo`: the tool describes its own flow (`mock-setup.ts`). `&setup-step=<step>` walks to
   // that step with `&setup-answers=cdr_source:mysql,phone_region:ES+RU` (`+` makes a list); `check` goes on into the

@@ -30,8 +30,8 @@ const failureOf = (f: { message: string; code: string | null; reason: string | n
 export function CrmOwnerPicker(props: {
   tool: CatalogTool
   profile: string
-  /** The owner the profile names now; null while none is. */
-  current: Owner | null
+  /** The owner the profile names now; null while none is, undefined while it is read. */
+  current: Owner | null | undefined
   /** The next step once saved, such as Sync now. */
   after?: ReactNode
 }) {
@@ -40,7 +40,9 @@ export function CrmOwnerPicker(props: {
   const group = useId()
   const listed = useCrmOwners(tool.id, profile)
   const save = useCrmOwnerSet(tool.id, profile)
-  const [chosen, setChosen] = useState<string | null>(current?.id ?? null)
+  // Until the person picks, the choice is the profile's own owner: it may arrive after the first render.
+  const [picked, setChosen] = useState<string | null | undefined>(undefined)
+  const chosen = picked === undefined ? (current?.id ?? null) : picked
   const need = useFieldError(group)
 
   const answer = listed.data
@@ -49,7 +51,8 @@ export function CrmOwnerPicker(props: {
     : answer?.result === "failed"
       ? failureOf(answer)
       : null
-  const owners = answer?.result === "listed" ? answer.owners : null
+  const owners = answer?.result === "listed" && current !== undefined ? answer.owners : null
+  const partial = answer?.result === "listed" && answer.partial
   const result = save.data
   const saved = result?.result === "saved" ? result.owner : null
   const setFailure: Failure | null = save.error
@@ -93,6 +96,11 @@ export function CrmOwnerPicker(props: {
         </ErrorNotice>
       ) : (
         <div>
+          {partial && (
+            <ErrorNotice tone="warn" className="mb-2">
+              {m.partial(tool.name, owners.length)}
+            </ErrorNotice>
+          )}
           <div
             id={group}
             role="radiogroup"

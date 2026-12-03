@@ -2995,7 +2995,7 @@
         },
         "owner": {
           "minVersion": "0.12.0",
-          "list": ["{profile}", "users", "list", "active:true", "--limit", "200", "--no-record", "--json"],
+          "list": ["{profile}", "users", "list", "active:true", "--limit", "250", "--no-record", "--json"],
           "show": ["{profile}", "session", "status", "--check", "--no-record", "--json"],
           "set": ["{profile}", "session", "update", "--owner", "{owner}", "--record", "--json"]
         }

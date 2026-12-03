@@ -20,7 +20,7 @@ import { Disclosure } from "@/ui/Disclosure"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { ProgressBar } from "@/ui/ProgressBar"
 import { Skeleton, StableText } from "@/ui/Skeleton"
-import { useOwnerPanel } from "./crm-owner-store"
+import { openOwnerPanel } from "./crm-owner-store"
 import { crmOwnerMessages } from "./messages-crm-owner"
 import { type SyncText, syncMessages } from "./messages-sync"
 import { SignInLost } from "./SignInLost"
@@ -300,7 +300,7 @@ function Next(props: { run: SyncRun; tool: CatalogTool; profile: string | null; 
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {a.kind === "owner" && profile && (
-              <Button size="sm" onClick={() => useOwnerPanel.getState().show(entry.id, profile)}>
+              <Button size="sm" onClick={() => openOwnerPanel(entry.id, profile)}>
                 {om.choose}
               </Button>
             )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ownerMissing, ownerName, ownerProblem } from "./crm-owner"
+import { namesOwner, ownerName, ownerProblem, ownerRefusal } from "./crm-owner"
 
 describe("ownerProblem", () => {
   it("sorts a refusal into the way out the page words itself", () => {
@@ -20,10 +20,22 @@ describe("ownerName", () => {
   })
 })
 
-describe("ownerMissing", () => {
-  it("is the sync's refusal for a profile with no owner named", () => {
-    expect(ownerMissing("hubspot.owner-missing")).toBe(true)
-    expect(ownerMissing("hubspot.owner-unknown")).toBe(false)
-    expect(ownerMissing(null)).toBe(false)
+describe("ownerRefusal", () => {
+  it("is a refusal only a choice of owner fixes: none named, or one no longer active", () => {
+    expect(ownerRefusal("hubspot.owner-missing")).toBe(true)
+    expect(ownerRefusal("hubspot.owner-unknown")).toBe(true)
+    expect(ownerRefusal("profile.locked")).toBe(false)
+    expect(ownerRefusal(null)).toBe(false)
+  })
+})
+
+describe("namesOwner", () => {
+  it("holds only for an installed version from the catalog's owner release on", () => {
+    const hubspot = { crm: { owner: { minVersion: "0.12.0" } } }
+    expect(namesOwner(hubspot, "0.12.0")).toBe(true)
+    expect(namesOwner(hubspot, "0.13.1")).toBe(true)
+    expect(namesOwner(hubspot, "0.11.9")).toBe(false)
+    expect(namesOwner(hubspot, undefined)).toBe(false)
+    expect(namesOwner({ crm: null }, "1.0.0")).toBe(false)
   })
 })

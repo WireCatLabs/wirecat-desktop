@@ -10,6 +10,7 @@ import {
 import amo from "@/domain/setup-v1/amo.json"
 import pbx from "@/domain/setup-v1/pbx.json"
 import { CommandError, TOO_OLD } from "./command-error"
+import { HUBSPOT_FLOW, hubspotFlowShown } from "./mock-crm-owner"
 import { delay } from "./mock-delay"
 import { PBX_RU } from "./mock-setup-texts"
 import type { Platform } from "./types"
@@ -97,6 +98,7 @@ export function setupMock(): Pick<Platform, "setupShow" | "setupCheck" | "setupP
   return {
     async setupShow(id) {
       await delay(300)
+      if (id === "hubspot" && hubspotFlowShown) return { document: HUBSPOT_FLOW, images: {} }
       if (described !== id || (id !== "pbx" && id !== "amo")) throw new CommandError(TOO_OLD, "unknown command 'setup'")
       if (id === "amo") return { document: amo, images: {} }
       const image = sampleScreen()
@@ -106,9 +108,9 @@ export function setupMock(): Pick<Platform, "setupShow" | "setupCheck" | "setupP
         images: image ? { "freepbx-cdr": image } : {},
       }
     },
-    async setupCheck(_id, _profile, answers) {
+    async setupCheck(id, _profile, answers) {
       await delay(400)
-      const parsed = parseSetup(described === "amo" ? amo : pbx)
+      const parsed = parseSetup(id === "hubspot" && hubspotFlowShown ? HUBSPOT_FLOW : described === "amo" ? amo : pbx)
       if (parsed.kind !== "flow") throw new Error(parsed.why)
       const doc = editing ? { ...parsed.document, values: VALUES } : parsed.document
       return dryRun(doc, JSON.parse(answers) as Record<string, unknown>)

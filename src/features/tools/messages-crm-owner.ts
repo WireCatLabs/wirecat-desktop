@@ -15,6 +15,8 @@ const en = {
   save: "Save",
   saving: "Saving…",
   pick: "Choose yourself in the list.",
+  partial: (tool: string, n: number) =>
+    `${tool} has more active owners than the ${n} shown here. If you are not in the list, ask an admin to check your user in ${tool}.`,
   saved: (name: string) => `Saved. You are ${name}. The next sync copies only your deals and the deals nobody owns.`,
   readAgain: "Read again",
   close: "Close",
@@ -44,6 +46,8 @@ const ru: typeof en = {
   save: "Сохранить",
   saving: "Сохраняем…",
   pick: "Выберите себя в списке.",
+  partial: (tool, n) =>
+    `В ${tool} больше активных владельцев, чем ${n} показанных здесь. Если вас нет в списке, попросите администратора проверить вашего пользователя в ${tool}.`,
   saved: (name) =>
     `Сохранено: вы ${name}. Следующая синхронизация скопирует только ваши сделки и сделки без владельца.`,
   readAgain: "Прочитать снова",
@@ -74,6 +78,8 @@ const es: typeof en = {
   save: "Guardar",
   saving: "Guardando…",
   pick: "Elígete en la lista.",
+  partial: (tool, n) =>
+    `${tool} tiene más propietarios activos que los ${n} que se muestran aquí. Si no estás en la lista, pide a un administrador que revise tu usuario en ${tool}.`,
   saved: (name) =>
     `Guardado. Eres ${name}. La próxima sincronización copiará solo tus negocios y los que no tienen propietario.`,
   readAgain: "Leer de nuevo",

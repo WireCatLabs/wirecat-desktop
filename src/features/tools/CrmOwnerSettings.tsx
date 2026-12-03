@@ -60,9 +60,12 @@ export function CrmOwnerSettings(props: { tool: CatalogTool; profile: string; on
           {m.problem.failed(tool.name)}
         </ErrorNotice>
       )}
-      {answer !== undefined || shown.error ? (
-        <CrmOwnerPicker tool={tool} profile={profile} current={current} after={<SyncButton c={sync} />} />
-      ) : null}
+      <CrmOwnerPicker
+        tool={tool}
+        profile={profile}
+        current={answer === undefined && !shown.error ? undefined : current}
+        after={<SyncButton c={sync} />}
+      />
     </section>
   )
 }

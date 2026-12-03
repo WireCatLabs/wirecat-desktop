@@ -5,12 +5,14 @@
 use crate::catalog::{self, Tool};
 use crate::signin_steps::NEEDS_UPDATE;
 use crate::skills;
+use crate::task_board::Unusable;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
 
 const READ: Duration = Duration::from_mins(1);
 const TOO_OLD: &str = "This version cannot name who you are in the account yet. Update it on the Tools page.";
+const MISSING: &str = "It is not installed. Install it on the Tools page.";
 /// A `HubSpot` owner id is a number; anything else never reaches the tool's argv.
 const MAX_ID: usize = 32;
 
@@ -38,8 +40,16 @@ pub struct CrmOwner {
 #[derive(specta::Type, Debug, Serialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", tag = "result")]
 pub enum CrmOwners {
-    Listed { owners: Vec<CrmOwner> },
-    Failed { message: String, code: Option<String>, reason: Option<String> },
+    /// `partial` when the tool says there are more owners than one page holds.
+    Listed {
+        owners: Vec<CrmOwner>,
+        partial: bool,
+    },
+    Failed {
+        message: String,
+        code: Option<String>,
+        reason: Option<String>,
+    },
 }
 
 /// `owner` is `None` until the owner names one: nothing is ever chosen for them.
@@ -65,9 +75,12 @@ fn valid_id(id: &str) -> bool {
     (1..=MAX_ID).contains(&id.len()) && id.chars().all(|c| c.is_ascii_digit())
 }
 
-/// The installed version is older than the commands: said in the window's words, with no process started.
+/// The tool is missing or older than the commands: said in the window's words, with no process started.
 fn too_old(tool: &Tool, src: &CrmOwnerSource) -> Option<(String, Option<String>, Option<String>)> {
-    crate::task_board::unusable(tool, &src.min_version).map(|_| (TOO_OLD.to_string(), Some(NEEDS_UPDATE.into()), None))
+    crate::task_board::unusable(tool, &src.min_version).map(|why| match why {
+        Unusable::Missing => (MISSING.to_string(), None, None),
+        Unusable::Old { .. } => (TOO_OLD.to_string(), Some(NEEDS_UPDATE.into()), None),
+    })
 }
 
 fn owner_of(v: &Value) -> Option<CrmOwner> {
@@ -83,10 +96,14 @@ fn owner_of(v: &Value) -> Option<CrmOwner> {
     Some(CrmOwner { id, name: text("name"), email: text("email") })
 }
 
-fn read_owners(json: &Value) -> Vec<CrmOwner> {
+fn read_owners(json: &Value) -> CrmOwners {
     let body = skills::body(json);
     let items = json["items"].as_array().or_else(|| body["items"].as_array());
-    items.into_iter().flatten().filter(|v| v["active"] != false).filter_map(owner_of).collect()
+    let partial = [&json["page"], &body["page"]].iter().any(|page| page["has_more"] == true);
+    CrmOwners::Listed {
+        owners: items.into_iter().flatten().filter(|v| v["active"] != false).filter_map(owner_of).collect(),
+        partial,
+    }
 }
 
 pub fn list(tool: &Tool, profile: &str) -> Result<CrmOwners, String> {
@@ -97,7 +114,7 @@ pub fn list(tool: &Tool, profile: &str) -> Result<CrmOwners, String> {
     }
     let (out, json) = skills::call(tool, &args, READ)?;
     if let Some(json) = json.as_ref().filter(|v| skills::ok(&out, v)) {
-        return Ok(CrmOwners::Listed { owners: read_owners(json) });
+        return Ok(read_owners(json));
     }
     let (message, code, reason) = skills::refusal(&out, json.as_ref(), TOO_OLD);
     Ok(CrmOwners::Failed { message, code, reason })
@@ -158,7 +175,7 @@ mod tests {
         assert_eq!(src.min_version, "0.12.0");
         assert_eq!(
             catalog::with_profile(&src.list, Some("work")).unwrap().join(" "),
-            "work users list active:true --limit 200 --no-record --json"
+            "work users list active:true --limit 250 --no-record --json"
         );
         assert_eq!(
             catalog::with_profile(&src.show, Some("work")).unwrap().join(" "),
@@ -179,9 +196,11 @@ mod tests {
             { "id": "103", "name": "Gone", "active": false },
             { "id": "--all", "name": "Odd" },
             { "name": "No id" },
-        ]});
+        ], "page": { "mode": "page", "limit": 250, "has_more": false } });
+        let CrmOwners::Listed { owners, partial } = read_owners(&json) else { panic!("not listed") };
+        assert!(!partial);
         assert_eq!(
-            read_owners(&json),
+            owners,
             [
                 CrmOwner {
                     id: "101".into(),
@@ -191,7 +210,12 @@ mod tests {
                 CrmOwner { id: "102".into(), name: None, email: Some("boris@example.org".into()) },
             ]
         );
-        assert_eq!(read_owners(&json!({ "item": { "items": [{ "id": "7" }] } })).len(), 1);
+    }
+
+    #[test]
+    fn says_when_the_account_has_more_owners_than_one_page() {
+        let more = json!({ "item": { "items": [{ "id": "7" }], "page": { "has_more": true } } });
+        assert!(matches!(read_owners(&more), CrmOwners::Listed { owners, partial: true } if owners.len() == 1));
     }
 
     #[test]
