@@ -10,7 +10,7 @@ import { platform } from "@/platform/bridge"
 import { CommandError, TOO_OLD } from "@/platform/command-error"
 import type { SignInEvent } from "@/platform/signin-schemas"
 import { useOnboarding } from "@/shared/onboarding-store"
-import { queryClient } from "@/shared/query"
+import { queryClient, toolKeys } from "@/shared/query"
 import { useSandbox } from "@/shared/sandbox-store"
 import { useSignIn } from "@/shared/signin-store"
 import { useTools } from "@/shared/tools-store"
@@ -646,6 +646,17 @@ describe("HubSpot's sign-in from the release that names the owner", () => {
     expect(within(dialog).queryByRole("button", { name: "Start sign-in" })).not.toBeInTheDocument()
   })
 
+  it("loads the flow on Try again once the tool answers", async () => {
+    hubspotAt("0.12.0")
+    const show = vi.spyOn(platform, "setupShow").mockRejectedValue(new Error("setup show timed out"))
+    const dialog = await open("hubspot")
+    show.mockResolvedValue({ document: HUBSPOT_FLOW, images: {} })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Try again" }))
+    // The flow draws its own dialog in place of this one.
+    expect(await screen.findByLabelText("Service key", { selector: "input" })).toBeVisible()
+    expect(screen.queryByText("HubSpot's sign-in could not open in this window.")).not.toBeInTheDocument()
+  })
+
   it("keeps the hand-made form on an older hubspot, and words an owner refusal without the tool's list or a report", async () => {
     hubspotAt("0.11.0")
     vi.spyOn(platform, "setupShow").mockRejectedValue(new CommandError(TOO_OLD, "unknown command 'setup'"))
@@ -664,6 +675,10 @@ describe("HubSpot's sign-in from the release that names the owner", () => {
     )
     expect(within(dialog).queryByText(/Alice Example/)).not.toBeInTheDocument()
     expect(within(dialog).queryByRole("button", { name: "Report this" })).not.toBeInTheDocument()
+    expect(within(dialog).getByText("HubSpot needs to know who you are in the account.")).toBeVisible()
+    expect(within(dialog).queryByText(/under Details/)).not.toBeInTheDocument()
+    expect(within(dialog).getByRole("button", { name: "Sign in from a terminal" })).toBeVisible()
+    expect(within(dialog).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
   })
 
   it("ends an older hubspot's hand-made sign-in as before, with no owner picker", async () => {
@@ -697,9 +712,40 @@ describe("the owner step after HubSpot signs in again", () => {
     expect(screen.getByRole("radio", { name: /Alice Example/ })).not.toBeChecked()
     unmount()
     show.mockResolvedValue({ result: "shown", owner: null })
-    queryClient().clear()
     render(<OwnerAfterSignIn tool="hubspot" profile="other" />)
     const group = await screen.findByRole("radiogroup", { name: "Owners in HubSpot" })
     for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
+  })
+
+  it("never shows the replaced key's owner, even when the new read fails", async () => {
+    const boris = { id: "102", name: "Boris Example", email: "boris@example.org" }
+    queryClient().setQueryData(toolKeys.crmOwner("hubspot", "office"), { result: "shown", owner: boris })
+    queryClient().setQueryData(toolKeys.crmOwners("hubspot", "office"), {
+      result: "listed",
+      owners: [{ id: "101", name: "Alice Example", email: "alice@example.org" }, boris],
+      partial: false,
+    })
+    vi.spyOn(platform, "crmOwnersList").mockResolvedValue({
+      result: "listed",
+      owners: [{ id: "101", name: "Alice Example", email: "alice@example.org" }, boris],
+      partial: false,
+    })
+    vi.spyOn(platform, "crmOwnerShow").mockRejectedValue(new Error("hubspot session status: timed out"))
+    vi.spyOn(platform, "setupCheck").mockResolvedValue({
+      valid: true,
+      complete: true,
+      at: "check",
+      path: [],
+      errors: [],
+    })
+    describes(HUBSPOT_FLOW, {})
+    hubspotAt("0.12.0")
+    const dialog = await open("hubspot")
+    await userEvent.type(within(dialog).getByLabelText("Service key", { selector: "input" }), "sample-service-key")
+    await next(dialog)
+    send({ event: "done", alreadyLinked: false, received: null })
+    const group = await within(dialog).findByRole("radiogroup", { name: "Owners in HubSpot" })
+    for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
+    expect(within(dialog).queryByText("Chosen now")).not.toBeInTheDocument()
   })
 })

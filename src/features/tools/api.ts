@@ -197,7 +197,10 @@ export function useFunnelHelper(active: boolean, every: number | false = false) 
 
 export type Helper = ReturnType<typeof useFunnelHelper>
 
-/** The CRM account's active owners: the owner's colleagues, shown in the window only. */
+/**
+ * The CRM account's active owners: the owner's colleagues, shown in the window only. A sign-in drops both owner
+ * queries (signin-store), so a new key never shows the old key's answer.
+ */
 export const useCrmOwners = (id: string, profile: string) =>
   useQuery({ queryKey: toolKeys.crmOwners(id, profile), queryFn: () => platform.crmOwnersList(id, profile) })
 

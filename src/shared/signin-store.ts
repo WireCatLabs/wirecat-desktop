@@ -18,6 +18,7 @@ import { isTelegramAppsUrl, keysStillGood, telegramFailure } from "@/domain/tele
 import { platform } from "@/platform/bridge"
 import { tooOld as refusedAsOld } from "@/platform/command-error"
 import type { SignInEvent, SignInInputs } from "@/platform/signin-schemas"
+import { queryClient, toolKeys } from "@/shared/query"
 import { useSandbox } from "@/shared/sandbox-store"
 import { useTools } from "@/shared/tools-store"
 import { errorText } from "./errors"
@@ -423,8 +424,14 @@ export const useSignIn = create<SignInState>()((set, get) => {
         if (s.reuse && (s.phase === "starting" || s.phase === "browser")) return set({ progress: e })
         return set({ ...next, phase: "progress", progress: e, qr: null, url: null, expect: null })
       }
-      case "done":
+      case "done": {
         forget()
+        const { tool, profile } = get()
+        // A new key may belong to another account: its owner and owner list are read afresh, never shown from the old.
+        // Reset rather than removed, so a panel already open on the Tools page drops the old answer too.
+        if (tool && profile)
+          for (const queryKey of [toolKeys.crmOwner(tool, profile), toolKeys.crmOwners(tool, profile)])
+            void queryClient().resetQueries({ queryKey })
         set((s) => ({
           ...next,
           phase: "done",
@@ -436,6 +443,7 @@ export const useSignIn = create<SignInState>()((set, get) => {
           signedInAt: { ...s.signedInAt, [`${s.tool}:${s.profile}`]: Date.now() },
         }))
         return get().onFinish?.()
+      }
       case "failed": {
         const s = get()
         // A refused webhook keeps its address: after ticking a right in Bitrix24 it stays the same, so Check again works.

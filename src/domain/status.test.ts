@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { isNewer, toolStatus } from "./status"
+import { isNewer, meetsMin, toolStatus } from "./status"
 
 const install = (version: string | null, problem: string | null = null) => ({
   path: "~/bin/tg",
@@ -52,6 +52,19 @@ describe("toolStatus", () => {
   it("follows a running install over what is on disk", () => {
     const session = { operation: "install" as const, step: "install" as const, log: [], outcome: null }
     expect(toolStatus([], "1.0.0", session)).toEqual({ kind: "working", operation: "install", step: "install" })
+  })
+})
+
+describe("meetsMin", () => {
+  it("orders versions as Rust's semver does, pre-releases before their release", () => {
+    expect(meetsMin("0.12.0", "0.12.0")).toBe(true)
+    expect(meetsMin("0.12.0-dev", "0.12.0")).toBe(false)
+    expect(meetsMin("0.12.0", "0.12.0-rc.1")).toBe(true)
+    expect(meetsMin("0.12.0-rc.10", "0.12.0-rc.2")).toBe(true)
+    expect(meetsMin("0.11.9", "0.12.0")).toBe(false)
+    expect(meetsMin("1.0.0", "0.12.0")).toBe(true)
+    expect(meetsMin("unknown", "0.12.0")).toBe(false)
+    expect(meetsMin(null, "0.12.0")).toBe(false)
   })
 })
 

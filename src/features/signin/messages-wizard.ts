@@ -134,6 +134,11 @@ const en = {
       title: (name) => `${name} stopped without saying why.`,
       cause: () => "Try again. If it stops again, report it: the report carries what the tool said, never a code.",
     },
+    owner: {
+      title: (name) => `${name} needs to know who you are in the account.`,
+      cause: (name) =>
+        `The ${name} key belongs to the whole account, and this window could not ask which user is you. Sign in from a terminal, then choose who you are on the Tools page, under ${name}.`,
+    },
     unknown: {
       title: (name) => `${name} could not finish the sign-in.`,
       cause: () => "What the tool said is under Details. Try again, or report it if it repeats.",
@@ -151,6 +156,7 @@ const en = {
       mailImapOff: "How to turn on IMAP",
     } as Partial<Record<FailureReason, string>>,
     openPageOther: "Open the help page",
+    terminal: "Sign in from a terminal",
   },
   details: "Details",
   redirect: {
@@ -350,6 +356,11 @@ const ru: WizardText = {
       cause: () =>
         "Попробуйте снова. Если повторится, сообщите об ошибке: в отчет попадает то, что сказал инструмент, но не коды.",
     },
+    owner: {
+      title: (name) => `${name} нужно знать, кто вы в аккаунте.`,
+      cause: (name) =>
+        `Ключ ${name} принадлежит всему аккаунту, а окно не смогло спросить, какой пользователь — вы. Войдите из терминала, а потом выберите себя на странице «Инструменты», в разделе ${name}.`,
+    },
     unknown: {
       title: (name) => `${name} не смог завершить вход.`,
       cause: () => "Что сказал инструмент — в «Подробностях». Попробуйте снова или сообщите, если повторится.",
@@ -367,6 +378,7 @@ const ru: WizardText = {
       mailImapOff: "Как включить IMAP",
     },
     openPageOther: "Открыть справку",
+    terminal: "Войти из терминала",
   },
   details: "Подробности",
   redirect: {
@@ -565,6 +577,11 @@ const es: WizardText = {
       cause: () =>
         "Vuelve a intentarlo. Si se repite, infórmalo: el informe lleva lo que dijo la herramienta, nunca un código.",
     },
+    owner: {
+      title: (name) => `${name} necesita saber quién eres en la cuenta.`,
+      cause: (name) =>
+        `La clave de ${name} es de toda la cuenta, y esta ventana no pudo preguntar qué usuario eres. Inicia sesión desde una terminal y luego elige quién eres en la página Herramientas, en ${name}.`,
+    },
     unknown: {
       title: (name) => `${name} no pudo terminar el inicio de sesión.`,
       cause: () => "Lo que dijo la herramienta está en Detalles. Vuelve a intentarlo o infórmalo si se repite.",
@@ -582,6 +599,7 @@ const es: WizardText = {
       mailImapOff: "Cómo activar IMAP",
     },
     openPageOther: "Abrir la ayuda",
+    terminal: "Iniciar sesión desde una terminal",
   },
   details: "Detalles",
   redirect: {

@@ -3,6 +3,7 @@
 // Terms are ANDed, except that several plain values of one field mean "any of them", so facet clicks add up.
 
 import type { Lang } from "@/i18n"
+import { ownerRefusal } from "./crm-owner"
 
 export type Run = {
   tool: string
@@ -105,6 +106,8 @@ type Maybe<T> = T | undefined
 export type RunError = {
   class: string
   code?: Maybe<string>
+  /** cli-base's finer name, such as `hubspot.owner-missing`. */
+  reason?: Maybe<string>
   message?: Maybe<string>
   operation?: Maybe<string>
   http?: { method?: Maybe<string>; endpoint?: Maybe<string>; status?: Maybe<number> }
@@ -129,6 +132,7 @@ export function errorOf(run: Run): RunError | null {
   return {
     class: cls,
     code: str(e.code),
+    reason: str(e.reason),
     message: str(e.message),
     operation: str(e.operation),
     ...(h && (h.method || h.endpoint || h.status !== undefined) ? { http: h } : {}),
@@ -140,6 +144,17 @@ export function errorOf(run: Run): RunError | null {
     }),
     stack: (Array.isArray(e.stack) ? e.stack : []).filter((f): f is string => typeof f === "string"),
   }
+}
+
+/**
+ * A run the CRM refused for want of an owner keeps the account's owners, colleagues' names, in its message: the record
+ * loses the message before any view, search or copy sees it.
+ */
+export function withoutOwnerList<T extends Record<string, unknown>>(record: T): T {
+  const e = obj(record.error)
+  if (!e || !ownerRefusal(str(e.reason))) return record
+  const { message: _, ...error } = e
+  return { ...record, error }
 }
 
 const ordered = (o: Record<string, unknown>, first: readonly string[], last: readonly string[]) => {

@@ -3,6 +3,7 @@ import { namesOwner, ownerName, ownerProblem, ownerRefusal } from "./crm-owner"
 
 describe("ownerProblem", () => {
   it("sorts a refusal into the way out the page words itself", () => {
+    expect(ownerProblem({ code: "not_installed", reason: null })).toBe("missing")
     expect(ownerProblem({ code: "needs_update", reason: null })).toBe("tooOld")
     expect(ownerProblem({ code: "validation_error", reason: "hubspot.owner-unknown" })).toBe("unknown")
     expect(ownerProblem({ code: "validation_error", reason: "offline.refused" })).toBe("offline")
@@ -35,6 +36,8 @@ describe("namesOwner", () => {
     expect(namesOwner(hubspot, "0.12.0")).toBe(true)
     expect(namesOwner(hubspot, "0.13.1")).toBe(true)
     expect(namesOwner(hubspot, "0.11.9")).toBe(false)
+    expect(namesOwner(hubspot, "0.12.0-dev")).toBe(false)
+    expect(namesOwner(hubspot, "0.12.1-dev")).toBe(true)
     expect(namesOwner(hubspot, undefined)).toBe(false)
     expect(namesOwner({ crm: null }, "1.0.0")).toBe(false)
   })

@@ -199,6 +199,38 @@ describe("Logs", () => {
     )
   })
 
+  it("never shows or reports the owner list a refused HubSpot run keeps in its message", async () => {
+    const user = userEvent.setup()
+    const run = {
+      run_id: "20261203T020000-crm-sync-a1b2",
+      command: "crm sync",
+      profile: "work",
+      started_at: new Date(Date.now() - 60_000).toISOString(),
+      status: "failed",
+      error_code: "validation_error",
+      error: {
+        class: "CliError",
+        code: "validation_error",
+        reason: "hubspot.owner-missing",
+        message: "Name the owner that is you: 101 (Alice Example, a***@example.org), 102 (Boris Example)",
+      },
+    }
+    const listRuns = platform.listRuns.bind(platform)
+    vi.spyOn(platform, "listRuns").mockImplementation(async (id, ...rest) =>
+      id === "hubspot" ? { items: [run], page: { has_more: false } } : listRuns(id, ...rest),
+    )
+    vi.spyOn(platform, "showRun").mockResolvedValue({ item: { ...run, events: [] } })
+    render(<LogsPage />)
+    await loaded()
+    await user.click(screen.getByRole("button", { name: /^Show run hubspot crm sync/ }))
+    const failure = await screen.findByRole("region", { name: "What went wrong" })
+    expect(failure).toHaveTextContent("validation_error")
+    const record = await screen.findByRole("group", { name: "Run record" })
+    await waitFor(() => expect(record).toHaveTextContent("hubspot.owner-missing"))
+    expect(screen.queryByText(/Alice Example|Boris Example/)).not.toBeInTheDocument()
+    expect(within(failure).queryByRole("button", { name: /Report/ })).not.toBeInTheDocument()
+  })
+
   it("groups runs by conversation, each under a header with who held it, and its runs in time order", async () => {
     const user = userEvent.setup()
     render(<LogsPage />)

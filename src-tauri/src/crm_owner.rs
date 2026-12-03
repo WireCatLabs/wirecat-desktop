@@ -13,6 +13,8 @@ use std::time::Duration;
 const READ: Duration = Duration::from_mins(1);
 const TOO_OLD: &str = "This version cannot name who you are in the account yet. Update it on the Tools page.";
 const MISSING: &str = "It is not installed. Install it on the Tools page.";
+/// `AppError::NotInstalled`'s code, so the window offers Install.
+const NOT_INSTALLED: &str = "not_installed";
 /// A `HubSpot` owner id is a number; anything else never reaches the tool's argv.
 const MAX_ID: usize = 32;
 
@@ -78,7 +80,7 @@ fn valid_id(id: &str) -> bool {
 /// The tool is missing or older than the commands: said in the window's words, with no process started.
 fn too_old(tool: &Tool, src: &CrmOwnerSource) -> Option<(String, Option<String>, Option<String>)> {
     crate::task_board::unusable(tool, &src.min_version).map(|why| match why {
-        Unusable::Missing => (MISSING.to_string(), None, None),
+        Unusable::Missing => (MISSING.to_string(), Some(NOT_INSTALLED.into()), None),
         Unusable::Old { .. } => (TOO_OLD.to_string(), Some(NEEDS_UPDATE.into()), None),
     })
 }

@@ -1,6 +1,5 @@
 import { create } from "zustand"
-import { useNav } from "@/shared/nav"
-import { useTools } from "@/shared/tools-store"
+import { openToolAt } from "@/shared/go-tool"
 
 /** The account row whose "who you are" panel is open, as `tool:profile`: a failed sync opens it from the row's sync. */
 export const useOwnerPanel = create<{
@@ -15,7 +14,6 @@ export const useOwnerPanel = create<{
 
 /** The panel lives in the tool's account row, so a sync that failed on another page (Clients) goes there first. */
 export function openOwnerPanel(tool: string, profile: string) {
-  useNav.getState().go("tools")
-  useTools.setState({ expanded: tool })
+  openToolAt(tool, "accounts")
   useOwnerPanel.getState().show(tool, profile)
 }

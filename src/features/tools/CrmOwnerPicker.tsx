@@ -40,12 +40,15 @@ export function CrmOwnerPicker(props: {
   const group = useId()
   const listed = useCrmOwners(tool.id, profile)
   const save = useCrmOwnerSet(tool.id, profile)
-  // Until the person picks, the choice is the profile's own owner: it may arrive after the first render.
   const [picked, setChosen] = useState<string | null | undefined>(undefined)
-  const chosen = picked === undefined ? (current?.id ?? null) : picked
   const need = useFieldError(group)
 
   const answer = listed.data
+  const listedIds = answer?.result === "listed" ? answer.owners.map((o) => o.id) : []
+  // Until the person picks, the choice is the profile's own owner, and only while the list still has it: an owner
+  // made inactive is still named by the profile, and Save would send it again.
+  const own = current && listedIds.includes(current.id) ? current.id : null
+  const chosen = picked === undefined ? own : picked
   const listFailure: Failure | null = listed.error
     ? { problem: "failed", raw: errorText(listed.error) }
     : answer?.result === "failed"
@@ -174,11 +177,16 @@ function OwnerOption(props: { owner: Owner; name: string; checked: boolean; curr
 
 function Problem({ failure, tool, onRetry }: { failure: Failure; tool: CatalogTool; onRetry?: () => void }) {
   const m = useMessages(crmOwnerMessages)
+  const install = (word: (tool: string) => string) => (
+    <Button size="sm" variant="secondary" onClick={() => useTools.getState().install(tool.id, { check: true })}>
+      {word(tool.name)}
+    </Button>
+  )
   const action =
     failure.problem === "tooOld" ? (
-      <Button size="sm" variant="secondary" onClick={() => useTools.getState().install(tool.id, { check: true })}>
-        {m.update(tool.name)}
-      </Button>
+      install(m.update)
+    ) : failure.problem === "missing" ? (
+      install(m.install)
     ) : onRetry && failure.problem !== "signedOut" ? (
       <Button size="sm" variant="secondary" onClick={onRetry}>
         {m.readAgain}

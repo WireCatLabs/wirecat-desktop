@@ -303,9 +303,23 @@ fn safe_agent(agent: &Map<String, Value>) -> Value {
     Value::Object(a)
 }
 
+/// A `HubSpot` owner refusal lists every owner of the account by name, which no report may carry.
+const OWNER_LIST_REASONS: [&str; 2] = ["hubspot.owner-missing", "hubspot.owner-unknown"];
+
 fn safe_error(error: &Map<String, Value>) -> Value {
     let mut e = pick(error, &["class", "code"]);
+    let reason = error.get("reason").and_then(Value::as_str);
+    // A reason is a tool's identifier (`oauth.expired`); anything shaped otherwise could be text and stays out.
+    if let Some(r) =
+        reason.filter(|r| r.len() <= 64 && r.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)))
+    {
+        e.insert("reason".into(), r.into());
+    }
+    let lists_owners = reason.is_some_and(|r| OWNER_LIST_REASONS.contains(&r));
     for key in ["message", "operation"] {
+        if lists_owners && key == "message" {
+            continue;
+        }
         if let Some(s) = error.get(key).and_then(Value::as_str) {
             e.insert(key.into(), free_text(s).into());
         }
@@ -487,6 +501,29 @@ mod tests {
         let sent = body(d, &mut ctx).unwrap().to_string().to_lowercase();
         assert!(!sent.contains("book club") && !sent.contains("олег"), "{sent}");
         assert!(sent.contains("[name] fails") && sent.contains("chat_forbidden in [name]"), "{sent}");
+    }
+
+    #[test]
+    fn a_hubspot_owner_refusal_reaches_no_report_with_its_owner_list() {
+        for reason in OWNER_LIST_REASONS {
+            let mut ctx = context();
+            ctx.attachments = Some(json!({ "runs": [{ "tool": "hubspot", "runs": [{
+                "command": "sync",
+                "error": { "code": "validation_error", "reason": reason,
+                           "message": "name your HubSpot owner: 501 (Alice Example, alice@example.org)" }
+            }] }] }));
+            let sent = body(draft("Sync fails", "it fails"), &mut ctx).unwrap().to_string();
+            assert!(!sent.contains("Alice") && !sent.contains("501"), "{sent}");
+            assert!(sent.contains("validation_error") && sent.contains(reason), "{sent}");
+        }
+    }
+
+    #[test]
+    fn keeps_a_reason_only_when_it_is_an_identifier() {
+        let kept = safe_error(json!({ "class": "CliError", "reason": "oauth.expired" }).as_object().unwrap());
+        assert_eq!(kept["reason"], "oauth.expired");
+        let text = safe_error(json!({ "class": "CliError", "reason": "Alice Example said no" }).as_object().unwrap());
+        assert!(text.get("reason").is_none(), "{text}");
     }
 
     #[test]

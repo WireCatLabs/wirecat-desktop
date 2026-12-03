@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react"
 import { Fragment, useState } from "react"
 import { findTool } from "@/domain/catalog"
+import { ownerRefusal } from "@/domain/crm-owner"
 import {
   agentName,
   agentOf,
@@ -70,12 +71,14 @@ export function RunDetail({ run, detail, onFilter, onGroup }: Props) {
           error={failure}
           action={
             // The command line and stack can hold what the owner typed, so they stay in the private attachment; the
-            // run id lets the team find them there.
-            <ReportThis
-              what={`Running a ${service} command`}
-              tool={run.tool}
-              error={`${[failure.class, failure.message].filter(Boolean).join(": ")} (run ${run.run_id})`}
-            />
+            // run id lets the team find them there. An owner refusal is fixed by a choice, not by the team.
+            ownerRefusal(failure.reason) ? undefined : (
+              <ReportThis
+                what={`Running a ${service} command`}
+                tool={run.tool}
+                error={`${[failure.class, failure.message].filter(Boolean).join(": ")} (run ${run.run_id})`}
+              />
+            )
           }
         />
       )}
