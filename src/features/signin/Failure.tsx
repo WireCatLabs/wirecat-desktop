@@ -1,4 +1,5 @@
 import { findTool, signInMethods } from "@/domain/catalog"
+import { ownerRefusal } from "@/domain/crm-owner"
 import { type ExplainedFailure, explainFailure } from "@/domain/signin-failure"
 import { openTool, useToolName } from "@/features/tools"
 import { useMessages } from "@/i18n"
@@ -52,14 +53,17 @@ export function FailureCard({ s, explained }: { s: SignInView; explained: Explai
   const actions = [explained.primary, explained.fallback].filter((a) => a !== null)
   const other = otherMethod(s)
   const close = () => useSignIn.getState().close()
+  const quiet = ownerRefusal(s.failure?.reason)
   return (
     <ErrorNotice
       detail={
         <div className="flex flex-col gap-2">
           <p>{text.cause(name)}</p>
-          <Disclosure summary={wm.details}>
-            <p className="selectable font-mono text-[0.85rem] break-words text-ink-soft">{s.failure?.message}</p>
-          </Disclosure>
+          {!quiet && (
+            <Disclosure summary={wm.details}>
+              <p className="selectable font-mono text-[0.85rem] break-words text-ink-soft">{s.failure?.message}</p>
+            </Disclosure>
+          )}
         </div>
       }
       action={
@@ -103,12 +107,14 @@ export function FailureCard({ s, explained }: { s: SignInView; explained: Explai
             }
             return null
           })}
-          <ReportThis
-            what={`Signing in to ${name} as ${s.profile}`}
-            tool={s.tool}
-            error={s.failure?.message ?? ""}
-            onOpen={close}
-          />
+          {!quiet && (
+            <ReportThis
+              what={`Signing in to ${name} as ${s.profile}`}
+              tool={s.tool}
+              error={s.failure?.message ?? ""}
+              onOpen={close}
+            />
+          )}
         </div>
       }
     >

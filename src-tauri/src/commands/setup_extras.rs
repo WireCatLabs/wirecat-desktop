@@ -1,6 +1,6 @@
 use super::{attempt, known_tool};
 use crate::error::AppError;
-use crate::{drive_folders, mail_rules, zoom_app};
+use crate::{crm_owner, drive_folders, mail_rules, zoom_app};
 
 /// zm's own description of the Zoom app to make before signing in.
 #[tauri::command]
@@ -71,6 +71,35 @@ pub async fn drive_transcripts_find(id: String, profile: String) -> Result<drive
     crate::log::command("drive_transcripts_find", async move {
         let tool = known_tool(&id)?;
         attempt(move || drive_folders::transcripts(tool, &profile)).await
+    })
+    .await
+}
+
+/// The CRM account's active owners, for the owner to say which one is them.
+#[tauri::command]
+pub async fn crm_owners_list(id: String, profile: String) -> Result<crm_owner::CrmOwners, AppError> {
+    crate::log::command("crm_owners_list", async move {
+        let tool = known_tool(&id)?;
+        attempt(move || crm_owner::list(tool, &profile)).await
+    })
+    .await
+}
+
+/// The owner the profile names, or none yet.
+#[tauri::command]
+pub async fn crm_owner_show(id: String, profile: String) -> Result<crm_owner::CrmOwnerShown, AppError> {
+    crate::log::command("crm_owner_show", async move {
+        let tool = known_tool(&id)?;
+        attempt(move || crm_owner::shown(tool, &profile)).await
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn crm_owner_set(id: String, profile: String, owner: String) -> Result<crm_owner::CrmOwnerSaved, AppError> {
+    crate::log::command("crm_owner_set", async move {
+        let tool = known_tool(&id)?;
+        attempt(move || crm_owner::set(tool, &profile, &owner)).await
     })
     .await
 }

@@ -27,6 +27,7 @@ mod compat;
 mod config_repair;
 mod conversation;
 mod crm_board;
+mod crm_owner;
 mod deep_link;
 mod described;
 mod digest_book;
@@ -518,6 +519,9 @@ pub fn run() {
             commands::setup_extras::drive_folders_browse,
             commands::setup_extras::drive_folder_add,
             commands::setup_extras::drive_folders_chosen,
+            commands::setup_extras::crm_owners_list,
+            commands::setup_extras::crm_owner_show,
+            commands::setup_extras::crm_owner_set,
             commands::setup_extras::drive_folder_remove,
             commands::setup_extras::drive_transcripts_find,
             commands::setup_extras::mail_rules_list,

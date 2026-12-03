@@ -20,6 +20,8 @@ import { Disclosure } from "@/ui/Disclosure"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { ProgressBar } from "@/ui/ProgressBar"
 import { Skeleton, StableText } from "@/ui/Skeleton"
+import { openOwnerPanel } from "./crm-owner-store"
+import { crmOwnerMessages } from "./messages-crm-owner"
 import { type SyncText, syncMessages } from "./messages-sync"
 import { SignInLost } from "./SignInLost"
 import { blockedBy, type SyncRun, syncKey, useSync } from "./sync-store"
@@ -234,6 +236,7 @@ function Outcome({ run, what, m }: { run: SyncRun; what: SyncWhat; m: Words }) {
 
 function Next(props: { run: SyncRun; tool: CatalogTool; profile: string | null; what: SyncWhat; m: Words }) {
   const { run, tool: entry, profile, what, m } = props
+  const om = useMessages(crmOwnerMessages)
   const dismiss = () => useSync.getState().dismiss(entry.id, profile)
   const outdated = useTools(
     (s) =>
@@ -296,6 +299,11 @@ function Next(props: { run: SyncRun; tool: CatalogTool; profile: string | null; 
               : m.adviceText(a.kind, profile ?? entry.name, failure.message, Boolean(a.logs))}
           </p>
           <div className="flex flex-wrap items-center gap-3">
+            {a.kind === "owner" && profile && (
+              <Button size="sm" onClick={() => openOwnerPanel(entry.id, profile)}>
+                {om.choose}
+              </Button>
+            )}
             {a.update && outdated && (
               <Button size="sm" onClick={() => useTools.getState().install(entry.id, { check: true })}>
                 {m.update(entry.name)}

@@ -93,7 +93,7 @@ const WA_PAIR =
 const zmAsks = query.get("zm-client-id") === "ask"
 const zoomAppOld = query.get("zoom-app") === "old"
 const manualServer = query.get("mail-server") === "manual"
-const quick = query.has("drive-folders") || query.has("ydisk-folders")
+const quick = query.has("drive-folders") || query.has("ydisk-folders") || query.has("hubspot-owner")
 
 const kept = (messages: number): SignInEvent => ({
   event: "done",
@@ -117,6 +117,10 @@ const scripts: Record<string, (s: Script, method: string, inputs: SignInInputs) 
     return signedIn
   },
   async ydisk(s) {
+    if (await s.wait(1500)) return STOPPED
+    return signedIn
+  },
+  async hubspot(s) {
     if (await s.wait(1500)) return STOPPED
     return signedIn
   },

@@ -50,6 +50,9 @@ import type {
   CrmBaseEdit,
   CrmCard,
   CrmKind,
+  CrmOwnerSaved,
+  CrmOwnerShown,
+  CrmOwners,
   CrmRead,
   CrmSuggested,
   CrmVia,
@@ -695,6 +698,12 @@ export type Platform = {
   driveFolderRemove(id: string, profile: string, folder: string): Promise<FolderRemoved>
   /** drive's `transcripts list`: how many Docs look like Meet transcripts or Gemini notes, and the newest names. */
   driveTranscriptsFind(id: string, profile: string): Promise<TranscriptsFound>
+  /** The CRM account's active owners (catalog `crm.owner`), for the owner to say which one is them. */
+  crmOwnersList(id: string, profile: string): Promise<CrmOwners>
+  /** The owner the profile names; one network request. */
+  crmOwnerShow(id: string, profile: string): Promise<CrmOwnerShown>
+  /** Names the profile's owner by an id from the list; the tool refuses one that is not an active owner. */
+  crmOwnerSet(id: string, profile: string, owner: string): Promise<CrmOwnerSaved>
   /**
    * One page of a mailbox's rules (catalog `mailRules`), in the CLI's order: protected first. `query` keeps the rules
    * with every word of it in their note, match, action, tags or maker, in any case; `total` counts those.

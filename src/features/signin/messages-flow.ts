@@ -25,6 +25,11 @@ const en = {
   checkFailed: "The tool could not check the answers. Try again. If it fails again, the details say why.",
   runFailed: "The check failed. Change what it names and continue again.",
   runEnded: "The check failed.",
+  unavailable: (name: string) => `${name}'s sign-in could not open in this window.`,
+  unavailableWhy: (name: string) =>
+    `This version of ${name} signs in only through its own steps, which did not load. Try again, or sign in from a terminal.`,
+  tryAgain: "Try again",
+  terminal: "Sign in from a terminal",
 }
 
 export type FlowText = typeof en
@@ -53,6 +58,11 @@ const ru: FlowText = {
   checkFailed: "Инструмент не смог проверить ответы. Попробуйте еще раз. Если не выйдет, причина в подробностях.",
   runFailed: "Проверка не прошла. Исправьте то, что в ней названо, и продолжите снова.",
   runEnded: "Проверка не прошла.",
+  unavailable: (name) => `Вход в ${name} не открылся в этом окне.`,
+  unavailableWhy: (name) =>
+    `Эта версия ${name} входит только через свои шаги, а они не загрузились. Попробуйте снова или войдите из терминала.`,
+  tryAgain: "Попробовать снова",
+  terminal: "Войти из терминала",
 }
 
 const es: FlowText = {
@@ -80,6 +90,11 @@ const es: FlowText = {
     "La herramienta no pudo comprobar las respuestas. Vuelve a intentarlo. Si falla otra vez, los detalles dicen por qué.",
   runFailed: "La comprobación falló. Corrige lo que indica y continúa de nuevo.",
   runEnded: "La comprobación falló.",
+  unavailable: (name) => `El inicio de sesión de ${name} no se pudo abrir en esta ventana.`,
+  unavailableWhy: (name) =>
+    `Esta versión de ${name} solo inicia sesión con sus propios pasos, que no se cargaron. Vuelve a intentarlo o inicia sesión desde un terminal.`,
+  tryAgain: "Reintentar",
+  terminal: "Iniciar sesión desde un terminal",
 }
 
 export const flowMessages: Messages<FlowText> = { en, ru, es }

@@ -364,7 +364,7 @@ mod tests {
         assert_eq!(*seen.lock().unwrap(), ["work deals move deal:12 Quote --record --json"]);
     }
 
-    // A HubSpot key names no user, so hubspot copies the whole account whatever the scope says: no switch to offer.
+    // A HubSpot key names no user: the owner is named through `crm.owner` (`crm_owner.rs`), not a scope switch.
     #[test]
     fn hubspot_moves_deals_refuses_a_lead_before_its_cli_runs_and_offers_no_scope_switch() {
         let hubspot = catalog::tool("hubspot").unwrap().crm.as_ref().unwrap();

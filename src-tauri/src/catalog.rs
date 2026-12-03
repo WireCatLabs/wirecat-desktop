@@ -338,6 +338,9 @@ pub struct CrmSource {
     #[serde(default)]
     pub show_lead: Option<Vec<String>>,
     pub scope: CrmScopeSource,
+    /// A CRM whose key belongs to the account, not a user (`HubSpot`): who in it the owner is (`crm_owner.rs`).
+    #[serde(default)]
+    pub owner: Option<crate::crm_owner::CrmOwnerSource>,
 }
 
 /// `{setting}` is `crm.<provider>:<account>` and `.scope`, built from a validated account; `{value}` is `mine` or `all`.

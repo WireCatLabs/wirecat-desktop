@@ -446,6 +446,9 @@ function createTauri(): Platform {
     driveFoldersChosen: (id, profile) => invoke("drive_folders_chosen", { id, profile }),
     driveFolderRemove: (id, profile, folder) => invoke("drive_folder_remove", { id, profile, folder }),
     driveTranscriptsFind: (id, profile) => invoke("drive_transcripts_find", { id, profile }),
+    crmOwnersList: (id, profile) => invoke("crm_owners_list", { id, profile }),
+    crmOwnerShow: (id, profile) => invoke("crm_owner_show", { id, profile }),
+    crmOwnerSet: (id, profile, owner) => invoke("crm_owner_set", { id, profile, owner }),
     mailRulesList: (id, profile, page, limit, query) =>
       invoke("mail_rules_list", { id, profile, page, limit, query: query ?? null }),
     mailInboxList: (id, profiles, filter, page, limit) =>

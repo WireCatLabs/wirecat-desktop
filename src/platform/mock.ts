@@ -15,6 +15,7 @@ import { ACME, communityMock, extraToolsMock, ownToolsMock } from "./mock-commun
 import { companiesMock } from "./mock-companies"
 import { newestReader, storeCompatMock, storePreflightMock } from "./mock-compat"
 import { conversationMock } from "./mock-conversation"
+import { crmOwnerMock } from "./mock-crm-owner"
 import { delay } from "./mock-delay"
 import { digestEditorsMock } from "./mock-digest-editors"
 import { digestsMock } from "./mock-digests"
@@ -258,6 +259,7 @@ function mockProfiles(id: string): Profile[] | null {
       { name: "work", signedIn: false },
     ]
   }
+  if (id === "hubspot" && params.has("hubspot-owner")) return [{ name: "personal", signedIn: true }]
   // pbx's profile is its Asterisk's name, as a meeting link names the account.
   if (id === "pbx") return [{ name: "office", signedIn: true }]
   return [
@@ -351,6 +353,8 @@ export function createMock(os: Platform["os"]): Platform {
   const accounts = params.get("accounts")
   if (accounts && !installed.has(accounts)) installed.set(accounts, LATEST[ownerId(accounts)] ?? "1.0.0")
   if (params.has("ydisk-folders")) installed.set("ydisk", LATEST.ydisk ?? "1.0.0")
+  const hubspotOwner = params.get("hubspot-owner")
+  if (hubspotOwner) installed.set("hubspot", hubspotOwner === "old" ? "0.11.0" : "0.12.0")
   // The own tool `?own=1` lists starts in the website's screenshots, so its row does not read as a fault.
   if (showcase && params.get("own") === "1") installed.set("acmecrm", "0.3.0")
   const asksArchive = () => ["tg", "wa", "max"].find((id) => installed.has(id)) ?? null
@@ -800,6 +804,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...signInMock(),
     ...setupMock(),
     ...driveFoldersMock(),
+    ...crmOwnerMock(),
     ...accountRemoveMock(params, (id, profile) => forgotten.add(`${id}/${profile}`)),
     async accountRenameSupported(id) {
       await delay(250)
