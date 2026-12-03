@@ -7,7 +7,7 @@ import type { Platform, UpdateFailure, UpdateKind } from "./types"
 // check; `other` is a Linux build that does not know how it was installed. No parameter: no update.
 // `?update-fail=offline|server|disk|readonly|newer` (with `deb` or `rpm`): the package download fails for that reason.
 // `apt` installs through PackageKit; `?update-fail=refused|busy|unavailable|notyet|offline` stops it for that reason.
-// `?update-terminal=none` (with `deb` or `rpm`): no terminal opens for the install command.
+// `?update-terminal=none` (with `deb`, `rpm` or `apt`): no terminal opens for the install command.
 // `?update-check=offline|server|hold`: every check fails for that reason, or never answers. Help, "Check for updates"
 // shows it; without `?update` that check says WireCat is up to date.
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search)

@@ -220,8 +220,17 @@ fn install_line(manager: Manager, path: &str, file: &str) -> String {
 /// The line for the package this run saved last. The interface only asks to open it; it never sends a path.
 static SAVED_LINE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
+/// An `apt` copy downloads nothing: apt takes the update from the repository the .deb added. The dialog shows the same
+/// line (`APT_UPGRADE` in `UpdateDialog.tsx`, pinned by a test there).
+const APT_LINE: &str = "sudo apt update && sudo apt install wirecat";
+
+fn terminal_line(kind: Kind, saved: Option<String>) -> Option<String> {
+    saved.or_else(|| (kind == Kind::Apt).then(|| APT_LINE.to_string()))
+}
+
 pub fn open_terminal() -> Result<crate::terminal::Opened, String> {
-    let line = SAVED_LINE.lock().unwrap().clone().ok_or("No update package was downloaded in this session.")?;
+    let saved = SAVED_LINE.lock().unwrap().clone();
+    let line = terminal_line(current(), saved).ok_or("No update package was downloaded in this session.")?;
     Ok(crate::terminal::opened(crate::terminal::open_line(&line)))
 }
 
@@ -465,6 +474,16 @@ mod tests {
         assert!(open_terminal().is_err());
     }
 
+    #[test]
+    fn an_apt_copy_opens_the_repository_update_and_others_only_a_saved_package() {
+        let apt = kind(true, Some(BundleType::Deb), true);
+        assert_eq!(terminal_line(apt, None).as_deref(), Some("sudo apt update && sudo apt install wirecat"));
+        assert_eq!(terminal_line(apt, Some("saved".into())).as_deref(), Some("saved"));
+        for other in [Kind::Deb, Kind::Rpm, Kind::SelfUpdate, Kind::Other] {
+            assert_eq!(terminal_line(other, None), None);
+        }
+        assert_eq!(terminal_line(Kind::Deb, Some("saved".into())).as_deref(), Some("saved"));
+    }
     #[test]
     fn a_signature_problem_is_told_apart_from_a_network_one() {
         assert!(bad_signature(&Error::MissingSignedVersion));

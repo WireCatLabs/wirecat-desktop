@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { CHECK_EVERY_MS, useUpdate } from "@/features/update/store"
@@ -143,6 +145,42 @@ describe("App update", () => {
     await user.click(within(dialog).getByRole("button", { name: "Try again" }))
     expect(await within(dialog).findByText("WireCat 0.2.0 is not in the apt repository yet.")).toBeVisible()
     expect(restart).not.toHaveBeenCalled()
+  })
+
+  it("runs the apt update in the user's terminal, also after the system refused, and keeps the command", async () => {
+    vi.spyOn(platform, "checkUpdate").mockResolvedValue({ ...offer, kind: "apt" })
+    vi.spyOn(platform, "installAptUpdate").mockRejectedValue({ reason: "unavailable", detail: "no PackageKit" })
+    const download = vi.spyOn(platform, "downloadPackageUpdate")
+    const terminal = vi
+      .spyOn(platform, "openPackageTerminal")
+      .mockResolvedValueOnce({ started: true, reason: null, message: null })
+      .mockResolvedValueOnce({ started: false, reason: "terminal", message: "Could not open a terminal." })
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(await screen.findByRole("button", { name: "Update to 0.2.0" }))
+    const dialog = await screen.findByRole("dialog", { name: "WireCat 0.2.0 is available" })
+    await user.click(within(dialog).getByRole("button", { name: "Open in terminal" }))
+    expect(
+      await within(dialog).findByText(/Enter your password there, and restart WireCat when the install ends/),
+    ).toBeVisible()
+    expect(terminal).toHaveBeenCalledWith()
+
+    await user.click(within(dialog).getByRole("button", { name: "Install and restart" }))
+    expect(await within(dialog).findByRole("alert")).toBeVisible()
+    await user.click(within(dialog).getByRole("button", { name: "Open in terminal" }))
+    expect(await within(dialog).findByText(/No terminal found\. Copy the command/)).toBeVisible()
+    expect(within(dialog).getByText("sudo apt update && sudo apt install wirecat")).toBeVisible()
+    expect(within(dialog).getByRole("button", { name: "Copy the command" })).toBeVisible()
+    expect(terminal).toHaveBeenCalledTimes(2)
+    expect(download).not.toHaveBeenCalled()
+  })
+
+  it("shows the same apt line that Rust opens in the terminal", () => {
+    const line = "sudo apt update && sudo apt install wirecat"
+    const read = (path: string) => readFileSync(join(__dirname, "../..", path), "utf8")
+    expect(read("src/features/update/UpdateDialog.tsx")).toContain(`APT_UPGRADE = "${line}"`)
+    expect(read("src-tauri/src/package_update.rs")).toContain(`APT_LINE: &str = "${line}"`)
   })
 
   it("hands a .deb to the system's installer and says what to do next", async () => {

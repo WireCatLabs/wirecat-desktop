@@ -62,7 +62,7 @@ A copy looks up `<os>-<arch>-<bundle>` first, then `<os>-<arch>`. So a `.deb` co
 | --- | --- | --- |
 | `self` | Windows, macOS, AppImage | The updater plugin replaces the app. Windows uses `installMode: passive`. |
 | `deb`, `rpm` | Linux package | Downloads the package and hands it to the system (below). |
-| `apt` | A `.deb` copy with `/etc/apt/sources.list.d/wirecat.sources` | PackageKit installs the named version from apt.wirecat.dev, then the app restarts (below). The dialog also shows `sudo apt update && sudo apt install wirecat`. |
+| `apt` | A `.deb` copy with `/etc/apt/sources.list.d/wirecat.sources` | PackageKit installs the named version from apt.wirecat.dev, then the app restarts (below). The dialog also shows `sudo apt update && sudo apt install wirecat`, with Copy and Open in terminal. |
 | `other` | A Linux build with no bundle type (`pnpm app`) | Nothing: the app cannot tell which file replaces it. |
 
 After each release, [`mac-update-check.yml`](../../.github/workflows/mac-update-check.yml) installs the release
@@ -77,7 +77,9 @@ already installed, which only needs the restart. The app stays an ordinary user 
 polkit decides (`org.freedesktop.packagekit.system-update`, `auth_admin_keep`; Ubuntu's
 `org.freedesktop.packagekit.rules` lets a member of `sudo` through without a prompt). The restart then starts the new
 `/usr/bin/wirecat-desktop`: Tauri keeps the path it started from, not the replaced file. Without PackageKit the dialog
-says so and the command stays the way.
+says so and the command stays the way. Open in terminal (`update_package_terminal`) runs that command in the user's
+own terminal, where `sudo` asks for the password; the line is fixed in Rust (`APT_LINE`), the interface sends none.
+With no terminal found, the dialog says so and the command stays there to copy.
 
 A `deb` or `rpm` copy never gets administrator rights from the app. `update_download_package` downloads the package of the
 version the dialog named, which the updater plugin checks against the key. It saves it to Downloads as
