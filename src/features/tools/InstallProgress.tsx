@@ -1,5 +1,13 @@
 import { findTool, ownerId, samePackage } from "@/domain/catalog"
-import { type ToolStage, toolProgress } from "@/domain/install-batch"
+import {
+  type BatchItem,
+  batch,
+  roughly,
+  type ToolStage,
+  toolFraction,
+  toolProgress,
+  waits,
+} from "@/domain/install-batch"
 import { asksOwner, type InstallSession } from "@/domain/status"
 import { clock } from "@/domain/sync"
 import { formatList, useMessages } from "@/i18n"
@@ -133,6 +141,77 @@ export function InstallLine({
         busy={stage.kind !== "waiting"}
         className={cx(flat && "absolute inset-x-0 top-full mt-[0.2rem]")}
       />
+    </div>
+  )
+}
+
+/** One bar for several installs, split per tool; a light runs along the part of the tool being installed now. */
+export function BatchBar(props: {
+  items: readonly BatchItem[]
+  ids: readonly string[]
+  pct: number
+  label: string
+  valueText: string
+}) {
+  const { items, ids, pct, label, valueText } = props
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-valuetext={valueText}
+      className="flex gap-[3px]"
+    >
+      {items.map((item, i) => {
+        const failed = item.session?.outcome?.event === "failed"
+        const f = failed ? 1 : toolFraction(item)
+        return (
+          <ProgressBar
+            key={ids[i]}
+            decorative
+            label={label}
+            value={f * 100}
+            tone={failed ? "bad" : f >= 1 ? "ok" : "brand"}
+            busy={Boolean(item.session && !item.session.outcome && !waits(item.session))}
+            className="flex-1"
+          />
+        )
+      })}
+    </div>
+  )
+}
+
+/** Whether several tools are being installed or updated, so one bar over all of them says more than each row's. */
+export const useBatchRuns = () => {
+  const unfinished = useUnfinishedInstalls().length > 0
+  return useTools((s) => s.batch.length > 1) && unfinished
+}
+
+/** Install all and Update all at a glance: the tool under way, its place in the run, the time left and one bar. */
+export function BatchProgress() {
+  const m = useMessages(progressMessages)
+  const ids = useTools((s) => s.batch)
+  const sessions = useTools((s) => s.sessions)
+  const installs = useTools((s) => s.installs)
+  const items = ids.map((id) => ({ session: sessions[id], installed: Boolean(installs[id]?.length) }))
+  const b = batch(items, useNow(true))
+  const id = b.current === null ? undefined : ids[b.current - 1]
+  const left = b.remainingMs === null ? null : roughly(b.remainingMs)
+  const doing = !id ? m.waiting : installs[id]?.length ? m.updating(nameOf(id)) : m.installing(nameOf(id))
+  const time = left && (left.kind === "minutes" ? m.left.minutes(left.n) : m.left[left.kind])
+  const details = [b.current === null ? null : m.place(b.current, b.total), time].filter(Boolean).join(" · ")
+  const pct = Math.round(b.fraction * 100)
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <p className="flex min-w-0 items-baseline gap-3 text-[0.95rem] tabular-nums">
+        <span className="min-w-0 flex-1 truncate text-ink-soft">
+          <span className="font-medium text-ink">{doing}</span> · {details}
+        </span>
+        <span className="shrink-0 font-mono text-[0.9rem] text-ink-soft">{m.percent(pct)}</span>
+      </p>
+      <BatchBar items={items} ids={ids} pct={pct} label={m.batch} valueText={`${doing}. ${details}`} />
     </div>
   )
 }

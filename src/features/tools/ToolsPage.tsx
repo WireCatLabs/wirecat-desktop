@@ -8,12 +8,14 @@ import { Page, PageHeader } from "@/shared/Page"
 import { ReportThis } from "@/shared/ReportThis"
 import { useSystem } from "@/shared/system-store"
 import { offered, useTools } from "@/shared/tools-store"
+import { cx } from "@/ui/cx"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { keepBelow } from "@/ui/motion"
 import { RefreshButton } from "@/ui/RefreshButton"
 import { Skeleton } from "@/ui/Skeleton"
 import { AddOwnTool } from "./AddOwnTool"
 import { InstallAll } from "./InstallAll"
+import { BatchProgress, useBatchRuns } from "./InstallProgress"
 import { toolsMessages } from "./messages"
 import { OwnRemoved } from "./OwnRemoved"
 import { OwnToolDialog } from "./OwnToolDialog"
@@ -55,6 +57,7 @@ export function ToolsPage() {
   // keeps that room throughout, unless nothing is installed or no answer is coming.
   const compat = useCompat((s) => s.compat)
   const mayHaveTools = useTools((s) => !s.checked || Object.values(s.installs).some((copies) => copies.length > 0))
+  const batchRuns = useBatchRuns()
   const storageSlot = mayHaveTools && !error && compat !== null
   const progress = refreshing ? m.looking : askingNpm ? m.askingNpm : null
   const deprecated = useTools((s) => s.deprecated)
@@ -99,16 +102,24 @@ export function ToolsPage() {
       <div ref={storageSlot ? keepBelow : undefined} className="flex items-center gap-4">
         {storageSlot ? (
           <div className="flex min-h-[3.4rem] min-w-0 flex-1 flex-col justify-center">
-            {compat === undefined ? (
-              <Skeleton className="h-[3.4rem] w-full rounded-rack" label={m.checkingStorage} />
-            ) : (
-              <StorageSummary />
-            )}
+            {/* The storage line keeps its room under the bar, so starting a run never moves the tools below it. */}
+            <div className="grid grid-cols-[minmax(0,1fr)] items-center">
+              <div className={cx("[grid-area:1/1]", batchRuns && "invisible")}>
+                {compat === undefined ? (
+                  <Skeleton className="h-[3.4rem] w-full rounded-rack" label={m.checkingStorage} />
+                ) : (
+                  <StorageSummary />
+                )}
+              </div>
+              {batchRuns && (
+                <div className="reveal [grid-area:1/1]">
+                  <BatchProgress />
+                </div>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="min-w-0 flex-1">
-            <StorageSummary />
-          </div>
+          <div className="min-w-0 flex-1">{batchRuns ? <BatchProgress /> : <StorageSummary />}</div>
         )}
         <AddOwnTool />
         <InstallAll />

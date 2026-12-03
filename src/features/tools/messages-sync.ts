@@ -263,9 +263,12 @@ const en = {
     },
     done: (what: SyncWhat): string =>
       what === "meetings" ? "Your agents can read their transcripts now." : "Your agents can search them now.",
-    progress: (p: SyncProgress) => {
-      const fetched = enNew("messages", p.fetched)
-      if (!p.chats || p.chatsDone === null) return fetched
+    progress: (what: SyncWhat, p: SyncProgress) => {
+      const fetched = enNew(what, p.fetched)
+      if (!p.chats || p.chatsDone === null)
+        return p.total
+          ? `${formatNumber(Math.min(p.fetched, p.total), "en")} of ${formatNumber(p.total, "en")} done`
+          : fetched
       return `Chat ${formatNumber(Math.min(p.chats, p.chatsDone + 1), "en")} of ${formatNumber(p.chats, "en")} · ${fetched}`
     },
     advice: {
@@ -366,9 +369,12 @@ const ru: typeof en = {
       what === "meetings"
         ? "Теперь ваши агенты могут читать их расшифровки."
         : "Теперь ваши агенты могут искать по ним.",
-    progress: (p) => {
-      const fetched = ru3(p.fetched, RU_WHAT.messages.new)
-      if (!p.chats || p.chatsDone === null) return fetched
+    progress: (what, p) => {
+      const fetched = ru3(p.fetched, RU_WHAT[what].new)
+      if (!p.chats || p.chatsDone === null)
+        return p.total
+          ? `Готово ${formatNumber(Math.min(p.fetched, p.total), "ru")} из ${formatNumber(p.total, "ru")}`
+          : fetched
       return `Чат ${formatNumber(Math.min(p.chats, p.chatsDone + 1), "ru")} из ${formatNumber(p.chats, "ru")} · ${fetched}`
     },
     advice: {
@@ -468,9 +474,12 @@ const es: typeof en = {
       what === "meetings"
         ? "Tus agentes ya pueden leer sus transcripciones."
         : "Tus agentes ya pueden buscar en ellos.",
-    progress: (p) => {
-      const fetched = esNew("messages", p.fetched)
-      if (!p.chats || p.chatsDone === null) return fetched
+    progress: (what, p) => {
+      const fetched = esNew(what, p.fetched)
+      if (!p.chats || p.chatsDone === null)
+        return p.total
+          ? `Listo: ${formatNumber(Math.min(p.fetched, p.total), "es")} de ${formatNumber(p.total, "es")}`
+          : fetched
       return `Chat ${formatNumber(Math.min(p.chats, p.chatsDone + 1), "es")} de ${formatNumber(p.chats, "es")} · ${fetched}`
     },
     advice: {

@@ -51,7 +51,11 @@ export function InstallAll() {
   const missing = useTools(useShallow(missingOf))
   const outdated = useTools(useShallow(outdatedOf(listBlocks)))
   const install = useBatch(missing)
-  const update = useBatch(outdated)
+  // The list may be the last session's, or an hour old: what npm says now joins the same run.
+  const update = useBatch(outdated, async () => {
+    await useTools.getState().askLatest(true)
+    return outdatedOf(listBlocks)(useTools.getState())
+  })
   const installShown = install.busy || missing.length > 0
   const updateShown = update.busy || outdated.length > 0
   return (
@@ -84,7 +88,7 @@ export function InstallAll() {
   )
 }
 
-function useBatch(ids: readonly string[]) {
+function useBatch(ids: readonly string[], more?: () => Promise<readonly string[]>) {
   const [started, setStarted] = useState<readonly string[]>([])
   const busy = useTools((s) =>
     started.some((id) => {
@@ -95,8 +99,16 @@ function useBatch(ids: readonly string[]) {
   const nodeReady = useSystem((s) => s.readiness?.node.ok ?? false)
   const start = () => {
     if (!nodeReady) return focusInPlace(document.querySelector<HTMLElement>("[data-node-notice]"))
+    const queue = (batch: readonly string[]) => {
+      for (const id of batch) void useTools.getState().install(id, { check: true, shut: true })
+    }
     setStarted(ids)
-    for (const id of ids) useTools.getState().install(id, { check: true, shut: true })
+    queue(ids)
+    void more?.().then((found) => {
+      const late = found.filter((id) => !ids.includes(id))
+      setStarted([...ids, ...late])
+      queue(late)
+    })
   }
   return { busy, start }
 }

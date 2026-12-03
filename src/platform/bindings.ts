@@ -1984,7 +1984,9 @@ export type SyncEvent =
 /**  A stage from a fixed list, read from the tool's notes; never the note itself. */
 { event: "stage"; stage: string } | 
 /**  cli-core's `progress` line, from the release that prints one: counts only, never a chat. */
-{ event: "progress"; chats: number | null; chatsDone: number | null; fetched: number } | 
+{ event: "progress"; chats: number | null; chatsDone: number | null; fetched: number; 
+/**  What `fetched` counts up to, when the tool knows it. */
+total: number | null } | 
 /**  How far `sync --only notes` is, in files; never what it reads. `label` is a folder id. */
 { event: "counted"; done: number; total: number; unit: CountUnit; label: string | null } | { event: "done"; summary: SyncSummary } | { event: "stopped" } | 
 /**

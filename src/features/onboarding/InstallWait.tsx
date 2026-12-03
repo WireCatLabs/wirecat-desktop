@@ -14,7 +14,8 @@ import {
 } from "lucide-react"
 import { type ReactNode, useEffect, useState } from "react"
 import { findTool, ownerId } from "@/domain/catalog"
-import { type BatchItem, batch, roughly, toolFraction, waits } from "@/domain/install-batch"
+import { type BatchItem, batch, roughly } from "@/domain/install-batch"
+import { BatchBar, progressMessages } from "@/features/tools"
 import { useMessages } from "@/i18n"
 import { useTools } from "@/shared/tools-store"
 import { useNow } from "@/shared/use-elapsed"
@@ -22,7 +23,6 @@ import { Collapse } from "@/ui/Collapse"
 import { Crossfade } from "@/ui/Crossfade"
 import { cx } from "@/ui/cx"
 import { reducedMotion } from "@/ui/motion"
-import { ProgressBar } from "@/ui/ProgressBar"
 import { type OnboardingText, onboardingMessages } from "./messages"
 
 type Tip = keyof OnboardingText["wait"]["tips"]
@@ -57,6 +57,7 @@ function useBatchItems(chosen: readonly string[]): BatchItem[] {
 /** The whole batch at a glance: one figure, one bar split per tool, and a rough time left. */
 export function InstallOverview({ chosen }: { chosen: readonly string[] }) {
   const { wait: w, install: im } = useMessages(onboardingMessages)
+  const pm = useMessages(progressMessages)
   const items = useBatchItems(chosen)
   const started = items.some((i) => i.session)
   const b = batch(items, useNow(started))
@@ -68,7 +69,7 @@ export function InstallOverview({ chosen }: { chosen: readonly string[] }) {
   const left = b.remainingMs === null ? null : roughly(b.remainingMs)
   const headline =
     name && b.current !== null
-      ? `${w.installing(name)} · ${w.of(b.current, b.total)}`
+      ? `${w.installing(name)} · ${pm.place(b.current, b.total)}`
       : left
         ? w.waiting
         : b.asking > 0
@@ -81,8 +82,8 @@ export function InstallOverview({ chosen }: { chosen: readonly string[] }) {
     : b.finished === 0 && b.fraction < 0.15
       ? w.typical
       : left.kind === "minutes"
-        ? w.left.minutes(left.n)
-        : w.left[left.kind]
+        ? pm.left.minutes(left.n)
+        : pm.left[left.kind]
 
   return (
     <section aria-label={w.label} className="flex flex-col gap-3">
@@ -101,32 +102,13 @@ export function InstallOverview({ chosen }: { chosen: readonly string[] }) {
           </p>
         </div>
       </div>
-      <div
-        role="progressbar"
-        aria-label={w.label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-valuetext={[headline, sub].filter(Boolean).join(". ")}
-        className="flex gap-[3px]"
-      >
-        {items.map((item, i) => {
-          const failed = item.session?.outcome?.event === "failed"
-          const f = failed ? 1 : toolFraction(item)
-          const running = Boolean(item.session && !item.session.outcome && !waits(item.session))
-          return (
-            <ProgressBar
-              key={chosen[i]}
-              decorative
-              label={w.label}
-              value={f * 100}
-              tone={failed ? "bad" : f >= 1 ? "ok" : "brand"}
-              busy={running}
-              className="flex-1"
-            />
-          )
-        })}
-      </div>
+      <BatchBar
+        items={items}
+        ids={chosen}
+        pct={pct}
+        label={w.label}
+        valueText={[headline, sub].filter(Boolean).join(". ")}
+      />
     </section>
   )
 }

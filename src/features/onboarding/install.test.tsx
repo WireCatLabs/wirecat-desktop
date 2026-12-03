@@ -98,12 +98,12 @@ describe("one tool installing", () => {
     await npm.whenStarted("drive")
     await npm.check("drive")
     const text = () => overviewBar().getAttribute("aria-valuetext") ?? ""
-    expect(text()).toContain(`${m.wait.installing(DRIVE)} · ${m.wait.of(1, 1)}`)
+    expect(text()).toContain(`${m.wait.installing(DRIVE)} · ${pm.place(1, 1)}`)
     expect(text()).toContain(m.wait.typical)
 
     await npm.lookUp("drive", 10)
     await npm.download("drive", 5, 10)
-    const estimates = [m.wait.left.almost, m.wait.left.underMinute, m.wait.left.minutes(1), m.wait.left.minutes(2)]
+    const estimates = [pm.left.almost, pm.left.underMinute, pm.left.minutes(1), pm.left.minutes(2)]
     expect(estimates.some((e) => text().includes(e))).toBe(true)
   })
 
@@ -132,7 +132,7 @@ describe("several tools installing", () => {
     const overview = track(() => progressOf(overviewBar()))
 
     await npm.check(first)
-    expect(text()).toContain(`${m.wait.installing(name(first))} · ${m.wait.of(1, 2)}`)
+    expect(text()).toContain(`${m.wait.installing(name(first))} · ${pm.place(1, 2)}`)
     expect(within(installRow(name(second))).getByText(m.install.queued)).toBeInTheDocument()
     overview.take()
     await npm.lookUp(first, 40)
@@ -145,7 +145,7 @@ describe("several tools installing", () => {
     overview.take()
 
     await npm.check(second)
-    expect(text()).toContain(`${m.wait.installing(name(second))} · ${m.wait.of(2, 2)}`)
+    expect(text()).toContain(`${m.wait.installing(name(second))} · ${pm.place(2, 2)}`)
     overview.take()
     await npm.download(second, 3, 10)
     overview.take()

@@ -46,6 +46,7 @@ it("prints elapsed time like a clock", () => {
 })
 
 it("counts chats on the bar when the tool prints its progress, and stays indeterminate when it does not", () => {
-  expect(share({ chats: 40, chatsDone: 3, fetched: 1240 })).toBe(8)
-  expect([share({ chats: null, chatsDone: null, fetched: 5 }), share(null)]).toEqual([null, null])
+  expect(share({ chats: 40, chatsDone: 3, fetched: 1240, total: null })).toBe(8)
+  expect([share({ chats: null, chatsDone: null, fetched: 5, total: null }), share(null)]).toEqual([null, null])
+  expect(share({ chats: null, chatsDone: null, fetched: 5, total: 20 })).toBe(25)
 })

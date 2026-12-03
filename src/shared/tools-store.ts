@@ -2,7 +2,7 @@ import { create } from "zustand"
 import { findTool, isOwn, ownerId, samePackage } from "@/domain/catalog"
 import { type Preflight, preflightWarns } from "@/domain/compat"
 import { applyInstallEvent } from "@/domain/install-progress"
-import type { DataDeletion, InstallSession, Operation } from "@/domain/status"
+import { asksOwner, type DataDeletion, type InstallSession, type Operation } from "@/domain/status"
 import { platform } from "@/platform/bridge"
 import type { ToolState } from "@/platform/schemas"
 import { reloadAddedTools } from "@/shared/added-tools"
@@ -27,6 +27,8 @@ type ToolsState = {
   deprecated: Record<string, string>
   /** Keyed by the package owner's id (`ownerId`): a part's install is its owner's. */
   sessions: Record<string, InstallSession>
+  /** Installs of the run under way or the last one, in the order they joined: what the overall bar counts. */
+  batch: readonly string[]
   expanded: string | null
   /** A check is running; rows keep showing the last answer meanwhile. */
   refreshing: boolean
@@ -36,6 +38,8 @@ type ToolsState = {
   error: LoadError
   /** `fresh` (Check again) asks every copy and npm again instead of reusing answers for unchanged programs. */
   refresh(fresh?: boolean): Promise<void>
+  /** Asks npm for every tool's newest version; resolves when it answered or could not. */
+  askLatest(fresh?: boolean): Promise<void>
   /** When the last check ended, in ms; 0 before the first. */
   refreshedAt: number
   /** The Tools tab opening: a check unless one ran a moment ago, so switching tabs back does not flash "Looking…". */
@@ -86,7 +90,11 @@ export const useTools = create<ToolsState>((set, get) => {
     const operation = get().sessions[id]?.operation ?? "install"
     patchSession(id, (s) => ({ ...s, step: "check", began: { check: Date.now() } }))
     try {
-      await platform[operation](id, (e) => patchSession(id, (s) => applyInstallEvent(s, e)))
+      await platform[operation](id, (e) => {
+        patchSession(id, (s) => applyInstallEvent(s, e))
+        // What the old version said about the store no longer holds for the new one.
+        if (e.event === "done" || e.event === "removed") useCompat.getState().forget(id)
+      })
     } catch (e) {
       patchSession(id, (s) => ({
         ...s,
@@ -105,9 +113,10 @@ export const useTools = create<ToolsState>((set, get) => {
       const asked = get().sessions[id]
       if (asked?.preflight && !asked.alongside) alongside(asked.preflight)
       // The owner was already told before the install; the check after it is for versions that could not say.
-      if (!get().sessions[id]?.preflight?.known)
-        await useCompat.getState().checkAfterInstall(id, () => installedOf(get().installs))
+      if (get().sessions[id]?.preflight?.known) void useCompat.getState().load()
+      else await useCompat.getState().checkAfterInstall(id, () => installedOf(get().installs))
     }
+    if (operation === "uninstall" && get().sessions[id]?.outcome?.event === "removed") void useCompat.getState().load()
     const st = get()
     const nothingLeft = Object.values(st.installs).every((copies) => copies.length === 0)
     if (operation === "uninstall" && st.sessions[id]?.outcome?.event === "removed" && nothingLeft) {
@@ -131,12 +140,20 @@ export const useTools = create<ToolsState>((set, get) => {
     await useStorage.getState().load()
   }
 
+  const joined = (st: ToolsState, id: string) =>
+    Object.values(st.sessions).some((s) => s.operation === "install" && !s.outcome && !asksOwner(s))
+      ? [...st.batch.filter((other) => other !== id), id]
+      : [id]
+
   // npm and pnpm do not like two global operations at once, so they queue and run one by one.
   const enqueue = (id: string, operation: Operation, extra: Partial<InstallSession> = {}) => {
     const current = get().sessions[id]
     if (current && !current.outcome) return Promise.resolve()
     const session: InstallSession = { operation, step: "queued", log: [], outcome: null, ...extra }
-    set((st) => ({ sessions: { ...st.sessions, [id]: session } }))
+    set((st) => ({
+      sessions: { ...st.sessions, [id]: session },
+      batch: operation === "install" ? joined(st, id) : st.batch,
+    }))
     return drain()
   }
 
@@ -166,7 +183,10 @@ export const useTools = create<ToolsState>((set, get) => {
         alongside: true,
         closed: samePackage(id).map((t) => t.id),
       }
-      set((st) => ({ sessions: { ...st.sessions, [id]: session } }))
+      set((st) => ({
+        sessions: { ...st.sessions, [id]: session },
+        batch: [...st.batch.filter((b) => b !== id), id],
+      }))
     }
   }
 
@@ -200,6 +220,7 @@ export const useTools = create<ToolsState>((set, get) => {
     latest: saved?.latest ?? null,
     deprecated: saved?.deprecated ?? {},
     sessions: {},
+    batch: [],
     offerClear: false,
     expanded: null,
     refreshing: false,
@@ -209,22 +230,9 @@ export const useTools = create<ToolsState>((set, get) => {
     error: null,
 
     async refresh(fresh = false) {
-      set({ refreshing: true, checkingLatest: true, error: null })
+      set({ refreshing: true, error: null })
       // npm answers slowly, so the update check runs alongside detection instead of after it.
-      platform.latestVersions(fresh).then(
-        (latest) => {
-          set({ latest, checkingLatest: false })
-          persist()
-          platform.deprecatedTools().then(
-            (deprecated) => {
-              set({ deprecated })
-              persist()
-            },
-            () => {},
-          )
-        },
-        () => set((st) => ({ latest: st.latest ?? {}, checkingLatest: false })),
-      )
+      void get().askLatest(fresh)
       const system = useSystem.getState()
       try {
         await Promise.all([fresh || !system.readiness ? system.refresh() : null, redetect(fresh)])
@@ -235,6 +243,27 @@ export const useTools = create<ToolsState>((set, get) => {
       } finally {
         set({ refreshing: false, refreshedAt: Date.now() })
       }
+    },
+    async askLatest(fresh = false) {
+      set({ checkingLatest: true })
+      try {
+        const answer = await platform.latestVersions(fresh)
+        // npm answers per package: one that timed out keeps the version known before, or its update would vanish.
+        const known = get().latest
+        const latest = Object.fromEntries(Object.entries(answer).map(([id, v]) => [id, v ?? known?.[id] ?? null]))
+        set({ latest, checkingLatest: false })
+      } catch {
+        set((st) => ({ latest: st.latest ?? {}, checkingLatest: false }))
+        return
+      }
+      persist()
+      platform.deprecatedTools().then(
+        (deprecated) => {
+          set({ deprecated })
+          persist()
+        },
+        () => {},
+      )
     },
     refreshIfStale() {
       if (get().refreshing || Date.now() - get().refreshedAt < STALE_AFTER_MS) return
