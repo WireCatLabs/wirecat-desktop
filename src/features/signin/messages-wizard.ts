@@ -137,7 +137,7 @@ const en = {
     owner: {
       title: (name) => `${name} needs to know who you are in the account.`,
       cause: (name) =>
-        `The ${name} key belongs to the whole account, and this window could not ask which user is you. Sign in from a terminal: ${name} lists the account's users there, and you choose yourself.`,
+        `The ${name} key belongs to the whole account, and this window could not ask which user is you. Sign in from a terminal, then choose who you are on the Tools page, under ${name}.`,
     },
     unknown: {
       title: (name) => `${name} could not finish the sign-in.`,
@@ -359,7 +359,7 @@ const ru: WizardText = {
     owner: {
       title: (name) => `${name} нужно знать, кто вы в аккаунте.`,
       cause: (name) =>
-        `Ключ ${name} принадлежит всему аккаунту, а окно не смогло спросить, какой пользователь — вы. Войдите из терминала: там ${name} покажет пользователей аккаунта, и вы выберете себя.`,
+        `Ключ ${name} принадлежит всему аккаунту, а окно не смогло спросить, какой пользователь — вы. Войдите из терминала, а потом выберите себя на странице «Инструменты», в разделе ${name}.`,
     },
     unknown: {
       title: (name) => `${name} не смог завершить вход.`,
@@ -580,7 +580,7 @@ const es: WizardText = {
     owner: {
       title: (name) => `${name} necesita saber quién eres en la cuenta.`,
       cause: (name) =>
-        `La clave de ${name} es de toda la cuenta, y esta ventana no pudo preguntar qué usuario eres. Inicia sesión desde una terminal: allí ${name} lista los usuarios de la cuenta y te eliges.`,
+        `La clave de ${name} es de toda la cuenta, y esta ventana no pudo preguntar qué usuario eres. Inicia sesión desde una terminal y luego elige quién eres en la página Herramientas, en ${name}.`,
     },
     unknown: {
       title: (name) => `${name} no pudo terminar el inicio de sesión.`,

@@ -10,6 +10,7 @@ import { platform } from "@/platform/bridge"
 import { CommandError, TOO_OLD } from "@/platform/command-error"
 import type { SignInEvent } from "@/platform/signin-schemas"
 import { useOnboarding } from "@/shared/onboarding-store"
+import { queryClient, toolKeys } from "@/shared/query"
 import { useSandbox } from "@/shared/sandbox-store"
 import { useSignIn } from "@/shared/signin-store"
 import { useTools } from "@/shared/tools-store"
@@ -710,12 +711,41 @@ describe("the owner step after HubSpot signs in again", () => {
     expect(await screen.findByRole("radio", { name: /Boris Example/ })).toBeChecked()
     expect(screen.getByRole("radio", { name: /Alice Example/ })).not.toBeChecked()
     unmount()
-    // A new key for the same profile names nobody yet: the cached Boris must not come back.
     show.mockResolvedValue({ result: "shown", owner: null })
-    render(<OwnerAfterSignIn tool="hubspot" profile="work" />)
-    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument()
+    render(<OwnerAfterSignIn tool="hubspot" profile="other" />)
     const group = await screen.findByRole("radiogroup", { name: "Owners in HubSpot" })
     for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
-    expect(screen.queryByText("Chosen now")).not.toBeInTheDocument()
+  })
+
+  it("never shows the replaced key's owner, even when the new read fails", async () => {
+    const boris = { id: "102", name: "Boris Example", email: "boris@example.org" }
+    queryClient().setQueryData(toolKeys.crmOwner("hubspot", "office"), { result: "shown", owner: boris })
+    queryClient().setQueryData(toolKeys.crmOwners("hubspot", "office"), {
+      result: "listed",
+      owners: [{ id: "101", name: "Alice Example", email: "alice@example.org" }, boris],
+      partial: false,
+    })
+    vi.spyOn(platform, "crmOwnersList").mockResolvedValue({
+      result: "listed",
+      owners: [{ id: "101", name: "Alice Example", email: "alice@example.org" }, boris],
+      partial: false,
+    })
+    vi.spyOn(platform, "crmOwnerShow").mockRejectedValue(new Error("hubspot session status: timed out"))
+    vi.spyOn(platform, "setupCheck").mockResolvedValue({
+      valid: true,
+      complete: true,
+      at: "check",
+      path: [],
+      errors: [],
+    })
+    describes(HUBSPOT_FLOW, {})
+    hubspotAt("0.12.0")
+    const dialog = await open("hubspot")
+    await userEvent.type(within(dialog).getByLabelText("Service key", { selector: "input" }), "sample-service-key")
+    await next(dialog)
+    send({ event: "done", alreadyLinked: false, received: null })
+    const group = await within(dialog).findByRole("radiogroup", { name: "Owners in HubSpot" })
+    for (const radio of within(group).getAllByRole("radio")) expect(radio).not.toBeChecked()
+    expect(within(dialog).queryByText("Chosen now")).not.toBeInTheDocument()
   })
 })

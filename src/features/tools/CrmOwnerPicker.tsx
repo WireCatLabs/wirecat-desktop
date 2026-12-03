@@ -34,31 +34,26 @@ export function CrmOwnerPicker(props: {
   current: Owner | null | undefined
   /** The next step once saved, such as Sync now. */
   after?: ReactNode
-  /** Read the list again on mount and wait for it: right after a sign-in, a cached list may be another key's. */
-  fresh?: boolean
 }) {
-  const { tool, profile, current, after, fresh = false } = props
+  const { tool, profile, current, after } = props
   const m = useMessages(crmOwnerMessages)
   const group = useId()
-  const listed = useCrmOwners(tool.id, profile, fresh)
+  const listed = useCrmOwners(tool.id, profile)
   const save = useCrmOwnerSet(tool.id, profile)
   const [picked, setChosen] = useState<string | null | undefined>(undefined)
   const need = useFieldError(group)
 
-  const ready = !fresh || listed.isFetchedAfterMount
-  const answer = ready ? listed.data : undefined
+  const answer = listed.data
   const listedIds = answer?.result === "listed" ? answer.owners.map((o) => o.id) : []
   // Until the person picks, the choice is the profile's own owner, and only while the list still has it: an owner
   // made inactive is still named by the profile, and Save would send it again.
   const own = current && listedIds.includes(current.id) ? current.id : null
   const chosen = picked === undefined ? own : picked
-  const listFailure: Failure | null = !ready
-    ? null
-    : listed.error
-      ? { problem: "failed", raw: errorText(listed.error) }
-      : answer?.result === "failed"
-        ? failureOf(answer)
-        : null
+  const listFailure: Failure | null = listed.error
+    ? { problem: "failed", raw: errorText(listed.error) }
+    : answer?.result === "failed"
+      ? failureOf(answer)
+      : null
   const owners = answer?.result === "listed" && current !== undefined ? answer.owners : null
   const partial = answer?.result === "listed" && answer.partial
   const result = save.data

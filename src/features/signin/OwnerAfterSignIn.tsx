@@ -11,8 +11,7 @@ import { SyncNow } from "./ZoomApp"
 export function OwnerAfterSignIn({ tool, profile }: { tool: string; profile: string }) {
   const m = useMessages(crmOwnerMessages)
   const heading = useId()
-  // A cached answer may come from the key this sign-in replaced.
-  const shown = useCrmOwner(tool, profile, true)
+  const shown = useCrmOwner(tool, profile)
   const entry = findTool(tool)
   if (!entry) return null
   const current = shown.data?.result === "shown" ? shown.data.owner : null
@@ -24,8 +23,7 @@ export function OwnerAfterSignIn({ tool, profile }: { tool: string; profile: str
       <CrmOwnerPicker
         tool={entry}
         profile={profile}
-        current={shown.isFetchedAfterMount ? current : undefined}
-        fresh
+        current={shown.isPending ? undefined : current}
         after={<SyncNow tool={tool} profile={profile} primary />}
       />
     </section>
