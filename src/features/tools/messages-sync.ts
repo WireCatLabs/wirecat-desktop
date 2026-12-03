@@ -277,6 +277,7 @@ const en = {
       rateLimited: "Sync is paused for now",
       unreachable: "The service could not be reached",
       refused: "The tool refused the command",
+      owner: "Choose who you are in the account",
       failed: "The sync failed",
     } as Record<AdviceKind, string>,
     adviceText: (kind: AdviceKind, account: string, message: string, logs: boolean): string => {
@@ -297,6 +298,8 @@ const en = {
           return "Check the internet connection, then sync again."
         case "refused":
           return "The tool did not accept the sync command WireCat sent. It is likely older or newer than this app expects."
+        case "owner":
+          return "The key belongs to the whole account, so the sync needs to know which owner is you. It then copies only your deals and the deals nobody owns."
         case "failed":
           return `${message || "The sync ended without saying how."}${logs ? " Its run on the Logs page shows what happened." : ""}`
       }
@@ -377,6 +380,7 @@ const ru: typeof en = {
       rateLimited: "Синхронизация на паузе",
       unreachable: "Сервис недоступен",
       refused: "Инструмент отклонил команду",
+      owner: "Выберите, кто вы в аккаунте",
       failed: "Синхронизация не удалась",
     },
     adviceText: (kind, account, message, logs) => {
@@ -397,6 +401,8 @@ const ru: typeof en = {
           return "Проверьте подключение к интернету и синхронизируйте снова."
         case "refused":
           return "Инструмент не принял команду синхронизации от WireCat. Скорее всего, он старее или новее, чем ожидает это приложение."
+        case "owner":
+          return "Ключ принадлежит всему аккаунту, поэтому синхронизации нужно знать, какой владелец — вы. Тогда она скопирует только ваши сделки и сделки без владельца."
         case "failed":
           return `${message || "Синхронизация закончилась без объяснений."}${logs ? " Что произошло, видно в ее запуске на странице «Журнал»." : ""}`
       }
@@ -476,6 +482,7 @@ const es: typeof en = {
       rateLimited: "La sincronización está en pausa",
       unreachable: "No se pudo conectar con el servicio",
       refused: "La herramienta rechazó el comando",
+      owner: "Elige quién eres en la cuenta",
       failed: "La sincronización falló",
     },
     adviceText: (kind, account, message, logs) => {
@@ -496,6 +503,8 @@ const es: typeof en = {
           return "Comprueba la conexión a internet y vuelve a sincronizar."
         case "refused":
           return "La herramienta no aceptó el comando de sincronización que envió WireCat. Probablemente es más antigua o más nueva de lo que espera esta app."
+        case "owner":
+          return "La clave es de toda la cuenta, así que la sincronización necesita saber qué propietario eres tú. Luego copia solo tus negocios y los que no tienen propietario."
         case "failed":
           return `${message || "La sincronización terminó sin decir cómo."}${logs ? " Su ejecución en la página Registros muestra qué pasó." : ""}`
       }

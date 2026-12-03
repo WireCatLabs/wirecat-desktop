@@ -22,10 +22,13 @@ import { Pill } from "@/ui/Pill"
 import { Skeleton } from "@/ui/Skeleton"
 import { type MenuItem, SplitButton } from "@/ui/SplitButton"
 import { CheckPanel, useCheck } from "./CheckResult"
+import { CrmOwnerSettings } from "./CrmOwnerSettings"
+import { useOwnerPanel } from "./crm-owner-store"
 import { DriveFoldersSettings } from "./DriveFoldersSettings"
 import { MailRules, useMailRulesCount } from "./MailRules"
 import { toolsMessages } from "./messages"
 import { accountsMessages } from "./messages-accounts"
+import { crmOwnerMessages } from "./messages-crm-owner"
 import { mailRulesMessages } from "./messages-mail-rules"
 import { RemoveAccountDialog } from "./RemoveAccount"
 import { reconnect } from "./SignInLost"
@@ -77,6 +80,8 @@ export function AccountRow(props: {
   const m = useMessages(accountsMessages).row
   const check = useCheck(tool)
   const [folders, setFolders] = useState(false)
+  const om = useMessages(crmOwnerMessages)
+  const ownerOpen = useOwnerPanel((s) => s.open === `${tool.id}:${p.name}`)
   const [rules, setRules] = useState(false)
   const hasRules = !!tool.mailRules && p.signedIn !== false
   const [removing, setRemoving] = useState<"remove" | "signOut" | null>(null)
@@ -93,6 +98,9 @@ export function AccountRow(props: {
       ? [{ label: check.running ? m.checking : m.check, disabled: check.running, onSelect: () => check.run(p.name) }]
       : []),
     ...(tool.folderPicker && p.signedIn === true ? [{ label: m.folders, onSelect: () => setFolders(true) }] : []),
+    ...(tool.crm?.owner && p.signedIn !== false
+      ? [{ label: om.menu(tool.name), onSelect: () => useOwnerPanel.getState().show(tool.id, p.name) }]
+      : []),
     ...(tool.setup
       ? [
           {
@@ -130,6 +138,11 @@ export function AccountRow(props: {
         </Collapse>
         <Collapse open={folders}>
           <DriveFoldersSettings tool={tool} profile={p.name} onClose={() => setFolders(false)} />
+        </Collapse>
+        <Collapse open={ownerOpen}>
+          {ownerOpen && (
+            <CrmOwnerSettings tool={tool} profile={p.name} onClose={() => useOwnerPanel.getState().hide()} />
+          )}
         </Collapse>
         <Collapse open={renaming}>
           {renaming && <Rename tool={tool.id} profile={p.name} onClose={() => setRenaming(false)} />}

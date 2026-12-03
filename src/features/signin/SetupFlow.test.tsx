@@ -569,3 +569,58 @@ describe("a flow that breaks while drawn", () => {
     useSetupFlow.setState(broken)
   })
 })
+
+const HUBSPOT_FLOW = {
+  format: "wirecat.setup",
+  version: 1,
+  tool: "hubspot",
+  requires: ["run"],
+  start: "key",
+  steps: {
+    key: {
+      title: "key.title",
+      blocks: [{ type: "input", id: "token", secret: "token", input: "password", label: "key.label" }],
+      next: "check",
+    },
+    check: {
+      kind: "run",
+      title: "check.title",
+      action: "apply",
+      next: [{ when: { result: "check", is: "ok" }, to: "done" }, { to: "key" }],
+    },
+    done: { kind: "done", title: "done.title" },
+  },
+  texts: {
+    en: {
+      "key.title": "Your service key",
+      "key.label": "Service key",
+      "check.title": "Checking",
+      "done.title": "Connected",
+    },
+  },
+}
+
+describe("a CRM whose key belongs to the account", () => {
+  it("asks who the owner is once the flow saved the key, with nobody chosen", async () => {
+    describes(HUBSPOT_FLOW, {})
+    vi.spyOn(platform, "setupCheck").mockResolvedValue({
+      valid: true,
+      complete: true,
+      at: "check",
+      path: [],
+      errors: [],
+    })
+    vi.spyOn(platform, "crmOwnersList").mockResolvedValue({
+      result: "listed",
+      owners: [{ id: "101", name: "Alice Example", email: "alice@example.org" }],
+    })
+    const dialog = await open("hubspot")
+    await userEvent.type(within(dialog).getByLabelText("Service key", { selector: "input" }), "sample-service-key")
+    await next(dialog)
+    send({ event: "done", alreadyLinked: false, received: null })
+    await act(() => new Promise((done) => setTimeout(done, 0)))
+    expect(heading(dialog)).toBe("Connected")
+    const owners = await within(dialog).findByRole("radiogroup", { name: "Owners in HubSpot" })
+    expect(within(owners).getByRole("radio", { name: /Alice Example/ })).not.toBeChecked()
+  })
+})

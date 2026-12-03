@@ -14,6 +14,7 @@ import { ErrorNotice } from "@/ui/ErrorNotice"
 import { MOTION } from "@/ui/motion"
 import { signinMessages } from "./messages"
 import { flowMessages } from "./messages-flow"
+import { OwnerAfterSignIn } from "./OwnerAfterSignIn"
 import { Blocks, type FlowView } from "./SetupBlocks"
 import { Stage } from "./Stages"
 import { canGoBack, forgetSecrets, type Notice, useSetupFlow } from "./setup-flow-store"
@@ -76,6 +77,9 @@ export function SetupFlowDialog({ doc, images }: { doc: SetupDocument; images: R
                 {flow.notice && <NoticeView notice={flow.notice} ended={step.kind === "done"} />}
                 <Blocks blocks={step.blocks ?? []} view={view} />
                 {runs && <Stage name={name} s={s} />}
+                {step.kind === "done" && s.phase === "done" && tool?.crm?.owner && s.profile && (
+                  <OwnerAfterSignIn tool={tool.id} profile={s.profile} />
+                )}
               </section>
             )}
           </Crossfade>

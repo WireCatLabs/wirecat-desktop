@@ -162,6 +162,18 @@ export function syncMock(): Pick<Platform, "syncRun" | "syncStop" | "syncLast" |
           retryAfterMs: null,
         })
       }
+      if (id === "hubspot" && params.get("hubspot-owner") === "missing") {
+        const message = "Name the HubSpot owner that is you: hubspot personal session update --owner <id>"
+        const code = "validation_error"
+        return onEvent({
+          event: "failed",
+          message,
+          code,
+          reason: "hubspot.owner-missing",
+          run: recordFailedSync(ownerId(id), { profile, command, code, message }),
+          retryAfterMs: null,
+        })
+      }
       if (params.get("sync-recovered") === id) {
         const message = "store schema 56 is newer than this mail; update mail"
         const code = "configuration_error"

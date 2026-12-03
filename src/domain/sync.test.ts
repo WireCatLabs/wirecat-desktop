@@ -27,6 +27,17 @@ describe("a failed sync sorted into the way out", () => {
     }
   })
 
+  it("sends a HubSpot sync with no owner named to the choice, with no report and no update", () => {
+    const f = {
+      message: "Name your owner: Alice Example",
+      code: "validation_error",
+      reason: "hubspot.owner-missing",
+      run: null,
+    }
+    const a = advice(f)
+    expect([a.kind, a.report, a.update ?? false, a.again]).toEqual(["owner", false, false, false])
+  })
+
   it("sends a signed-out profile to sign in, and an unknown failure to a report", () => {
     expect(advice({ message: "x", code: "authentication_error", reason: null, run: null }).signIn).toBe(true)
     const unknown = advice({ message: "boom", code: null, reason: null, run: null })

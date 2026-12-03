@@ -8,7 +8,7 @@ import { useNotifications } from "@/features/notifications"
 import { useSearch } from "@/features/search"
 import { useSetupFlow } from "@/features/signin"
 import { useTasks } from "@/features/tasks"
-import { useSync } from "@/features/tools"
+import { useOwnerPanel, useSync } from "@/features/tools"
 import { platform } from "@/platform/bridge"
 import { SAMPLE_PROMPTED } from "@/platform/mock-clients"
 import { showcase, showcaseQuery } from "@/platform/mock-showcase"
@@ -131,6 +131,21 @@ export async function runMockScenario() {
   if (params.has("ydisk-folders") && !signIn) {
     useSignIn.getState().start("ydisk", "personal")
     setPassword("y0_sample-token")
+    useSignIn.getState().begin()
+  }
+  // `?hubspot-owner=<state>` (`src/platform/mock-crm-owner.ts`): HubSpot's sign-in ends on the owner picker, or the
+  // Tools page opens HubSpot's account with its owner panel (`chosen`) or a sync that needs an owner (`missing`).
+  const hubspotOwner = params.get("hubspot-owner")
+  if (hubspotOwner === "chosen" || hubspotOwner === "missing") {
+    useNav.getState().go("tools")
+    await useTools.getState().refresh()
+    useTools.setState({ expanded: "hubspot" })
+    if (hubspotOwner === "chosen") useOwnerPanel.getState().show("hubspot", "personal")
+    else useSync.getState().start("hubspot", "personal")
+  } else if (hubspotOwner && !signIn) {
+    await useTools.getState().refresh()
+    useSignIn.getState().start("hubspot", "personal")
+    setPassword("sample-service-key")
     useSignIn.getState().begin()
   }
   // `?setup=pbx` or `?setup=amo`: the tool describes its own flow (`mock-setup.ts`). `&setup-step=<step>` walks to

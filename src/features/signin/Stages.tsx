@@ -49,6 +49,7 @@ import { planMessages } from "./messages-plan"
 import { setupMessages } from "./messages-setup"
 import { telegramMessages } from "./messages-telegram"
 import { wizardMessages } from "./messages-wizard"
+import { OwnerAfterSignIn } from "./OwnerAfterSignIn"
 import { isTelegramApps, MY_TELEGRAM, TelegramAppGuide, TelegramFailureText, TelegramScanSteps } from "./TelegramGuide"
 import { MAIL_SERVER_FIELDS, maxTokenIn } from "./wizard"
 import { SyncNow, ZoomAppSetup } from "./ZoomApp"
@@ -203,7 +204,9 @@ export function Stage({ name, s }: { name: string; s: SignInView }) {
           {alreadyLinked ? m.alreadySignedIn(name, s.profile ?? "") : m.signedIn(name, s.profile ?? "")}
         </p>
         {received && <p className="tabular-nums">{m.received(received)}</p>}
-        {s.tool && s.profile && findTool(s.tool)?.folderPicker ? (
+        {s.tool && s.profile && findTool(s.tool)?.crm?.owner ? (
+          <OwnerAfterSignIn tool={s.tool} profile={s.profile} />
+        ) : s.tool && s.profile && findTool(s.tool)?.folderPicker ? (
           <DriveFolders tool={s.tool} profile={s.profile} name={name} />
         ) : (
           <NextAfterSignIn />

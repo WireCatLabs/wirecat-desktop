@@ -196,3 +196,23 @@ export function useFunnelHelper(active: boolean, every: number | false = false) 
 }
 
 export type Helper = ReturnType<typeof useFunnelHelper>
+
+/** The CRM account's active owners: the owner's colleagues, shown in the window only. */
+export const useCrmOwners = (id: string, profile: string) =>
+  useQuery({ queryKey: toolKeys.crmOwners(id, profile), queryFn: () => platform.crmOwnersList(id, profile) })
+
+/** The owner the profile names; null until the owner chooses one. */
+export const useCrmOwner = (id: string, profile: string) =>
+  useQuery({ queryKey: toolKeys.crmOwner(id, profile), queryFn: () => platform.crmOwnerShow(id, profile) })
+
+export function useCrmOwnerSet(id: string, profile: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (owner: string) => platform.crmOwnerSet(id, profile, owner),
+    onSuccess: (r) => {
+      if (r.result === "saved") client.setQueryData(toolKeys.crmOwner(id, profile), { result: "shown", owner: r.owner })
+      else if (r.reason === "hubspot.owner-unknown")
+        void client.invalidateQueries({ queryKey: toolKeys.crmOwners(id, profile) })
+    },
+  })
+}

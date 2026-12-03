@@ -1,3 +1,5 @@
+import { ownerMissing } from "./crm-owner"
+
 /** What a sync brings in and where, in the words the result uses. */
 /** `records` is any own tool's data: its manifest names it in free text, which has no plural forms to count with. */
 /** `tracker` is an issue tracker's copy (Linear): cli-core's tracker sync counts what it saved per list. */
@@ -56,6 +58,7 @@ export type AdviceKind =
   | "rateLimited"
   | "unreachable"
   | "refused"
+  | "owner"
   | "failed"
 
 export type Advice = {
@@ -84,6 +87,8 @@ export function advice(f: SyncFailure): Advice {
   if (f.code === "rate_limited") return { ...plain, kind: "rateLimited", again: true }
   if (f.code === "network_error" || f.code === "provider_unavailable")
     return { ...plain, kind: "unreachable", again: true }
+  // No report and no update: the refusal lists the account's owners, the owner's colleagues, and only a choice fixes it.
+  if (ownerMissing(f.reason)) return { ...plain, kind: "owner" }
   // The tool's own words can name chats or people (RISK-44), so a refusal is told in fixed words only.
   if (f.code === "validation_error" || f.reason === "input.invalid")
     return { ...plain, kind: "refused", report: true, update: true }

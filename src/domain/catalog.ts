@@ -191,6 +191,18 @@ const ToolSchema = v.object({
         /** Absent for a CRM with no leads apart from its deals (amoCRM). */
         moveLead: v.optional(v.array(v.string())),
         scope: v.object({ minVersion: v.optional(v.string()), show: v.array(v.string()), set: v.array(v.string()) }),
+        /**
+         * A CRM whose key belongs to the account, not a user (HubSpot): the owner says which of its owners is them, and
+         * its sync keeps that owner's deals. Rust runs the commands (`crm_owner.rs`).
+         */
+        owner: v.optional(
+          v.object({
+            minVersion: v.string(),
+            list: v.array(v.string()),
+            show: v.array(v.string()),
+            set: v.array(v.string()),
+          }),
+        ),
       }),
     ),
     null,
