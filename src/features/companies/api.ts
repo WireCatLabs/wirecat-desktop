@@ -20,9 +20,15 @@ export const useCompanyPage = (ref: string | null) =>
     staleTime: 30_000,
   })
 
-/** The company that comes back is listed again and the kept one loses what it brought, so every business read reloads. */
+/**
+ * The company that comes back is listed again and takes its deals and people from the kept one, so the business reads,
+ * the Clients boards and the company cards on deals all reload.
+ */
 export const useUnmerge = () =>
   useMutation({
     mutationFn: (merged: string) => platform.companyUnmerge(merged),
-    onSuccess: () => queryClient().invalidateQueries({ queryKey: BUSINESS_KEY }),
+    onSuccess: () =>
+      Promise.all(
+        [BUSINESS_KEY, ["clients"], ["organization"]].map((queryKey) => queryClient().invalidateQueries({ queryKey })),
+      ),
   })

@@ -300,14 +300,17 @@ export function companiesMock(): Pick<
     },
     async companyUnmerge(merged) {
       await delay(600)
+      failIfMemoFails()
       if (scenario === "fail") throw new Error(BUSY)
       if (scenario === "unmerge-fail")
         throw new Error("organization:2 was merged into organization:12 since; undo that merge first")
       const merge = ACME.merges.find((m) => m.merged === merged && !m.undoneAt)
       if (!merge) throw new Error(`${merged} was not merged into another organization`)
       merge.undoneAt = new Date().toISOString()
-      ACME.sources = ACME.sources.filter((s) => s !== "hubspot:4411")
-      if (merged === ACME_TEST.ref) ROWS.push(ACME_TEST)
+      if (merged === ACME_TEST.ref) {
+        ACME.sources = ACME.sources.filter((s) => s !== "hubspot:4411")
+        ROWS.push(ACME_TEST)
+      }
     },
     async personBusiness() {
       await delay(400)

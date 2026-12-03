@@ -108,6 +108,7 @@ function List(props: {
     )
   return (
     <>
+      {props.rows.length === 0 && <p className="text-[0.95rem] text-ink-soft">{m.noMatch}</p>}
       <DataTable
         label={m.rows}
         busy={props.busy}

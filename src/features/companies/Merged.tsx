@@ -68,7 +68,10 @@ function MergeLine({ merge }: { merge: CompanyMerge }) {
                 size="sm"
                 icon={<Undo2 className="size-4" aria-hidden />}
                 title={m.undoTitle(name)}
-                onClick={() => setAsking(true)}
+                onClick={() => {
+                  undo.reset()
+                  setAsking(true)
+                }}
               >
                 {m.undo}
               </Button>
@@ -89,7 +92,14 @@ function MergeLine({ merge }: { merge: CompanyMerge }) {
           >
             {m.confirmUndo}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              undo.reset()
+              setAsking(false)
+            }}
+          >
             {m.cancel}
           </Button>
         </div>

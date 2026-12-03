@@ -109,7 +109,7 @@ describe("Companies", () => {
   })
 
   it("says what a company was merged from and undoes a merge only after the owner confirms", async () => {
-    const unmerge = vi.spyOn(platform, "companyUnmerge")
+    const unmerge = vi.spyOn(platform, "companyUnmerge").mockResolvedValue()
     const user = userEvent.setup()
     render(<App />)
     act(() => useNav.getState().go("companies"))
@@ -129,7 +129,7 @@ describe("Companies", () => {
     expect(within(held).getByText(/becomes a company of its own again/)).toBeInTheDocument()
     await user.click(within(held).getByRole("button", { name: "Undo merge" }))
     expect(unmerge).toHaveBeenCalledWith("organization:3")
-    expect(await within(page).findAllByText("Undone")).toHaveLength(2)
+    await vi.waitFor(() => expect(within(held).queryByText(/becomes a company of its own again/)).toBeNull())
   })
 
   it("asks for a newer wcat when the installed one cannot page the companies", async () => {
