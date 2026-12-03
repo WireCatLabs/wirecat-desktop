@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { relationParts, roleIdOf, roleLabel, roleListFor, standingOf, standingTone } from "./relationships"
+import {
+  relationActions,
+  relationParts,
+  roleIdOf,
+  roleLabel,
+  roleListFor,
+  standingOf,
+  standingTone,
+} from "./relationships"
 
 describe("relationships", () => {
   it("knows wcat's four standings and nothing else", () => {
@@ -52,5 +60,18 @@ describe("roleIdOf", () => {
     expect(roleIdOf("  Café — owner! ")).toBe("cafe-owner")
     expect(roleIdOf("Совет директоров", 1_000_000)).toBe("own-lfls")
     expect(roleIdOf("3D designer")).toBe("r-3d-designer")
+  })
+
+  it("offers what each standing allows: a proposal is confirmed or turned down, a link given a role or ended", () => {
+    expect(relationActions("proposed", "relationship:3")).toEqual({
+      confirm: true,
+      reject: true,
+      role: true,
+      end: false,
+    })
+    expect(relationActions("reported", "link:9")).toEqual({ confirm: true, reject: false, role: true, end: true })
+    expect(relationActions("confirmed", "link:9")).toEqual({ confirm: false, reject: false, role: true, end: true })
+    expect(relationActions("ended", "link:9")).toEqual({ confirm: false, reject: false, role: false, end: false })
+    expect(relationActions("reported", null)).toEqual({ confirm: false, reject: false, role: false, end: false })
   })
 })

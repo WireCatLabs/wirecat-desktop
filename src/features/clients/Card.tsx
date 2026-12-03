@@ -3,6 +3,7 @@ import { crmToolOf } from "@/domain/catalog"
 import { moneyOf, ownerOf } from "@/domain/clients"
 import { formatDate, useLang, useMessages } from "@/i18n"
 import type { CrmCard } from "@/platform/bindings"
+import { CompanyLink } from "@/shared/CompanyLink"
 import { cardClass } from "@/ui/Board"
 import { CopyRef } from "@/ui/CopyRef"
 import { cx } from "@/ui/cx"
@@ -166,8 +167,12 @@ export function CardFacts({
       <Row label={m.amount}>{card.amount && card.currency ? moneyOf(card.amount, card.currency, lang) : null}</Row>
       <Row label={m.organization}>
         {card.organization && (
-          <span className="inline-flex items-center gap-1">
-            {card.organization}
+          <span className="inline-flex min-w-0 items-center gap-1">
+            {card.organizationRef && !compact ? (
+              <CompanyLink name={card.organization} reference={card.organizationRef} />
+            ) : (
+              card.organization
+            )}
             <CopyRef value={card.organizationRef} />
           </span>
         )}

@@ -13,14 +13,15 @@ import { useJoinedFromName, usePersonName } from "./labels"
 import { MatchCard } from "./MatchCard"
 import { peopleMessages } from "./messages"
 import { agentMessages } from "./messages-agent"
+import { PersonBusiness } from "./PersonBusiness"
 import { PersonContacts } from "./PersonContacts"
 import { PersonTasks } from "./PersonTasks"
 import { Refusal } from "./Refusal"
 import { usePeople } from "./store"
 
 /**
- * One person, from a table row or a search: their accounts by source, their tasks, latest messages and calls, what was
- * joined into them, and their matches.
+ * One person, from a table row or a search: their accounts by source, their companies and deals, their tasks, latest
+ * messages and calls, what was joined into them, and their matches.
  */
 export function PersonDialog() {
   const name = usePersonName()
@@ -87,6 +88,7 @@ function Details({ reference }: { reference: string }) {
         <DoneNote reference={reference} />
         {failed && <Refusal error={failed} />}
       </div>
+      <PersonBusiness reference={detail.person.ref} />
       <PersonTasks reference={detail.person.ref} />
       <PersonContacts reference={detail.person.ref} />
       <div className="flex min-w-0 flex-col gap-[0.9rem] empty:hidden">

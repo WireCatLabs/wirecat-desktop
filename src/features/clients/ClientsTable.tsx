@@ -3,6 +3,7 @@ import { crmToolOf } from "@/domain/catalog"
 import { accountKey, type Kind, moneyOf } from "@/domain/clients"
 import { formatDate, type Lang, useLang, useMessages } from "@/i18n"
 import type { CrmCard } from "@/platform/bindings"
+import { CompanyLink } from "@/shared/CompanyLink"
 import { ToolIcon } from "@/shared/ToolIcon"
 import { type Column, DataTable } from "@/ui/DataTable"
 import { ErrorNotice } from "@/ui/ErrorNotice"
@@ -117,7 +118,12 @@ export function ClientsTable({ read, kind, cards }: { read: Based; kind: Kind; c
       head: t.contact,
       width: WIDTH.contact,
       className: "truncate text-ink-soft",
-      cell: (c) => c.organization ?? c.people[0]?.name ?? "—",
+      cell: (c) =>
+        c.organization && c.organizationRef ? (
+          <CompanyLink name={c.organization} reference={c.organizationRef} />
+        ) : (
+          (c.organization ?? c.people[0]?.name ?? "—")
+        ),
     },
     {
       id: "updated",

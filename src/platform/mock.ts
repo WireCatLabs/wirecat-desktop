@@ -12,6 +12,7 @@ import { callsMock } from "./mock-calls"
 import { clientsMock } from "./mock-clients"
 import { cloudflareMock } from "./mock-cloudflare"
 import { ACME, communityMock, extraToolsMock, ownToolsMock } from "./mock-community"
+import { companiesMock } from "./mock-companies"
 import { newestReader, storeCompatMock, storePreflightMock } from "./mock-compat"
 import { conversationMock } from "./mock-conversation"
 import { delay } from "./mock-delay"
@@ -754,6 +755,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...agents,
     ...groupsMock(),
     ...ownerMock(),
+    ...companiesMock(),
     ...memoryMock(),
     ...peopleMock(),
     ...senderBotsMock(),

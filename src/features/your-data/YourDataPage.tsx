@@ -1,10 +1,13 @@
-import { Lock } from "lucide-react"
+import { Building2, Lock } from "lucide-react"
 import { useId } from "react"
 import { gapFromRead } from "@/domain/needs"
 import { useMessages } from "@/i18n"
+import { CompanyLink } from "@/shared/CompanyLink"
+import { openCompany } from "@/shared/company-open"
 import { Page, PageHeader } from "@/shared/Page"
 import { PageError } from "@/shared/PageError"
 import { ToolNeeded } from "@/shared/ToolNeeded"
+import { Button } from "@/ui/Button"
 import { SectionTitle } from "@/ui/SectionTitle"
 import { Skeleton } from "@/ui/Skeleton"
 import { AboutYou } from "./AboutYou"
@@ -75,7 +78,18 @@ function Body({ read }: { read: Ready }) {
         />
       </AboutYou>
       <section aria-labelledby={companyTitle} className={card}>
-        <SectionTitle id={companyTitle}>{first ? m.company : m.addCompany}</SectionTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SectionTitle id={companyTitle}>{first ? m.company : m.addCompany}</SectionTitle>
+          {first && (
+            <Button
+              size="sm"
+              icon={<Building2 className="size-4" aria-hidden />}
+              onClick={() => openCompany(first.ref)}
+            >
+              {m.openCompany}
+            </Button>
+          )}
+        </div>
         {first ? (
           <>
             <CompanyFields key={first.ref} company={first} domainsRemovable={domainsRemovable} />
@@ -96,7 +110,7 @@ function Body({ read }: { read: Ready }) {
             <ul className="flex flex-col gap-0.5 text-[0.92rem] text-ink">
               {others.map((c) => (
                 <li key={c.ref}>
-                  {c.name}
+                  <CompanyLink name={c.name} reference={c.ref} />
                   {c.domains.length > 0 && (
                     <span className="ml-2 font-mono text-[0.85rem] text-ink-dim">{c.domains.join(", ")}</span>
                   )}

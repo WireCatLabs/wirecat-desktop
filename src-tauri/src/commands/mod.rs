@@ -1,6 +1,7 @@
 pub mod agents;
 pub mod ai_model;
 pub mod app;
+pub mod business;
 pub mod clients;
 pub mod cloudflare;
 pub mod community;

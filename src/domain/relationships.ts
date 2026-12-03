@@ -95,3 +95,30 @@ export function roleIdOf(name: string, now = Date.now()): string {
   if (/^[0-9]/.test(id)) return `r-${id}`
   return id || `own-${now.toString(36)}`
 }
+
+/** wcat's built-in roles of a person in an organization, and on a deal or lead, in its own order. */
+export const ORGANIZATION_ROLES = [
+  "employee",
+  "contractor",
+  "founder",
+  "owner",
+  "manager",
+  "adviser",
+  "contact",
+] as const
+export const DEAL_ROLES = ["owner", "contact", "decision-maker", "influencer"] as const
+
+/**
+ * What the owner can do with one relationship where it shows: an agent's proposal is confirmed or turned down; a link a
+ * source reported is confirmed, given another role or ended; his own link is given another role or ended.
+ */
+export function relationActions(standing: string, reference: string | null) {
+  const proposal = reference?.startsWith("relationship:") ?? false
+  const link = reference?.startsWith("link:") ?? false
+  return {
+    confirm: (proposal && standing === "proposed") || (link && standing === "reported"),
+    reject: proposal && standing === "proposed",
+    role: (link && (standing === "reported" || standing === "confirmed")) || (proposal && standing === "proposed"),
+    end: link && (standing === "reported" || standing === "confirmed"),
+  }
+}

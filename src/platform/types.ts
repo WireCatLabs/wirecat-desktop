@@ -42,7 +42,9 @@ import type {
   ChatPlace,
   ChosenFolders,
   ClientCall,
+  CompaniesRead,
   CompanyChange,
+  CompanyPage,
   Conversation,
   CrmAccount,
   CrmBaseEdit,
@@ -82,6 +84,7 @@ import type {
   OwnerRead,
   OwnSignal,
   OwnStatus,
+  PersonBusiness,
   RouteChoices,
   ScheduleTest,
   SearchHarder,
@@ -549,6 +552,14 @@ export type Platform = {
   organizationCard(ref: string): Promise<OrganizationCard>
   /** wcat's `owner show`: the owner, the text about him, his files and folders, his own companies by id. */
   ownerRead(): Promise<OwnerRead>
+  /** Clients › Companies: companies whose name holds every word typed, all or one category's, or the owner's own. */
+  companiesList(query: string, filter: "all" | "client" | "supplier" | "own"): Promise<CompaniesRead>
+  /** One company's page from wcat's `organizations context`, its deals and leads, and the base stages. */
+  companyPage(ref: string): Promise<CompanyPage>
+  /** A person's companies, managers, and deals and leads, each relationship with its standing. */
+  personBusiness(ref: string): Promise<PersonBusiness>
+  /** Confirms a relationship (`link:` or `relationship:`), or says a link no longer holds. */
+  relationAct(ref: string, action: "confirm" | "end"): Promise<void>
   /** The owner's name or the text about him; `revision` is the text's as read, so an edit made since is refused. */
   ownerUpdate(change: { name?: string; text?: string; revision?: number | null }): Promise<void>
   /** Marks a company as the owner's own: `organization:<id>`, or a name wcat finds by domain and name or makes. */

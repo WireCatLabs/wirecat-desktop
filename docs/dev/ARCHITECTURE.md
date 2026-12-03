@@ -118,6 +118,10 @@ src-tauri/src/
                 and `quickSearch.people` in the catalog), shown
                 unmasked like search.rs, and the system-wide shortcut, registered from Rust only (no global-shortcut
                 permission in the webview); a press, or a launch with `--quick-search`, shows the window with it open.
+  business.rs   Clients › Companies and a company's page from wcat's `organizations list` and `context`, the company's
+                `deals` and `leads list organization:` with base stages, and a person's companies and deals from
+                `context`. Shown unmasked like search.rs, never logged. A relationship line carries `link:<id>` or
+                `relationship:<id>`, which `memory_edit.rs` confirms, ends or gives a role (`--from-app`).
   analytics.rs  the Analytics page's message counts: a messenger's own `stats messages show` per profile, by day, hour,
                 sender or chat, with one fixed term (`from:me`, `has:photo`, `kind:group`…) and the period or the one
                 before it (`stats` in the catalog), local store only. `analytics_aggregate` runs one of a tool's

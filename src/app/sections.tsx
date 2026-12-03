@@ -2,6 +2,7 @@ import {
   BookOpenText,
   Bot,
   Brain,
+  Building2,
   ChartColumnBig,
   FileText,
   Handshake,
@@ -57,6 +58,7 @@ const ConversationPage = lazyPage(() =>
   import("@/features/conversation/page").then((m) => ({ default: m.ConversationPage })),
 )
 const ClientsPage = lazyPage(() => import("@/features/clients/page").then((m) => ({ default: m.ClientsPage })))
+const CompaniesPage = lazyPage(() => import("@/features/companies/page").then((m) => ({ default: m.CompaniesPage })))
 const ConfigPage = lazyPage(() => import("@/features/config/page").then((m) => ({ default: m.ConfigPage })))
 const AppSettingsPage = lazyPage(() => import("@/features/settings/page").then((m) => ({ default: m.AppSettingsPage })))
 const LinkPage = lazyPage(() => import("@/features/links/page").then((m) => ({ default: m.LinkPage })))
@@ -87,6 +89,7 @@ export type SectionId =
   | "inbox"
   | "digest-settings"
   | "clients"
+  | "companies"
   | "guides"
   | "memory"
   | "people"
@@ -127,6 +130,8 @@ export const sections: readonly Section[] = [
   { id: "inbox", icon: Inbox, page: InboxPage, tabOf: "digests" },
   { id: "digest-settings", icon: Settings, page: DigestSettingsPage, tabOf: "digests" },
   { id: "clients", icon: Handshake, page: ClientsPage },
+  // Every company with its people, deals and money, beside the deals rather than a sidebar item (CRM plan §4.3).
+  { id: "companies", icon: Building2, page: CompaniesPage, tabOf: "clients" },
   { id: "people", icon: Users, page: PeoplePage },
   { id: "meetings", icon: Video, page: MeetingsPage },
   { id: "documents", icon: FileText, page: DocumentsPage },

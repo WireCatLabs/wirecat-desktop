@@ -14,6 +14,7 @@ import { SAMPLE_PROMPTED } from "@/platform/mock-clients"
 import { showcase, showcaseQuery } from "@/platform/mock-showcase"
 import { MOCK_NOMATCH_QUERY } from "@/platform/mock-tasks"
 import { useBotSignIn } from "@/shared/bot-signin-store"
+import { openCompany } from "@/shared/company-open"
 import { useNav } from "@/shared/nav"
 import { STEPS, useOnboarding } from "@/shared/onboarding-store"
 import { useOwnDialog } from "@/shared/own-dialog-store"
@@ -32,6 +33,7 @@ import { useTools } from "@/shared/tools-store"
 // `?tasks=<state>` and `?view=table|board` open the Tasks page in that state (`src/platform/mock-tasks.ts`); `?task=<key>`
 // opens that task's dialog there. `?clients=<state>`, `?kind=lead`, `?clients-view=table|board` and `?clients-map` open the Clients page
 // (`src/platform/mock-clients.ts`).
+// `?company=<ref>` opens that company's page over Clients › Companies (`src/platform/mock-companies.ts`).
 // `?sync=<tool>` opens that tool's details and starts its sync for personal (`src/platform/mock-sync.ts`).
 // `?memo=<state>` and `?memo-fail=<kind>` open memo's details at its first-run card (`src/platform/mock-notes-setup.ts`).
 // `?harder=<state>` opens them at search harder (`src/platform/mock-search-harder.ts`); with `?search=memo`, Search.
@@ -78,6 +80,8 @@ export async function runMockScenario() {
     useNav.getState().go("tasks")
     void useTasks.getState().openTask(task)
   }
+  const company = params.get("company")
+  if (company) openCompany(company)
   if (params.get("notifications") === "open") openBell()
   const ownReview = params.get("own-review")
   if (ownReview) {
