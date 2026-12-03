@@ -148,6 +148,26 @@ import type {
 import type { Permissions } from "./permissions-schemas"
 import type { OrganizationCard, PersonProfile } from "./person-profile-schemas"
 import type { ShortcutAnswer } from "./quick-search-schemas"
+import type {
+  Decided,
+  Prompt,
+  PromptSaved,
+  PromptShown,
+  RecordingRun,
+  RecordingShown,
+  RecordingsState,
+  Rule,
+  RuleBody,
+  RuleSaved,
+  RuleShown,
+  RuleTest,
+  Runner,
+  Speech,
+  SpeechChoice,
+  SpeechKey,
+  SpeechKeyRemoved,
+  SpeechSetting,
+} from "./recordings-schemas"
 import type { ExportOptions, ImportOutcome, RecordType } from "./records-schemas"
 import type { Repair } from "./repair-schemas"
 import type { ReportContext, ReportDraft, ReportSent } from "./report-schemas"
@@ -788,6 +808,42 @@ export type Platform = {
   pictureRead(ref: string, attachment: number): Promise<PictureRead>
   /** The saved copy of a message's file, by the path memo names for it now, in the owner's own program. */
   attachmentOpen(ref: string, attachment: number): Promise<void>
+  /** wcat's `models speech show`: the one transcription engine every tool uses; `old` when wcat does not list it. */
+  speechStatus(): Promise<Speech>
+  /**
+   * The owner chose in Settings (`models speech set … --from-app`); wcat answers the whole new setting. Refusals the
+   * page words come back as their reason: `ai.owner-only`, `model.address-refused`, `ai.setting-invalid`,
+   * `local-only.refused`; any other as wcat's message.
+   */
+  speechSet(choice: SpeechChoice): Promise<SpeechSetting>
+  speechUnset(): Promise<SpeechSetting>
+  /** `models ai keys set <origin>` with the key on stdin; a refusal is only ever a reason, never wcat's words. */
+  speechKeySet(origin: string, key: string): Promise<SpeechKey>
+  speechKeyRemove(origin: string): Promise<SpeechKeyRemoved>
+  /** wcat's `recordings status`, or `old` when wcat does not list `recordings rules`. */
+  recordingsStatus(): Promise<RecordingsState>
+  /** `recordings start|stop`: processing in the background every 15 minutes; answers the whole status. */
+  recordingsSwitch(on: boolean): Promise<Runner>
+  /** `recordings list --limit`: wcat has no page option yet, so more is a bigger limit. */
+  recordingsList(limit: number): Promise<RecordingRun[]>
+  /** One recording's run log: per rule each step and delivery with its state and failure. */
+  recordingsShow(ref: string): Promise<RecordingShown>
+  /** `recordings retry <ref> [place]`: failed writes again, as a new attempt. */
+  recordingsRetry(ref: string, place: string | null): Promise<unknown>
+  /** `recordings confirm|reject <id>` on a proposal of a rule that asks first. */
+  recordingsDecide(id: number, send: boolean): Promise<Decided>
+  recordingRules(): Promise<Rule[]>
+  recordingRuleShow(name: string): Promise<RuleShown>
+  /** `rules create` (no `original`) or `rules update <original>`, the whole rule on stdin; wcat checks it first. */
+  recordingRuleSave(original: string | null, name: string, body: RuleBody, enabled: boolean): Promise<RuleSaved>
+  recordingRuleEnable(name: string, enabled: boolean): Promise<RuleSaved>
+  recordingRuleDelete(name: string): Promise<unknown>
+  /** `rules test`: saves and sends nothing; `draft` (one recording only) asks the model, after the owner agreed. */
+  recordingRuleTest(name: string, meeting: string | null, draft: boolean): Promise<RuleTest>
+  /** The prompts recording rules use: `templates list channel:ai`. */
+  recordingPrompts(): Promise<Prompt[]>
+  recordingPromptShow(name: string): Promise<PromptShown>
+  recordingPromptSave(name: string, text: string, create: boolean): Promise<PromptSaved>
   /** memo's mail agent schedule (`mailAgent` in the catalog): on or off, its last run and the day's spend. */
   mailAgentStatus(id: string): Promise<MailAgent>
   /** memo's own `schedule agent` at `every` (the catalog's default when left out) or `schedule remove`; rejects

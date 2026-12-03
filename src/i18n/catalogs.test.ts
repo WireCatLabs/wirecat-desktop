@@ -13,6 +13,7 @@ const ROOT = join(__dirname, "../..")
 const SAME_IN_SPANISH = new Set([
   ...["Audio", "App", "Bot", "Bots", "bot", "chat", "Chats", "Lead", "Mentor", "Personal", "personal", "Sticker"],
   ...["Terminal", "Token", "Total", "Google Drive", "Google Calendar", "Yandex", "Yandex Disk", "Beeline Cloud PBX"],
+  ...["Beeline", "Bitrix24"],
 ])
 
 /** The object literal that starts at `from`, up to its own closing brace: `${…}` inside it nests. */

@@ -91,6 +91,7 @@ mod provenance;
 mod public_address;
 mod query_writer;
 mod quick_search;
+mod recordings;
 mod records_import;
 mod redact;
 mod registry;
@@ -106,6 +107,7 @@ mod setup_flow;
 mod signin;
 mod signin_steps;
 mod skills;
+mod speech;
 mod storage;
 mod store_recover;
 mod sync;
@@ -481,6 +483,26 @@ pub fn run() {
             commands::ai_model::local_only_set,
             commands::ai_model::picture_reading_status,
             commands::ai_model::picture_reading_set,
+            commands::recordings::speech_status,
+            commands::recordings::speech_set,
+            commands::recordings::speech_unset,
+            commands::recordings::speech_key_set,
+            commands::recordings::speech_key_remove,
+            commands::recordings::recordings_status,
+            commands::recordings::recordings_switch,
+            commands::recordings::recordings_list,
+            commands::recordings::recordings_show,
+            commands::recordings::recordings_retry,
+            commands::recordings::recordings_decide,
+            commands::recordings::recording_rules,
+            commands::recordings::recording_rule_show,
+            commands::recordings::recording_rule_save,
+            commands::recordings::recording_rule_enable,
+            commands::recordings::recording_rule_delete,
+            commands::recordings::recording_rule_test,
+            commands::recordings::recording_prompts,
+            commands::recordings::recording_prompt_show,
+            commands::recordings::recording_prompt_save,
             commands::memory::picture_read,
             commands::memory::attachment_open,
             commands::search::list_runs,

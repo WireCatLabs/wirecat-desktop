@@ -22,6 +22,7 @@ pub mod owner;
 pub mod people;
 pub mod person_profile;
 pub mod quick_search;
+pub mod recordings;
 pub mod records;
 pub mod search;
 pub mod search_harder;

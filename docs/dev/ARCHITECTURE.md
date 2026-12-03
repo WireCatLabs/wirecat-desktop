@@ -406,6 +406,11 @@ src-tauri/src/
                 (`<messenger> images read`), or the saved copy opened.
   picture_reading.rs Settings "Reading pictures": memo's `models picture-reading show|set`.
   local_only.rs Settings "Only this computer": memo's `models local-only show|set`, and where each feature sends data.
+  speech.rs     Settings "Transcription": wcat's `models speech show|set|unset --from-app` and the speech address's key
+                (`models ai keys set|remove --from-app`, the key on stdin). Each refusal wcat names gets its own words.
+  recordings.rs the Recordings page: wcat's `recordings` (start|stop|status, list, show, retry, confirm, reject),
+                `recordings rules` (list, show, create|update `--file -`, enable|disable, delete, test) and the rules'
+                prompts in `templates` channel `ai`. wcat refuses these from an agent by itself and takes no `--from-app`.
   digest_routes.rs what a digest's route form offers: tg's bots and own users, mail's mailboxes; read only.
   memory_edit.rs the owner's changes to a relationship, and decisions on many relationship proposals at once.
   memory_preview.rs a source before it is added: a picked file read here, a web page read by memo (never by the app):

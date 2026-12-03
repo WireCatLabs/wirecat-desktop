@@ -39,6 +39,7 @@ import { peopleMock, peopleProfileMock } from "./mock-people"
 import { permissionsMock } from "./mock-permissions"
 import { pictureReadingMock } from "./mock-picture-reading"
 import { quickSearchMock } from "./mock-quick-search"
+import { recordingsMock, speechMock } from "./mock-recordings"
 import { recordsMock } from "./mock-records"
 import { reportMock } from "./mock-report"
 import { runsMock } from "./mock-runs"
@@ -836,6 +837,8 @@ export function createMock(os: Platform["os"]): Platform {
     ...searchHarderMock(params),
     ...localOnlyMock(params),
     ...pictureReadingMock(params),
+    ...speechMock(params),
+    ...recordingsMock(params),
     ...mcpServerMock(),
     ...tailscaleMock(installed),
     ...cloudflareMock(),

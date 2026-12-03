@@ -4,6 +4,7 @@ type Props = {
   checked: boolean
   onChange: (checked: boolean) => void
   id?: string
+  "aria-label"?: string
   disabled?: boolean
   "aria-describedby"?: string
   className?: string
