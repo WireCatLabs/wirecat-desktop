@@ -126,6 +126,16 @@ import {
   TaskSchema,
   TaskWriteSchema,
 } from "./task-schemas"
+import {
+  MarkedSchema,
+  NotificationPageSchema,
+  RetriedSchema as NotificationRetriedSchema,
+  NotificationRuleSchema,
+  NotificationRulesSchema,
+  RuleTestSchema as NotificationRuleTestSchema,
+  RuleDeletedSchema,
+  UnreadSchema,
+} from "./tool-notifications-schemas"
 import type { Platform } from "./types"
 import { plainNotes } from "./update-notes"
 import type { AptProgress, UpdateKind, UpdateProgress } from "./update-schemas"
@@ -620,6 +630,24 @@ function createTauri(): Platform {
     digestList: (digest) => call(v.array(DigestDaySchema), "digest_list", { digest: digest ?? null }),
     digestShow: (date, digest) => call(DigestSchema, "digest_show", { date, digest: digest ?? null }),
     digestNotify: (date, title, body, open) => invoke("digest_notify", { date, title, body, open }),
+    toolNotificationsUnread: (limit) => call(UnreadSchema, "tool_notifications_unread", { limit }),
+    toolNotificationsList: (cursor, limit) =>
+      call(NotificationPageSchema, "tool_notifications_list", { cursor, limit }),
+    toolNotificationsMarkRead: (ids) => call(MarkedSchema, "tool_notifications_mark_read", { ids }),
+    toolNotificationsRetry: (id) => call(NotificationRetriedSchema, "tool_notifications_retry", { id }),
+    toolNotificationNotify: (id, title, body, open, onClick) => {
+      const channel = new Channel<number>()
+      channel.onmessage = onClick
+      return invoke("tool_notification_notify", { id, title, body, open, onClick: channel })
+    },
+    toolNotificationRules: () => call(NotificationRulesSchema, "tool_notification_rules"),
+    toolNotificationRuleShow: (name) => call(NotificationRuleSchema, "tool_notification_rule_show", { name }),
+    toolNotificationRuleSave: (name, body, create, enabled) =>
+      call(NotificationRuleSchema, "tool_notification_rule_save", { name, body, new: create, enabled }),
+    toolNotificationRuleEnable: (name, enabled) =>
+      call(NotificationRuleSchema, "tool_notification_rule_enable", { name, enabled }),
+    toolNotificationRuleDelete: (name) => call(RuleDeletedSchema, "tool_notification_rule_delete", { name }),
+    toolNotificationRuleTest: (name) => call(NotificationRuleTestSchema, "tool_notification_rule_test", { name }),
     digestBook: () => invoke("digest_book"),
     digestSave: (spec, create) => invoke("digest_save", { spec, create }),
     digestRun: (digest, to) => invoke("digest_run", { digest, delivery: to }),

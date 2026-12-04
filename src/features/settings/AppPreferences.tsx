@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react"
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react"
+import { type CSSProperties, Suspense, useEffect, useId, useRef, useState } from "react"
+import { ToolAlertRules } from "@/features/tool-notifications"
 import { ENDONYMS, LANGS, type LangChoice, systemLang, useLanguage, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import { Button } from "@/ui/Button"
@@ -47,6 +48,9 @@ export function AppPreferences() {
         <LocalOnlySetting />
         <PictureReadingSetting />
         <ReadersSetting />
+        <Suspense fallback={null}>
+          <ToolAlertRules />
+        </Suspense>
       </div>
     </section>
   )

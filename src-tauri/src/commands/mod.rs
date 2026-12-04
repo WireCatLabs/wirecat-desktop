@@ -34,6 +34,7 @@ pub mod store;
 pub mod sync;
 pub mod tailscale;
 pub mod tasks;
+pub mod tool_notifications;
 pub mod tools;
 
 use crate::catalog::{self, Tool};

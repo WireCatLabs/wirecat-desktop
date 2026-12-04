@@ -45,7 +45,15 @@ export const toolKeys = {
   allPermissions: (id: string) => ["tool", id, "permissions"] as const,
   crmOwners: (id: string, profile: string) => ["tool", id, "crmOwners", profile] as const,
   crmOwner: (id: string, profile: string) => ["tool", id, "crmOwner", profile] as const,
+  notificationRules: (id: string) => ["tool", id, "notificationRules"] as const,
 }
+
+/** The bots, own chats and mailboxes a route picker offers; digests and alert rules share it. */
+export const routeChoicesQuery = queryOptions({
+  queryKey: ["digest", "route-choices"],
+  queryFn: () => platform.digestRouteChoices(),
+  staleTime: 60_000,
+})
 
 /** A tool's profiles. Several features list them, so they share one key and one answer. */
 export const profilesQuery = (id: string) =>

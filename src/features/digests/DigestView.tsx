@@ -5,6 +5,7 @@ import { formatUsd } from "@/domain/mail-agent"
 import { useLang, useMessages } from "@/i18n"
 import type { DigestItem, SendTo } from "@/platform/bindings"
 import { useAgentsLoaded } from "@/shared/BackgroundAgentChoice"
+import { useRouteName } from "@/shared/RoutePicker"
 import { Button } from "@/ui/Button"
 import { cx } from "@/ui/cx"
 import { Dialog } from "@/ui/Dialog"
@@ -17,8 +18,7 @@ import { DigestAgent } from "./DigestAgent"
 import { nextOf, titleOf } from "./DigestTable"
 import { FillHistory } from "./FillHistory"
 import { bookMessages } from "./messages-book"
-import { scheduleMessages } from "./messages-schedule"
-import { type Can, NoHarness, parsedRoute, routeLabel, ScheduleCard } from "./ScheduleCard"
+import { type Can, NoHarness, ScheduleCard } from "./ScheduleCard"
 import { MORNING, readDigest, useDigestBook } from "./schedule-store"
 import { TemplatesCard } from "./TemplatesCard"
 
@@ -105,14 +105,10 @@ export function DigestView({ item, can, harness }: { item: DigestItem; can: Can;
 /** "Get now": the main action sends it as the schedule does; the menu keeps it here, or sends to one route. */
 function GetNow({ item, can, harness }: { item: DigestItem; can: Can; harness: boolean }) {
   const m = useMessages(bookMessages)
-  const s = useMessages(scheduleMessages)
+  const label = useRouteName()
   const lang = useLang()
   const { busy, run } = useDigestBook(useShallow((s) => ({ busy: s.busy, run: s.run })))
   const [asked, setAsked] = useState<SendTo | null>(null)
-  const label = (route: string) => {
-    const p = parsedRoute(route)
-    return p ? routeLabel(p, s) : route
-  }
   const all = item.routes.map((r) => label(r.value)).join(", ")
   const price = item.last?.costUsd != null ? formatUsd(item.last.costUsd, lang) : null
   const items = can.named

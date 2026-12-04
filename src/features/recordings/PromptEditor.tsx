@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react"
 import { useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import { errorText } from "@/shared/errors"
+import { WcatError } from "@/shared/WcatError"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
@@ -12,7 +13,6 @@ import { fieldClass } from "@/ui/field"
 import { Skeleton } from "@/ui/Skeleton"
 import { EXAMPLE, PROMPT_NAME } from "./draft"
 import { recordingsMessages } from "./messages"
-import { WcatError } from "./parts"
 
 /**
  * A rule's prompt, kept by wcat in `templates` with its history: `name` null writes a new one of the owner's. wcat

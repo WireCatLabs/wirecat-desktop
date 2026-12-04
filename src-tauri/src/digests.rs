@@ -263,7 +263,8 @@ fn one_line(s: &str, limit: usize) -> String {
     s.chars().filter(|c| !c.is_control()).take(limit).collect()
 }
 
-fn notice(title: &str, body: &str, open: &str) -> notify_rust::Notification {
+/// The app's system notice, a digest's and a tool notification's alike: one line each, an Open action, no dock count.
+pub(crate) fn notice(title: &str, body: &str, open: &str) -> notify_rust::Notification {
     let mut note = notify_rust::Notification::new();
     note.summary(&one_line(title, 120))
         .body(&one_line(body, 240))
@@ -284,15 +285,23 @@ pub fn notify(app: &tauri::AppHandle, date: &str, title: &str, body: &str, open:
     if !deep_link::is_date(date) {
         return Err(format!("not a day: {date}"));
     }
-    let handle = notice(title, body, open).show().map_err(|e| e.to_string())?;
     let app = app.clone();
     let date = date.to_string();
+    show_notice(notice(title, body, open), move || deep_link::open_target(&app, Target::Digest { date }))
+}
+
+/// Shows a notice and runs `clicked` when the owner opens it.
+pub(crate) fn show_notice(
+    note: notify_rust::Notification,
+    clicked: impl FnOnce() + Send + 'static,
+) -> Result<(), String> {
+    let handle = note.show().map_err(|e| e.to_string())?;
     // Linux and macOS answer "default" for a click on the notice, Windows for its Open button; until the owner acts or
     // the notice closes, this thread waits.
     std::thread::spawn(move || {
         handle.wait_for_action(|action| {
             if action == "default" {
-                deep_link::open_target(&app, Target::Digest { date });
+                clicked();
             }
         });
     });
