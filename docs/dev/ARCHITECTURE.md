@@ -406,7 +406,10 @@ src-tauri/src/
                 bell. `tool_notification_notify` shows the notice for a new unread alert kept for the `desktop` route,
                 with digests' notice builder; a click brings the window up and hands its id back on the call's channel.
                 The interface polls every minute (`src/features/tool-notifications/store.ts`) and announces only ids
-                above the highest it saw since it started, so a start shows no old ones.
+                above the highest it saw since it started, so a start shows no old ones. An alert seen while its notice
+                waits (its `desktop` route held for quiet hours, or `os` still held or pending) is kept and announced on
+                a later poll, once the hold has ended and `os` failed or was suppressed by a run of this app. An `os`
+                the tool showed drops it.
   dock_badge.rs Linux only: the bell's unread count on the dock icon, as Unity's LauncherEntry signal over zbus, for
                 `wirecat.desktop` (every package) or `wirecat-desktop.desktop` (a build without one). One bus connection
                 lives as long as the app: the dock drops the count when its sender leaves. macOS uses Tauri's badge.

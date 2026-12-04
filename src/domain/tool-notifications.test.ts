@@ -27,7 +27,7 @@ describe("placeOf", () => {
 
 describe("freshNotices", () => {
   it("remembers where the list stands on the first look and announces nothing", () => {
-    expect(freshNotices([notice(7), notice(5)], null)).toEqual({ notify: [], seenUpTo: 7 })
+    expect(freshNotices([notice(7), notice(5)], null)).toEqual({ notify: [], seenUpTo: 7, waiting: [] })
   })
 
   it("announces each new unread one kept for Desktop once, oldest first, and none the tool showed already", () => {
@@ -47,7 +47,35 @@ describe("freshNotices", () => {
       ],
     })
     const items = [withOs(5, "failed"), withOs(4, "suppressed"), withOs(3, "held"), withOs(2, "pending")]
-    expect(freshNotices(items, 0).notify.map((n) => n.id)).toEqual([4, 5])
+    const first = freshNotices(items, 0)
+    expect(first.notify.map((n) => n.id)).toEqual([4, 5])
+    expect(first.waiting).toEqual([3, 2])
+  })
+
+  it("announces one it saw waiting once a run of this app suppresses the tool's notice, and drops one the tool showed", () => {
+    const withOs = (id: number, status: string) => ({
+      ...notice(id),
+      deliveries: [
+        { route: "os", status },
+        { route: "desktop", status: "sent" },
+      ],
+    })
+    const seen = freshNotices([withOs(3, "held"), withOs(2, "held")], 1)
+    expect(seen).toMatchObject({ notify: [], seenUpTo: 3, waiting: [3, 2] })
+    const later = freshNotices([withOs(3, "suppressed"), withOs(2, "sent")], seen.seenUpTo, seen.waiting)
+    expect(later.notify.map((n) => n.id)).toEqual([3])
+    expect(later.waiting).toEqual([])
+  })
+
+  it("waits out the rule's quiet hours on the desktop route, and announces when they end", () => {
+    const nightEnd = "2026-12-04T07:00:00.000Z"
+    const held = { ...notice(4), deliveries: [{ route: "desktop", status: "held", next_at: nightEnd }] }
+    const night = freshNotices([held], 3, [], Date.parse("2026-12-03T23:30:00.000Z"))
+    expect(night).toEqual({ notify: [], seenUpTo: 4, waiting: [4] })
+    const morning = freshNotices([held], night.seenUpTo, night.waiting, Date.parse(nightEnd))
+    expect(morning.notify.map((n) => n.id)).toEqual([4])
+    const marked = { ...held, deliveries: [{ route: "desktop", status: "sent" }] }
+    expect(freshNotices([marked], night.seenUpTo, night.waiting).notify.map((n) => n.id)).toEqual([4])
   })
 
   it("announces warnings and errors only; info and notice wait in the bell", () => {
@@ -57,7 +85,7 @@ describe("freshNotices", () => {
   })
 
   it("keeps the mark when the unread list empties", () => {
-    expect(freshNotices([], 12)).toEqual({ notify: [], seenUpTo: 12 })
+    expect(freshNotices([], 12)).toEqual({ notify: [], seenUpTo: 12, waiting: [] })
   })
 })
 
