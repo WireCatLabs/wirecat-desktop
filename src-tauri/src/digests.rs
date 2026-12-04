@@ -263,7 +263,8 @@ fn one_line(s: &str, limit: usize) -> String {
     s.chars().filter(|c| !c.is_control()).take(limit).collect()
 }
 
-fn notice(title: &str, body: &str, open: &str) -> notify_rust::Notification {
+/// The app's system notice, a digest's and a tool notification's alike: one line each, an Open action, no dock count.
+pub(crate) fn notice(title: &str, body: &str, open: &str) -> notify_rust::Notification {
     let mut note = notify_rust::Notification::new();
     note.summary(&one_line(title, 120))
         .body(&one_line(body, 240))

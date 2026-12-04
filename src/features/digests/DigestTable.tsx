@@ -5,6 +5,7 @@ import { useLang, useMessages } from "@/i18n"
 import { ago } from "@/i18n/ago"
 import type { DigestItem } from "@/platform/bindings"
 import { filterField } from "@/shared/filter-field"
+import { routeMessages } from "@/shared/messages-routes"
 import { Button } from "@/ui/Button"
 import { cx } from "@/ui/cx"
 import { type Column, DataTable } from "@/ui/DataTable"
@@ -15,7 +16,6 @@ import { Lamp } from "@/ui/Lamp"
 import { PAGE_SIZES, Pager } from "@/ui/Pager"
 import { Switch } from "@/ui/Switch"
 import { type BookText, bookMessages, type Source } from "./messages-book"
-import { scheduleMessages } from "./messages-schedule"
 import { MORNING, useDigestBook } from "./schedule-store"
 
 export const titleOf = (d: DigestItem, m: BookText) => d.title ?? (d.name === MORNING ? m.morning : d.name)
@@ -49,7 +49,7 @@ function digestMatches(d: DigestItem, query: string, title: string) {
 /** The digests memo keeps, one row each; a row opens the digest, its switch puts it on or off the schedule. */
 export function DigestTable({ digests, harness }: { digests: DigestItem[]; harness: boolean }) {
   const m = useMessages(bookMessages)
-  const s = useMessages(scheduleMessages)
+  const s = useMessages(routeMessages)
   const lang = useLang()
   const { busy, openDigest, setScheduled, query, page, pageSize, setQuery, setPage, setPageSize } = useDigestBook()
   const rows = digests.filter((d) => digestMatches(d, query, titleOf(d, m)))

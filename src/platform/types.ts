@@ -204,6 +204,14 @@ import type {
   TaskRead,
   TaskWrite,
 } from "./task-schemas"
+import type {
+  NotificationPage,
+  NotificationRule,
+  NotificationRuleBody,
+  RuleTest as NotificationRuleTest,
+  RuleDeleted,
+  Unread,
+} from "./tool-notifications-schemas"
 import type { AptProgress, AptStage, PackageOutcome, UpdateFailure, UpdateKind, UpdateProgress } from "./update-schemas"
 
 export type WindowAction = "minimize" | "toggleMaximize" | "close"
@@ -986,6 +994,35 @@ export type Platform = {
   digestShow(date: string, digest?: string): Promise<Digest>
   /** A system notification for a new digest; on Linux a click opens that day (`digest/<date>`). */
   digestNotify(date: string, title: string, body: string, open: string): Promise<void>
+  /** The tools' notifications (wcat's `notifications list read:false`), or `old` below the wcat that has them. */
+  toolNotificationsUnread(limit: number): Promise<Unread>
+  /** `notifications list`, newest first, read ones too; `cursor` is the page before's `nextCursor`. */
+  toolNotificationsList(cursor: string | null, limit: number): Promise<NotificationPage>
+  /** `notifications mark-read <ids…|all> --from-app`: only from the owner's click; `null` marks them all. */
+  toolNotificationsMarkRead(ids: number[] | null): Promise<unknown>
+  /** `notifications retry <id> --from-app`: sent again on the routes where it failed. */
+  toolNotificationsRetry(id: number): Promise<unknown>
+  /** This computer's notice for a notification kept for WireCat Desktop; `onClick` gets its id when it is clicked. */
+  toolNotificationNotify(
+    id: number,
+    title: string,
+    body: string,
+    open: string,
+    onClick: (id: number) => void,
+  ): Promise<void>
+  toolNotificationRules(): Promise<NotificationRule[]>
+  toolNotificationRuleShow(name: string): Promise<NotificationRule>
+  /** `rules create` when `create`, else `rules update`, the rule on stdin and its state as `--status`. */
+  toolNotificationRuleSave(
+    name: string,
+    body: NotificationRuleBody,
+    create: boolean,
+    enabled: boolean,
+  ): Promise<NotificationRule>
+  toolNotificationRuleEnable(name: string, enabled: boolean): Promise<NotificationRule>
+  toolNotificationRuleDelete(name: string): Promise<RuleDeleted>
+  /** `rules test`: which of the newest stored events the saved rule would tell about; sends and saves nothing. */
+  toolNotificationRuleTest(name: string): Promise<NotificationRuleTest>
   /**
    * memo's `digest list`, every digest by name, and its other schedules, read only. A memo without `digest list`
    * answers with its morning digest as the one row (`named: false`).

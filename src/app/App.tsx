@@ -11,6 +11,7 @@ import { QuickSearch, useQuickSearchKeys } from "@/features/quick-search"
 import { ReportDialog } from "@/features/report"
 import { useApplyChoices, useApplyScale, useGlobalShortcut, useScaleKeys } from "@/features/settings"
 import { BotSignInDialog, SignInDialog } from "@/features/signin"
+import { ToolBell, useToolNotificationWatch } from "@/features/tool-notifications"
 import { BaseTools, ClearDataOffer, useRegistry } from "@/features/tools"
 import { CHECK_EVERY_MS, UpdateButton, UpdateDialog, useUpdate } from "@/features/update"
 import { currentLang, useApplyLang, useMessages } from "@/i18n"
@@ -61,6 +62,7 @@ function Shell() {
   useQuickSearchKeys(!onboarding)
   useGlobalShortcut()
   useDigestWatch(!onboarding)
+  useToolNotificationWatch(!onboarding)
   const Page = sections.find((s) => s.id === active)?.page
   // A tab switch keeps the page, its scroll and its focus; only a move to another page plays the page switch.
   const shown = pageOf(active)
@@ -116,6 +118,8 @@ function Shell() {
         <TopBar>
           {!onboarding && (
             <>
+              {/* First in the row: it appears once wcat answers, and the buttons right of it stay where they are. */}
+              <ToolBell />
               <UpdateButton />
               <Button
                 variant="ghost"

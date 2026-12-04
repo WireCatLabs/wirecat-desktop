@@ -1,8 +1,6 @@
 import { type Messages, plural } from "@/i18n"
 import { uiMessages } from "@/ui/messages"
 
-type RouteKind = "telegramBot" | "email"
-
 /** Minutes as the largest whole unit: 1440 is one day, 120 two hours. */
 const unitOf = (minutes: number): ["day" | "hour" | "minute", number] =>
   minutes % 1440 === 0 ? ["day", minutes / 1440] : minutes % 60 === 0 ? ["hour", minutes / 60] : ["minute", minutes]
@@ -14,7 +12,6 @@ const en = {
   daily: (time: string) => `Every day at ${time}`,
   when: (when: string) => `Runs ${when}`,
   routes: "Sends it to",
-  routeKinds: { telegramBot: "Telegram bot", email: "Mail" } satisfies Record<RouteKind, string>,
   noRoute: "only this computer's notification",
   ok: "finished",
   failed: (times: number | null) => (times && times > 1 ? `failed ${times} times in a row` : "failed"),
@@ -33,17 +30,6 @@ const en = {
   create: "Schedule the digest",
   noHarness: "Claude Code is not installed. The digest is written in it: install Claude Code first.",
   routesHint: "Where to send it. With none, it only shows here and as a notification.",
-  addRoute: "Add",
-  routeKind: "Where",
-  routeProfileLabel: (kind: RouteKind): string => (kind === "email" ? "Mail account" : "Bot account"),
-  routeProfileHint: (kind: RouteKind): string =>
-    kind === "email" ? "The mailbox it is sent from." : "The bot that sends it.",
-  routeToLabel: (kind: RouteKind): string => (kind === "email" ? "Address" : "Chat or person"),
-  routeToHint: (kind: RouteKind): string =>
-    kind === "email" ? "Who receives it." : "A chat id, or user:<id> for a private chat with the bot.",
-  routeIncomplete: (kind: RouteKind): string =>
-    kind === "email" ? "Choose an account and type an address first." : "Choose an account and type a chat id first.",
-  removeRoute: (route: string) => `Remove ${route}`,
   caps: (run: string, day: string) => `At most ${run} a run and ${day} a day.`,
   failedSave: "Could not save the schedule.",
   failedRemove: (message: string) => `Could not turn the schedule off: ${message}`,
@@ -66,8 +52,6 @@ const en = {
   capOf: (cap: string) => `of ${cap} a day`,
   mailAgentAt: (tool: string) => `Tools → ${tool} → Mail agent`,
   inTerminal: "In a terminal: wcat schedule",
-  ownChat: (profile: string) => `you, in ${profile}`,
-  ownMailbox: (profile: string) => `mailbox ${profile}`,
   otherLine: (when: string) => when,
   skippedWhy: (why: string) => `skipped: ${why}`,
   skipReasons: {
@@ -110,7 +94,6 @@ const ru: typeof en = {
   daily: (time) => `Каждый день в ${time}`,
   when: (when) => `Запуск: ${when}`,
   routes: "Отправляет",
-  routeKinds: { telegramBot: "Telegram-бот", email: "Почта" },
   noRoute: "только уведомление на этом компьютере",
   ok: "прошел успешно",
   failed: (times) =>
@@ -138,15 +121,6 @@ const ru: typeof en = {
   create: "Поставить сводку в расписание",
   noHarness: "Claude Code не установлен. Сводка пишется в нем: сначала установите Claude Code.",
   routesHint: "Куда отправлять. Если никуда, сводка будет только здесь и в уведомлении.",
-  addRoute: "Добавить",
-  routeKind: "Куда",
-  routeProfileLabel: (kind) => (kind === "email" ? "Почтовый аккаунт" : "Аккаунт бота"),
-  routeProfileHint: (kind) => (kind === "email" ? "Ящик, с которого уйдет письмо." : "Бот, который отправит сводку."),
-  routeToLabel: (kind) => (kind === "email" ? "Адрес" : "Чат или пользователь"),
-  routeToHint: (kind) => (kind === "email" ? "Кто получит письмо." : "Id чата или user:<id> для личного чата с ботом."),
-  routeIncomplete: (kind) =>
-    kind === "email" ? "Сначала выберите аккаунт и введите адрес." : "Сначала выберите аккаунт и введите id чата.",
-  removeRoute: (route) => `Убрать ${route}`,
   caps: (run, day) => `Не больше ${run} за запуск и ${day} в день.`,
   failedSave: "Не удалось сохранить расписание.",
   failedRemove: (message) => `Не удалось выключить расписание: ${message}`,
@@ -181,8 +155,6 @@ const ru: typeof en = {
   capOf: (cap) => `из ${cap} в день`,
   mailAgentAt: (tool) => `Инструменты → ${tool} → Почтовый агент`,
   inTerminal: "В терминале: wcat schedule",
-  ownChat: (profile) => `вы, в профиле ${profile}`,
-  ownMailbox: (profile) => `ящик ${profile}`,
   otherLine: (when) => when,
   skippedWhy: (why) => `пропущен: ${why}`,
   skipReasons: {
@@ -226,7 +198,6 @@ const es: typeof en = {
   daily: (time) => `Cada día a las ${time}`,
   when: (when) => `Se ejecuta: ${when}`,
   routes: "Lo envía a",
-  routeKinds: { telegramBot: "Bot de Telegram", email: "Correo" },
   noRoute: "solo la notificación de este ordenador",
   ok: "terminó bien",
   failed: (times) => (times && times > 1 ? `falló ${times} veces seguidas` : "falló"),
@@ -246,18 +217,6 @@ const es: typeof en = {
   create: "Programar el resumen",
   noHarness: "Claude Code no está instalado. El resumen se escribe en él: instala Claude Code primero.",
   routesHint: "Dónde enviarlo. Sin ninguno, solo aparece aquí y como notificación.",
-  addRoute: "Añadir",
-  routeKind: "Dónde",
-  routeProfileLabel: (kind) => (kind === "email" ? "Cuenta de correo" : "Cuenta del bot"),
-  routeProfileHint: (kind) => (kind === "email" ? "El buzón desde el que se envía." : "El bot que lo envía."),
-  routeToLabel: (kind) => (kind === "email" ? "Dirección" : "Chat o persona"),
-  routeToHint: (kind) =>
-    kind === "email" ? "Quién lo recibe." : "Un id de chat, o user:<id> para un chat privado con el bot.",
-  routeIncomplete: (kind) =>
-    kind === "email"
-      ? "Primero elige una cuenta y escribe una dirección."
-      : "Primero elige una cuenta y escribe un id de chat.",
-  removeRoute: (route) => `Quitar ${route}`,
   caps: (run, day) => `Como mucho ${run} por ejecución y ${day} al día.`,
   failedSave: "No se pudo guardar el horario.",
   failedRemove: (message) => `No se pudo desactivar el horario: ${message}`,
@@ -288,8 +247,6 @@ const es: typeof en = {
   capOf: (cap) => `de ${cap} al día`,
   mailAgentAt: (tool) => `Herramientas → ${tool} → Agente de correo`,
   inTerminal: "En una terminal: wcat schedule",
-  ownChat: (profile) => `tú, en ${profile}`,
-  ownMailbox: (profile) => `buzón ${profile}`,
   otherLine: (when) => when,
   skippedWhy: (why) => `omitida: ${why}`,
   skipReasons: {

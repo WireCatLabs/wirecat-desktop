@@ -2,26 +2,18 @@ import { Bell as BellIcon, CircleArrowUp, Megaphone, Newspaper, ShieldAlert, X }
 import { type ReactNode, useEffect, useId, useRef, useState } from "react"
 import { openTarget } from "@/features/links"
 import { type Lang, useLang, useMessages } from "@/i18n"
-import { ago } from "@/i18n/ago"
+import { agoOrDate } from "@/i18n/ago"
 import type { Localized, Notification } from "@/platform/notifications-schemas"
 import { ExtLink } from "@/shared/ExtLink"
 import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
 import { LinkButton } from "@/ui/LinkButton"
-import { focusInPlace, reducedMotion } from "@/ui/motion"
+import { focusInPlace } from "@/ui/motion"
+import { usePopover } from "@/ui/popover"
 import { notificationMessages } from "./messages"
 import { type DigestNotice, unread, useNotifications, visible, visibleDigests } from "./store"
 
 const text = (t: { [L in keyof Localized]?: string | undefined }, lang: Lang) => t[lang] || t.en || ""
-
-const DAY = 86_400_000
-const CLOSE_MS = 150
-
-function when(iso: string, lang: Lang, now = Date.now()) {
-  const at = Date.parse(iso)
-  if (now - at < 7 * DAY) return ago(iso, now, lang)
-  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric" }).format(at)
-}
 
 const SEVERITY: Record<Notification["severity"] | DigestNotice["severity"], { icon: ReactNode; label: string }> = {
   digest: { icon: <Newspaper className="size-[1.15rem]" strokeWidth={1.8} aria-hidden />, label: "text-brand" },
@@ -41,40 +33,7 @@ export function Bell() {
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const panelId = useId()
-  // Stays mounted while it fades out after closing, so it does not vanish (rule 9).
-  const [mounted, setMounted] = useState(open)
-  if (open && !mounted) setMounted(true)
-  useEffect(() => {
-    if (open) return
-    const t = setTimeout(() => setMounted(false), reducedMotion() ? 0 : CLOSE_MS)
-    return () => clearTimeout(t)
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
-    const close = useNotifications.getState().close
-    const onDown = (e: MouseEvent) => {
-      if (!root.current?.contains(e.target as Node)) close()
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return
-      close()
-      trigger.current?.focus()
-    }
-    // Tabbing past the last item leaves the panel; it closes rather than stay open behind the focus.
-    const onFocusOut = (e: FocusEvent) => {
-      if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) close()
-    }
-    const el = root.current
-    document.addEventListener("mousedown", onDown)
-    document.addEventListener("keydown", onKey)
-    el?.addEventListener("focusout", onFocusOut)
-    return () => {
-      document.removeEventListener("mousedown", onDown)
-      document.removeEventListener("keydown", onKey)
-      el?.removeEventListener("focusout", onFocusOut)
-    }
-  }, [open])
+  const mounted = usePopover(open, useNotifications.getState().close, root, trigger)
 
   const label = security ? m.bellSecurity : count > 0 ? m.bellUnread(count) : m.bell
   return (
@@ -212,7 +171,7 @@ function Item({
             ·
           </span>
           <time dateTime={at} className="text-ink-soft">
-            {when(at, lang)}
+            {agoOrDate(at, lang)}
           </time>
           {isNew && (
             <span className="ml-[0.1rem] inline-flex items-center gap-[0.3rem] font-medium text-brand">

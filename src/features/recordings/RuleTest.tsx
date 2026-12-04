@@ -4,6 +4,7 @@ import { formatNumber, useLang, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import type { RuleTest as Tested } from "@/platform/recordings-schemas"
 import { errorText } from "@/shared/errors"
+import { WcatError } from "@/shared/WcatError"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
@@ -12,7 +13,7 @@ import { EmptyState } from "@/ui/EmptyState"
 import { noticeBox } from "@/ui/notice"
 import { Skeleton } from "@/ui/Skeleton"
 import { recordingsMessages } from "./messages"
-import { OutputText, WcatError } from "./parts"
+import { OutputText } from "./parts"
 
 type One = { ref: string; answer: Tested | null; error: string | null; drafted: boolean }
 

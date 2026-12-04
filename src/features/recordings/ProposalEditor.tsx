@@ -1,6 +1,7 @@
 import { Send } from "lucide-react"
 import { useEffect, useId, useState } from "react"
 import { useMessages } from "@/i18n"
+import { WcatError } from "@/shared/WcatError"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
@@ -8,7 +9,6 @@ import { Dialog } from "@/ui/Dialog"
 import { useFieldError } from "@/ui/FieldError"
 import { fieldClass } from "@/ui/field"
 import { recordingsMessages } from "./messages"
-import { WcatError } from "./parts"
 import { useRecordings } from "./store"
 
 /**

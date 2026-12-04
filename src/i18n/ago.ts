@@ -16,3 +16,12 @@ export function ago(at: string | number, now = Date.now(), lang: Lang = currentL
   const days = Math.round(hours / 24)
   return days === 1 ? m.yesterday : m.days(days)
 }
+
+const WEEK = 7 * 86_400_000
+
+/** `ago` within a week, the date after it ("12 Nov 2026"): how a bell's list says when. */
+export function agoOrDate(iso: string, lang: Lang, now = Date.now()): string {
+  const at = Date.parse(iso)
+  if (now - at < WEEK) return ago(iso, now, lang)
+  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric" }).format(at)
+}

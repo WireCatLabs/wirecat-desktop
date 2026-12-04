@@ -26,7 +26,10 @@ Search first. Most things this app needs exist once already.
 | A dialog's first focus | `data-autofocus` on the element; [ui/Dialog.tsx](../../../src/ui/Dialog.tsx) focuses it after it opens. React's `autoFocus` does nothing there |
 | Asking again every few seconds | `usePoll` in [shared/use-poll.ts](../../../src/shared/use-poll.ts), or a query's `refetchInterval` |
 | A clock that ticks each second; seconds since | `useNow`, `useElapsed` in [shared/use-elapsed.ts](../../../src/shared/use-elapsed.ts) |
-| "5 minutes ago" | `ago` in [i18n/ago.ts](../../../src/i18n/ago.ts) |
+| "5 minutes ago" | `ago` in [i18n/ago.ts](../../../src/i18n/ago.ts); `agoOrDate` for a list that also holds old items |
+| A panel that drops from a top-bar button: closes on a click outside, Escape or tabbing out, fades before it goes | `usePopover` in [ui/popover.ts](../../../src/ui/popover.ts) |
+| A refusal wcat printed, in its own words and lines | `WcatError` in [shared/WcatError.tsx](../../../src/shared/WcatError.tsx) |
+| A route picker (Telegram bot, mail) with the owner's bots and mailboxes offered | `RoutePicker`, `useRouteName` in [shared/RoutePicker.tsx](../../../src/shared/RoutePicker.tsx) |
 | Russian counts (one, few, many) | `pluralRu` in [i18n/index.ts](../../../src/i18n/index.ts) |
 | A record without one key | `without` in [domain/record.ts](../../../src/domain/record.ts) |
 | A tool's query keys | `toolKeys` in [shared/query.ts](../../../src/shared/query.ts) |

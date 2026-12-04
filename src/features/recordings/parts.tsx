@@ -1,7 +1,6 @@
 import { useMessages } from "@/i18n"
 import type { Failure } from "@/platform/recordings-schemas"
-import { cx } from "@/ui/cx"
-import { ErrorNotice } from "@/ui/ErrorNotice"
+import { WcatText } from "@/shared/WcatError"
 import { Pill } from "@/ui/Pill"
 import { recordingsMessages } from "./messages"
 
@@ -24,20 +23,6 @@ export function StatusPill({ status }: { status: string }) {
     <Pill size="sm" tone={TONES[status] ?? "neutral"}>
       {label}
     </Pill>
-  )
-}
-
-/** wcat's own message as it printed it: what happened, then its Why, Fix and Next lines. */
-function WcatText({ text, className }: { text: string; className?: string }) {
-  return <span className={cx("selectable whitespace-pre-line break-words", className)}>{text}</span>
-}
-
-/** A refusal wcat printed, in a notice. */
-export function WcatError({ text, tone = "bad" }: { text: string; tone?: "bad" | "warn" }) {
-  return (
-    <ErrorNotice inline tone={tone}>
-      <WcatText text={text} />
-    </ErrorNotice>
   )
 }
 

@@ -121,6 +121,7 @@ mod tasks;
 mod terminal;
 mod terminal_path;
 mod tool_network;
+mod tool_notifications;
 mod tools;
 mod window_size;
 mod zoom_app;
@@ -503,6 +504,17 @@ pub fn run() {
             commands::recordings::recording_prompts,
             commands::recordings::recording_prompt_show,
             commands::recordings::recording_prompt_save,
+            commands::tool_notifications::tool_notifications_unread,
+            commands::tool_notifications::tool_notifications_list,
+            commands::tool_notifications::tool_notifications_mark_read,
+            commands::tool_notifications::tool_notifications_retry,
+            commands::tool_notifications::tool_notification_notify,
+            commands::tool_notifications::tool_notification_rules,
+            commands::tool_notifications::tool_notification_rule_show,
+            commands::tool_notifications::tool_notification_rule_save,
+            commands::tool_notifications::tool_notification_rule_enable,
+            commands::tool_notifications::tool_notification_rule_delete,
+            commands::tool_notifications::tool_notification_rule_test,
             commands::memory::picture_read,
             commands::memory::attachment_open,
             commands::search::list_runs,

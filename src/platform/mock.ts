@@ -55,6 +55,7 @@ import { syncMock } from "./mock-sync"
 import { syncScheduleMock } from "./mock-sync-schedule"
 import { tailscaleMock } from "./mock-tailscale"
 import { tasksMock } from "./mock-tasks"
+import { toolNotificationsMock } from "./mock-tool-notifications"
 import { updateMock } from "./mock-update"
 import type { Repair } from "./repair-schemas"
 import type {
@@ -839,6 +840,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...pictureReadingMock(params),
     ...speechMock(params),
     ...recordingsMock(params),
+    ...toolNotificationsMock(params),
     ...mcpServerMock(),
     ...tailscaleMock(installed),
     ...cloudflareMock(),
