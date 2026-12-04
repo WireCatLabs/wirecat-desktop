@@ -24,7 +24,8 @@ const ru: typeof en = {
   addRoute: "Добавить",
   routeKind: "Куда",
   routeProfileLabel: (kind) => (kind === "email" ? "Почтовый аккаунт" : "Аккаунт бота"),
-  routeProfileHint: (kind) => (kind === "email" ? "Ящик, с которого уйдет письмо." : "Бот, который отправит сводку."),
+  routeProfileHint: (kind) =>
+    kind === "email" ? "Ящик, с которого уйдет письмо." : "Бот, от которого придет сообщение.",
   routeToLabel: (kind) => (kind === "email" ? "Адрес" : "Чат или пользователь"),
   routeToHint: (kind) => (kind === "email" ? "Кто получит письмо." : "Id чата или user:<id> для личного чата с ботом."),
   routeIncomplete: (kind) =>

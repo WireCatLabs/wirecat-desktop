@@ -31,11 +31,13 @@ export function placeOf(n: Pick<Notice, "key" | "tool">): NoticePlace | null {
 
 /**
  * Kept for WireCat Desktop by its rule, which asks for this computer's notice while the app runs. When the rule also
- * names `os`, the tool that wrote the event already showed that notice, and a second one from here would repeat it;
- * the one case it skips `os` is a run Desktop started, and Desktop shows that run's outcome itself.
+ * names `os`, the tool that wrote the event shows that notice, and a second one from here would repeat it; held for
+ * quiet hours or still pending, it waits for the tool too. Only an `os` delivery that failed or was suppressed leaves
+ * the notice to Desktop.
  */
 const forDesktop = (n: Pick<Notice, "deliveries">) =>
-  n.deliveries.some((d) => d.route === "desktop") && !n.deliveries.some((d) => d.route === "os")
+  n.deliveries.some((d) => d.route === "desktop") &&
+  n.deliveries.every((d) => d.route !== "os" || d.status === "failed" || d.status === "suppressed")
 
 /** Info and notice wait in the bell; only what needs the owner interrupts him. */
 const urgent = (n: Pick<Notice, "level">) => n.level === "warning" || n.level === "error"

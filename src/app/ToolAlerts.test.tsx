@@ -104,7 +104,7 @@ describe("Tool alerts", () => {
     expect(screen.queryByRole("button", { name: /^Tool alerts/ })).not.toBeInTheDocument()
   })
 
-  it("gives a new alert kept for Desktop one system notice, none for those there at start, and a click opens it", async () => {
+  it("gives a new alert kept for Desktop one notice, none for those there at start, and a click opens it", async () => {
     const unread = vi.spyOn(platform, "toolNotificationsUnread").mockResolvedValue(answer([expired]))
     const notify = vi.spyOn(platform, "toolNotificationNotify").mockResolvedValue()
     vi.spyOn(platform, "toolNotificationsMarkRead").mockResolvedValue({ marked: 1 })

@@ -38,6 +38,18 @@ describe("freshNotices", () => {
     expect(freshNotices(items, first.seenUpTo).notify).toEqual([])
   })
 
+  it("announces one the tool could not show on this computer, and waits for one it holds or still sends", () => {
+    const withOs = (id: number, status: string) => ({
+      ...notice(id),
+      deliveries: [
+        { route: "os", status },
+        { route: "desktop", status: "sent" },
+      ],
+    })
+    const items = [withOs(5, "failed"), withOs(4, "suppressed"), withOs(3, "held"), withOs(2, "pending")]
+    expect(freshNotices(items, 0).notify.map((n) => n.id)).toEqual([4, 5])
+  })
+
   it("announces warnings and errors only; info and notice wait in the bell", () => {
     const quiet = (id: number, level: string) => notice(id, ["desktop"], false, level)
     const items = [quiet(4, "info"), quiet(3, "notice"), notice(2), quiet(1, "warning")]

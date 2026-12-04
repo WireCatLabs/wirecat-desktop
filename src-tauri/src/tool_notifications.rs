@@ -24,7 +24,8 @@ const COMMAND: &[&str] = &["notifications", "list"];
 pub const NEED: &str = "3.10.22";
 
 #[derive(Serialize, Debug, PartialEq)]
-#[serde(rename_all = "camelCase", tag = "state")]
+// `rename_all` renames only the variants; the fields need `rename_all_fields` to reach the interface as camelCase.
+#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "state")]
 pub enum Unread {
     /// The installed wcat does not list `notifications list`, or is older than `NEED`.
     Old { version: Option<String>, need: String },
@@ -201,8 +202,8 @@ pub fn rule_test(name: &str) -> Result<Value, String> {
     answer(&test_args(name)?).map(|v| item(&v))
 }
 
-/// This computer's notice for a notification kept for the app (route `desktop`). The words come from the interface; a click
-/// brings the window up and tells the interface which notification, so it opens what that one points to.
+/// This computer's notice for a notification kept for the app (route `desktop`). The words come from the interface; a
+/// click brings the window up and tells the interface which notification, so it opens what that one points to.
 pub fn notify(
     app: &tauri::AppHandle,
     id: u64,
@@ -211,19 +212,11 @@ pub fn notify(
     open: &str,
     clicked: Channel<u64>,
 ) -> Result<(), String> {
-    let handle = crate::digests::notice(title, text, open).show().map_err(|e| e.to_string())?;
     let app = app.clone();
-    // Linux and macOS answer "default" for a click on the notice, Windows for its Open button; until the owner acts or
-    // the notice closes, this thread waits.
-    std::thread::spawn(move || {
-        handle.wait_for_action(|action| {
-            if action == "default" {
-                crate::deep_link::show_window(&app);
-                let _ = clicked.send(id);
-            }
-        });
-    });
-    Ok(())
+    crate::digests::show_notice(crate::digests::notice(title, text, open), move || {
+        crate::deep_link::show_window(&app);
+        let _ = clicked.send(id);
+    })
 }
 
 #[cfg(test)]
@@ -263,6 +256,12 @@ mod tests {
         }
         assert!(mark_args(Some([].as_slice())).is_err());
         assert!(mark_args(Some(vec![1; MAX_IDS + 1].as_slice())).is_err());
+    }
+
+    #[test]
+    fn the_unread_answer_reaches_the_interface_in_camel_case() {
+        let ready = Unread::Ready { items: json!([]), has_more: true };
+        assert_eq!(serde_json::to_value(ready).unwrap(), json!({ "state": "ready", "items": [], "hasMore": true }));
     }
 
     #[test]

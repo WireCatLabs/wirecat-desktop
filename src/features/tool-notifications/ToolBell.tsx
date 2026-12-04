@@ -219,7 +219,12 @@ function Item({ n, lang }: { n: ToolNotification; lang: Lang }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-[0.45rem] text-[0.85rem]">
-          <span className={cx("font-medium", n.level === "error" ? "text-bad" : "text-warn-ink")}>
+          <span
+            className={cx(
+              "font-medium",
+              n.level === "error" ? "text-bad" : n.level === "warning" ? "text-warn-ink" : "text-ink-soft",
+            )}
+          >
             {m.levels[n.level] ?? n.level}
           </span>
           <span aria-hidden className="text-ink-soft">
