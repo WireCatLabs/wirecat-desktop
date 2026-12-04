@@ -78,7 +78,7 @@ const SAMPLE: ToolNotification[] = [
       20,
       true,
       "wcat: a notification was not delivered",
-      "Notification 9 reached no telegram-bot channel after 4 tries (bot.blocked). Send it again: " +
+      "Notification 9 could not be sent by telegram-bot after 4 tries (bot.blocked). Send it again: " +
         "`wcat notifications retry 9`",
     ),
     deliveries: [sent("desktop", 20), { ...sent("telegram-bot:alerts/user:1001", 20), status: "failed" }],
