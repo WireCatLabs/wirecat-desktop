@@ -28,8 +28,13 @@ export function placeOf(n: Pick<Notice, "key" | "tool">): NoticePlace | null {
   return { tool: tool.id, place }
 }
 
-/** Kept for WireCat Desktop by its rule, which is what asks for this computer's notice while the app runs. */
-const forDesktop = (n: Pick<Notice, "deliveries">) => n.deliveries.some((d) => d.route === "desktop")
+/**
+ * Kept for WireCat Desktop by its rule, which asks for this computer's notice while the app runs. When the rule also
+ * names `os`, the tool that wrote the event already showed that notice, and a second one from here would repeat it;
+ * the one case it skips `os` is a run Desktop started, and Desktop shows that run's outcome itself.
+ */
+const forDesktop = (n: Pick<Notice, "deliveries">) =>
+  n.deliveries.some((d) => d.route === "desktop") && !n.deliveries.some((d) => d.route === "os")
 
 /**
  * The unread notifications to show a system notice for, newest last, and the highest id seen so far. The first look

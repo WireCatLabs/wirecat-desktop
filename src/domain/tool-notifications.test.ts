@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { blankRule, draftOfRule, freshNotices, placeOf, ruleBodyOf, ruleRemoval } from "./tool-notifications"
 
-const notice = (id: number, routes: string[] = ["os", "desktop"], read = false) => ({
+const notice = (id: number, routes: string[] = ["desktop"], read = false) => ({
   id,
   key: "event/sync.failed",
   tool: "tg",
@@ -29,8 +29,9 @@ describe("freshNotices", () => {
     expect(freshNotices([notice(7), notice(5)], null)).toEqual({ notify: [], seenUpTo: 7 })
   })
 
-  it("announces each new unread one kept for Desktop once, oldest first", () => {
-    const items = [notice(10), notice(9, ["os"]), notice(8, ["desktop"], true), notice(7), notice(6)]
+  it("announces each new unread one kept for Desktop once, oldest first, and none the tool showed already", () => {
+    const shown = notice(11, ["os", "desktop"])
+    const items = [shown, notice(10), notice(9, ["os"]), notice(8, ["desktop"], true), notice(7)]
     const first = freshNotices(items, 6)
     expect(first.notify.map((n) => n.id)).toEqual([7, 10])
     expect(freshNotices(items, first.seenUpTo).notify).toEqual([])
