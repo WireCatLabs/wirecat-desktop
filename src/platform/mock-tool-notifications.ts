@@ -222,7 +222,7 @@ export function toolNotificationsMock(
   return {
     async toolNotificationsUnread(limit) {
       await delay(250)
-      if (scenario === "old") return { state: "old", version: "3.10.20", need: "3.10.21" }
+      if (scenario === "old") return { state: "old", version: "3.10.21", need: "3.10.22" }
       refuseRead()
       const unread = current().filter((n) => !n.read)
       return { state: "ready", items: unread.slice(0, limit), hasMore: unread.length > limit }

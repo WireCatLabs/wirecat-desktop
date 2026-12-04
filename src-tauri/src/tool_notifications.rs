@@ -20,8 +20,8 @@ const MAX_RULE_BYTES: usize = 100_000;
 /// The command whose listing in `commands --json` opens the bell.
 const COMMAND: &[&str] = &["notifications", "list"];
 /// The first wcat with `notifications` whose owner commands take `--from-app`; an older one would refuse every mark
-/// read and every rule change. The lead sets it once the matching wcat is on npm.
-pub const NEED: &str = "3.10.21";
+/// read and every rule change.
+pub const NEED: &str = "3.10.22";
 
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", tag = "state")]
