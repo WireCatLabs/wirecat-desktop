@@ -1,0 +1,46 @@
+name: Fork guard
+
+# A pull request from a fork that changes what runs in CI, on release or on install: workflows, scripts, the package
+# manifest or the lockfile. Its own CI gets no secrets, but once merged that code runs with them, so a person reads
+# these files before the merge. This check fails to say so; it does not block anything else.
+#
+# pull_request_target runs main's copy of this file, so a fork cannot edit the check away. It never checks out or
+# runs the pull request's code and holds no secret: it only reads the list of changed files.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  guard:
+    name: fork guard
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List the sensitive files this pull request changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files="$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[].filename')"
+          sensitive="$(printf '%s\n' "$files" | grep -E '^(\.github/|bin/|scripts/|\.husky/|lefthook\.ya?ml$|\.npmrc$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|src-tauri/(Cargo\.(toml|lock)|build\.rs|tauri\.conf\.json)$)' || true)"
+          if [ -z "$sensitive" ]; then
+            echo "No workflow, script, manifest or lockfile changed."
+            exit 0
+          fi
+          {
+            echo "### Read these files before merging"
+            echo
+            echo "This pull request comes from a fork and changes files that run in CI, on release or on install."
+            echo "Once merged they run with this repository's secrets."
+            echo
+            printf '%s\n' "$sensitive" | sed 's/^/- `/; s/$/`/'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # File names come from the fork: they go to the summary, never into a workflow command.
+          echo "::error title=Fork changes sensitive files::Read the files in this job's summary before merging."
+          exit 1
