@@ -31,9 +31,27 @@ const openai: Setting = {
 describe("Transcription", () => {
   beforeEach(() => {
     useTools.setState({
-      installs: { memo: [{ path: "/bin/wcat", version: "3.10.16", manager: "npm", problem: null }] },
+      installs: { memo: [{ path: "/bin/wcat", version: "3.10.19", manager: "npm", problem: null }] },
     })
-    useSpeech.setState({ answer: null, error: null, busy: null, actionError: null, stillFound: false })
+    useSpeech.setState({ answer: null, error: null, busy: null, actionError: null, removal: null })
+  })
+
+  it("removes a key while the keyring does not answer, and says a copy there may remain", async () => {
+    const unknown = { ...openai, key: { stored: null, source: null } }
+    vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "ready", setting: unknown })
+    // wcat 3.10.19's answer with no keyring, captured in a throwaway HOME.
+    const remove = vi
+      .spyOn(platform, "speechKeyRemove")
+      .mockResolvedValue({ removed: true, removedFrom: ["file"], stillFound: false, keyringAnswered: false })
+    const user = userEvent.setup()
+    render(<SpeechSetting />)
+
+    expect(await screen.findByText(/cannot tell whether a key is kept there/)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Remove the key" }))
+
+    expect(remove).toHaveBeenCalledWith("https://api.openai.com")
+    expect(await screen.findByText("The key is removed from the file only you can read.")).toBeInTheDocument()
+    expect(screen.getByText(/a copy kept there may remain/)).toBeInTheDocument()
   })
 
   it("says where audio goes now, and goes back to this computer with wcat's answer", async () => {
@@ -134,10 +152,10 @@ describe("Transcription", () => {
     expect(screen.getByLabelText("Service address")).toHaveAccessibleDescription(/wcat does not take this address/)
   })
 
-  it("offers the wcat update when wcat has no models speech", async () => {
-    vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "old", version: "3.10.2", need: "3.10.16" })
+  it("offers the wcat update when wcat is older than 3.10.19", async () => {
+    vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "old", version: "3.10.16", need: "3.10.19" })
     render(<SpeechSetting />)
 
-    expect(await screen.findByText(/3\.10\.16/)).toBeInTheDocument()
+    expect(await screen.findByText(/3\.10\.19/)).toBeInTheDocument()
   })
 })

@@ -12,12 +12,13 @@ import type {
 } from "./recordings-schemas"
 import type { Platform } from "./types"
 
-// wcat's `models speech` and `recordings …` in the shapes wcat 3.10.16 printed on synthetic acme-test.org data.
+// wcat's `models speech` and `recordings …` in the shapes wcat 3.10.19 printed on synthetic acme-test.org data.
 // Speech: `?speech=local` (default: nothing chosen), `?speech=openai` (OpenAI's address, a key in the keyring),
 // `?speech=ai-model` (the shared AI model's address, the keyring did not answer), `?speech=invalid` (the saved setting
-// is broken), `?speech=old` (wcat without `models speech`), `?speech-fail=owner|address|local-only` (choosing is
+// is broken), `?speech=old` (a wcat before 3.10.19), `?speech-fail=owner|address|local-only` (choosing is
 // refused). Recordings: `?recordings=empty` (no rules, nothing processed), `?recordings=on` (the runner is on),
-// `?recordings=old` (wcat without `recordings`), `?recordings-fail=retry` (a retry fails again).
+// `?recordings=many` (120 processed recordings, three pages), `?recordings=old` (a wcat before 3.10.19),
+// `?recordings-fail=retry|edit` (a retry fails again; an edited proposal is refused).
 
 const LOCAL: SpeechSetting = {
   engine: "local",
@@ -67,7 +68,7 @@ export function speechMock(
   return {
     async speechStatus() {
       await delay(300)
-      if (scenario === "old") return { state: "old", version: "3.10.2", need: "3.10.16" }
+      if (scenario === "old") return { state: "old", version: "3.10.16", need: "3.10.19" }
       if (broken) throw new Error("ai.setting-invalid")
       return { state: "ready", setting: current }
     },
@@ -109,8 +110,11 @@ export function speechMock(
     },
     async speechKeyRemove() {
       await delay(400)
-      current = { ...current, key: { stored: false, source: null } }
-      return { removed: true, stillFound: false }
+      // As wcat 3.10.19 answers: a keyring that did not answer is said, and a copy there may remain.
+      const answered = current.key.stored !== null
+      const from = current.key.stored ? [current.key.source ?? "keyring"] : []
+      current = { ...current, key: answered ? { stored: false, source: null } : current.key }
+      return { removed: from.length > 0, removedFrom: from, stillFound: false, keyringAnswered: answered }
     },
   }
 }
@@ -175,6 +179,18 @@ const CALLS = [
   { ref: "meeting:1/1", title: "Call with Dana Ortiz (Acme Test)", at: 5 },
 ]
 
+const MANY = [
+  ...CALLS,
+  ...Array.from({ length: 117 }, (_, i) => ({
+    ref: `meeting:1/${i + 4}`,
+    title: `Call with client ${i + 4} (Acme Test)`,
+    at: 6 + i * 4,
+  })),
+]
+
+const DEFAULT_PROPOSAL =
+  "## summary\n\nDana wants the yearly plan; a quote is due Friday.\n\n- Send the yearly quote to Dana by Friday"
+
 const NOTE = {
   shape: "note",
   overview: "Dana wants the yearly plan; a quote is due Friday.",
@@ -198,7 +214,12 @@ const entry = (id: number, kind: string, what: string, status: string, extra: Pa
   ...extra,
 })
 
-function logOf(ref: string, decided: Map<number, string>, retried: Set<string>): RecordingShown["rules"] {
+function logOf(
+  ref: string,
+  decided: Map<number, string>,
+  edits: Map<number, string>,
+  retried: Set<string>,
+): RecordingShown["rules"] {
   const n = Number(ref.split("/")[1])
   const base = n * 10
   const notion = retried.has(ref) ? "done" : n === 1 ? "failed" : "done"
@@ -251,8 +272,9 @@ function logOf(ref: string, decided: Map<number, string>, retried: Set<string>):
               entry(base + 6, "delivery", "folder:/home/me/Notes/Calls", decided.get(base + 6) ?? "proposed", {
                 output: {
                   to: "folder",
-                  name: `2026-12-03 ${CALLS.find((c) => c.ref === ref)?.title ?? ref}`,
-                  text: "## summary\n\nDana wants the yearly plan; a quote is due Friday.\n\n- Send the yearly quote to Dana by Friday",
+                  name: `2026-12-03 ${MANY.find((c) => c.ref === ref)?.title ?? ref}`,
+                  text: edits.get(base + 6) ?? DEFAULT_PROPOSAL,
+                  ...(edits.has(base + 6) ? { edited: true } : {}),
                 },
                 result: decided.get(base + 6) === "done" ? "/home/me/Notes/Calls/2026-12-03 Call.md" : null,
               }),
@@ -284,7 +306,10 @@ export function recordingsMock(
 > {
   const scenario = params.get("recordings") ?? memoDefault({ old: "old" })
   const failRetry = params.get("recordings-fail") === "retry"
+  const failEdit = params.get("recordings-fail") === "edit"
   const empty = scenario === "empty"
+  const calls = scenario === "many" ? MANY : CALLS
+  const edits = new Map<number, string>()
   let on = scenario === "on"
   const rules = new Map<string, { id: number; body: RuleBody; enabled: boolean }>(
     empty
@@ -324,7 +349,7 @@ export function recordingsMock(
   return {
     async recordingsStatus() {
       await delay(300)
-      if (scenario === "old") return { state: "old", version: "3.10.2", need: "3.10.16" }
+      if (scenario === "old") return { state: "old", version: "3.10.16", need: "3.10.19" }
       return { state: "ready", status: runner() }
     },
     async recordingsSwitch(next) {
@@ -332,10 +357,10 @@ export function recordingsMock(
       on = next
       return runner()
     },
-    async recordingsList(limit) {
+    async recordingsList(page, limit) {
       await delay(350)
       if (empty) return { runs: [], hasMore: false }
-      const rows: RecordingRun[] = CALLS.flatMap((c) => {
+      const rows: RecordingRun[] = calls.flatMap((c) => {
         const n = Number(c.ref.split("/")[1])
         return [
           {
@@ -352,17 +377,18 @@ export function recordingsMock(
           },
         ]
       })
-      return { runs: rows.slice(0, limit), hasMore: rows.length > limit }
+      const from = (page - 1) * limit
+      return { runs: rows.slice(from, from + limit), hasMore: rows.length > from + limit }
     },
     async recordingsShow(ref) {
       await delay(300)
-      const call = CALLS.find((c) => c.ref === ref)
+      const call = calls.find((c) => c.ref === ref)
       return {
         ref,
         title: call?.title ?? null,
         provider: "beeline",
         started_at: hours(call?.at ?? 1),
-        rules: logOf(ref, decided, retried),
+        rules: logOf(ref, decided, edits, retried),
       }
     },
     async recordingsRetry(ref) {
@@ -375,10 +401,18 @@ export function recordingsMock(
       retried.add(ref)
       return { ref }
     },
-    async recordingsDecide(id, send) {
+    async recordingsDecide(id, send, text) {
       await delay(500)
+      if (send && text !== null) {
+        if (failEdit) {
+          throw new Error(
+            'Rule "follow ups": folder:/home/me/Notes/Calls did not take the outputs\nWhy: the folder is not writable\nFix: choose a folder you can write to in the rule\nNext: the proposal waits; send it again once the folder is fixed',
+          )
+        }
+        edits.set(id, text)
+      }
       decided.set(id, send ? "done" : "rejected")
-      return { id, status: send ? "done" : "rejected" }
+      return { id, status: send ? "done" : "rejected", edited: send && text !== null }
     },
     async recordingRules() {
       await delay(300)

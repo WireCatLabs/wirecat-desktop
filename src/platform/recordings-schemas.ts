@@ -26,7 +26,14 @@ export const SpeechSchema = v.variant("state", [
 ])
 
 export const SpeechKeySchema = v.object({ stored: v.nullable(v.boolean()), source: text })
-export const SpeechKeyRemovedSchema = v.object({ removed: v.boolean(), stillFound: v.boolean() })
+export const SpeechKeyRemovedSchema = v.object({
+  removed: v.boolean(),
+  /** `keyring`, `file`: where wcat removed a copy from. */
+  removedFrom: v.array(v.string()),
+  stillFound: v.boolean(),
+  /** false: the keyring did not answer, so a copy kept there may remain. */
+  keyringAnswered: v.boolean(),
+})
 
 export const RunnerSchema = v.object({
   on: v.boolean(),
@@ -162,7 +169,12 @@ export const RecordingShownSchema = v.object({
   rules: v.array(v.object({ rule: v.string(), status: v.string(), log: v.array(LogEntrySchema) })),
 })
 
-export const DecidedSchema = v.looseObject({ id: v.number(), status: v.string(), result: v.optional(v.unknown()) })
+export const DecidedSchema = v.looseObject({
+  id: v.number(),
+  status: v.string(),
+  result: v.optional(v.unknown()),
+  edited: v.optional(v.boolean(), false),
+})
 export const RetriedSchema = v.unknown()
 
 export const RuleTestSchema = v.object({

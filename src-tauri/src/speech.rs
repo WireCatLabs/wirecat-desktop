@@ -23,8 +23,9 @@ const WORDED: [&str; 5] =
     ["ai.owner-only", "ai.setting-invalid", "model.address-refused", "local-only.refused", "keyring.unreachable"];
 /// The command whose listing in `commands --json` opens the setting (wcat 3.10.16, cli-core 3.12).
 const COMMAND: &[&str] = &["models", "speech", "show"];
-/// The first wcat on npm with `models speech`.
-pub const NEED: &str = "3.10.16";
+/// The first wcat whose `keys remove` works without a keyring and says where it removed the key from (cli-core 3.12.3).
+pub const NEED: &str = "3.10.19";
+const PLACES: [&str; 2] = ["keyring", "file"];
 
 #[derive(Serialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -67,8 +68,12 @@ pub enum Speech {
 #[serde(rename_all = "camelCase")]
 pub struct SpeechKeyRemoved {
     pub removed: bool,
+    /// Where wcat removed a copy from: `keyring`, `file`.
+    pub removed_from: Vec<String>,
     /// The key is still found, in the environment for one.
     pub still_found: bool,
+    /// false when the keyring did not answer, so a copy kept there may remain.
+    pub keyring_answered: bool,
 }
 
 #[derive(Deserialize)]
@@ -175,8 +180,9 @@ fn checked_key(key: &str) -> Result<&str, String> {
 
 pub fn status() -> Result<Speech, String> {
     let tool = memo()?;
-    if !listed(tool) {
-        return Ok(Speech::Old { version: tools::installed_version(tool), need: NEED.into() });
+    let version = tools::installed_version(tool);
+    if !listed(tool) || tools::older(version.as_deref(), NEED) {
+        return Ok(Speech::Old { version, need: NEED.into() });
     }
     Ok(Speech::Ready { setting: read(&answer(tool, &words(&["models", "speech", "show"], false))?)? })
 }
@@ -213,13 +219,18 @@ fn found_still(v: &Value) -> bool {
     v.as_bool().unwrap_or_else(|| v.as_str().is_some_and(|s| !s.is_empty()))
 }
 
-pub fn key_remove(origin: &str) -> Result<SpeechKeyRemoved, String> {
-    let v = answer(memo()?, &key_args("remove", origin)?)?;
-    let item = body(&v);
-    Ok(SpeechKeyRemoved {
+fn removed_of(item: &Value) -> SpeechKeyRemoved {
+    let places = item["removed_from"].as_array().into_iter().flatten().filter_map(Value::as_str);
+    SpeechKeyRemoved {
         removed: item["removed"].as_bool().unwrap_or(false),
+        removed_from: places.filter(|p| PLACES.contains(p)).map(str::to_string).collect(),
         still_found: found_still(&item["still_found"]),
-    })
+        keyring_answered: item["keyring_answered"].as_bool().unwrap_or(true),
+    }
+}
+
+pub fn key_remove(origin: &str) -> Result<SpeechKeyRemoved, String> {
+    Ok(removed_of(body(&answer(memo()?, &key_args("remove", origin)?)?)))
 }
 
 #[cfg(test)]
@@ -301,5 +312,24 @@ mod tests {
         assert!(found_still(&json!(true)));
         assert!(!found_still(&json!(null)));
         assert!(!found_still(&json!(false)));
+    }
+
+    // Captured from wcat 3.10.19 in a throwaway HOME with no keyring on 2026-12-04.
+    #[test]
+    fn says_where_the_key_was_removed_and_whether_the_keyring_answered() {
+        let v = json!({"item":{"origin":"https://ai.acme-test.org","removed":true,"removed_from":["file"],
+            "still_found":null,"keyring_answered":false}});
+        let r = removed_of(body(&v));
+        assert_eq!(
+            r,
+            SpeechKeyRemoved {
+                removed: true,
+                removed_from: vec!["file".into()],
+                still_found: false,
+                keyring_answered: false
+            }
+        );
+        let odd = removed_of(&json!({"removed":false,"removed_from":["keyring","--x"]}));
+        assert_eq!((odd.removed_from, odd.keyring_answered), (vec!["keyring".to_string()], true));
     }
 }
