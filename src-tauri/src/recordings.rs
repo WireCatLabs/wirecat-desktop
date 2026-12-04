@@ -1,8 +1,8 @@
 //! The Recordings page: wcat's own `recordings …` commands (the rules that pick recorded calls and meetings, what each
 //! did, the proposals that wait, the background runner) and the rule prompts in `templates`. The app writes nothing
 //! itself. Answers go to the page as wcat printed them, and a refusal as wcat's own message, which says what happened,
-//! why, the fix and what happens next. wcat refuses an agent here by its environment, which `run.rs` clears, and these
-//! commands take no `--from-app`.
+//! why, the fix and what happens next. Every `recordings` change is the owner's, so it passes `--from-app` (wcat
+//! 3.10.19); `templates` takes no such flag.
 
 use crate::catalog::Tool;
 use crate::skills::{body, call, call_with_input, failure};
@@ -19,10 +19,15 @@ const MAX_PROMPT_NAME: usize = 64;
 const MAX_PLACE: usize = 600;
 const MAX_RULE_BYTES: usize = 200_000;
 const MAX_PROMPT_BYTES: usize = 100_000;
+/// A proposal's text the owner edited goes to a CRM comment, a Notion page or a Markdown file.
+const MAX_SEND_BYTES: usize = 200_000;
 const MAX_LIMIT: u32 = 500;
+const MAX_PAGE: u32 = 100_000;
 /// The command whose listing in `commands --json` opens the page (wcat 3.10.16, cli-core 3.12).
 const COMMAND: &[&str] = &["recordings", "rules", "list"];
-pub const NEED: &str = "3.10.16";
+/// The first wcat whose recordings list pages, whose confirm takes edited text, and whose owner commands take
+/// `--from-app` (cli-core 3.12.3); an older one would refuse every change the page makes.
+pub const NEED: &str = "3.10.19";
 
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase", tag = "state")]
@@ -41,6 +46,11 @@ fn args(parts: &[&str]) -> Vec<String> {
     parts.iter().map(|s| (*s).to_string()).chain(std::iter::once("--json".to_string())).collect()
 }
 
+/// A change the owner made in the window.
+fn owner(parts: &[&str]) -> Vec<String> {
+    parts.iter().chain(&["--from-app", "--json"]).map(|s| (*s).to_string()).collect()
+}
+
 fn answer(args: &[String], timeout: Duration) -> Result<Value, String> {
     let (out, json) = call(memo()?, args, timeout)?;
     match json {
@@ -49,8 +59,8 @@ fn answer(args: &[String], timeout: Duration) -> Result<Value, String> {
     }
 }
 
-fn fed(args: &[String], input: &str) -> Result<Value, String> {
-    let (out, json) = call_with_input(memo()?, args, input, READ)?;
+fn fed(args: &[String], input: &str, timeout: Duration) -> Result<Value, String> {
+    let (out, json) = call_with_input(memo()?, args, input, timeout)?;
     match json {
         Some(v) if out.code == Some(0) && v.get("error").is_none() => Ok(v),
         j => Err(failure(&out, j.as_ref())),
@@ -121,20 +131,44 @@ fn prompt_text(text: &str) -> Result<&str, String> {
     Ok(text)
 }
 
+/// wcat refuses blank text as `recordings.text-empty`; the page checks it first and words it at the field.
+fn sent_text(text: &str) -> Result<&str, String> {
+    if text.trim().is_empty() || text.len() > MAX_SEND_BYTES || text.contains('\0') {
+        return Err("Write the text to send: some text, up to 200,000 bytes.".into());
+    }
+    Ok(text)
+}
+
 fn save_args(original: Option<&str>, name: &str, enabled: bool) -> Result<Vec<String>, String> {
     let name = rule(name)?;
     let status = if enabled { "enabled" } else { "disabled" };
     Ok(match original {
-        None => args(&["recordings", "rules", "create", name, "--file", "-", "--status", status]),
+        None => owner(&["recordings", "rules", "create", name, "--file", "-", "--status", status]),
         Some(old) => {
             let old = rule(old)?;
             let mut a = vec!["recordings", "rules", "update", old, "--file", "-", "--status", status];
             if old != name {
                 a.extend(["--name", name]);
             }
-            args(&a)
+            owner(&a)
         }
     })
+}
+
+fn list_args(page: u32, limit: u32) -> Vec<String> {
+    let limit = limit.clamp(1, MAX_LIMIT).to_string();
+    let page = page.clamp(1, MAX_PAGE).to_string();
+    args(&["recordings", "list", "--limit", &limit, "--page", &page])
+}
+
+/// `confirm` with `edited` sends that text instead of the proposed one, read from stdin.
+fn decide_args(id: u64, send: bool, edited: bool) -> Vec<String> {
+    let id = id.to_string();
+    match (send, edited) {
+        (true, true) => owner(&["recordings", "confirm", &id, "--file", "-"]),
+        (true, false) => owner(&["recordings", "confirm", &id]),
+        (false, _) => owner(&["recordings", "reject", &id]),
+    }
 }
 
 fn test_args(name: &str, meeting: Option<&str>, draft: bool) -> Result<Vec<String>, String> {
@@ -150,20 +184,21 @@ fn test_args(name: &str, meeting: Option<&str>, draft: bool) -> Result<Vec<Strin
         None if draft => return Err("Choose the recording to draft on.".into()),
         None => a.extend(["--since", "7d"]),
     }
-    Ok(args(&a))
+    Ok(owner(&a))
 }
 
 pub fn status() -> Result<Recordings, String> {
     let tool = memo()?;
-    if crate::command_tree::has(tool, COMMAND) != Some(true) {
-        return Ok(Recordings::Old { version: tools::installed_version(tool), need: NEED.into() });
+    let version = tools::installed_version(tool);
+    if crate::command_tree::has(tool, COMMAND) != Some(true) || tools::older(version.as_deref(), NEED) {
+        return Ok(Recordings::Old { version, need: NEED.into() });
     }
     Ok(Recordings::Ready { status: item(&answer(&args(&["recordings", "status"]), READ)?) })
 }
 
 /// Turning the runner on or off; wcat answers with the whole status.
 pub fn switch(on: bool) -> Result<Value, String> {
-    answer(&args(&["recordings", if on { "start" } else { "stop" }]), READ).map(|v| item(&v))
+    answer(&owner(&["recordings", if on { "start" } else { "stop" }]), READ).map(|v| item(&v))
 }
 
 pub fn rules() -> Result<Value, String> {
@@ -178,16 +213,16 @@ pub fn rule_show(name: &str) -> Result<Value, String> {
 /// on stdin as wcat's own `--file -`, so wcat checks it as a file from the terminal.
 pub fn rule_save(original: Option<&str>, name: &str, body: &Value, enabled: bool) -> Result<Value, String> {
     let input = rule_body(body)?;
-    fed(&save_args(original, name, enabled)?, &input).map(|v| item(&v))
+    fed(&save_args(original, name, enabled)?, &input, READ).map(|v| item(&v))
 }
 
 pub fn rule_enable(name: &str, enabled: bool) -> Result<Value, String> {
     let status = if enabled { "enabled" } else { "disabled" };
-    answer(&args(&["recordings", "rules", "update", rule(name)?, "--status", status]), READ).map(|v| item(&v))
+    answer(&owner(&["recordings", "rules", "update", rule(name)?, "--status", status]), READ).map(|v| item(&v))
 }
 
 pub fn rule_delete(name: &str) -> Result<Value, String> {
-    answer(&args(&["recordings", "rules", "delete", rule(name)?]), READ).map(|v| item(&v))
+    answer(&owner(&["recordings", "rules", "delete", rule(name)?]), READ).map(|v| item(&v))
 }
 
 /// Saves and sends nothing; with `draft` it asks the step's model too.
@@ -195,10 +230,8 @@ pub fn rule_test(name: &str, meeting: Option<&str>, draft: bool) -> Result<Value
     answer(&test_args(name, meeting, draft)?, if draft { SEND } else { READ }).map(|v| item(&v))
 }
 
-/// wcat's list has `--limit` and no page: the page asks for more with a bigger limit, while wcat says more exist.
-pub fn list(limit: u32) -> Result<Value, String> {
-    let limit = limit.clamp(1, MAX_LIMIT).to_string();
-    answer(&args(&["recordings", "list", "--limit", &limit]), READ).map(|v| runs(&v))
+pub fn list(page: u32, limit: u32) -> Result<Value, String> {
+    answer(&list_args(page, limit), READ).map(|v| runs(&v))
 }
 
 fn runs(v: &Value) -> Value {
@@ -214,12 +247,16 @@ pub fn retry(reference: &str, at: Option<&str>) -> Result<Value, String> {
     if let Some(p) = at {
         a.push(place(p)?);
     }
-    answer(&args(&a), SEND).map(|v| item(&v))
+    answer(&owner(&a), SEND).map(|v| item(&v))
 }
 
-pub fn decide(id: u64, send: bool) -> Result<Value, String> {
-    let id = id.to_string();
-    answer(&args(&["recordings", if send { "confirm" } else { "reject" }, &id]), SEND).map(|v| item(&v))
+/// Send or Discard on a proposal; `text` is the owner's edit of it, sent on stdin and marked edited by wcat.
+pub fn decide(id: u64, send: bool, text: Option<&str>) -> Result<Value, String> {
+    let answered = match text.filter(|_| send) {
+        Some(t) => fed(&decide_args(id, true, true), sent_text(t)?, SEND),
+        None => answer(&decide_args(id, send, false), SEND),
+    };
+    answered.map(|v| item(&v))
 }
 
 pub fn prompts() -> Result<Value, String> {
@@ -234,7 +271,7 @@ pub fn prompt_show(name: &str) -> Result<Value, String> {
 pub fn prompt_save(name: &str, text: &str, new: bool) -> Result<Value, String> {
     let key = prompt(name)?;
     let a = args(&["templates", if new { "create" } else { "edit" }, &key, "--file", "-"]);
-    fed(&a, prompt_text(text)?).map(|v| item(&v))
+    fed(&a, prompt_text(text)?, READ).map(|v| item(&v))
 }
 
 #[cfg(test)]
@@ -246,16 +283,45 @@ mod tests {
     fn a_new_rule_and_a_changed_one_go_on_stdin_with_their_state() {
         assert_eq!(
             save_args(None, "sales calls", true).unwrap().join(" "),
-            "recordings rules create sales calls --file - --status enabled --json"
+            "recordings rules create sales calls --file - --status enabled --from-app --json"
         );
         assert_eq!(
             save_args(Some("sales calls"), "sales calls", false).unwrap(),
-            ["recordings", "rules", "update", "sales calls", "--file", "-", "--status", "disabled", "--json"]
+            [
+                "recordings",
+                "rules",
+                "update",
+                "sales calls",
+                "--file",
+                "-",
+                "--status",
+                "disabled",
+                "--from-app",
+                "--json"
+            ]
         );
         assert_eq!(
             save_args(Some("sales calls"), "follow ups", true).unwrap().join(" "),
-            "recordings rules update sales calls --file - --status enabled --name follow ups --json"
+            "recordings rules update sales calls --file - --status enabled --name follow ups --from-app --json"
         );
+    }
+
+    #[test]
+    fn pages_the_list_within_bounds() {
+        assert_eq!(list_args(2, 50).join(" "), "recordings list --limit 50 --page 2 --json");
+        assert_eq!(list_args(0, 9999).join(" "), "recordings list --limit 500 --page 1 --json");
+    }
+
+    // Checked against wcat 3.10.19 in a throwaway HOME on 2026-12-04: blank stdin is `recordings.text-empty`.
+    #[test]
+    fn an_edited_proposal_goes_on_stdin_and_every_decision_is_the_owners() {
+        assert_eq!(decide_args(7, true, true).join(" "), "recordings confirm 7 --file - --from-app --json");
+        assert_eq!(decide_args(7, true, false).join(" "), "recordings confirm 7 --from-app --json");
+        assert_eq!(decide_args(7, false, true).join(" "), "recordings reject 7 --from-app --json");
+        assert!(sent_text(" \n").is_err());
+        assert!(sent_text("a\0b").is_err());
+        assert!(sent_text(&"x".repeat(MAX_SEND_BYTES + 1)).is_err());
+        assert_eq!(sent_text("Quote sent on Friday.").unwrap(), "Quote sent on Friday.");
     }
 
     #[test]
@@ -285,11 +351,11 @@ mod tests {
     fn a_dry_test_looks_at_the_week_and_a_draft_needs_one_recording() {
         assert_eq!(
             test_args("sales calls", None, false).unwrap().join(" "),
-            "recordings rules test sales calls --since 7d --json"
+            "recordings rules test sales calls --since 7d --from-app --json"
         );
         assert_eq!(
             test_args("sales calls", Some("meeting:1/42"), true).unwrap().join(" "),
-            "recordings rules test sales calls --meeting meeting:1/42 --draft --yes --json"
+            "recordings rules test sales calls --meeting meeting:1/42 --draft --yes --from-app --json"
         );
         assert!(test_args("sales calls", None, true).is_err());
     }

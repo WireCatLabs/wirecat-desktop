@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { platform } from "@/platform/bridge"
-import type { Speech, SpeechChoice } from "@/platform/recordings-schemas"
+import type { Speech, SpeechChoice, SpeechKeyRemoved } from "@/platform/recordings-schemas"
 import { errorText as message } from "@/shared/errors"
 
 type Busy = "save" | "unset" | "key" | "unkey"
@@ -13,8 +13,8 @@ type SpeechState = {
   busy: Busy | null
   /** wcat's refusal of the last change: a reason the page words, or wcat's own words. */
   actionError: string | null
-  /** The key was removed and wcat still finds one, in the environment for one. */
-  stillFound: boolean
+  /** wcat's answer to the last Remove the key: where it removed a copy from, and what may remain. */
+  removal: SpeechKeyRemoved | null
   load(): Promise<void>
   set(choice: SpeechChoice): Promise<boolean>
   unset(): Promise<boolean>
@@ -26,7 +26,7 @@ type SpeechState = {
 export const useSpeech = create<SpeechState>((set, get) => {
   const run = async (busy: Busy, work: () => Promise<void>) => {
     if (get().busy) return false
-    set({ busy, actionError: null, stillFound: false })
+    set({ busy, actionError: null, removal: null })
     try {
       await work()
       return true
@@ -48,7 +48,7 @@ export const useSpeech = create<SpeechState>((set, get) => {
     error: null,
     busy: null,
     actionError: null,
-    stillFound: false,
+    removal: null,
     async load() {
       set({ error: null })
       try {
@@ -70,9 +70,9 @@ export const useSpeech = create<SpeechState>((set, get) => {
       run("unkey", async () => {
         const at = origin()
         if (!at) return
-        const removed = await platform.speechKeyRemove(at)
+        const removal = await platform.speechKeyRemove(at)
         await get().load()
-        set({ stillFound: removed.stillFound })
+        set({ removal })
       }),
   }
 })

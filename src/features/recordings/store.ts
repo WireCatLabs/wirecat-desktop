@@ -3,8 +3,7 @@ import { platform } from "@/platform/bridge"
 import type { Prompt, RecordingRun, RecordingShown, RecordingsState, Rule, Runner } from "@/platform/recordings-schemas"
 import { errorText as message } from "@/shared/errors"
 
-/** wcat's `recordings list` has `--limit` and no page option: "Show more" asks again with a bigger limit. */
-export const PAGE = 50
+const PAGE = 50
 
 type Log = { shown: RecordingShown } | { error: string }
 
@@ -14,8 +13,11 @@ type RecordingsStore = {
   error: string | null
   runs: RecordingRun[] | null
   runsError: string | null
-  limit: number
+  /** The list's page, from 1; a retry or a decision reads the same page again. */
+  page: number
   hasMore: boolean
+  /** A page is being read; the pager waits, so a second click does not skip past it. */
+  runsReading: boolean
   rules: Rule[] | null
   rulesError: string | null
   prompts: Prompt[] | null
@@ -25,13 +27,14 @@ type RecordingsStore = {
   /** wcat's refusal of the last action, at the key the action had, in wcat's own words. */
   failed: { at: string; text: string } | null
   load(): Promise<void>
-  loadRuns(limit?: number): Promise<void>
+  loadRuns(page?: number): Promise<void>
   loadRules(): Promise<void>
   loadPrompts(): Promise<void>
   loadLog(ref: string): Promise<void>
   switchRunner(on: boolean): Promise<void>
   retry(ref: string, place: string | null): Promise<void>
-  decide(ref: string, id: number, send: boolean): Promise<void>
+  /** `text`: the owner's edit of the proposal, sent instead of it. */
+  decide(ref: string, id: number, send: boolean, text?: string): Promise<boolean>
   enable(rule: string, enabled: boolean): Promise<void>
   remove(rule: string): Promise<boolean>
 }
@@ -57,8 +60,9 @@ export const useRecordings = create<RecordingsStore>((set, get) => {
     error: null,
     runs: null,
     runsError: null,
-    limit: PAGE,
+    page: 1,
     hasMore: false,
+    runsReading: false,
     rules: null,
     rulesError: null,
     prompts: null,
@@ -73,13 +77,16 @@ export const useRecordings = create<RecordingsStore>((set, get) => {
         set({ error: message(e) })
       }
     },
-    async loadRuns(limit = get().limit) {
-      set({ runsError: null, limit })
+    async loadRuns(page = get().page) {
+      set({ runsError: null, page, runsReading: true })
+      // An answer for a page the owner already left is dropped, its failure too.
       try {
-        const { runs, hasMore } = await platform.recordingsList(limit)
-        set({ runs, hasMore })
+        const { runs, hasMore } = await platform.recordingsList(page, PAGE)
+        if (get().page === page) set({ runs, hasMore })
       } catch (e) {
-        set({ runsError: message(e) })
+        if (get().page === page) set({ runsError: message(e) })
+      } finally {
+        if (get().page === page) set({ runsReading: false })
       }
     },
     async loadRules() {
@@ -116,9 +123,12 @@ export const useRecordings = create<RecordingsStore>((set, get) => {
       await act(`retry:${ref}:${place ?? ""}`, () => platform.recordingsRetry(ref, place).then(() => undefined))
       await Promise.all([get().loadLog(ref), get().loadRuns()])
     },
-    async decide(ref, id, send) {
-      await act(`decide:${id}`, () => platform.recordingsDecide(id, send).then(() => undefined))
+    async decide(ref, id, send, text) {
+      const ok = await act(`decide:${id}`, () =>
+        platform.recordingsDecide(id, send, text ?? null).then(() => undefined),
+      )
       await Promise.all([get().loadLog(ref), get().loadRuns()])
+      return ok
     },
     async enable(rule, enabled) {
       const ok = await act(`enable:${rule}`, () => platform.recordingRuleEnable(rule, enabled).then(() => undefined))

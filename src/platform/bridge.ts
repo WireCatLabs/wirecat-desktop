@@ -435,10 +435,10 @@ function createTauri(): Platform {
     speechKeyRemove: (origin) => call(SpeechKeyRemovedSchema, "speech_key_remove", { origin }),
     recordingsStatus: () => call(RecordingsSchema, "recordings_status"),
     recordingsSwitch: (on) => call(RunnerSchema, "recordings_switch", { on }),
-    recordingsList: (limit) => call(RecordingRunsSchema, "recordings_list", { limit }),
+    recordingsList: (page, limit) => call(RecordingRunsSchema, "recordings_list", { page, limit }),
     recordingsShow: (ref) => call(RecordingShownSchema, "recordings_show", { reference: ref }),
     recordingsRetry: (ref, place) => call(RetriedSchema, "recordings_retry", { reference: ref, place }),
-    recordingsDecide: (id, send) => call(DecidedSchema, "recordings_decide", { id, send }),
+    recordingsDecide: (id, send, text) => call(DecidedSchema, "recordings_decide", { id, send, text }),
     recordingRules: () => call(RulesSchema, "recording_rules"),
     recordingRuleShow: (name) => call(RuleShownSchema, "recording_rule_show", { name }),
     recordingRuleSave: (original, name, body, enabled) =>

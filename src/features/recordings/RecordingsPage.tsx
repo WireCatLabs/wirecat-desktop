@@ -3,18 +3,18 @@ import { useEffect, useState } from "react"
 import { formatDate, formatNumber, useLang, useMessages } from "@/i18n"
 import type { RecordingRun } from "@/platform/recordings-schemas"
 import { Page, PageHeader } from "@/shared/Page"
-import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { EmptyState } from "@/ui/EmptyState"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { ExpandChevron } from "@/ui/ExpandChevron"
+import { Pager } from "@/ui/Pager"
 import { RefreshButton } from "@/ui/RefreshButton"
 import { Skeleton } from "@/ui/Skeleton"
 import { Gate } from "./Gate"
 import { recordingsMessages } from "./messages"
 import { StatusPill } from "./parts"
 import { RecordingLog } from "./RecordingLog"
-import { PAGE, useRecordings, useRunner } from "./store"
+import { useRecordings, useRunner } from "./store"
 
 /** Recordings: what the owner's rules made of each recorded call or meeting, and what waits for them. */
 export function RecordingsPage() {
@@ -78,25 +78,28 @@ function Runs() {
   const m = useMessages(recordingsMessages)
   const runs = useRecordings((s) => s.runs)
   const error = useRecordings((s) => s.runsError)
-  const limit = useRecordings((s) => s.limit)
+  const page = useRecordings((s) => s.page)
   const hasMore = useRecordings((s) => s.hasMore)
+  const reading = useRecordings((s) => s.runsReading)
   const [open, setOpen] = useState<string | null>(null)
 
   useEffect(() => {
-    void useRecordings.getState().loadRuns(PAGE)
+    void useRecordings.getState().loadRuns(1)
   }, [])
 
-  if (error)
-    return (
-      <ErrorNotice raw={error} inline>
-        {m.listFailed}
-      </ErrorNotice>
-    )
-  if (runs === null) return <RunsSkeleton />
-  if (runs.length === 0) return <EmptyState title={m.noRuns}>{m.noRunsHint}</EmptyState>
+  const failure = error && (
+    <ErrorNotice raw={error} inline>
+      {m.listFailed}
+    </ErrorNotice>
+  )
+  // A failed read again keeps the rows it had, and an edit open in one of them.
+  if (runs === null) return failure || <RunsSkeleton />
+  if (runs.length === 0 && page === 1 && !error) return <EmptyState title={m.noRuns}>{m.noRunsHint}</EmptyState>
   const key = (r: RecordingRun) => `${r.ref}|${r.rule}`
   return (
     <section aria-label={m.listLabel} className="flex flex-col gap-2">
+      {failure}
+      {runs.length === 0 && <p className="text-[0.9rem] text-ink-soft">{m.pageEmpty}</p>}
       <ul className="flex flex-col gap-2">
         {runs.map((r) => (
           <RunRow
@@ -107,12 +110,17 @@ function Runs() {
           />
         ))}
       </ul>
-      {hasMore && (
-        <div>
-          <Button size="sm" onClick={() => void useRecordings.getState().loadRuns(limit + PAGE)}>
-            {m.showMore}
-          </Button>
-        </div>
+      {(hasMore || page > 1) && (
+        <Pager
+          page={page}
+          hasMore={hasMore}
+          busy={reading}
+          label={m.listLabel}
+          onPage={(p) => {
+            setOpen(null)
+            void useRecordings.getState().loadRuns(p)
+          }}
+        />
       )}
     </section>
   )

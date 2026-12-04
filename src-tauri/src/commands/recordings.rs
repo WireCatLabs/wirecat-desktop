@@ -41,8 +41,8 @@ pub async fn recordings_switch(on: bool) -> Result<Value, AppError> {
 }
 
 #[tauri::command]
-pub async fn recordings_list(limit: u32) -> Result<Value, AppError> {
-    crate::log::command("recordings_list", async move { attempt(move || recordings::list(limit)).await }).await
+pub async fn recordings_list(page: u32, limit: u32) -> Result<Value, AppError> {
+    crate::log::command("recordings_list", async move { attempt(move || recordings::list(page, limit)).await }).await
 }
 
 #[tauri::command]
@@ -58,10 +58,13 @@ pub async fn recordings_retry(reference: String, place: Option<String>) -> Resul
     .await
 }
 
-/// The owner pressed Send or Discard on a proposal of a rule that asks first.
+/// The owner pressed Send or Discard on a proposal of a rule that asks first; `text` is their edit of it, if any.
 #[tauri::command]
-pub async fn recordings_decide(id: u64, send: bool) -> Result<Value, AppError> {
-    crate::log::command("recordings_decide", async move { attempt(move || recordings::decide(id, send)).await }).await
+pub async fn recordings_decide(id: u64, send: bool, text: Option<String>) -> Result<Value, AppError> {
+    crate::log::command("recordings_decide", async move {
+        attempt(move || recordings::decide(id, send, text.as_deref())).await
+    })
+    .await
 }
 
 #[tauri::command]

@@ -8,7 +8,7 @@ import { recordingsMessages } from "./messages"
 import { useRecordings } from "./store"
 
 /**
- * What both tabs need first: wcat installed and new enough to list `recordings rules`. Until wcat answers, the frame
+ * What both tabs need first: wcat 3.10.19 or newer, whose recordings commands page and take `--from-app`. Until wcat answers, the frame
  * tab's own skeleton holds its place, the same one the tab shows while its list loads, so nothing moves in between.
  */
 export function Gate({ children, skeleton }: { children: ReactNode; skeleton: ReactNode }) {

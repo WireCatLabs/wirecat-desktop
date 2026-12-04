@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useId, useState } from "react"
 import { hostOfOrigin } from "@/domain/ai-model"
 import { REFUSED } from "@/domain/memory-add"
 import { useMessages } from "@/i18n"
-import type { SpeechSetting as Setting } from "@/platform/recordings-schemas"
+import type { SpeechSetting as Setting, SpeechKeyRemoved } from "@/platform/recordings-schemas"
 import { ToolNeeded } from "@/shared/ToolNeeded"
 import { AutoHeight } from "@/ui/AutoHeight"
 import { Button } from "@/ui/Button"
@@ -57,7 +57,7 @@ function SpeechBody() {
 
   useEffect(() => {
     void useSpeech.getState().load()
-    return () => useSpeech.setState({ actionError: null, stillFound: false })
+    return () => useSpeech.setState({ actionError: null, removal: null })
   }, [])
 
   if (error === INVALID)
@@ -272,7 +272,7 @@ function Where({ saved }: { saved: Setting }) {
 function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
   const m = useMessages(speechMessages)
   const busy = useSpeech((s) => s.busy)
-  const stillFound = useSpeech((s) => s.stillFound)
+  const removal = useSpeech((s) => s.removal)
   const [key, setKey] = useState("")
   const [stored, setStored] = useState(false)
   const keyId = useId()
@@ -332,7 +332,7 @@ function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
         <Button type="submit" size="sm" busy={busy === "key"} disabled={busy !== null}>
           {m.saveKey}
         </Button>
-        {saved.key.stored && saved.key.source !== "environment" && (
+        {saved.key.stored !== false && saved.key.source !== "environment" && (
           <Button
             size="sm"
             variant="danger"
@@ -349,7 +349,28 @@ function SpeechKey({ saved, host }: { saved: Setting; host: string }) {
           </span>
         )}
       </div>
-      {stillFound && <p className="text-[0.9rem] text-warn">{m.stillFound}</p>}
+      {removal && <KeyRemoval removal={removal} />}
     </form>
+  )
+}
+
+/** What wcat removed and from where; a keyring that did not answer may still hold a copy, so the page says so. */
+function KeyRemoval({ removal }: { removal: SpeechKeyRemoved }) {
+  const m = useMessages(speechMessages)
+  const places = removal.removedFrom.map((p) =>
+    p in m.removedPlaces ? m.removedPlaces[p as keyof typeof m.removedPlaces] : p,
+  )
+  const lines = [
+    !removal.removed ? m.removedNothing : places.length > 0 ? m.removedFrom(places.join(m.and)) : m.removed,
+    !removal.keyringAnswered && m.keyringMayRemain,
+    removal.stillFound && m.stillFound,
+  ].filter((l): l is string => typeof l === "string")
+  const warn = !removal.keyringAnswered || removal.stillFound
+  return (
+    <div role="status" className={cx("flex flex-col gap-1 text-[0.9rem]", warn ? "text-warn" : "text-ink-soft")}>
+      {lines.map((l) => (
+        <p key={l}>{l}</p>
+      ))}
+    </div>
   )
 }

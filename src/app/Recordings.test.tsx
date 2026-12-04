@@ -37,8 +37,57 @@ describe("Recordings", () => {
     const folder = screen.getByText("folder:/home/me/Notes/Calls").closest("li") as HTMLElement
     expect(within(folder).getByText("Waits for you")).toBeInTheDocument()
     await user.click(within(folder).getByRole("button", { name: "Send" }))
-    expect(decide).toHaveBeenCalledWith(16, true)
+    expect(decide).toHaveBeenCalledWith(16, true, null)
     expect(await within(folder).findByText(/Written:/)).toBeInTheDocument()
+  })
+
+  it("sends a proposal the owner edited, refuses a blank one at the field, and marks it edited", async () => {
+    const decide = vi.spyOn(platform, "recordingsDecide")
+    const user = await open()
+
+    const list = await screen.findByRole("region", { name: "Processed recordings" })
+    await user.click(within(list).getByRole("button", { name: /Call with Lee Park/ }))
+    const folder = (await screen.findByText("folder:/home/me/Notes/Calls")).closest("li") as HTMLElement
+    await user.click(within(folder).getByRole("button", { name: "Edit" }))
+
+    const dialog = await screen.findByRole("dialog", { name: /Edit before sending to folder:/ })
+    const text = within(dialog).getByLabelText("Text to send")
+    expect((text as HTMLTextAreaElement).value).toContain("Dana wants the yearly plan")
+    await user.clear(text)
+    await user.click(within(dialog).getByRole("button", { name: "Send" }))
+    expect(text).toHaveAccessibleDescription(/Write the text to send/)
+    expect(decide).not.toHaveBeenCalled()
+
+    await user.type(text, "Quote sent on Friday.")
+    await user.click(within(dialog).getByRole("button", { name: "Send" }))
+    expect(decide).toHaveBeenCalledWith(26, true, "Quote sent on Friday.")
+    expect(await within(dialog).findByText("Sent.")).toBeInTheDocument()
+    expect(await within(folder).findByText("edited")).toBeInTheDocument()
+  })
+
+  it("pages the processed recordings with wcat's own --page", async () => {
+    const run = {
+      title: "Call with client (Acme Test)",
+      provider: "beeline",
+      started_at: null,
+      rule: "follow ups",
+      status: "done",
+      steps: {},
+      tokens: null,
+      cost_usd: null,
+      problem: null,
+    }
+    const list = vi
+      .spyOn(platform, "recordingsList")
+      .mockImplementation(async (page) => ({ runs: [{ ...run, ref: `meeting:1/${page}` }], hasMore: page < 2 }))
+    const user = await open()
+
+    const region = await screen.findByRole("region", { name: "Processed recordings" })
+    await user.click(await within(region).findByRole("button", { name: "Next page" }))
+
+    expect(list).toHaveBeenLastCalledWith(2, 50)
+    expect(within(region).getByRole("button", { name: "Next page" })).toBeDisabled()
+    expect(within(region).getByRole("button", { name: "Previous page" })).toBeEnabled()
   })
 
   it("turns processing on and shows wcat's own words when a rule is refused", async () => {

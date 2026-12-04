@@ -824,14 +824,14 @@ export type Platform = {
   recordingsStatus(): Promise<RecordingsState>
   /** `recordings start|stop`: processing in the background every 15 minutes; answers the whole status. */
   recordingsSwitch(on: boolean): Promise<Runner>
-  /** `recordings list --limit`: wcat has no page option yet, so more is a bigger limit. */
-  recordingsList(limit: number): Promise<RecordingRuns>
+  /** `recordings list --limit --page`, newest first; `hasMore` is wcat's own. */
+  recordingsList(page: number, limit: number): Promise<RecordingRuns>
   /** One recording's run log: per rule each step and delivery with its state and failure. */
   recordingsShow(ref: string): Promise<RecordingShown>
   /** `recordings retry <ref> [place]`: failed writes again, as a new attempt. */
   recordingsRetry(ref: string, place: string | null): Promise<unknown>
-  /** `recordings confirm|reject <id>` on a proposal of a rule that asks first. */
-  recordingsDecide(id: number, send: boolean): Promise<Decided>
+  /** `recordings confirm|reject <id>` on a proposal of a rule that asks first; `text` sends the owner's edit instead. */
+  recordingsDecide(id: number, send: boolean, text: string | null): Promise<Decided>
   recordingRules(): Promise<Rule[]>
   recordingRuleShow(name: string): Promise<RuleShown>
   /** `rules create` (no `original`) or `rules update <original>`, the whole rule on stdin; wcat checks it first. */

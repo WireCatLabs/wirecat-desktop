@@ -47,9 +47,10 @@ const en = {
   },
   keyMissing: "No key is stored. Most services need one.",
   keyUnknown:
-    "The system keyring did not answer, so WireCat cannot tell whether a key is stored. Unlock the keyring and open this page again.",
+    "The system keyring did not answer, so WireCat cannot tell whether a key is kept there. You can still save a key or remove one.",
   key: "API key",
-  keyHelp: "Goes to wcat once, into the system keyring. WireCat never shows it again.",
+  keyHelp:
+    "Goes to wcat once, into the system keyring, or into a file only you can read when there is no keyring. WireCat never shows it again.",
   showKey: "Show the key",
   hideKey: "Hide the key",
   saveKey: "Save the key",
@@ -58,6 +59,13 @@ const en = {
   keySaved: "The key is saved.",
   stillFound:
     "The stored key is removed, but wcat still finds one: it comes from the environment (an API key variable).",
+  removedFrom: (places: string) => `The key is removed from ${places}.`,
+  removedPlaces: { keyring: "the system keyring", file: "the file only you can read" },
+  and: " and ",
+  removed: "The key is removed.",
+  removedNothing: "No stored key was found, so nothing was removed.",
+  keyringMayRemain:
+    "The system keyring did not answer, so a copy kept there may remain. Remove the key again when the keyring is open.",
   reasons: {
     "ai.owner-only":
       "Only you can change this, and WireCat was started from an AI agent's terminal. Open WireCat from the app menu and change it there.",
@@ -110,9 +118,10 @@ const ru: typeof en = {
   },
   keyMissing: "Ключ не сохранен. Большинству сервисов он нужен.",
   keyUnknown:
-    "Системное хранилище ключей не ответило, поэтому WireCat не знает, сохранен ли ключ. Разблокируйте хранилище и откройте страницу снова.",
+    "Системное хранилище ключей не ответило, поэтому WireCat не знает, есть ли там ключ. Сохранить или удалить ключ все равно можно.",
   key: "API-ключ",
-  keyHelp: "Уходит в wcat один раз, в системное хранилище ключей. WireCat больше его не показывает.",
+  keyHelp:
+    "Уходит в wcat один раз, в системное хранилище ключей, а если его нет, в файл, который читаете только вы. WireCat больше его не показывает.",
   showKey: "Показать ключ",
   hideKey: "Скрыть ключ",
   saveKey: "Сохранить ключ",
@@ -121,6 +130,13 @@ const ru: typeof en = {
   keySaved: "Ключ сохранен.",
   stillFound:
     "Сохраненный ключ удален, но wcat все еще находит ключ: он приходит из переменной окружения (переменной с API-ключом).",
+  removedFrom: (places: string) => `Ключ удален: ${places}.`,
+  removedPlaces: { keyring: "из системного хранилища ключей", file: "из файла, который читаете только вы" },
+  and: " и ",
+  removed: "Ключ удален.",
+  removedNothing: "Сохраненный ключ не найден, удалять было нечего.",
+  keyringMayRemain:
+    "Системное хранилище ключей не ответило, поэтому копия ключа там может остаться. Удалите ключ еще раз, когда хранилище будет доступно.",
   reasons: {
     "ai.owner-only":
       "Менять это можете только вы, а WireCat запущен из терминала AI-агента. Откройте WireCat из меню приложений и поменяйте там.",
@@ -178,9 +194,10 @@ const es: typeof en = {
   },
   keyMissing: "No hay clave guardada. La mayoría de los servicios necesitan una.",
   keyUnknown:
-    "El llavero del sistema no respondió, así que WireCat no sabe si hay una clave guardada. Desbloquea el llavero y vuelve a abrir esta página.",
+    "El llavero del sistema no respondió, así que WireCat no sabe si hay una clave allí. Aun así puedes guardar una clave o quitarla.",
   key: "Clave de API",
-  keyHelp: "Va a wcat una sola vez, al llavero del sistema. WireCat no la vuelve a mostrar.",
+  keyHelp:
+    "Va a wcat una sola vez, al llavero del sistema, o a un archivo que solo tú puedes leer si no hay llavero. WireCat no la vuelve a mostrar.",
   showKey: "Mostrar la clave",
   hideKey: "Ocultar la clave",
   saveKey: "Guardar la clave",
@@ -189,6 +206,13 @@ const es: typeof en = {
   keySaved: "La clave está guardada.",
   stillFound:
     "La clave guardada se quitó, pero wcat aún encuentra una: viene del entorno (una variable con la clave de API).",
+  removedFrom: (places: string) => `La clave se quitó de ${places}.`,
+  removedPlaces: { keyring: "el llavero del sistema", file: "el archivo que solo tú puedes leer" },
+  and: " y ",
+  removed: "La clave se quitó.",
+  removedNothing: "No se encontró ninguna clave guardada, así que no se quitó nada.",
+  keyringMayRemain:
+    "El llavero del sistema no respondió, así que puede quedar una copia allí. Quita la clave de nuevo cuando el llavero esté disponible.",
   reasons: {
     "ai.owner-only":
       "Solo tú puedes cambiar esto, y WireCat se abrió desde la terminal de un agente de IA. Abre WireCat desde el menú de aplicaciones y cámbialo allí.",
