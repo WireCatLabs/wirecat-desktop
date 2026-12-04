@@ -38,6 +38,8 @@ type ToolNotificationsState = {
   done: Record<string, Op>
   /** The highest id the bell has seen since the app started; never saved, so a start announces nothing old. */
   seenUpTo: number | null
+  /** Seen, but its notice waits for quiet hours to end or for the tool to settle `os`. */
+  waiting: number[]
   poll(): Promise<void>
   show(): void
   close(): void
@@ -104,6 +106,7 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
     failed: {},
     done: {},
     seenUpTo: null,
+    waiting: [],
 
     async poll() {
       if (polling) return
@@ -115,7 +118,7 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
           set({ gate: { version: answer.version, need: answer.need }, unread: [], error: null })
           return
         }
-        const { notify, seenUpTo } = freshNotices(answer.items, get().seenUpTo)
+        const { notify, seenUpTo, waiting } = freshNotices(answer.items, get().seenUpTo, get().waiting)
         const stale = asked !== marks
         set((s) => ({
           gate: "ready",
@@ -123,6 +126,7 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
           moreUnread: stale ? s.moreUnread : answer.hasMore,
           error: null,
           seenUpTo,
+          waiting,
         }))
         for (const n of notify) announce(n)
       } catch (e) {

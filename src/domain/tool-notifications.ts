@@ -10,7 +10,7 @@ export type Notice = {
   level: string
   tool: string
   read: boolean
-  deliveries: { route: string; status: string }[]
+  deliveries: { route: string; status: string; next_at?: string | null }[]
 }
 
 /** Where a notification points on the Tools page: the tool's row, and the part of its panel that fixes it. */
@@ -30,29 +30,55 @@ export function placeOf(n: Pick<Notice, "key" | "tool">): NoticePlace | null {
 }
 
 /**
- * Kept for WireCat Desktop by its rule, which asks for this computer's notice while the app runs. When the rule also
- * names `os`, the tool that wrote the event shows that notice, and a second one from here would repeat it; held for
- * quiet hours or still pending, it waits for the tool too. Only an `os` delivery that failed or was suppressed leaves
- * the notice to Desktop.
+ * Kept for WireCat Desktop by its rule, which asks for this computer's notice while the app runs. The `desktop` route
+ * waits out the rule's quiet hours: wcat holds it to their end, and a command run after that marks it sent. The app's
+ * own reads run in wcat's command server, which marks nothing, so a hold whose end has passed counts as sent here.
  */
-const forDesktop = (n: Pick<Notice, "deliveries">) =>
-  n.deliveries.some((d) => d.route === "desktop") &&
+const desktopDue = (n: Pick<Notice, "deliveries">, now: number) =>
+  n.deliveries.some(
+    (d) =>
+      d.route === "desktop" &&
+      (d.status === "sent" ||
+        ((d.status === "held" || d.status === "pending") && d.next_at != null && Date.parse(d.next_at) <= now)),
+  )
+
+/**
+ * When the rule also names `os`, the tool that wrote the event shows that notice, and a second one from here would
+ * repeat it. Only an `os` delivery that failed, or that a run of this app suppressed, leaves the notice to Desktop.
+ */
+const osLeftToDesktop = (n: Pick<Notice, "deliveries">) =>
   n.deliveries.every((d) => d.route !== "os" || d.status === "failed" || d.status === "suppressed")
+
+const osShown = (n: Pick<Notice, "deliveries">) => n.deliveries.some((d) => d.route === "os" && d.status === "sent")
 
 /** Info and notice wait in the bell; only what needs the owner interrupts him. */
 const urgent = (n: Pick<Notice, "level">) => n.level === "warning" || n.level === "error"
 
 /**
- * The unread warnings and errors to show a system notice for, newest last, and the highest id seen so far. The first
- * look (`seenUpTo` null) only remembers where the list stands: what was there before the app opened waits in the
- * bell, with no burst of notices.
+ * The unread warnings and errors to show a system notice for, oldest first; the highest id seen so far; and the ids
+ * seen while their notice still waits (quiet hours, or `os` not settled yet), looked at again on the next poll. The
+ * first look (`seenUpTo` null) only remembers where the list stands: what was there before the app opened waits in
+ * the bell, with no burst of notices.
  */
-export function freshNotices<T extends Notice>(items: readonly T[], seenUpTo: number | null) {
+export function freshNotices<T extends Notice>(
+  items: readonly T[],
+  seenUpTo: number | null,
+  waiting: readonly number[] = [],
+  now = Date.now(),
+) {
   const top = items.reduce((max, n) => Math.max(max, n.id), seenUpTo ?? 0)
-  if (seenUpTo === null) return { notify: [] as T[], seenUpTo: top }
-  const fresh = (n: T) => n.id > seenUpTo && !n.read && urgent(n) && forDesktop(n)
-  const notify = items.filter(fresh).toSorted((a, b) => a.id - b.id)
-  return { notify, seenUpTo: top }
+  if (seenUpTo === null) return { notify: [] as T[], seenUpTo: top, waiting: [] as number[] }
+  const looked = items.filter(
+    (n) =>
+      (n.id > seenUpTo || waiting.includes(n.id)) &&
+      !n.read &&
+      urgent(n) &&
+      n.deliveries.some((d) => d.route === "desktop") &&
+      !osShown(n),
+  )
+  const ready = (n: T) => desktopDue(n, now) && osLeftToDesktop(n)
+  const notify = looked.filter(ready).toSorted((a, b) => a.id - b.id)
+  return { notify, seenUpTo: top, waiting: looked.filter((n) => !ready(n)).map((n) => n.id) }
 }
 
 /** A rule as the editor holds it: every field a string or a switch, the routes a list. */
