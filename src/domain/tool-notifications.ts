@@ -7,6 +7,7 @@ const toolOfCommand = (command: string) => toolByBin(command) ?? (command === "w
 export type Notice = {
   id: number
   key: string
+  level: string
   tool: string
   read: boolean
   deliveries: { route: string; status: string }[]
@@ -36,15 +37,19 @@ export function placeOf(n: Pick<Notice, "key" | "tool">): NoticePlace | null {
 const forDesktop = (n: Pick<Notice, "deliveries">) =>
   n.deliveries.some((d) => d.route === "desktop") && !n.deliveries.some((d) => d.route === "os")
 
+/** Info and notice wait in the bell; only what needs the owner interrupts him. */
+const urgent = (n: Pick<Notice, "level">) => n.level === "warning" || n.level === "error"
+
 /**
- * The unread notifications to show a system notice for, newest last, and the highest id seen so far. The first look
- * (`seenUpTo` null) only remembers where the list stands: what was there before the app opened waits in the bell,
- * with no burst of notices.
+ * The unread warnings and errors to show a system notice for, newest last, and the highest id seen so far. The first
+ * look (`seenUpTo` null) only remembers where the list stands: what was there before the app opened waits in the
+ * bell, with no burst of notices.
  */
 export function freshNotices<T extends Notice>(items: readonly T[], seenUpTo: number | null) {
   const top = items.reduce((max, n) => Math.max(max, n.id), seenUpTo ?? 0)
   if (seenUpTo === null) return { notify: [] as T[], seenUpTo: top }
-  const notify = items.filter((n) => n.id > seenUpTo && !n.read && forDesktop(n)).toSorted((a, b) => a.id - b.id)
+  const fresh = (n: T) => n.id > seenUpTo && !n.read && urgent(n) && forDesktop(n)
+  const notify = items.filter(fresh).toSorted((a, b) => a.id - b.id)
   return { notify, seenUpTo: top }
 }
 

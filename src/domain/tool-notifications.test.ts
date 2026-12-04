@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { blankRule, draftOfRule, freshNotices, placeOf, ruleBodyOf, ruleRemoval } from "./tool-notifications"
 
-const notice = (id: number, routes: string[] = ["desktop"], read = false) => ({
+const notice = (id: number, routes: string[] = ["desktop"], read = false, level = "error") => ({
   id,
   key: "event/sync.failed",
+  level,
   tool: "tg",
   read,
   deliveries: routes.map((route) => ({ route, status: "sent" })),
@@ -35,6 +36,12 @@ describe("freshNotices", () => {
     const first = freshNotices(items, 6)
     expect(first.notify.map((n) => n.id)).toEqual([7, 10])
     expect(freshNotices(items, first.seenUpTo).notify).toEqual([])
+  })
+
+  it("announces warnings and errors only; info and notice wait in the bell", () => {
+    const quiet = (id: number, level: string) => notice(id, ["desktop"], false, level)
+    const items = [quiet(4, "info"), quiet(3, "notice"), notice(2), quiet(1, "warning")]
+    expect(freshNotices(items, 0).notify.map((n) => n.id)).toEqual([1, 2])
   })
 
   it("keeps the mark when the unread list empties", () => {
