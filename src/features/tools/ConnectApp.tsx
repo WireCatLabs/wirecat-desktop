@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import type { McpServerStatus, OAuthSettings } from "@/platform/mcp-server-schemas"
@@ -43,7 +44,7 @@ export function ConnectStep(props: { tool: CatalogTool; app: AppId; server: McpS
   const words = m.apps[app]
   return (
     <>
-      <Para>{m.connect.intro(tool.bin, app === "other" ? m.theApp : words.name)}</Para>
+      <Para>{m.connect.intro(commandOf(tool), app === "other" ? m.theApp : words.name)}</Para>
       <ol className="flex flex-col gap-3">
         {spec.steps.map((step, i) => (
           <li key={step.text} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2 gap-y-1.5">

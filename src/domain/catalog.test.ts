@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
+  commandOfBin,
+  commandOfId,
   doctorCommand,
   findTool,
   isValidProfile,
@@ -101,5 +103,15 @@ describe("catalog", () => {
     expect(words("tg")).toBe("messages sync")
     expect(words("zm")).toBe("meetings sync")
     expect(words("memo")).toBe("sync")
+  })
+})
+
+describe("the command a person types", () => {
+  it("is wcat for wcat's program and files for Files, and the program name for the rest", () => {
+    expect(commandOfId("memo")).toBe("wcat")
+    expect(commandOfId("files")).toBe("files")
+    expect(commandOfId("tg")).toBe("tg")
+    expect(commandOfBin("wcat-files")).toBe("files")
+    expect(commandOfBin("not-listed")).toBe("not-listed")
   })
 })

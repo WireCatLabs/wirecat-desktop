@@ -1,5 +1,6 @@
 import { TriangleAlert } from "lucide-react"
 import { useEffect, useId, useState } from "react"
+import { commandOfBin } from "@/domain/catalog"
 import { formatBytes } from "@/domain/format"
 import { formatNumber, useMessages } from "@/i18n"
 import { Button } from "@/ui/Button"
@@ -83,7 +84,7 @@ export function ClearStorageDialog({ open, onClose }: { open: boolean; onClose: 
             {m.tablesWithRows(
               tables.length,
               rows,
-              <code className="font-mono">{preview.bin} store reset --dry-run</code>,
+              <code className="font-mono">{commandOfBin(preview.bin)} store reset --dry-run</code>,
             )}
           </p>
           <table aria-label={m.tablesEmptied} className="mt-1 w-full text-[0.9rem]">

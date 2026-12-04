@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { findTool } from "@/domain/catalog"
+import { commandOfId } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import { ReportThis } from "@/shared/ReportThis"
 import { ToolIcon } from "@/shared/ToolIcon"
@@ -30,7 +30,7 @@ export function LogSettings({ id }: { id: string }) {
     k.state === "ready" && k.error ? [[tool, k.error] as const] : [],
   )
   const name = ask ? toolName(ask.id) : ""
-  const bin = ask ? (findTool(ask.id)?.bin ?? ask.id) : ""
+  const bin = ask ? commandOfId(ask.id) : ""
 
   return (
     <section id={id} aria-label={m.settings} className="flex max-w-[64rem] flex-col gap-[0.7rem]">

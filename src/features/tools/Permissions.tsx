@@ -1,7 +1,7 @@
 import { Terminal } from "lucide-react"
 import { type ReactNode, useEffect, useId, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
-import { setupCommand } from "@/domain/catalog"
+import { commandOf, setupCommand } from "@/domain/catalog"
 import { readLast, remember } from "@/features/config"
 import { useMessages } from "@/i18n"
 import type { TerminalRun } from "@/platform/agents-schemas"
@@ -162,11 +162,11 @@ export function Permissions({ tool }: { tool: CatalogTool }) {
             <p className="text-[0.9rem] text-ink-soft">
               {profile
                 ? m.introProfile(
-                    tool.bin,
+                    commandOf(tool),
                     <span className="font-medium text-ink">{profile}</span>,
                     <LevelsHelp tool={tool} />,
                   )
-                : m.introDefaults(tool.bin, <LevelsHelp tool={tool} />)}
+                : m.introDefaults(commandOf(tool), <LevelsHelp tool={tool} />)}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -284,7 +284,7 @@ function Notes(props: { tool: CatalogTool; data: Data | null; defaultsView: bool
       </ErrorNotice>
     )
   if (data.commands === null)
-    return <p className="text-[0.875rem] text-ink-soft">{m.noCommands(tool.bin, tool.name)}</p>
+    return <p className="text-[0.875rem] text-ink-soft">{m.noCommands(commandOf(tool), tool.name)}</p>
   return null
 }
 
@@ -434,7 +434,7 @@ function GroupRow(props: {
                   {still.map((c) => (
                     <li key={c.path.join(" ")}>
                       <code className="selectable font-mono text-[0.9rem] text-ink">
-                        {tool.bin} {c.path.join(" ")}
+                        {commandOf(tool)} {c.path.join(" ")}
                       </code>
                     </li>
                   ))}
@@ -538,7 +538,7 @@ function Blocked(props: {
     <li className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <code className="selectable min-w-0 font-mono text-[0.9rem] text-ink">
-          {tool.bin} {command.path.join(" ")}
+          {commandOf(tool)} {command.path.join(" ")}
         </code>
         {command.reason && <span className="min-w-0 flex-1 text-[0.9rem] text-ink-soft">{command.reason}</span>}
         {key && allowed && (

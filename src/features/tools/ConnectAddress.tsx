@@ -1,5 +1,6 @@
 import { useId, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { choiceOf, type Tunnel } from "@/domain/connect-guide"
 import { useMessages } from "@/i18n"
 import { Button } from "@/ui/Button"
@@ -80,7 +81,7 @@ export function AddressStep(props: {
               <p className="text-[0.92rem] text-ink">
                 {m.willBe(<span className="selectable font-mono">{cfUrl}</span>)}
               </p>
-              <Note>{m.cloudflareNext(tool.bin)}</Note>
+              <Note>{m.cloudflareNext(commandOf(tool))}</Note>
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="primary" onClick={submit}>
                   {m.start}
@@ -96,7 +97,7 @@ export function AddressStep(props: {
               <p className="text-[0.92rem] text-ink">
                 {m.willBe(<span className="selectable font-mono">{helperUrl}</span>)}
               </p>
-              <Note>{hm.next(tool.bin)}</Note>
+              <Note>{hm.next(commandOf(tool))}</Note>
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="primary" onClick={submit}>
                   {m.start}
@@ -122,7 +123,7 @@ export function AddressStep(props: {
                   ? m.willBe(<span className="selectable font-mono">{tailscaleUrl}</span>)
                   : m.onTailscaleName}
               </p>
-              <Note>{m.tailscaleNext(tool.bin)}</Note>
+              <Note>{m.tailscaleNext(commandOf(tool))}</Note>
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="primary" onClick={submit}>
                   {m.start}

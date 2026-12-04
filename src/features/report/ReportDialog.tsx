@@ -1,6 +1,6 @@
 import { CircleCheck, LoaderCircle, LockKeyhole, Send } from "lucide-react"
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react"
-import { tools } from "@/domain/catalog"
+import { commandOf, tools } from "@/domain/catalog"
 import { issueBody, LIMITS, newIssueUrl, type ReportFields, type ReportProblem, validateReport } from "@/domain/report"
 import { formatList, useMessages } from "@/i18n"
 import { ExtLink } from "@/shared/ExtLink"
@@ -30,7 +30,7 @@ const aboutOptions = (m: { theApp: string; aTool: string }): SelectGroup<string>
     label: m.aTool,
     options: tools.map((t) => ({
       value: t.id,
-      label: `${t.name} (${t.bin})`,
+      label: `${t.name} (${commandOf(t)})`,
       icon: <ToolIcon id={t.id} className="size-4" />,
     })),
   },

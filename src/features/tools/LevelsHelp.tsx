@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import { Dialog } from "@/ui/Dialog"
 import { LinkButton } from "@/ui/LinkButton"
@@ -20,7 +21,7 @@ export function LevelsHelp({ tool }: { tool: CatalogTool }) {
         {m.open}
       </LinkButton>
       <Dialog open={open} wide scroll title={m.title} onClose={() => setOpen(false)}>
-        <p>{m.intro(tool.bin)}</p>
+        <p>{m.intro(commandOf(tool))}</p>
         <dl className="mt-3 flex flex-col gap-2.5">
           {LEVELS.map((l) => (
             <div key={l}>

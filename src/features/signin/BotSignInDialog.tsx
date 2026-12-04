@@ -1,4 +1,4 @@
-import { findTool } from "@/domain/catalog"
+import { commandOf, findTool } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import { type BotStep, useBotSignIn } from "@/shared/bot-signin-store"
 import { botMessages } from "@/shared/messages-bot"
@@ -35,7 +35,7 @@ export function BotSignInDialog() {
     >
       {tool && (
         <div className="flex flex-col gap-4">
-          <p className="text-[0.95rem] leading-snug text-ink-soft">{m.intro(tool.name, tool.bin)}</p>
+          <p className="text-[0.95rem] leading-snug text-ink-soft">{m.intro(tool.name, commandOf(tool))}</p>
           <Stepper steps={steps} />
           <div key={s.step} className="step-in">
             {s.step === "name" && <NameStep tool={tool} />}

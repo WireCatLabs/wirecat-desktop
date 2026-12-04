@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { findTool, ownerId, runTool, tools } from "@/domain/catalog"
+import { commandOfId, findTool, ownerId, runTool, tools } from "@/domain/catalog"
 import { cliCommand, NO_COMMAND_HIDDEN, type RangeId, type Run, withoutOwnerList } from "@/domain/runs"
 import { platform } from "@/platform/bridge"
 import { tooOld } from "@/platform/command-error"
@@ -96,7 +96,7 @@ const message = (e: unknown) => {
 }
 export const runKey = (run: Pick<Run, "tool" | "run_id">) => `${run.tool}:${run.run_id}`
 const toRun = (tool: string) => {
-  const bin = findTool(tool)?.bin ?? tool
+  const bin = commandOfId(tool)
   return (item: RunItem): Run => ({
     ...withoutOwnerList(item),
     tool: runTool(tool, item.command),

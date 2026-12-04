@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { create } from "zustand"
-import { findTool } from "@/domain/catalog"
+import { commandOf, findTool } from "@/domain/catalog"
 import { SKILL_TARGETS, TARGET_FOLDER } from "@/domain/skills"
 import { useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
@@ -53,7 +53,7 @@ export function SkillPreview() {
   return (
     <Dialog open={id !== null} wide scroll title={tool ? m.skillTitle(tool.name) : ""} onClose={close}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.9rem]">
-        <dt className="text-ink-dim">{m.comesWith(tool?.bin ?? "")}</dt>
+        <dt className="text-ink-dim">{m.comesWith(tool ? commandOf(tool) : "")}</dt>
         <dd className="selectable font-mono text-ink tabular-nums">{version ?? "—"}</dd>
         {copies.map((c) => (
           <div key={c.target} className="contents">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import { errorText } from "@/shared/errors"
@@ -22,7 +23,7 @@ export function ForgetLogins(props: { tool: CatalogTool; open: boolean; onClose(
   const { tool, open, onClose, onDone } = props
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const name = tool.bin
+  const name = commandOf(tool)
   const m = useMessages(mcpMessages).forget
 
   useEffect(() => {

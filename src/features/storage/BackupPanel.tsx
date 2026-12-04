@@ -1,6 +1,6 @@
 import { Archive, FolderOpen, Lock, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { findTool } from "@/domain/catalog"
+import { commandOfId } from "@/domain/catalog"
 import { formatBytes } from "@/domain/format"
 import { formatDate, useMessages } from "@/i18n"
 import { Button } from "@/ui/Button"
@@ -40,7 +40,7 @@ export function BackupPanel() {
   }, [loadBackups, loadPreview])
 
   const busy = progress !== null || clearing
-  const bin = preview ? (findTool(preview.answeredBy)?.bin ?? preview.answeredBy) : null
+  const bin = preview ? commandOfId(preview.answeredBy) : null
   const blocked = protect && passwordProblem(password, repeat) !== null
   const start = () => {
     if (blocked) return setTried((n) => n + 1)
