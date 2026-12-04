@@ -57,14 +57,18 @@ const readIn = (list: ToolNotification[] | null, ids: Set<number> | "all") =>
   list?.map((n) => (ids === "all" || ids.has(n.id) ? { ...n, read: true } : n)) ?? null
 
 let polling = false
+// A poll that was asked before a mark-read answered would bring back what the owner just marked.
+let marks = 0
 
 export const useToolNotifications = create<ToolNotificationsState>((set, get) => {
-  const markLocally = (ids: Set<number> | "all") =>
+  const markLocally = (ids: Set<number> | "all") => {
+    marks += 1
     set((s) => ({
       unread: ids === "all" ? [] : s.unread.filter((n) => !ids.has(n.id)),
       moreUnread: ids === "all" ? false : s.moreUnread,
       items: readIn(s.items, ids),
     }))
+  }
 
   const act = async (key: string, op: Op, work: () => Promise<void>) => {
     if (get().busy[key]) return
@@ -81,7 +85,7 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
 
   const announce = (n: ToolNotification) => {
     const m = messagesOf(toolNotificationMessages)
-    const title = n.title ?? n.key
+    const title = n.title ?? toolNameOf(n)
     // A system notice that cannot show only misses its banner: the bell still has the notification.
     platform.toolNotificationNotify(n.id, title, n.body ?? "", m.noticeOpen, (id) => get().clicked(id)).catch(() => {})
   }
@@ -104,6 +108,7 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
     async poll() {
       if (polling) return
       polling = true
+      const asked = marks
       try {
         const answer = await platform.toolNotificationsUnread(UNREAD_LIMIT)
         if (answer.state === "old") {
@@ -111,7 +116,14 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
           return
         }
         const { notify, seenUpTo } = freshNotices(answer.items, get().seenUpTo)
-        set({ gate: "ready", unread: answer.items, moreUnread: answer.hasMore, error: null, seenUpTo })
+        const stale = asked !== marks
+        set((s) => ({
+          gate: "ready",
+          unread: stale ? s.unread : answer.items,
+          moreUnread: stale ? s.moreUnread : answer.hasMore,
+          error: null,
+          seenUpTo,
+        }))
         for (const n of notify) announce(n)
       } catch (e) {
         set({ error: errorText(e) })
@@ -128,10 +140,11 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
     toggle: () => (get().open ? get().close() : get().show()),
 
     async loadList() {
+      if (get().paging) return
       set({ listError: null, paging: true })
       try {
         const page = await platform.toolNotificationsList(null, PAGE)
-        set({ items: page.items, next: page.nextCursor, busy: {}, failed: {}, done: {} })
+        set({ items: page.items, next: page.nextCursor, failed: {}, done: {} })
       } catch (e) {
         set({ listError: errorText(e) })
       } finally {
@@ -145,7 +158,11 @@ export const useToolNotifications = create<ToolNotificationsState>((set, get) =>
       set({ paging: true, listError: null })
       try {
         const page = await platform.toolNotificationsList(next, PAGE)
-        set((s) => ({ items: [...(s.items ?? []), ...page.items], next: page.nextCursor }))
+        // The cursor is an offset: an alert that arrived since the first page shifts the next one by a row.
+        set((s) => {
+          const have = new Set((s.items ?? []).map((n) => n.id))
+          return { items: [...(s.items ?? []), ...page.items.filter((n) => !have.has(n.id))], next: page.nextCursor }
+        })
       } catch (e) {
         set({ listError: errorText(e) })
       } finally {

@@ -200,7 +200,7 @@ function Item({ n, lang }: { n: ToolNotification; lang: Lang }) {
   const retried = useToolNotifications((s) => s.done[key] === "retry")
   const place = placeOf(n)
   const tool = toolNameOf(n)
-  const title = n.title ?? n.key
+  const title = n.title ?? tool
   const undelivered = n.deliveries.filter((d) => d.status === "failed").map((d) => d.route)
   const open = place?.place === "accounts" ? m.openAccounts(tool) : place?.place === "sync" ? m.openSync(tool) : null
   return (

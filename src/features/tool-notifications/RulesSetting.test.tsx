@@ -112,6 +112,20 @@ describe("Tool alert rules", () => {
     expect(await within(dialog).findByText(/is not a window of local time/)).toBeInTheDocument()
   })
 
+  it("says when wcat's alerts could not be read, and reads again on request", async () => {
+    const unread = vi
+      .spyOn(platform, "toolNotificationsUnread")
+      .mockRejectedValueOnce(new Error("store is locked"))
+      .mockResolvedValue({ state: "ready", items: [], hasMore: false })
+    useToolNotifications.setState({ gate: null })
+    render(<RulesSetting />)
+
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Read again" }))
+
+    expect(unread).toHaveBeenCalledTimes(2)
+    expect(await screen.findByRole("list", { name: "Alert rules" })).toBeInTheDocument()
+  })
+
   it("asks for a newer wcat below the one that has notifications", async () => {
     useToolNotifications.setState({ gate: { version: "3.10.20", need: "3.10.21" } })
     render(<RulesSetting />)

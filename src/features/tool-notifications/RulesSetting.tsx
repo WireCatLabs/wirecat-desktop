@@ -28,6 +28,7 @@ export function RulesSetting() {
   const memo = useTools((s) => (s.installs.memo?.length ?? 0) > 0)
   const known = useTools((s) => s.installs.memo !== undefined)
   const gate = useToolNotifications((s) => s.gate)
+  const pollError = useToolNotifications((s) => s.error)
   const [editing, setEditing] = useState<{ rule: string | null } | null>(null)
   const [testing, setTesting] = useState<string | null>(null)
 
@@ -51,7 +52,19 @@ export function RulesSetting() {
           </Button>
         )}
       </div>
-      {gate === null ? (
+      {gate === null && pollError ? (
+        <ErrorNotice
+          raw={pollError}
+          inline
+          action={
+            <Button size="sm" onClick={() => void useToolNotifications.getState().poll()}>
+              {m.readAgain}
+            </Button>
+          }
+        >
+          {m.readFailed}
+        </ErrorNotice>
+      ) : gate === null ? (
         <RulesSkeleton />
       ) : gate === "ready" ? (
         <Rules onEdit={(rule) => setEditing({ rule })} onTest={setTesting} />
@@ -207,7 +220,7 @@ function RemoveRule({ rule, onClose }: { rule: NotificationRule | null; onClose:
       onClose={onClose}
       actions={
         <>
-          <Button size="sm" onClick={onClose}>
+          <Button size="sm" onClick={onClose} data-autofocus>
             {m.cancel}
           </Button>
           <Button
