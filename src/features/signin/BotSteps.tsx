@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react"
 import { type FormEvent, useEffect, useId, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
 import { botCause, botCommand, botHandle, fieldProblem, tokenProblem } from "@/domain/bot-signin"
-import { type CatalogTool, isValidProfile } from "@/domain/catalog"
+import { type CatalogTool, commandOf, isValidProfile } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import { type BotFailure, useBotSignIn } from "@/shared/bot-signin-store"
 import { type BotMessages, type BotTool, botMessages } from "@/shared/messages-bot"
@@ -70,7 +70,7 @@ export function NameStep({ tool }: { tool: CatalogTool }) {
         ) : taken ? (
           <span className="text-warn-ink">{m.replaces(name, tool.name)}</span>
         ) : (
-          <span className="text-ink-soft">{m.nameHint(botCommand(tool.bin, valid ? name : m.nameExample))}</span>
+          <span className="text-ink-soft">{m.nameHint(botCommand(commandOf(tool), valid ? name : m.nameExample))}</span>
         )}
       </p>
     </form>
@@ -201,7 +201,7 @@ export function TokenStep({ tool }: { tool: CatalogTool }) {
             ) : s.checking ? (
               <span className="text-ink-soft">{m.checking(tool.name)}</span>
             ) : (
-              <span className="text-ink-soft">{m.tokenPrivate(tool.bin)}</span>
+              <span className="text-ink-soft">{m.tokenPrivate(commandOf(tool))}</span>
             )}
           </p>
         </div>
@@ -275,7 +275,7 @@ function Failure({ failure, tool, m }: { failure: BotFailure; tool: CatalogTool;
     cause === "refused" || cause === "timeout"
       ? m.causes[cause](tool.name)
       : cause === "update"
-        ? m.causes.update(tool.bin)
+        ? m.causes.update(commandOf(tool))
         : cause === "settings"
           ? m.causes.settings
           : m.causes.other
@@ -304,7 +304,7 @@ export function DoneStep({ tool }: { tool: CatalogTool }) {
         <h3 className="text-[0.95rem] font-semibold text-ink">{m.nextSteps}</h3>
         <p className="text-[0.93rem] leading-snug text-ink">{m.after[key]}</p>
         <p className="text-[0.9rem] text-ink-soft">{m.tryIt}</p>
-        <CopyField value={botCommand(tool.bin, s.profile, "me")} label={m.copyCommand} />
+        <CopyField value={botCommand(commandOf(tool), s.profile, "me")} label={m.copyCommand} />
         {tool.bot?.docs && (
           <div className="self-start">
             <OpenLink url={tool.bot.docs} variant="ghost">

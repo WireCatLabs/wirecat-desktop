@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { matchWords, ruleMaker } from "@/domain/mail-rules"
 import { formatDate, formatList, useLang, useMessages } from "@/i18n"
 import type { MailRules as Answer, MailRule } from "@/platform/bindings"
@@ -137,7 +138,11 @@ export function MailRules(props: { tool: CatalogTool; profile: string; open: boo
         {!tooOld && (
           <div className="flex flex-col gap-1.5">
             <p className="max-w-[65ch] text-[0.85rem] leading-snug">{m.addHint}</p>
-            <CopyField wrap label={m.addLabel} value={`${tool.bin} ${profile} rules add --do meeting-notes:telemost`} />
+            <CopyField
+              wrap
+              label={m.addLabel}
+              value={`${commandOf(tool)} ${profile} rules add --do meeting-notes:telemost`}
+            />
           </div>
         )}
         {!tooOld && (

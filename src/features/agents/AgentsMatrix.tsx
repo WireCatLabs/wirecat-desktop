@@ -1,6 +1,7 @@
 import { Check } from "lucide-react"
 import { type ReactNode, useEffect, useId, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { cellAction, type SkillCell, type SkillTarget, TARGET_FOLDER } from "@/domain/skills"
 import { FixButton, FixPanel } from "@/features/fix"
 import { formatList, type Lang, useMessages } from "@/i18n"
@@ -278,7 +279,7 @@ function ToolName({ tool, version }: { tool: CatalogTool; version: ReactNode }) 
       <div className="min-w-0">
         <span className="block text-[1.02rem] font-semibold leading-tight">{tool.name}</span>
         <span className="selectable font-mono text-[0.85rem] text-ink-dim tabular-nums">
-          {tool.bin} {version}
+          {commandOf(tool)} {version}
         </span>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { breakdownRows, DIMENSIONS, type Dimension, TOTALS, totals } from "@/domain/archive"
-import { findTool, tools } from "@/domain/catalog"
+import { commandOfId, findTool, tools } from "@/domain/catalog"
 import { formatBytes } from "@/domain/format"
 import { formatDate, formatNumber, useMessages } from "@/i18n"
 import type { StoreInfo } from "@/platform/archive-schemas"
@@ -32,7 +32,7 @@ export function ArchiveSummary() {
         {info && (
           <p className="reveal text-[0.9rem] text-ink-dim">
             {m.countedBy(
-              <code className="font-mono">{findTool(info.answeredBy)?.bin ?? info.answeredBy} store info</code>,
+              <code className="font-mono">{commandOfId(info.answeredBy)} store info</code>,
               infoAt === null ? null : (
                 <span className="font-mono tabular-nums">
                   {formatDate(infoAt, { hour: "2-digit", minute: "2-digit" })}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { type Lang, useLang, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import type { TunnelRoute } from "@/platform/cloudflare-schemas"
@@ -193,14 +194,16 @@ export function McpServer({ tool }: { tool: CatalogTool }) {
         </button>
       </h4>
       <Collapse open={open} id={`${headingId}-body`} className="flex min-w-0 flex-col gap-4 pt-3">
-        <p className="max-w-[72ch] text-[0.92rem] text-ink-soft">{m.intro(tool.name, tool.bin)}</p>
+        <p className="max-w-[72ch] text-[0.92rem] text-ink-soft">{m.intro(tool.name, commandOf(tool))}</p>
         {row.state === "loading" && <Skeleton className="h-[12rem] w-full" label={m.reading} />}
         {stale && row.state === "ready" && (
           <p role="status" className="text-[0.88rem] text-warn-ink">
             {m.stale(stale)}
           </p>
         )}
-        {data && !data.available && <p className="text-[0.92rem] text-ink-soft">{m.notYet(tool.name, tool.bin)}</p>}
+        {data && !data.available && (
+          <p className="text-[0.92rem] text-ink-soft">{m.notYet(tool.name, commandOf(tool))}</p>
+        )}
         {data && showGuide && (
           <ConnectGuide
             key={round}

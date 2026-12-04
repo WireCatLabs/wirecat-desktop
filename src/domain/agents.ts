@@ -1,3 +1,4 @@
+import { commandOf } from "./catalog"
 import { agentName, agentOf, NO_COMMAND_HIDDEN, type Run, termText } from "./runs"
 import { cellAction, type SkillCell, type SkillTarget, TARGET_FOLDER } from "./skills"
 
@@ -355,7 +356,7 @@ function skillItem(
         ...base,
         tone: "warn",
         title: words.skillMissing(tool.name),
-        detail: words.skillMissingDetail(agentName, where, tool.bin),
+        detail: words.skillMissingDetail(agentName, where, commandOf(tool)),
       }
     default:
       return {

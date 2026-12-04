@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react"
 import { Fragment, useState } from "react"
-import { findTool } from "@/domain/catalog"
+import { commandOfId } from "@/domain/catalog"
 import { ownerRefusal } from "@/domain/crm-owner"
 import {
   agentName,
@@ -179,7 +179,7 @@ function CommandLine({ run, line, onFilter }: { run: Run; line: string; onFilter
 function Facts({ run }: { run: Run }) {
   const m = useMessages(logsMessages)
   const facts = [
-    run.cli_version ? `${findTool(run.tool)?.bin ?? run.tool} ${String(run.cli_version)}` : null,
+    run.cli_version ? `${commandOfId(run.tool)} ${String(run.cli_version)}` : null,
     typeof run.requests === "number" ? m.requests(run.requests) : null,
     run.duration_ms !== undefined ? formatDuration(run.duration_ms) : null,
     [run.runtime, run.platform, run.arch].filter(Boolean).join(" · ") || null,

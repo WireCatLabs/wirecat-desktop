@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { formatDate, type Lang, useLang, useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
 import type { TunnelRoute } from "@/platform/cloudflare-schemas"
@@ -69,7 +70,7 @@ export function McpServerRow(props: {
   const [busy, setBusy] = useState<Busy>(null)
   const [failure, setFailure] = useState<string | null>(null)
   const [forgetting, setForgetting] = useState(false)
-  const name = tool.bin
+  const name = commandOf(tool)
   const data = row.state === "ready" ? row.data : null
   const m = useMessages(mcpMessages).row
   const lang = useLang()
@@ -150,7 +151,7 @@ export function McpServerRow(props: {
       {row.state === "error" && <ErrorNotice inline>{row.message}</ErrorNotice>}
       {failure && <ErrorNotice inline>{failure}</ErrorNotice>}
       {data?.running && !data.startedHere && <p className="text-[0.9rem] text-ink-soft">{m.inTerminal}</p>}
-      {data?.outdated && <p className="text-[0.9rem] text-warn-ink">{m.outdated(tool.bin)}</p>}
+      {data?.outdated && <p className="text-[0.9rem] text-warn-ink">{m.outdated(commandOf(tool))}</p>}
       {data && funnel && <FunnelLine data={data} funnel={funnel} busy={busy} m={m} onClose={closeFunnel} />}
       {data?.running && route && data.connectorUrl?.startsWith(route.url) && (
         <p className={cx("pl-[1.6rem] text-[0.9rem]", route.live ? "text-ink-soft" : "text-warn-ink")}>

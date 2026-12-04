@@ -87,8 +87,8 @@ describe("the base set on a computer already set up", () => {
     useOnboarding.setState({ status: "new", open: true, step: "choose" })
     render(<App />)
 
-    expect(await screen.findByRole("checkbox", { name: /^Files ?wcat-files/ })).toBeChecked()
-    expect(screen.getByRole("checkbox", { name: /^wcat ?wcat-wirecat/ })).toBeChecked()
+    expect(await screen.findByRole("checkbox", { name: /^Files ?files/ })).toBeChecked()
+    expect(screen.getByRole("checkbox", { name: /^wcat/ })).toBeChecked()
     expect(screen.getByRole("button", { name: "Install 2 tools" })).toBeInTheDocument()
     expect(screen.queryByRole("region", { name: "Install the base set" })).not.toBeInTheDocument()
   })

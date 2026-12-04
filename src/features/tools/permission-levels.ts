@@ -1,4 +1,5 @@
 import type { CatalogTool, PermissionGroup } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import type { CommandAccess, Level, OwnLevel, Permissions } from "@/platform/permissions-schemas"
 import type { PermissionsText } from "./messages-permissions"
 
@@ -152,7 +153,7 @@ export function commandLine(
   if (profile === null) args.push("--defaults")
   args.push(`permissions.${change.key}`)
   if (change.level !== null) args.push(change.level)
-  return [tool.bin, ...args].join(" ")
+  return [commandOf(tool), ...args].join(" ")
 }
 
 /** One line for the closed Permissions panel: "Allowed for 4 groups · Read only for 2 groups". */

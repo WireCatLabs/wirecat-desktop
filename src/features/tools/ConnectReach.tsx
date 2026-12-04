@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { isFunnelHost, publishWait, reachLamp } from "@/domain/connect-guide"
 import { useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
@@ -68,7 +69,7 @@ export function ReachStep(props: {
       <Para>
         {m.intro(
           app ? all.apps[app].name : name,
-          tool.bin,
+          commandOf(tool),
           <span className="selectable font-mono text-ink">{host}</span>,
         )}
       </Para>
@@ -103,7 +104,7 @@ export function ReachStep(props: {
       {reach.state === "wrong" && (
         <>
           <ErrorNotice inline>
-            {funnel ? m.wrongFunnel(tool.bin, reach.status) : m.wrongTunnel(tool.bin, reach.status, name)}
+            {funnel ? m.wrongFunnel(commandOf(tool), reach.status) : m.wrongTunnel(commandOf(tool), reach.status, name)}
           </ErrorNotice>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={check} disabled={checking}>

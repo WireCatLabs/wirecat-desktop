@@ -1,6 +1,6 @@
 import { Bot, HardDrive, Terminal } from "lucide-react"
 import type { ReactNode } from "react"
-import { findTool, isCommunity, isOwn, maker, ownerId, samePackage, tools } from "@/domain/catalog"
+import { commandOf, findTool, isCommunity, isOwn, maker, ownerId, samePackage, tools } from "@/domain/catalog"
 import { BASE_TOOLS, computerLine, doneRow } from "@/domain/onboarding-flow"
 import { MachineChoicesList, MachineSetting, machineMessages } from "@/features/settings"
 import { NodeNotice } from "@/features/system"
@@ -142,7 +142,9 @@ export function Choose() {
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-x-[0.5rem]">
                     <span className="text-[1.02rem] font-semibold">{named(t)}</span>
-                    <span className="font-mono text-[0.9rem] text-ink-soft">{t.bin}</span>
+                    {commandOf(t) !== named(t) && (
+                      <span className="font-mono text-[0.9rem] text-ink-soft">{commandOf(t)}</span>
+                    )}
                     {isBase(t.id) && <Pill tone="brand">{m.base}</Pill>}
                     {t.partOf && <Pill>{m.partOf(findTool(t.partOf)?.name ?? t.partOf)}</Pill>}
                     {isCommunity(t) && <Pill>{tm.row.community}</Pill>}
@@ -197,7 +199,7 @@ export function Agents({ matrix }: { matrix?: ReactNode }) {
             {list.map((t) => (
               <li key={t.id} className="flex items-baseline gap-3 text-body">
                 <span className="min-w-[7.5rem] shrink-0 text-ink-soft">{named(t)}</span>
-                <code className="selectable font-mono text-[0.9rem] text-ink">{t.bin} skill install</code>
+                <code className="selectable font-mono text-[0.9rem] text-ink">{commandOf(t)} skill install</code>
               </li>
             ))}
           </ul>

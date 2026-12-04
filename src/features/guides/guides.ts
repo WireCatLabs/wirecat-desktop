@@ -1,7 +1,7 @@
 // cspell:words Ortiz Harbour Agrúpalo Muéstralos regístralo prepárame
 // Names and chats are made up. Every `run` is checked against each tool's own command list (guides.test.ts).
 import { providerOf } from "@/domain/archive"
-import { findTool } from "@/domain/catalog"
+import { commandOfId } from "@/domain/catalog"
 import type { Lang } from "@/i18n"
 import { MORE_GUIDES, siteDocs } from "./guides-more"
 
@@ -46,7 +46,7 @@ export function docsOf(g: Guide, messenger: string | null, lang: Lang) {
   return page ? page[lang] : `https://wirecat.dev/${lang}/docs`
 }
 
-const binOf = (id: string) => findTool(id)?.bin ?? id
+const binOf = commandOfId
 
 const SLOT = /\{(?:cli|provider)\}/
 

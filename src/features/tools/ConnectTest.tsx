@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { type CatalogTool, tools } from "@/domain/catalog"
+import { type CatalogTool, commandOf, tools } from "@/domain/catalog"
 import { otherServerTools, quietDelay } from "@/domain/connect-guide"
 import { formatDate, useLang, useMessages } from "@/i18n"
 import type { McpServerStatus } from "@/platform/mcp-server-schemas"
@@ -75,12 +75,12 @@ export function TestStep(props: {
           <div className="max-w-[34rem]">
             <CopyField value={testPrompt(tool, all)} label={m.copyPrompt} />
           </div>
-          {!counts && <Note>{m.noCounts(tool.bin, name, tool.name)}</Note>}
+          {!counts && <Note>{m.noCounts(commandOf(tool), name, tool.name)}</Note>}
         </div>
       )}
       {test.state === "called" && (
         <>
-          <Para>{m.reached(all.apps[app].name, tool.bin)}</Para>
+          <Para>{m.reached(all.apps[app].name, commandOf(tool))}</Para>
           <NextSteps tool={tool} name={name} onAgain={onAgain} />
         </>
       )}

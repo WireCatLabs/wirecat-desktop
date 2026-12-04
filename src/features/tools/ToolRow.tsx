@@ -1,6 +1,15 @@
 import { LoaderCircle } from "lucide-react"
 import { useRef } from "react"
-import { type CatalogTool, findTool, isCommunity, isOwn, isWirecatPackage, maker, ownerId } from "@/domain/catalog"
+import {
+  type CatalogTool,
+  commandOf,
+  findTool,
+  isCommunity,
+  isOwn,
+  isWirecatPackage,
+  maker,
+  ownerId,
+} from "@/domain/catalog"
 import { listBlocksInstalls } from "@/domain/community-list"
 import { fitSeverity } from "@/domain/compat"
 import { type ToolStatus, toolStatus } from "@/domain/status"
@@ -133,7 +142,9 @@ export function ToolRow({ tool }: { tool: CatalogTool }) {
         >
           <h3 className="flex items-baseline gap-[0.6rem] text-[1.08rem] font-semibold leading-tight group-hover:text-brand">
             {named(tool)}
-            <span className="font-mono text-[0.95rem] font-normal text-ink-soft">{tool.bin}</span>
+            {commandOf(tool) !== named(tool) && (
+              <span className="font-mono text-[0.95rem] font-normal text-ink-soft">{commandOf(tool)}</span>
+            )}
             {tool.partOf && <Pill>{m.partOf(findTool(tool.partOf)?.name ?? tool.partOf)}</Pill>}
             {isCommunity(tool) && (
               <Pill tone={isOwn(tool) && isWirecatPackage(tool) ? "brand" : "neutral"}>

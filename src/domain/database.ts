@@ -1,3 +1,5 @@
+import { commandOfBin } from "./catalog"
+
 // The storage file, shaped for the Storage tab: its facts, its tables and its health in plain words.
 
 export type TableLike = { name: string; kind: string; rows: number | null; bytes: number | null }
@@ -109,22 +111,23 @@ export type Issue = { text: string; fix: string | null }
 
 /** Each failed check in plain words, with the command that fixes it when there is one. */
 export function healthIssues(c: CheckLike, formatBytes: (n: number) => string, w: DatabaseWords): Issue[] {
+  const bin = commandOfBin(c.bin)
   if (c.problem) return [{ text: w.didNotOpen(c.problem), fix: null }]
   const issues: Issue[] = []
-  const migrate = c.fixes.find((f) => f.endsWith("store migrate")) ?? `${c.bin} store migrate`
+  const migrate = c.fixes.find((f) => f.endsWith("store migrate")) ?? `${bin} store migrate`
   if (c.checks.schema === false && c.schema !== null && c.speaks !== null) {
-    if (c.schema < c.speaks) issues.push({ text: w.schemaOld(c.schema, c.bin, c.speaks), fix: migrate })
+    if (c.schema < c.speaks) issues.push({ text: w.schemaOld(c.schema, bin, c.speaks), fix: migrate })
     else if (c.writable === false)
-      issues.push({ text: w.schemaTooNew(c.schema, c.minCompatible, c.bin, c.speaks), fix: `${c.bin} upgrade` })
+      issues.push({ text: w.schemaTooNew(c.schema, c.minCompatible, bin, c.speaks), fix: `${bin} upgrade` })
   }
   if (c.checks.integrity === false)
-    issues.push({ text: w.damaged(c.integrity.slice(0, 3).join("; ")), fix: `${c.bin} store restore <backup file>` })
+    issues.push({ text: w.damaged(c.integrity.slice(0, 3).join("; ")), fix: `${bin} store restore <backup file>` })
   if (c.checks.foreign_keys === false)
-    issues.push({ text: w.danglingRows(c.foreignKeyViolations), fix: `${c.bin} store repair --dry-run` })
+    issues.push({ text: w.danglingRows(c.foreignKeyViolations), fix: `${bin} store repair --dry-run` })
   if (c.checks.search_indexes === false)
     issues.push({
       text: w.brokenIndexes(c.brokenIndexes.length, c.brokenIndexes.join(", ")),
-      fix: `${c.bin} store rebuild`,
+      fix: `${bin} store rebuild`,
     })
   if (c.checks.disk === false)
     issues.push({ text: w.lowDisk(formatBytes(c.diskFree), formatBytes(c.diskNeeded)), fix: null })

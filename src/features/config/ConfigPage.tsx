@@ -1,6 +1,6 @@
 import { Search } from "lucide-react"
 import { type ReactNode, useEffect, useMemo, useState } from "react"
-import { findTool, tools } from "@/domain/catalog"
+import { commandOf, findTool, tools } from "@/domain/catalog"
 import { settingsMessages } from "@/features/settings"
 import { formatList, useLang, useMessages } from "@/i18n"
 import { nameOf, useAccountNames } from "@/shared/account-names-store"
@@ -283,7 +283,7 @@ function ScopeLine() {
             {" "}
             {m.readThrough(
               <span className="font-mono">
-                {tool.bin}
+                {commandOf(tool)}
                 {version ? ` ${version}` : ""}
               </span>,
             )}

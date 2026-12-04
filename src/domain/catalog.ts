@@ -38,6 +38,8 @@ const ToolSchema = v.object({
   commandPrefix: v.optional(v.string()),
   tagline: v.pipe(v.string(), v.maxLength(55)),
   bin: v.string(),
+  /** What a person types, when it is not `bin`: `wcat` runs `wcat-wirecat`, and files-cli also installs `files`. */
+  command: v.optional(v.string()),
   package: v.string(),
   /** Made outside WireCatLabs and added at start from Rust's `extra_tools`; never set in tools.json. */
   community: v.optional(v.literal(true)),
@@ -636,12 +638,12 @@ export type BotSource = NonNullable<CatalogTool["bot"]>
 export function setupCommand(t: CatalogTool, profile: string | null): string | null {
   if (!t.setup) return null
   const args = t.setup.map((a) => (a === "{profile}" ? (profile ?? "<profile>") : a))
-  return [t.bin, ...args].join(" ")
+  return [commandOf(t), ...args].join(" ")
 }
 
 export function doctorCommand(t: CatalogTool, profile: string | null): string {
   const args = t.doctor.map((a) => (a === "{profile}" ? (profile ?? "<profile>") : a))
-  return [t.bin, ...args].join(" ")
+  return [commandOf(t), ...args].join(" ")
 }
 
 export type SettingsSource = NonNullable<CatalogTool["settings"]>
@@ -655,7 +657,22 @@ export const isValidProfile = (name: string) =>
 
 /** The command line a catalog template runs, for showing before the owner confirms it. */
 export function catalogCommand(t: CatalogTool, args: readonly string[], fill: Record<string, string>): string {
-  return [t.bin, ...args.map((a) => (/^\{\w+\}$/.test(a) ? (fill[a.slice(1, -1)] ?? a) : a))].join(" ")
+  return [commandOf(t), ...args.map((a) => (/^\{\w+\}$/.test(a) ? (fill[a.slice(1, -1)] ?? a) : a))].join(" ")
+}
+
+/** The command a person types for a tool; `bin` stays the program the app runs and registers. */
+export const commandOf = (tool: { bin: string; command?: string | undefined }) => tool.command ?? tool.bin
+
+/** The command for a tool id, or the id itself for a tool this app does not list. */
+export const commandOfId = (id: string) => {
+  const tool = findTool(id)
+  return tool ? commandOf(tool) : id
+}
+
+/** The command for a program name a tool reported, such as `wcat-files` in a store check. */
+export const commandOfBin = (bin: string) => {
+  const tool = toolByBin(bin)
+  return tool ? commandOf(tool) : bin
 }
 
 /** The tool a profile's app word names (`tg` in `tg work`): Memo records profiles by the program's name. */

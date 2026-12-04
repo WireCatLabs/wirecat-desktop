@@ -1,4 +1,5 @@
 import type { CatalogTool } from "@/domain/catalog"
+import { commandOf } from "@/domain/catalog"
 import { type Failure, type Phase, portInUse, startProgress, type Tunnel } from "@/domain/connect-guide"
 import { useMessages } from "@/i18n"
 import { platform } from "@/platform/bridge"
@@ -24,10 +25,10 @@ export function StartStep(props: {
   return (
     <>
       <ul className="flex flex-col gap-2">
-        {tunnel === "tailscale" && <Progress state={open}>{m.funnel(tool.bin)}</Progress>}
-        {tunnel === "wirecat" && <Progress state={open}>{hm.startStep(tool.bin)}</Progress>}
-        {tunnel === "cloudflare" && <Progress state={open}>{m.tunnel(tool.bin)}</Progress>}
-        <Progress state={server}>{m.server(tool.bin)}</Progress>
+        {tunnel === "tailscale" && <Progress state={open}>{m.funnel(commandOf(tool))}</Progress>}
+        {tunnel === "wirecat" && <Progress state={open}>{hm.startStep(commandOf(tool))}</Progress>}
+        {tunnel === "cloudflare" && <Progress state={open}>{m.tunnel(commandOf(tool))}</Progress>}
+        <Progress state={server}>{m.server(commandOf(tool))}</Progress>
       </ul>
       {phase === "tunnel" && approval && (
         <p className="text-[0.92rem] text-ink">{m.approve(<ExtLink href={approval}>{m.openAgain}</ExtLink>)}</p>
