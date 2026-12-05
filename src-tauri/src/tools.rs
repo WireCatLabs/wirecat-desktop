@@ -69,7 +69,7 @@ pub fn detect(tool: &Tool, fresh: bool) -> ToolState {
         .replaces
         .as_ref()
         .filter(|old| {
-            let left = paths::find_all(&old.bin);
+            let left = replaced_on_path(tool, old);
             // Beside the tool, a copy no install can remove would offer a switch that never ends.
             if installs.is_empty() {
                 !left.is_empty()
@@ -90,8 +90,22 @@ pub fn replaced_installs(tool: &Tool, fresh: bool) -> Vec<Install> {
 pub fn replaced_copies(tool: &Tool) -> Vec<(PathBuf, &str)> {
     tool.replaces
         .iter()
-        .flat_map(|old| paths::find_all(&old.bin).into_iter().map(|c| (c, old.package.as_str())))
+        .flat_map(|old| replaced_on_path(tool, old).into_iter().map(|c| (c, old.package.as_str())))
         .collect()
+}
+
+/// A package that only renamed its program (linear-cli: `linear` became `lnr`) replaces itself. An old link left in the
+/// new program's folder is then that same install, and removing its package would remove the new program too.
+fn replaced_on_path(tool: &Tool, old: &catalog::Replaced) -> Vec<PathBuf> {
+    let found = paths::find_all(&old.bin);
+    if old.package != tool.package {
+        return found;
+    }
+    not_beside(found, &paths::find_all(&tool.bin))
+}
+
+fn not_beside(old: Vec<PathBuf>, new: &[PathBuf]) -> Vec<PathBuf> {
+    old.into_iter().filter(|c| !new.iter().any(|n| n.parent() == c.parent())).collect()
 }
 
 /// The copy of a tool the app runs. PATH order cannot say which one the owner's terminal runs: the login shell the
@@ -395,6 +409,14 @@ mod tests {
         assert!(!older(Some("0.116.0"), "0.116.0"));
         assert!(older(None, "0.116.0"));
         assert!(!older(Some("0.1.0"), "not a version"));
+    }
+
+    #[test]
+    fn an_old_program_beside_the_renamed_one_is_the_same_install() {
+        let npm = PathBuf::from("/home/me/.npm-global/bin/linear");
+        let pnpm = PathBuf::from("/home/me/.local/share/pnpm/linear");
+        let new = [PathBuf::from("/home/me/.local/share/pnpm/lnr")];
+        assert_eq!(not_beside(vec![npm.clone(), pnpm], &new), vec![npm]);
     }
 
     const PATH: &str = "/usr/bin";
