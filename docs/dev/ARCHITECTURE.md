@@ -17,6 +17,10 @@ the old package (`install.rs`, catalog key `replaces`). While the old program is
 in `switchFrom` and never lists its copies as wcat's, so no page runs memo as wcat; the Tools row offers "Replace
 memo" and the base-set prompt says memo is replaced by wcat and Files. Beside an installed wcat, only a memo copy the
 install can remove (npm or pnpm, `install::removable`) counts, so the offer always ends.
+Linear uses the same key for a renamed program in the same package: `@wirecat/linear-cli` 0.10.0 added `lnr` and 0.11.0
+dropped `linear`, so a copy older than 0.10.0 shows "Replace linear", and its update installs `lnr`. A `linear` link
+in the same folder as `lnr` is that same install and never counts (`tools::replaced_on_path`): removing its package
+would remove `lnr` too.
 
 ## Contracts with other programs
 
