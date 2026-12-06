@@ -33,6 +33,7 @@ export function explainView(s: SignInView): ExplainedFailure | null {
     page: s.hintPage ?? undefined,
     details: s.failure.details,
     takesOwner: Boolean(s.method && methodOf(s.tool, s.method)?.owner),
+    device: s.method ? methodOf(s.tool, s.method)?.kind === "device" : false,
   })
 }
 
@@ -57,7 +58,8 @@ export function FailureCard({ s, explained }: { s: SignInView; explained: Explai
   const actions = [explained.primary, explained.fallback].filter((a) => a !== null)
   const other = otherMethod(s)
   const close = () => useSignIn.getState().close()
-  const quiet = ownerRefusal(s.failure?.reason)
+  // gthb's refusal lists the owners too: the picker shows them, and a report never carries them.
+  const quiet = ownerRefusal(s.failure?.reason) || Boolean(explained.owners?.length)
   return (
     <ErrorNotice
       detail={
@@ -144,11 +146,21 @@ function OwnerChoice({ owners }: { owners: string[] }) {
   }
   return (
     <fieldset className="flex flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1 text-[0.9rem] font-medium text-ink">{wm.actions.chooseOwner.legend}</legend>
-      <div id={`${id}-owners`} {...need.field} role="radiogroup" className="flex flex-col gap-1">
-        {owners.map((owner) => (
+      <legend id={`${id}-legend`} className="mb-1 text-[0.9rem] font-medium text-ink">
+        {wm.actions.chooseOwner.legend}
+      </legend>
+      <div
+        id={`${id}-owners`}
+        {...need.field}
+        role="radiogroup"
+        aria-labelledby={`${id}-legend`}
+        className="flex flex-col gap-1"
+      >
+        {owners.map((owner, i) => (
           <label key={owner} className="flex items-center gap-2 text-body text-ink">
             <input
+              // Try again is hidden here, so the dialog's focus lands on the list when the run ends.
+              data-autofocus={i === 0 ? true : undefined}
               type="radio"
               name={`${id}-owner`}
               value={owner}

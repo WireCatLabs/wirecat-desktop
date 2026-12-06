@@ -19,7 +19,7 @@ export const GITHUB_PLANS: Record<Lang, Record<string, Plan>> = {
           link: { url: APP_INSTALL, label: "Install WireCat App" },
         },
         "WireCat shows a one-time code. Open GitHub's page, enter the code and allow WireCat App.",
-        "If the app is on several accounts, type the one this profile reads below, or choose it when GitHub lists them.",
+        "If the app is on several accounts, type the one this profile reads below, or choose it from the list WireCat shows after the code.",
       ],
       time: "Allow about five minutes. The code works for 15 minutes.",
       kept: [
@@ -51,7 +51,7 @@ export const GITHUB_PLANS: Record<Lang, Record<string, Plan>> = {
           link: { url: APP_INSTALL, label: "Установить WireCat App" },
         },
         "WireCat покажет одноразовый код. Откройте страницу GitHub, введите код и разрешите доступ WireCat App.",
-        "Если приложение установлено в нескольких аккаунтах, впишите ниже тот, который читает этот профиль, или выберите его, когда GitHub их перечислит.",
+        "Если приложение установлено в нескольких аккаунтах, впишите ниже тот, который читает этот профиль, или выберите его из списка, который WireCat покажет после кода.",
       ],
       time: "Около пяти минут. Код действует 15 минут.",
       kept: [
@@ -83,7 +83,7 @@ export const GITHUB_PLANS: Record<Lang, Record<string, Plan>> = {
           link: { url: APP_INSTALL, label: "Instalar WireCat App" },
         },
         "WireCat muestra un código de un solo uso. Abre la página de GitHub, escribe el código y permite WireCat App.",
-        "Si la aplicación está en varias cuentas, escribe abajo la que lee este perfil, o elígela cuando GitHub las muestre.",
+        "Si la aplicación está en varias cuentas, escribe abajo la que lee este perfil, o elígela de la lista que WireCat muestra después del código.",
       ],
       time: "Unos cinco minutos. El código vale 15 minutos.",
       kept: [

@@ -685,7 +685,7 @@ mod tests {
         assert_eq!(prepared.args, ["work", "session", "start", "token", "--json", "--owner", "octo.org_2"]);
         assert_eq!(prepared.stdin.as_deref().map(String::as_str), Some("t0ken"));
         let no_owner = Inputs { password: Some("t0ken".into()), ..Inputs::default() };
-        assert!(args(&github, "token", "work", no_owner).unwrap_err().contains("account or organization"));
+        assert!(args(&github, "token", "work", no_owner).err().unwrap().contains("account or organization"));
         for bad in ["--help", "-x", "a b", "a/b", "", "octo;id", &"a".repeat(101)] {
             assert!(args(&github, "app", "work", owner(bad)).is_err(), "{bad}");
         }

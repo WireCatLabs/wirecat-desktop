@@ -80,6 +80,8 @@ export type FailureInput = {
   details?: { owners: string[]; page: string | null } | null | undefined
   /** The method passes an account or organization (`owner`), so the window can run it again for the one picked. */
   takesOwner?: boolean
+  /** A device-code sign-in (`kind: "device"`): its code expires on the provider's page. */
+  device?: boolean
 }
 
 export const NETWORK =
@@ -168,6 +170,8 @@ export function explainFailure(f: FailureInput): ExplainedFailure {
   if (f.code === "cancelled") return retry("cancelled")
   if (DENIED.test(f.message)) return retry("denied")
   if (QR_EXPIRED.test(f.message) || (f.code === "timeout" && f.at === "scan")) return retry("qrExpired")
+  // Desktop's own limit and the code's lifetime are both 15 minutes, and Desktop's ends first.
+  if (f.code === TOOK_TOO_LONG && f.device && f.at === "pair") return retry("codeExpired")
   if (f.code === TOOK_TOO_LONG)
     return retry(f.at === "browser" ? "browserNoReturn" : f.at === "scan" ? "qrExpired" : "timeout")
   if (BROWSER.test(f.message) && (f.at === "browser" || f.at === "answer" || f.tool === "zm"))

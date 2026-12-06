@@ -66,7 +66,8 @@ const en = {
     if (id === "qr") return "Use QR code instead"
     if (id === "phone") return "Use phone number instead"
     if (id === "browser") return "Use the browser instead"
-    return `Use ${label.toLowerCase()} instead`
+    // A name with capitals inside ("WireCat App") is a product's, so it keeps them.
+    return `Use ${/[A-Z]/.test(label.slice(1)) ? label : label.toLowerCase()} instead`
   },
   stopping: "Stopping…",
   back: {

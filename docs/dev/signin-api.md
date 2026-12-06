@@ -93,5 +93,7 @@ The reasons of a sign-in the window words itself (`src/domain/signin-failure.ts`
 | `oauth.expired` | the sign-in has expired, with Try again |
 | `sign-in.client-rejected` | the service refused the app the tool signs in with, with Try again and a report |
 | `github.owner-choice` | gthb's app is on several owners: their list, none picked, and Continue runs again with `--owner` |
-| `github.app-not-installed` | gthb's app is on no owner it can read: Install WireCat App opens `install_url`, then Try again | A message with `unknown command`, `unknown option`
-or `too many arguments` means the tool is too old for these flags; the app then asks the owner to update it.
+| `github.app-not-installed` | gthb's app is on no owner it can read: Install WireCat App opens `install_url`, then Try again |
+
+A message with `unknown command`, `unknown option` or `too many arguments` means the tool is too old for these flags;
+the app then asks the owner to update it.

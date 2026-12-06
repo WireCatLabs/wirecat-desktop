@@ -130,6 +130,9 @@ describe("explaining a failed sign-in", () => {
     const device = { tool: "github", code: "timeout", reason: "oauth.timeout", message: "GitHub sign-in timed out" }
     expect(explain({ ...device, at: "pair" }).reason).toBe("codeExpired")
     expect(explain({ ...device, at: "browser" }).reason).toBe("browserNoReturn")
+    const stopped = { tool: "github", code: "took_too_long", message: "x", at: "pair" as const }
+    expect(explain({ ...stopped, device: true }).reason).toBe("codeExpired")
+    expect(explain(stopped).reason).toBe("timeout")
     expect(explain({ tool: "github", reason: "oauth.declined", message: "GitHub sign-in was declined" }).reason).toBe(
       "denied",
     )

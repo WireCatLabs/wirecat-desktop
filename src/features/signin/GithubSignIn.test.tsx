@@ -94,6 +94,9 @@ describe("signing in to GitHub with WireCat App's code", () => {
     const choices = within(dialog).getAllByRole("radio")
     expect(choices.map((c) => (c as HTMLInputElement).checked)).toEqual([false, false])
     expect(within(dialog).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
+    expect(within(dialog).queryByText(/octo-org, octo-owner/)).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole("button", { name: /report/i })).not.toBeInTheDocument()
+    await vi.waitFor(() => expect(document.activeElement).toBe(choices[0]))
     await userEvent.click(within(dialog).getByRole("button", { name: "Continue with this one" }))
     expect(within(dialog).getByText("Choose an account or organization first.")).toBeInTheDocument()
     expect(platform.signIn).toHaveBeenCalledTimes(1)
@@ -115,7 +118,7 @@ describe("signing in to GitHub with WireCat App's code", () => {
       message: "WireCat App is not installed on any account you can read",
       details: { owners: [], page: INSTALL },
     })
-    expect(within(dialog).getByText("WireCat App is not installed on that GitHub account.")).toBeInTheDocument()
+    expect(within(dialog).getByText("WireCat App is not installed where this sign-in can read.")).toBeInTheDocument()
     const install = within(dialog).getByRole("button", { name: "Install WireCat App" })
     expect(install).toHaveAttribute("data-external-href", INSTALL)
   })
@@ -137,6 +140,7 @@ describe("signing in to GitHub with a token", () => {
       useSignIn.setState({ method: "token" })
     })
     const dialog = screen.getByRole("dialog", { name: "Sign in to GitHub" })
+    expect(within(dialog).getByRole("button", { name: "Use WireCat App instead" })).toBeInTheDocument()
     await userEvent.type(within(dialog).getByLabelText("Token"), "github_pat_example")
     await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
     expect(within(dialog).getByText("Type the account or organization first.")).toBeInTheDocument()

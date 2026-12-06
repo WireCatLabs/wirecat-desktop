@@ -447,24 +447,32 @@ fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
         if !method["stdin"].is_null() && !method["stdin"].is_boolean() {
             return bad(format!("the sign-in {id}'s stdin is true or false."));
         }
-        // cli-core's flags only: another flag would hand what the owner typed to a setting it was not typed for.
-        for key in ["site", "login", "owner"] {
-            let flag = &method[key];
-            if !flag.is_null() && flag.as_str() != Some(&format!("--{key}")) {
-                return bad(format!("the sign-in {id}'s {key} is the flag --{key}."));
-            }
+        method_flags(id, method)?;
+    }
+    Ok(())
+}
+
+/// The typed values a method passes as flags, and its kind. `described.rs` runs it on an installed tool's own methods
+/// too, which may carry built-in keys a community tool cannot.
+pub(crate) fn method_flags(id: &str, method: &Value) -> Result<(), Problem> {
+    let bad = |why: String| Err(rule("signIn", why));
+    // cli-core's flags only: another flag would hand what the owner typed to a setting it was not typed for.
+    for key in ["site", "login", "owner"] {
+        let flag = &method[key];
+        if !flag.is_null() && flag.as_str() != Some(&format!("--{key}")) {
+            return bad(format!("the sign-in {id}'s {key} is the flag --{key}."));
         }
-        // The password of a sign-in with a site and a user name is read until stdin closes.
-        if (!method["site"].is_null() || !method["login"].is_null()) && method["stdin"] != true {
-            return bad(format!("the sign-in {id} reads its password on stdin: set stdin to true."));
-        }
-        let kind = &method["kind"];
-        if !kind.is_null() && kind != "device" {
-            return bad(format!("the sign-in {id}'s kind is \"device\" or left out."));
-        }
-        if kind == "device" && (method["stdin"] == true || !method["site"].is_null() || !method["login"].is_null()) {
-            return bad(format!("the sign-in {id} shows a code to enter on a page: it reads no stdin."));
-        }
+    }
+    // The password of a sign-in with a site and a user name is read until stdin closes.
+    if (!method["site"].is_null() || !method["login"].is_null()) && method["stdin"] != true {
+        return bad(format!("the sign-in {id} reads its password on stdin: set stdin to true."));
+    }
+    let kind = &method["kind"];
+    if !kind.is_null() && kind != "device" {
+        return bad(format!("the sign-in {id}'s kind is \"device\" or left out."));
+    }
+    if kind == "device" && (method["stdin"] == true || !method["site"].is_null() || !method["login"].is_null()) {
+        return bad(format!("the sign-in {id} shows a code to enter on a page: it reads no stdin."));
     }
     Ok(())
 }

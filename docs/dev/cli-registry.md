@@ -87,7 +87,8 @@ Rust accepts an entry only when:
 4. It sets none of `partOf`, `commandPrefix`, `memory`, `taskBoard`, `crmBoard`, `crm`, `bot`, `storeReset`,
    `storeResetPreview`, `configRepair`, `storeRecover` or `signIn.command` (a command line shown for the owner to copy).
    Its `signIn.methods`, the sign-ins the app runs in its own window, hold only `id` (a lower-case name), `label` (one
-   line, at most 40 characters), `words`, `stdin`, and cli-core's `site`, `login` and `owner` flags and `kind: "device"`. The words start with `{profile}` and fill no other slot;
+   line, at most 40 characters), `words`, `stdin`, cli-core's `site`, `login` and `owner` flags, and
+   `kind: "device"`. The words start with `{profile}` and fill no other slot;
    `stdin: true` sends what the owner types as the command's whole stdin, closed after it. A variable, a setting or a
    flag for what the owner typed (`password`, `clientId`, `clientFile`, `address`, `oauth`, `portal`, `appId`) is
    refused. Its `accountRemove` words (`signOut`, `remove.keepData`, `remove.deleteData`) start with `{profile}` and

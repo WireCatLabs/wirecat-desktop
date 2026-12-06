@@ -149,14 +149,14 @@ const en = {
         "The app may be set up wrong or no longer allowed. If you use an app of your own, check its settings, then try again. Otherwise, report it.",
     },
     appNotInstalled: {
-      title: () => "WireCat App is not installed on that GitHub account.",
+      title: () => "WireCat App is not installed where this sign-in can read.",
       cause: (name) =>
         `${name} reads only the accounts and organizations WireCat App is installed on. Install it, choose its repositories, then try again.`,
     },
     ownerChoice: {
       title: () => "WireCat App is installed on more than one account.",
       cause: () =>
-        "A profile reads one account or organization. Choose it below. GitHub then shows a new code to enter.",
+        "A profile reads one account or organization. Choose it below. A new code then appears here: enter it on GitHub.",
     },
     unknown: {
       title: (name) => `${name} could not finish the sign-in.`,
@@ -396,14 +396,14 @@ const ru: WizardText = {
         "Возможно, приложение настроено неверно или больше не разрешено. Если вы используете свое приложение, проверьте его настройки и попробуйте снова. Иначе сообщите об ошибке.",
     },
     appNotInstalled: {
-      title: () => "WireCat App не установлено в этот аккаунт GitHub.",
+      title: () => "WireCat App не установлено там, где этот вход может читать.",
       cause: (name) =>
         `${name} читает только аккаунты и организации, где установлено WireCat App. Установите его, выберите репозитории и попробуйте снова.`,
     },
     ownerChoice: {
       title: () => "WireCat App установлено в нескольких аккаунтах.",
       cause: () =>
-        "Профиль читает один аккаунт или организацию. Выберите ниже. Потом GitHub покажет новый код, который нужно ввести.",
+        "Профиль читает один аккаунт или организацию. Выберите ниже. Потом здесь появится новый код: введите его на GitHub.",
     },
     unknown: {
       title: (name) => `${name} не смог завершить вход.`,
@@ -643,14 +643,14 @@ const es: WizardText = {
         "Puede que la aplicación esté mal configurada o ya no esté permitida. Si usas una aplicación propia, revisa sus ajustes y vuelve a intentarlo. Si no, infórmalo.",
     },
     appNotInstalled: {
-      title: () => "WireCat App no está instalada en esa cuenta de GitHub.",
+      title: () => "WireCat App no está instalada donde este inicio de sesión puede leer.",
       cause: (name) =>
         `${name} solo lee las cuentas y organizaciones donde está instalada WireCat App. Instálala, elige sus repositorios y vuelve a intentarlo.`,
     },
     ownerChoice: {
       title: () => "WireCat App está instalada en más de una cuenta.",
       cause: () =>
-        "Un perfil lee una sola cuenta u organización. Elígela abajo. Después GitHub muestra un código nuevo para escribir.",
+        "Un perfil lee una sola cuenta u organización. Elígela abajo. Después aparece aquí un código nuevo: escríbelo en GitHub.",
     },
     unknown: {
       title: (name) => `${name} no pudo terminar el inicio de sesión.`,
