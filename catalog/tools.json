@@ -1517,7 +1517,7 @@
       },
       "signIn": {
         "gives": "Lets your agent find your Zoom meetings and read their transcripts and summaries.",
-        "asks": "Your browser opens Zoom to approve access. Zoom first needs an app of your own, made once in the Zoom App Marketplace.",
+        "asks": "A Zoom page you open from WireCat with one button, to approve access. Zoom first needs an app of your own, made once in the Zoom App Marketplace.",
         "guide": "https://wirecat.dev/en/docs/zm/zoom-app",
         "appSetup": ["app", "--json"],
         "methods": [
@@ -1676,7 +1676,7 @@
       },
       "signIn": {
         "gives": "Lets your agent find and read your Google Drive files. It cannot change them.",
-        "asks": "Your browser opens Google: choose the account and allow read-only access to Drive.",
+        "asks": "A Google page you open from WireCat with one button. Choose the account there and allow read-only access to Drive.",
         "methods": [
           {
             "id": "browser",
@@ -1760,7 +1760,7 @@
       "settings": null,
       "signIn": {
         "gives": "Lets your agent find your calendar events and read them. It cannot change your calendar.",
-        "asks": "Your browser opens Google: choose the account and allow read-only access to Calendar.",
+        "asks": "A Google page you open from WireCat with one button. Choose the account there and allow read-only access to Calendar.",
         "methods": [
           {
             "id": "browser",

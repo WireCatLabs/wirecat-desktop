@@ -305,8 +305,11 @@ describe("Bitrix24's sign-in wizard", () => {
     const page = "https://acme.bitrix24.ru/oauth/authorize/?client_id=local.0123abcd.45678901"
     send({ event: "openUrl", url: page, purpose: null })
     await settled()
+    expect(platform.openUrl).not.toHaveBeenCalled()
+    expect(within(dialog).getByText("Press Open acme.bitrix24.ru. The page opens in your browser.")).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Open acme.bitrix24.ru" }))
     expect(platform.openUrl).toHaveBeenCalledWith(page)
-    expect(within(dialog).getByText("Continue on acme.bitrix24.ru.")).toBeInTheDocument()
+    expect(within(dialog).getByText("Waiting for Bitrix24…")).toBeInTheDocument()
 
     send({ event: "done", alreadyLinked: false, received: null })
     await settled()

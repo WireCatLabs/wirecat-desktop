@@ -187,7 +187,7 @@ const en = {
       steps: [
         "The first time: an app of your own in the Zoom App Marketplace. Zoom lets a program in only through such an app, and it has not approved a WireCat app for everyone yet. You make it once, and the guide shows each screen.",
         "Paste its Public Client ID here when asked. Not the Client ID or the Client Secret: the tool uses neither.",
-        "Your browser opens Zoom to approve access. You approve it there, not here.",
+        "Press the button to open Zoom in your browser. You approve access there, not here.",
       ],
       guide: { url: ZOOM_APP_GUIDE, label: "How to make the Zoom app" },
       kept: [
@@ -196,7 +196,11 @@ const en = {
       ],
     },
     drive: {
-      steps: ["Your browser opens Google: choose the account and allow read-only access to Drive, with WireCat's app."],
+      steps: [
+        "Press the button to open Google in your browser.",
+        "Choose the account and allow read-only access to Drive, with WireCat's app.",
+        "Come back here. The window goes on by itself.",
+      ],
       kept: [
         "Your Google password is typed only on Google's own page.",
         "Read-only: the tool cannot change your files. The folders you choose are copied to this computer only.",
@@ -208,7 +212,9 @@ const en = {
     },
     gcal: {
       steps: [
-        "Your browser opens Google: choose the account and allow read-only access to Calendar, with WireCat's app.",
+        "Press the button to open Google in your browser.",
+        "Choose the account and allow read-only access to Calendar, with WireCat's app.",
+        "Come back here. The window goes on by itself.",
       ],
       kept: [
         "Your Google password is typed only on Google's own page.",
@@ -321,7 +327,7 @@ const en = {
       steps: [
         "Type your mail address. The server is found from it.",
         "Outlook.com, Hotmail and Live only: turn on IMAP first. In Outlook on the web open Settings → Mail → Forwarding and IMAP, turn on Let devices and apps use IMAP, and save.",
-        "Your browser opens Microsoft. Sign in there and allow access for WireCat's app.",
+        "Press the button to open Microsoft in your browser. Sign in there and allow access for WireCat's app. Then come back here.",
       ],
       kept: [
         "Your Microsoft password is typed only on Microsoft's own page.",
@@ -348,7 +354,7 @@ const en = {
     },
     "email:gmail:browser": {
       steps: [
-        "Your browser opens Google: choose the account and allow access to Gmail, with WireCat's app.",
+        "Press the button to open Google in your browser. Choose the account and allow access to Gmail, with WireCat's app. Then come back here.",
         'Google may first show an "unverified app" screen: its review of WireCat\'s app is not finished. Use the link on that screen that goes on to the app.',
       ],
       kept: [
@@ -489,7 +495,7 @@ const ru: PlanText = {
       steps: [
         "В первый раз: свое приложение в Zoom App Marketplace. Zoom пускает программу только через такое приложение, а приложение WireCat для всех еще не одобрил. Вы создаете его один раз, а инструкция показывает каждый экран.",
         "Когда спросят, вставьте его Public Client ID. Не Client ID и не Client Secret: инструмент не использует ни то, ни другое.",
-        "Браузер откроет Zoom, чтобы разрешить доступ. Разрешаете вы там, а не здесь.",
+        "Нажмите кнопку, чтобы открыть Zoom в браузере. Разрешаете доступ вы там, а не здесь.",
       ],
       guide: { url: ZOOM_APP_GUIDE, label: "Как создать приложение Zoom" },
       kept: [
@@ -499,7 +505,9 @@ const ru: PlanText = {
     },
     drive: {
       steps: [
-        "Браузер откроет Google: выберите аккаунт и разрешите приложению WireCat доступ к Диску только для чтения.",
+        "Нажмите кнопку, чтобы открыть Google в браузере.",
+        "Выберите аккаунт и разрешите приложению WireCat доступ к Диску только для чтения.",
+        "Вернитесь сюда. Окно само перейдет дальше.",
       ],
       kept: [
         "Пароль от Google вводится только на странице самого Google.",
@@ -512,7 +520,9 @@ const ru: PlanText = {
     },
     gcal: {
       steps: [
-        "Браузер откроет Google: выберите аккаунт и разрешите приложению WireCat доступ к Календарю только для чтения.",
+        "Нажмите кнопку, чтобы открыть Google в браузере.",
+        "Выберите аккаунт и разрешите приложению WireCat доступ к Календарю только для чтения.",
+        "Вернитесь сюда. Окно само перейдет дальше.",
       ],
       kept: [
         "Пароль от Google вводится только на странице самого Google.",
@@ -625,7 +635,7 @@ const ru: PlanText = {
       steps: [
         "Введите адрес почты. Сервер найдется по нему.",
         "Только Outlook.com, Hotmail и Live: сначала включите IMAP. В Outlook в браузере откройте Settings → Mail → Forwarding and IMAP (так в английском интерфейсе), включите Let devices and apps use IMAP и сохраните.",
-        "Браузер откроет Microsoft. Войдите там и разрешите доступ приложению WireCat.",
+        "Нажмите кнопку, чтобы открыть Microsoft в браузере. Войдите там и разрешите доступ приложению WireCat. Затем вернитесь сюда.",
       ],
       kept: [
         "Пароль от Microsoft вводится только на странице самого Microsoft.",
@@ -652,7 +662,7 @@ const ru: PlanText = {
     },
     "email:gmail:browser": {
       steps: [
-        "Браузер откроет Google: выберите аккаунт и разрешите приложению WireCat доступ к Gmail.",
+        "Нажмите кнопку, чтобы открыть Google в браузере. Выберите аккаунт и разрешите приложению WireCat доступ к Gmail. Затем вернитесь сюда.",
         "Сначала Google может показать экран «Приложение не проверено»: проверка приложения WireCat еще не закончена. Нажмите на этом экране ссылку, которая ведет дальше к приложению.",
       ],
       kept: [
@@ -794,7 +804,7 @@ const es: PlanText = {
       steps: [
         "La primera vez: una app propia en Zoom App Marketplace. Zoom solo deja entrar a un programa a través de una app así, y aún no ha aprobado una app de WireCat para todos. La creas una vez, y la guía muestra cada pantalla.",
         "Cuando se pida, pega su Public Client ID. No el Client ID ni el Client Secret: la herramienta no usa ninguno.",
-        "El navegador abre Zoom para aprobar el acceso. Lo apruebas allí, no aquí.",
+        "Pulsa el botón para abrir Zoom en el navegador. Apruebas el acceso allí, no aquí.",
       ],
       guide: { url: ZOOM_APP_GUIDE, label: "Cómo crear la app de Zoom" },
       kept: [
@@ -804,7 +814,9 @@ const es: PlanText = {
     },
     drive: {
       steps: [
-        "El navegador abre Google: elige la cuenta y permite a la app de WireCat acceso de solo lectura a Drive.",
+        "Pulsa el botón para abrir Google en el navegador.",
+        "Elige la cuenta y permite a la app de WireCat acceso de solo lectura a Drive.",
+        "Vuelve aquí. La ventana continúa sola.",
       ],
       kept: [
         "Tu contraseña de Google solo se escribe en la propia página de Google.",
@@ -817,7 +829,9 @@ const es: PlanText = {
     },
     gcal: {
       steps: [
-        "El navegador abre Google: elige la cuenta y permite a la app de WireCat acceso de solo lectura a Calendar.",
+        "Pulsa el botón para abrir Google en el navegador.",
+        "Elige la cuenta y permite a la app de WireCat acceso de solo lectura a Calendar.",
+        "Vuelve aquí. La ventana continúa sola.",
       ],
       kept: [
         "Tu contraseña de Google solo se escribe en la propia página de Google.",
@@ -930,7 +944,7 @@ const es: PlanText = {
       steps: [
         "Escribe tu dirección de correo. El servidor se encuentra a partir de ella.",
         "Solo Outlook.com, Hotmail y Live: activa IMAP primero. En Outlook en la web abre Settings → Mail → Forwarding and IMAP (así en la interfaz en inglés), activa Let devices and apps use IMAP y guarda.",
-        "El navegador abre Microsoft. Inicia sesión allí y permite el acceso a la app de WireCat.",
+        "Pulsa el botón para abrir Microsoft en el navegador. Inicia sesión allí y permite el acceso a la app de WireCat. Después vuelve aquí.",
       ],
       kept: [
         "Tu contraseña de Microsoft solo se escribe en la propia página de Microsoft.",
@@ -957,7 +971,7 @@ const es: PlanText = {
     },
     "email:gmail:browser": {
       steps: [
-        "El navegador abre Google: elige la cuenta y permite el acceso a Gmail, con la app de WireCat.",
+        "Pulsa el botón para abrir Google en el navegador. Elige la cuenta y permite el acceso a Gmail, con la app de WireCat. Después vuelve aquí.",
         "Google puede mostrar antes una pantalla de «app no verificada»: su revisión de la app de WireCat no ha terminado. Usa el enlace de esa pantalla que lleva a la app.",
       ],
       kept: [

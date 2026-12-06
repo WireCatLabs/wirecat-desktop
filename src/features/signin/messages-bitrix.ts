@@ -110,7 +110,7 @@ const en = {
     missingId: "Paste the Application ID Bitrix24 shows, such as local.0123abcd.45678901.",
     missingKey: "Paste the Application key Bitrix24 shows beside the ID.",
     browser:
-      "Next, the portal's sign-in opens in the browser. Allow the application, and the browser hands the sign-in back to WireCat.",
+      "Next, a button opens the portal's sign-in in your browser. Allow the application there, and the browser hands the sign-in back to WireCat.",
     acts: "The agent acts with the rights of the employee who signs in: it sees and changes only what they can.",
     time: "About 5 minutes",
     signIn: "Sign in in the browser",
@@ -263,7 +263,8 @@ const ru: BitrixText = {
     kept: "Введенный ключ сохранен здесь. Введите его снова, только если изменили его в Битрикс24.",
     missingId: "Вставьте код приложения из Битрикс24, например local.0123abcd.45678901.",
     missingKey: "Вставьте ключ приложения, он рядом с кодом в Битрикс24.",
-    browser: "Дальше в браузере откроется вход в портал. Разрешите доступ приложению, и браузер вернет вход в WireCat.",
+    browser:
+      "Дальше кнопка откроет вход в портал в браузере. Разрешите там доступ приложению, и браузер вернет вход в WireCat.",
     acts: "Агент действует с правами сотрудника, который входит: видит и меняет только то, что может он.",
     time: "Около 5 минут",
     signIn: "Войти в браузере",
@@ -416,7 +417,7 @@ const es: BitrixText = {
     missingId: "Pega el ID de la aplicación que muestra Bitrix24, por ejemplo local.0123abcd.45678901.",
     missingKey: "Pega la clave de la aplicación que Bitrix24 muestra junto al ID.",
     browser:
-      "Después se abre en el navegador el inicio de sesión del portal. Permite la aplicación y el navegador devuelve la sesión a WireCat.",
+      "Después, un botón abre el inicio de sesión del portal en tu navegador. Permite allí la aplicación y el navegador devuelve la sesión a WireCat.",
     acts: "El agente actúa con los permisos del empleado que inicia sesión: ve y cambia solo lo que esa persona puede.",
     time: "Unos 5 minutos",
     signIn: "Iniciar sesión en el navegador",

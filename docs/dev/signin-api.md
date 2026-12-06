@@ -48,7 +48,7 @@ its lines) and each tool's `session start` (the CLI: cli-core `src/terminal/sign
 | --- | --- | --- |
 | `qr` | `qr: { text, expires_at, scan }` | draws `text` (a half-block drawing) as a QR image; a new one replaces the old. `expires_at` may be null |
 | `pairing_code` | `code`, `where`, `expires_at`, `url` | shows the code to type on the phone, and where. With `url` (cli-core 3.14.5's device sign-in), the code goes on that page instead: the window says "Enter this code on `<host>`", with the page's button, a copy of the code and the time left. A `url` that is not `https://` is dropped |
-| `open_url` | `url`, `purpose` | an "Open in browser" button. A URL that is not `https://` is dropped |
+| `open_url` | `url`, `purpose` | the steps to sign in there and an Open button; the page opens only when it is pressed, never by itself (drive-cli#399). Then it waits, with Open again and the link to copy. A URL that is not `https://` is dropped |
 | `needs` | `field`, `secret`, `prompt`, `hint` | an input field. A missing `secret` counts as secret |
 | `progress` | `step`, `message` | a line under a spinner |
 

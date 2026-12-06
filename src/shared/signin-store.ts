@@ -76,6 +76,11 @@ type SignInState = {
   /** When the tool said anything after its last QR code: someone scanned it, and it is finishing. */
   scannedAt: number | null
   /**
+   * When the owner opened the tool's page. Under the app no tool opens the browser itself, so until then the window
+   * shows how to sign in there, and after it waits.
+   */
+  openedAt: number | null
+  /**
    * The method this run switched to, until its first step is on screen: the dialog says it is switching, and a failure
    * before that step says the switch failed.
    */
@@ -180,6 +185,7 @@ const closed = {
   expect: null as "keys" | null,
   reuse: false,
   scannedAt: null as number | null,
+  openedAt: null as number | null,
   switchingTo: null as string | null,
   onFinish: null,
   address: "",
@@ -396,9 +402,13 @@ export const useSignIn = create<SignInState>()((set, get) => {
       case "openUrl":
         // Keys this run sends again by itself: drawing their page would look like a step back.
         if (get().reuse && bothKeys() && isTelegramAppsUrl(e.url)) return
-        // b24 opens the browser only at a terminal; under the app it only names the page.
-        if (isBitrixApp(get())) platform.openUrl(e.url).catch(() => {})
-        return set({ ...next, phase: "browser", url: e, qr: null })
+        return set((s) => ({
+          ...next,
+          phase: "browser",
+          url: e,
+          qr: null,
+          openedAt: s.url?.url === e.url ? s.openedAt : null,
+        }))
       case "needs": {
         const key = keys.get(e.field)
         const { tool, reuse } = get()
