@@ -116,6 +116,7 @@ describe("signing in to WhatsApp inside the window", () => {
     expect(within(dialog).getByRole("button", { name: "Open WhatsApp" })).toBeInTheDocument()
     expect(within(dialog).getByText(/Received 4 chats, 1,400 messages and 2 people/)).toBeInTheDocument()
     expect(onCheck).toHaveBeenCalledOnce()
+    expect(screen.getByLabelText(/Account name/)).toHaveValue("")
     const done = within(dialog).getByRole("button", { name: "Done" })
     expect(done).toHaveFocus()
 
@@ -138,6 +139,7 @@ describe("signing in to WhatsApp inside the window", () => {
     finish()
     await vi.waitFor(() => expect(onCheck).toHaveBeenCalledOnce())
     expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByLabelText(/Account name/)).toHaveValue("work")
   })
 
   it("closes at once while the tool is still starting, and stops the run again once Rust has it", async () => {
