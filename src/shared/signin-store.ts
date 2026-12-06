@@ -85,6 +85,8 @@ type SignInState = {
   /** The site and the user name of an application password sign-in; not secrets. The password stays outside. */
   site: string
   login: string
+  /** The account or organization a method with `owner` reads: typed in the plan, or picked after the tool listed them. */
+  owner: string
   ownFile: string | null
   /** The owner's own app id (Microsoft's Application ID), saved as the method's `clientId` setting before the run. */
   ownId: string
@@ -95,6 +97,7 @@ type SignInState = {
     | "address"
     | "site"
     | "login"
+    | "owner"
     | "password"
     | "client"
     | "portal"
@@ -182,6 +185,7 @@ const closed = {
   address: "",
   site: "",
   login: "",
+  owner: "",
   ownFile: null,
   ownId: "",
   planError: null,
@@ -270,11 +274,15 @@ const WRONG_PASSWORD = new Set(["mail.app-password-required", "mail.login-refuse
 
 /** What the plan keeps across a run, a new try and a way back to it. */
 const kept = (
-  s: Pick<SignInState, "address" | "site" | "login" | "ownFile" | "ownId" | "way" | "portal" | "appId" | "source">,
+  s: Pick<
+    SignInState,
+    "address" | "site" | "login" | "owner" | "ownFile" | "ownId" | "way" | "portal" | "appId" | "source"
+  >,
 ) => ({
   address: s.address,
   site: s.site,
   login: s.login,
+  owner: s.owner,
   portal: s.portal,
   source: s.source,
   appId: s.appId,
@@ -293,6 +301,13 @@ const loginShaped = (login: string) => {
   const name = login.trim()
   return name !== "" && name.length <= 100 && !name.startsWith("-") && !name.includes(":") && !/\p{Cc}/u.test(name)
 }
+
+/** An account or organization as cli-core's `--owner` takes it, as `signin.rs` checks it. */
+const ownerShaped = (owner: string) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(owner.trim())
+
+/** A device sign-in asks the owner only when the tool lists the choices; any other method with `owner` needs it. */
+export const ownerRequired = (m: { owner?: string | undefined; kind?: string | undefined } | undefined) =>
+  Boolean(m?.owner) && m?.kind !== "device"
 
 /** Only what the method takes, and the owner's own app before an app password: with it, Gmail signs in by browser. */
 export const methodOf = (tool: string, method: string | null) => {
@@ -319,7 +334,7 @@ export const methodTooOld = (tool: string | null, method: string | null, install
 function inputsFor(
   tool: string,
   method: string,
-  s: Pick<SignInState, "address" | "site" | "login" | "way" | "portal" | "appId">,
+  s: Pick<SignInState, "address" | "site" | "login" | "owner" | "way" | "portal" | "appId">,
 ): SignInInputs {
   const { address, way } = s
   const m = methodOf(tool, method)
@@ -332,6 +347,7 @@ function inputsFor(
   if (m.address && address.trim()) inputs.address = address.trim()
   if (m.site && s.site.trim()) inputs.site = s.site.trim()
   if (m.login && s.login.trim()) inputs.login = s.login.trim()
+  if (m.owner && s.owner.trim()) inputs.owner = s.owner.trim()
   if (m.clientFile && typed.clientFile) inputs.clientFile = typed.clientFile
   else if (m.oauth && way === "browser") inputs.oauth = true
   else if ((m.password || m.stdin) && typed.password) inputs.password = typed.password
@@ -647,6 +663,9 @@ export const useSignIn = create<SignInState>()((set, get) => {
       if (screenOf(tool) === ASTERISK && sourceProblem(method, get().source)) return set({ planMissing: "source" })
       if (chosen?.site && !siteShaped(get().site)) return set({ planMissing: "site" })
       if (chosen?.login && !loginShaped(get().login)) return set({ planMissing: "login" })
+      const owner = get().owner
+      if (chosen?.owner && (ownerRequired(chosen) || owner.trim()) && !ownerShaped(owner))
+        return set({ planMissing: "owner" })
       // The tool reads its secret until stdin closes, so the run cannot start without it (`signin.rs` refuses too).
       if (chosen?.stdin && !typed.password?.trim()) return set({ planMissing: "password" })
       const setting = chosen?.clientId

@@ -12,6 +12,7 @@ import {
   guidedProvider,
   methodOf,
   oauthTooOld,
+  ownerRequired,
   setClientFile,
   setPassword,
   useSignIn,
@@ -41,7 +42,11 @@ export function Plan() {
   const toolM = useMessages(toolsMessages)
   const provider = guidedProvider(s)
   const route = routeOf(s)
-  const plan = tool ? planFor(m, screenOf(tool) ?? tool, method, route) : undefined
+  const chosen = tool ? methodOf(tool, method) : undefined
+  // A device sign-in without steps of its own still says that a code comes and where it goes.
+  const plan =
+    (tool ? planFor(m, screenOf(tool) ?? tool, method, route) : undefined) ??
+    (chosen?.kind === "device" ? m.device : undefined)
   const gmail = tool === "email" && method === "gmail"
   // Gmail's two ways say what each needs on their own cards.
   const known = tool && !gmail ? needFor(wm, screenOf(tool) ?? tool, method) : []
@@ -49,7 +54,6 @@ export function Plan() {
   // A tool without steps of its own says what it asks for: translated when WireCat has the words, else its manifest's.
   const asks = entry ? toolText(toolM, entry).asks : null
   const need = known.length === 0 && !plan && asks ? [asks] : known
-  const chosen = tool ? methodOf(tool, method) : undefined
   // A refusal is a new run: the step starts again, its field empty.
   if (planStep === "password" && provider) return <AppPasswordStep key={s.run} provider={provider} />
   if (screenOf(tool) === BITRIX) return <BitrixSteps />
@@ -120,7 +124,9 @@ export function Plan() {
             )}
           </section>
         )}
-        {chosen && (chosen.address || chosen.password || chosen.stdin) && <Typed missing={typedField(planMissing)} />}
+        {chosen && (chosen.address || chosen.password || chosen.stdin || chosen.owner) && (
+          <Typed missing={typedField(planMissing)} />
+        )}
         {!gmail && plan?.own && chosen && (chosen.clientFile || chosen.clientId) && (
           <OwnApp own={plan.own} kind={chosen.clientFile ? "file" : "id"} m={m} />
         )}
@@ -239,22 +245,25 @@ function Providers() {
   )
 }
 
-type TypedField = "address" | "site" | "login" | "password"
+type TypedField = "address" | "site" | "login" | "owner" | "password"
 const typedField = (missing: string | null): TypedField | null =>
-  missing === "address" || missing === "site" || missing === "login" || missing === "password" ? missing : null
+  missing === "address" || missing === "site" || missing === "login" || missing === "owner" || missing === "password"
+    ? missing
+    : null
 
 /**
  * The address and app password, or a site, a user name and its application password; the password lives outside the
  * store and is never shown back.
  */
 function Typed({ missing }: { missing: TypedField | null }) {
-  const { tool, method, address, site, login, ownFile } = useSignIn(
+  const { tool, method, address, site, login, owner, ownFile } = useSignIn(
     useShallow((s) => ({
       tool: s.tool,
       method: s.method,
       address: s.address,
       site: s.site,
       login: s.login,
+      owner: s.owner,
       ownFile: s.ownFile,
     })),
   )
@@ -276,6 +285,10 @@ function Typed({ missing }: { missing: TypedField | null }) {
   const loginNeed = useFieldError(`${id}-login`, {
     live: { problem: missing === "login" ? (login.trim() ? m.badLogin : m.needLogin) : null },
   })
+  const ownerNeed = useFieldError(`${id}-owner`, {
+    live: { problem: missing === "owner" ? (owner.trim() ? m.badOwner : m.needOwner) : null },
+  })
+  const optionalOwner = !ownerRequired(chosen)
   const passwordNeed = useFieldError(`${id}-password`, {
     live: {
       problem: missing === "password" ? (token ? m.needToken : appPassword ? m.needAppPassword : m.needPassword) : null,
@@ -284,14 +297,16 @@ function Typed({ missing }: { missing: TypedField | null }) {
   const failAddress = addressNeed.fail
   const failSite = siteNeed.fail
   const failLogin = loginNeed.fail
+  const failOwner = ownerNeed.fail
   const failPassword = passwordNeed.fail
   // The store says what is missing when Start is pressed; the field shows it, is marked and takes focus.
   useEffect(() => {
     if (missing === "address") failAddress()
     if (missing === "site") failSite()
     if (missing === "login") failLogin()
+    if (missing === "owner") failOwner()
     if (missing === "password") failPassword()
-  }, [missing, failAddress, failSite, failLogin, failPassword])
+  }, [missing, failAddress, failSite, failLogin, failOwner, failPassword])
   // The field and what the run sends stay the same: a provider switched back starts both empty. Only for a field of
   // its own: the app password step keeps what it was given.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the field appears
@@ -356,6 +371,28 @@ function Typed({ missing }: { missing: TypedField | null }) {
             className={wideFieldClass}
           />
           {loginNeed.hint}
+        </>
+      )}
+      {chosen?.owner && (
+        <>
+          <label htmlFor={`${id}-owner`} className="text-[0.9rem] font-medium text-ink">
+            {optionalOwner ? m.ownerOptional : m.owner}
+          </label>
+          <input
+            id={`${id}-owner`}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={owner}
+            onChange={(e) => useSignIn.setState({ owner: e.target.value, planMissing: null })}
+            {...ownerNeed.field}
+            aria-describedby={[`${id}-owner-help`, ownerNeed.field["aria-describedby"]].filter(Boolean).join(" ")}
+            className={wideFieldClass}
+          />
+          <p id={`${id}-owner-help`} className="text-[0.85rem] text-ink-soft">
+            {optionalOwner ? m.ownerOptionalHint : m.ownerHint}
+          </p>
+          {ownerNeed.hint}
         </>
       )}
       {askPassword && (

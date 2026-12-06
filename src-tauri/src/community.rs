@@ -415,10 +415,11 @@ fn own_storage(tool: &Tool) -> Result<(), Problem> {
 /// What a sign-in in the window may take from a tool we did not build: its words, which sign the chosen profile in and
 /// name nothing else the app fills, and whether what the owner types is its whole stdin. `site` and `login` are the
 /// flags of cli-core's application password sign-in, `--site` and `--login` only; `signin.rs` checks what the owner
-/// typed for them. `password` names a variable, `clientId` a setting written before the run, and the other
-/// keys flags for what the owner typed: none is reviewed.
+/// typed for them. `owner` is cli-core's `--owner` and `kind` only `device`, cli-core's device-code sign-in.
+/// `password` names a variable, `clientId` a setting written before the run, and the other keys flags for what the
+/// owner typed: none is reviewed.
 fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
-    const KEYS: [&str; 6] = ["id", "label", "words", "stdin", "site", "login"];
+    const KEYS: [&str; 8] = ["id", "label", "words", "stdin", "site", "login", "owner", "kind"];
     let bad = |why: String| Err(rule("signIn", why));
     if methods.is_null() {
         return Ok(());
@@ -447,7 +448,7 @@ fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
             return bad(format!("the sign-in {id}'s stdin is true or false."));
         }
         // cli-core's flags only: another flag would hand what the owner typed to a setting it was not typed for.
-        for key in ["site", "login"] {
+        for key in ["site", "login", "owner"] {
             let flag = &method[key];
             if !flag.is_null() && flag.as_str() != Some(&format!("--{key}")) {
                 return bad(format!("the sign-in {id}'s {key} is the flag --{key}."));
@@ -456,6 +457,13 @@ fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
         // The password of a sign-in with a site and a user name is read until stdin closes.
         if (!method["site"].is_null() || !method["login"].is_null()) && method["stdin"] != true {
             return bad(format!("the sign-in {id} reads its password on stdin: set stdin to true."));
+        }
+        let kind = &method["kind"];
+        if !kind.is_null() && kind != "device" {
+            return bad(format!("the sign-in {id}'s kind is \"device\" or left out."));
+        }
+        if kind == "device" && (method["stdin"] == true || !method["site"].is_null() || !method["login"].is_null()) {
+            return bad(format!("the sign-in {id} shows a code to enter on a page: it reads no stdin."));
         }
     }
     Ok(())
@@ -643,7 +651,7 @@ fn storage(tool: &Tool, taken: &Taken, max_folder: usize) -> Result<(), Problem>
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::catalog::catalog;
     use serde_json::json;
@@ -833,6 +841,20 @@ mod tests {
         let (tools, _) = parse(&file(&[site]), catalog());
         let method = &tools[0].sign_in.as_ref().unwrap().methods[0];
         assert_eq!((method.site.as_deref(), method.login.as_deref()), (Some("--site"), Some("--login")));
+        assert!(bad(json!({ "owner": "--org" })).contains("the flag --owner"));
+        assert!(bad(json!({ "kind": "browser" })).contains("\"device\" or left out"));
+        assert!(bad(json!({ "kind": "device" })).contains("reads no stdin"));
+        let mut github = sample();
+        github["signIn"]["methods"] = json!([
+            { "id": "app", "label": "WireCat App", "words": ["{profile}", "session", "start", "--json"],
+              "kind": "device", "owner": "--owner" },
+            { "id": "token", "label": "Token", "words": ["{profile}", "session", "start", "token", "--json"],
+              "stdin": true, "owner": "--owner" },
+        ]);
+        let (tools, _) = parse(&file(&[github]), catalog());
+        let [app, token] = &tools[0].sign_in.as_ref().unwrap().methods[..] else { panic!("two methods") };
+        assert!(app.is_device() && app.owner.as_deref() == Some("--owner"));
+        assert!(!token.is_device() && token.owner.as_deref() == Some("--owner"));
         let mut empty = sample();
         empty["signIn"]["methods"] = json!([]);
         assert!(rejected(&empty).contains("signIn.methods"));

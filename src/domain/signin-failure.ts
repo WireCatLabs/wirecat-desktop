@@ -24,12 +24,17 @@ export type FailureReason =
   | "cancelled"
   | "ended"
   | "owner"
+  | "codeExpired"
+  | "clientRejected"
+  | "appNotInstalled"
+  | "ownerChoice"
   | "unknown"
 
 /**
  * One button each. `retry` runs the same sign-in again; `otherMethod` the catalog's other way in; `update` opens the
  * tool's page, where it updates; `terminal` the tool's own setup in a terminal; `toolPage` the tool's page;
- * `copy` puts `copy` on the clipboard; `report` sends a bug report.
+ * `copy` puts `copy` on the clipboard; `report` sends a bug report; `chooseOwner` runs the same sign-in again for the
+ * account picked from `owners`.
  */
 export type FailureAction =
   | "retry"
@@ -39,6 +44,7 @@ export type FailureAction =
   | "toolPage"
   | "copy"
   | "openPage"
+  | "chooseOwner"
   | "report"
 
 export type ExplainedFailure = {
@@ -49,6 +55,8 @@ export type ExplainedFailure = {
   copy?: string
   /** The page `openPage` opens: where the provider makes an app password, for example. */
   page?: string
+  /** The accounts `chooseOwner` offers, as the tool listed them; none is picked for the owner. */
+  owners?: string[]
 }
 
 /** The step the window showed when the tool gave up; it tells a QR code nobody scanned from a page never finished. */
@@ -68,6 +76,10 @@ export type FailureInput = {
   terminal: boolean
   /** A page the tool named in its last question's hint, such as the provider's app password page. */
   page?: string | undefined
+  /** What the refusal's details named, checked in Rust: accounts to pick from, the page that fixes it. */
+  details?: { owners: string[]; page: string | null } | null | undefined
+  /** The method passes an account or organization (`owner`), so the window can run it again for the one picked. */
+  takesOwner?: boolean
 }
 
 export const NETWORK =
@@ -114,6 +126,17 @@ export function explainFailure(f: FailureInput): ExplainedFailure {
   if (ownerRefusal(f.reason)) return { reason: "owner", primary: "terminal", fallback: null }
   if (zoomNeedsClientId(f.tool, f.message, f.reason))
     return { reason: "clientIdMissing", primary: "retry", fallback: null }
+  // gthb's refusals (github-cli `src/installations.ts`): the accounts the app is on, and its install page.
+  const owners = f.takesOwner ? (f.details?.owners ?? []) : []
+  const page = f.details?.page ?? f.page
+  if (f.reason === "github.owner-choice" && owners.length > 0)
+    return { reason: "ownerChoice", primary: "chooseOwner", fallback: null, owners }
+  if (f.reason === "github.app-not-installed")
+    return {
+      reason: "appNotInstalled",
+      ...(page ? { primary: "openPage", fallback: "retry", page } : { primary: "retry", fallback: null }),
+      ...(owners.length > 0 ? { owners } : {}),
+    }
   // mail-cli PR #128 and drive-cli PR #335: stable reasons, so their server's wording never has to be read.
   switch (f.reason) {
     case "mail.app-password-required":
@@ -130,8 +153,13 @@ export function explainFailure(f: FailureInput): ExplainedFailure {
       return retry("signedOut", null)
     case "oauth.expired":
       return retry("signInExpired", null)
+    // At the code (cli-core's device sign-in) nobody entered it in time; elsewhere the browser never came back.
     case "oauth.timeout":
-      return retry("browserNoReturn")
+      return retry(f.at === "pair" ? "codeExpired" : "browserNoReturn")
+    case "oauth.declined":
+      return retry("denied")
+    case "sign-in.client-rejected":
+      return retry("clientRejected", other ?? "report")
     case "provider.rate-limited":
       return retry("rateLimited", null)
   }

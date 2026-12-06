@@ -13,6 +13,8 @@ export const SignInEventSchema = v.variant("event", [
     code: v.string(),
     place: v.nullable(v.string()),
     expiresAt: v.nullable(v.string()),
+    /** The page to enter the code on, for cli-core's device sign-in; `https://` only, checked in Rust. */
+    url: v.optional(v.nullable(v.pipe(v.string(), v.url()))),
   }),
   v.object({ event: v.literal("openUrl"), url: v.pipe(v.string(), v.url()), purpose: v.nullable(v.string()) }),
   v.object({
@@ -34,6 +36,10 @@ export const SignInEventSchema = v.variant("event", [
     message: v.string(),
     code: v.nullable(v.string()),
     reason: v.optional(v.nullable(v.string())),
+    /** The accounts the refusal lists to pick from and the page that fixes it, each checked in Rust. */
+    details: v.optional(
+      v.nullable(v.object({ owners: v.array(v.string()), page: v.nullable(v.pipe(v.string(), v.url())) })),
+    ),
   }),
   v.object({ event: v.literal("stopped") }),
 ])
@@ -58,4 +64,6 @@ export type SignInInputs = {
   /** The site and the user name an application password belongs to; the password goes in `password`, on stdin. */
   site?: string
   login?: string
+  /** The account or organization the sign-in reads, for a method that names cli-core's `--owner`. */
+  owner?: string
 }

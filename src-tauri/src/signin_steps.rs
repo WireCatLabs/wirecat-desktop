@@ -16,11 +16,12 @@ pub enum SignInEvent {
         expires_at: Option<String>,
         scan: Option<String>,
     },
-    /// A code the owner types into the phone.
+    /// A code the owner types into the phone, or, with `url`, on the provider's page (cli-core's device sign-in).
     PairingCode {
         code: String,
         place: Option<String>,
         expires_at: Option<String>,
+        url: Option<String>,
     },
     /// A page the owner approves in the browser; the tool has usually opened it already.
     OpenUrl {
@@ -53,8 +54,38 @@ pub enum SignInEvent {
         message: String,
         code: Option<String>,
         reason: Option<String>,
+        details: Option<FailureDetails>,
     },
     Stopped,
+}
+
+/// What a refusal's `details` give the window to act on, each checked: the accounts the tool can read, to pick one,
+/// and the page that fixes the refusal (gthb's `install_url`, `configure_url`), `https://` only.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct FailureDetails {
+    pub owners: Vec<String>,
+    pub page: Option<String>,
+}
+
+impl FailureDetails {
+    /// At most 100 owners: a picker longer than that is not a choice anyone makes in a dialog.
+    fn of(details: &Value) -> Option<Self> {
+        let owners: Vec<String> = details["owners"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter_map(|o| crate::signin::valid_owner(o).ok())
+            .take(100)
+            .collect();
+        let page = ["install_url", "configure_url"]
+            .iter()
+            .filter_map(|k| details[*k].as_str())
+            .find(|u| u.starts_with("https://") && !u.contains(char::is_whitespace))
+            .map(str::to_string);
+        (!owners.is_empty() || page.is_some()).then_some(Self { owners, page })
+    }
 }
 
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -135,6 +166,7 @@ impl Parser {
                 code: text("code")?,
                 place: text("where"),
                 expires_at: text("expires_at"),
+                url: text("url").filter(|u| u.starts_with("https://") && !u.contains(char::is_whitespace)),
             }),
             "open_url" => {
                 let url = text("url").filter(|u| u.starts_with("https://"))?;
@@ -177,6 +209,7 @@ fn answer(line: &str, setup: bool) -> Option<SignInEvent> {
             message: "The tool did not confirm that the settings were saved.".into(),
             code: item["code"].as_str().map(str::to_string),
             reason: None,
+            details: None,
         });
     }
     if item.is_object() {
@@ -201,10 +234,16 @@ fn error(value: &Value) -> Option<SignInEvent> {
             message: "This version cannot sign in here yet. Update it on the Tools page, or use Open terminal.".into(),
             code: Some(NEEDS_UPDATE.into()),
             reason: None,
+            details: None,
         });
     }
     let word = |k: &str| error[k].as_str().map(str::to_string);
-    Some(SignInEvent::Failed { message: redact::text(message), code: word("code"), reason: word("reason") })
+    Some(SignInEvent::Failed {
+        message: redact::text(message),
+        code: word("code"),
+        reason: word("reason"),
+        details: FailureDetails::of(&error["details"]),
+    })
 }
 
 #[cfg(test)]
@@ -352,11 +391,52 @@ mod tests {
                 SignInEvent::PairingCode {
                     code: "ABCD-EFGH".into(),
                     place: Some("WhatsApp → Linked devices".into()),
-                    expires_at: None
+                    expires_at: None,
+                    url: None,
                 },
                 SignInEvent::Progress { step: "login".into(), message: Some("logging in".into()) },
             ]
         );
+    }
+
+    /// cli-core 3.14.5's device sign-in under `--json`: `open_url`, then the code with the same page as `url`.
+    #[test]
+    fn reads_a_device_code_with_its_page_and_drops_a_page_that_is_not_https() {
+        let code = |url: &str| {
+            serde_json::json!({ "event": "pairing_code", "code": "WDJB-MJHT", "where": "Open it and enter it there",
+                "expires_at": "2026-12-06T10:15:00.000Z", "url": url })
+            .to_string()
+        };
+        let steps = err(&[&code("https://github.com/login/device")]);
+        assert!(
+            matches!(&steps[0], SignInEvent::PairingCode { url: Some(u), .. } if u == "https://github.com/login/device")
+        );
+        for bad in ["http://github.com/login/device", "javascript:alert(1)", "https://x.com/a b"] {
+            assert!(matches!(&err(&[&code(bad)])[0], SignInEvent::PairingCode { url: None, .. }), "{bad}");
+        }
+    }
+
+    /// gthb's refusals (github-cli `src/installations.ts`): the owners to pick from, and the app's install page.
+    #[test]
+    fn a_refusal_keeps_the_owners_to_choose_from_and_an_https_page_only() {
+        let refusal = |details: serde_json::Value| {
+            let line = serde_json::json!({ "error": { "code": "validation_error", "reason": "github.owner-choice",
+                "message": "x", "details": details } });
+            match err(&[&line.to_string()]).remove(0) {
+                SignInEvent::Failed { details, .. } => details,
+                other => panic!("{other:?}"),
+            }
+        };
+        let choice = refusal(serde_json::json!({ "owners": ["octo-org", "Octo-Owner", "--help", "a b", 7] }));
+        assert_eq!(choice, Some(FailureDetails { owners: vec!["octo-org".into(), "Octo-Owner".into()], page: None }));
+        let install = refusal(serde_json::json!({
+            "install_url": "https://github.com/apps/wirecat-app/installations/new", "owners": [] }));
+        assert_eq!(
+            install.and_then(|d| d.page).as_deref(),
+            Some("https://github.com/apps/wirecat-app/installations/new")
+        );
+        assert_eq!(refusal(serde_json::json!({ "install_url": "http://github.com/apps/x" })), None);
+        assert_eq!(refusal(serde_json::Value::Null), None);
     }
 
     #[test]
@@ -381,6 +461,7 @@ mod tests {
                 message: "wa x session start asks questions — run it in a terminal".into(),
                 code: Some("validation_error".into()),
                 reason: Some("input.required".into()),
+                details: None,
             }]
         );
         let old = r#"{"error":{"code":"validation_error","message":"unknown option '--answer-stdin'"}}"#;

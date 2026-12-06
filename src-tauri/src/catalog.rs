@@ -239,6 +239,19 @@ pub struct SignInMethod {
     pub site: Option<String>,
     #[serde(default)]
     pub login: Option<String>,
+    /// The flag that takes the user or organization the sign-in reads (cli-core's token `owner`, `--owner`): required
+    /// unless the method is a device sign-in, whose tool lists the owners to choose from when it needs one.
+    #[serde(default)]
+    pub owner: Option<String>,
+    /// `device`: the tool shows a one-time code and the page to enter it on (cli-core's device flow).
+    #[serde(default)]
+    pub kind: Option<String>,
+}
+
+impl SignInMethod {
+    pub fn is_device(&self) -> bool {
+        self.kind.as_deref() == Some("device")
+    }
 }
 
 /// `commands` lists every command with its effects and, from cli-core 0.408, whether the profile may run it.
