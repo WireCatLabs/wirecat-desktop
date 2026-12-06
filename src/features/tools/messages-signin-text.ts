@@ -27,9 +27,10 @@ export const RU_ASKS: Record<string, string> = {
   max: "QR-код, который нужно отсканировать приложением MAX на телефоне.",
   wa: "QR-код, который нужно отсканировать в WhatsApp: «Настройки → Связанные устройства → Привязка устройства».",
   slk: "User OAuth Token (xoxp-) приложения Slack, которое вы создаете в своем рабочем пространстве по манифесту из slk.",
-  zm: "Браузер откроет Zoom, чтобы вы разрешили доступ. Сначала Zoom нужно ваше собственное приложение, которое один раз создается в Zoom App Marketplace.",
-  drive: "Браузер откроет Google: выберите аккаунт и разрешите доступ к Drive только на чтение.",
-  gcal: "Браузер откроет Google: выберите аккаунт и разрешите доступ к Календарю только на чтение.",
+  zm: "Страница Zoom, которую вы открываете кнопкой в WireCat, чтобы разрешить доступ. Сначала Zoom нужно ваше собственное приложение, которое один раз создается в Zoom App Marketplace.",
+  drive:
+    "Страница Google, которую вы открываете кнопкой в WireCat. Там выберите аккаунт и разрешите доступ к Drive только на чтение.",
+  gcal: "Страница Google, которую вы открываете кнопкой в WireCat. Там выберите аккаунт и разрешите доступ к Календарю только на чтение.",
   email:
     "Ваш адрес почты, затем вход Microsoft в браузере или пароль приложения — отдельный пароль только для этой программы.",
   notion: "Личный токен доступа Notion или токен внутреннего подключения, которое вы создали в Notion.",
@@ -78,9 +79,10 @@ export const ES_ASKS: Record<string, string> = {
   max: "Un código QR que escaneas con la app de MAX en tu móvil.",
   wa: "Un código QR que escaneas en WhatsApp: Ajustes → Dispositivos vinculados → Vincular un dispositivo.",
   slk: "El User OAuth Token (xoxp-) de una app de Slack que creas en tu espacio de trabajo con el manifiesto que da slk.",
-  zm: "Tu navegador abre Zoom para que apruebes el acceso. Antes, Zoom necesita una app tuya, que se crea una sola vez en el Zoom App Marketplace.",
-  drive: "Tu navegador abre Google: elige la cuenta y permite el acceso de solo lectura a Drive.",
-  gcal: "Tu navegador abre Google: elige la cuenta y permite el acceso de solo lectura a Calendar.",
+  zm: "Una página de Zoom que abres con un botón en WireCat, para aprobar el acceso. Antes, Zoom necesita una app tuya, que se crea una sola vez en el Zoom App Marketplace.",
+  drive:
+    "Una página de Google que abres con un botón en WireCat. Allí elige la cuenta y permite el acceso de solo lectura a Drive.",
+  gcal: "Una página de Google que abres con un botón en WireCat. Allí elige la cuenta y permite el acceso de solo lectura a Calendar.",
   email:
     "Tu dirección de correo, y después el inicio de sesión de Microsoft en el navegador o una contraseña de aplicación: una contraseña solo para este programa.",
   notion: "Un token de acceso personal de Notion, o el token de una conexión interna que creaste en Notion.",

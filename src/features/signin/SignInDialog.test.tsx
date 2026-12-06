@@ -323,13 +323,13 @@ describe("answering what the tool asks", () => {
 
   it("says in plain steps what to do when the browser does not come back, and keeps Zoom's page beside them", async () => {
     const user = userEvent.setup()
+    const openPage = vi.spyOn(platform, "openUrl").mockResolvedValue()
     const dialog = await open("zm")
     send({
       event: "openUrl",
       url: "https://zoom.us/oauth/authorize?x=1",
       purpose: "Approve access to Zoom in the browser",
     })
-    expect(within(dialog).getByText(/Waiting for you to finish in the browser/)).toBeInTheDocument()
     send({
       event: "needs",
       field: "redirect",
@@ -337,6 +337,13 @@ describe("answering what the tool asks", () => {
       prompt: "If the browser does not come back by itself, the address it ended on (code=…&state=…)",
       hint: null,
     })
+    await settled()
+    expect(within(dialog).getByText("Sign in with your browser")).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText("Address or code from the browser")).toBeNull()
+    expect(openPage).not.toHaveBeenCalled()
+    await user.click(within(dialog).getByRole("button", { name: "Open zoom.us" }))
+    await settled()
+    expect(openPage).toHaveBeenCalledWith("https://zoom.us/oauth/authorize?x=1")
     expect(
       within(dialog).getByText(/it should return to WireCat on its own\. Sometimes it does not/),
     ).toBeInTheDocument()
@@ -959,6 +966,35 @@ describe("the setup wizard every tool shares", () => {
     })
     await userEvent.click(within(dialog).getByRole("button", { name: "Continue" }))
     expect(platform.signInAnswer).toHaveBeenCalledWith("max", "t0k3n")
+  })
+
+  it("browser: says what to do, opens the page only on the button, waits with Open again, and moves on when done", async () => {
+    const open = vi.spyOn(platform, "openUrl").mockResolvedValue()
+    const page = "https://accounts.google.com/o/oauth2/v2/auth?x=1"
+    const dialog = await plan("drive")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
+    await vi.waitFor(() => expect(platform.signIn).toHaveBeenCalled())
+    send({ event: "openUrl", url: page, purpose: null })
+    await settled()
+    expect(within(dialog).getByText("Sign in with your browser")).toBeInTheDocument()
+    expect(within(dialog).getByText("In the browser, choose the account and allow access.")).toBeInTheDocument()
+    expect(open).not.toHaveBeenCalled()
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Open accounts.google.com" }))
+    await settled()
+    expect(open).toHaveBeenCalledWith(page)
+    expect(within(dialog).getByText("Waiting for Google Drive…")).toBeInTheDocument()
+    expect(within(dialog).getByText(/Did the browser not open\?/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Open again" }))
+    expect(open).toHaveBeenCalledTimes(2)
+    await userEvent.click(within(dialog).getByRole("button", { name: "Copy the link to accounts.google.com" }))
+    expect(await navigator.clipboard.readText()).toBe(page)
+    send({ event: "openUrl", url: page, purpose: null })
+    expect(within(dialog).getByText("Waiting for Google Drive…")).toBeInTheDocument()
+
+    send({ event: "done", alreadyLinked: false, received: null })
+    await settled()
+    expect(within(dialog).getByText("Google Drive is signed in as personal.")).toBeInTheDocument()
   })
 
   it("browser: lights the browser step, and explains a declined page with the step it failed on", async () => {

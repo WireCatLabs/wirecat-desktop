@@ -18,7 +18,13 @@ const en = {
   waitingWhy: (name: string) =>
     `If you scanned the code, ${name} is finishing the sign-in. This can take up to a minute. If not, a new code appears here.`,
   elapsed: (seconds: number) => `${seconds} s`,
-  waitingBrowser: "Waiting for you to finish in the browser…",
+  browserTitle: "Sign in with your browser",
+  browserPress: (host: string) => `Press Open ${host}. The page opens in your browser.`,
+  browserAllow: "In the browser, choose the account and allow access.",
+  browserBack: "Come back to this window. It goes on by itself when you are done.",
+  browserWait: "Finish in the browser. This window goes on by itself.",
+  openAgain: "Open again",
+  notOpened: "Did the browser not open? Copy the link and paste it into your browser.",
   historySlow: "Still waiting for the phone's history.",
   historyLinked: "Linked. Receiving your chat history from the phone.",
   keepOpen: (name: string) =>
@@ -108,7 +114,13 @@ const ru: typeof en = {
   waitingWhy: (name) =>
     `Если вы отсканировали код, ${name} завершает вход — это может занять до минуты. Если нет, здесь появится новый код.`,
   elapsed: (seconds) => `${seconds} с`,
-  waitingBrowser: "Ждем, пока вы закончите в браузере…",
+  browserTitle: "Вход через браузер",
+  browserPress: (host) => `Нажмите «Открыть ${host}». Страница откроется в браузере.`,
+  browserAllow: "В браузере выберите аккаунт и разрешите доступ.",
+  browserBack: "Вернитесь в это окно. Когда вы закончите, оно само перейдет дальше.",
+  browserWait: "Закончите вход в браузере. Это окно само перейдет дальше.",
+  openAgain: "Открыть снова",
+  notOpened: "Браузер не открылся? Скопируйте ссылку и вставьте ее в браузер.",
   historySlow: "Все еще ждем историю с телефона.",
   historyLinked: "Устройство привязано. Получаем историю чатов с телефона.",
   keepOpen: (name) =>
@@ -199,7 +211,13 @@ const es: typeof en = {
   waitingWhy: (name) =>
     `Si escaneaste el código, ${name} está terminando el inicio de sesión. Puede tardar hasta un minuto. Si no, aquí aparece un código nuevo.`,
   elapsed: (seconds) => `${seconds} s`,
-  waitingBrowser: "Esperando a que termines en el navegador…",
+  browserTitle: "Inicia sesión con el navegador",
+  browserPress: (host) => `Pulsa Abrir ${host}. La página se abre en tu navegador.`,
+  browserAllow: "En el navegador, elige la cuenta y permite el acceso.",
+  browserBack: "Vuelve a esta ventana. Continúa sola cuando termines.",
+  browserWait: "Termina en el navegador. Esta ventana continúa sola.",
+  openAgain: "Abrir de nuevo",
+  notOpened: "¿No se abrió el navegador? Copia el enlace y pégalo en el navegador.",
   historySlow: "Seguimos esperando el historial del teléfono.",
   historyLinked: "Vinculado. Recibiendo tu historial de chats desde el teléfono.",
   keepOpen: (name) =>

@@ -85,9 +85,14 @@ export const isKeys = (s: SignInView) =>
 export const checksInPlan = (s: Pick<SignInView, "tool" | "method" | "phase">) =>
   screenOf(s.tool) === BITRIX && s.method !== BITRIX_APP && running(s.phase)
 
+/** zm asks for the redirect address as soon as it names the page: the steps to open it still come first. */
+const pageNotOpened = (s: SignInView) =>
+  s.phase === "answer" && s.need?.field === "redirect" && s.url !== null && s.openedAt === null
+
 export function stageKey(s: SignInView) {
   if (s.phase === "plan" || checksInPlan(s)) return `plan:${s.method}:${checksInPlan(s) ? "paste" : s.planStep}`
   if (isKeys(s)) return "keys"
+  if (pageNotOpened(s)) return "browser"
   if (s.phase === "answer" && s.need) return `answer:${s.need.field}`
   return s.phase
 }
@@ -112,6 +117,7 @@ export function Stage({ name, s }: { name: string; s: SignInView }) {
   }
   if (s.phase === "scan" && s.qr) return <ScanStage qr={s.qr} name={name} tool={s.tool} scannedAt={s.scannedAt} />
   if (s.phase === "pair" && s.pairing) return <PairStage pairing={s.pairing} />
+  if (pageNotOpened(s) && s.url) return <BrowserStage name={name} url={s.url} openedAt={null} />
   if (s.phase === "answer" && s.need) {
     const tg = s.tool === "tg"
     const said = tg ? s.notes.map(telegramNote) : []
@@ -139,7 +145,7 @@ export function Stage({ name, s }: { name: string; s: SignInView }) {
     }
     return (
       <div className="flex min-h-[19rem] flex-col items-center justify-center gap-4 text-[1.1rem]">
-        {s.url && !isTelegramApps(s.url) && <BrowserLink url={s.url} compact />}
+        {s.url && !isTelegramApps(s.url) && <BrowserLink url={s.url} />}
         {mailPassword && <MailPrepare notes={readMailNotes(s.notes)} heading={sm.mail.prepare} />}
         <AnswerForm
           need={s.need}
@@ -170,15 +176,14 @@ export function Stage({ name, s }: { name: string; s: SignInView }) {
     )
   }
   if (s.phase === "browser" && s.url) {
-    return (
-      <div className={STAGE}>
-        {isTelegramApps(s.url) ? <TelegramAppGuide url={s.url} /> : <BrowserLink url={s.url} />}
-        <p className="flex items-center gap-2 text-ink-soft">
-          <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden />
-          {m.waitingBrowser}
-        </p>
-      </div>
-    )
+    if (isTelegramApps(s.url)) {
+      return (
+        <div className={STAGE}>
+          <TelegramAppGuide url={s.url} />
+        </div>
+      )
+    }
+    return <BrowserStage name={name} url={s.url} openedAt={s.openedAt} />
   }
   if (s.phase === "progress") {
     const history = receivingHistory(s)
@@ -320,21 +325,77 @@ function KeysStage({ name, s }: { name: string; s: SignInView }) {
 const isFixLabel = (fix: TelegramFix): fix is "keys" | "phone" | "code" | "password" =>
   fix === "keys" || fix === "phone" || fix === "code" || fix === "password"
 
-/** The tool has usually opened the page itself; the button opens it again. */
-function BrowserLink({ url, compact = false }: { url: OpenUrl; compact?: boolean }) {
+/**
+ * Under the app a tool never opens the browser itself (drive-cli#399): it only names the page. So the window first
+ * says what to do there, the page opens when the owner presses the button, and then the window waits for the tool,
+ * with the page to open again or its link to copy. The finished sign-in moves the dialog on.
+ */
+function BrowserStage({ name, url, openedAt }: { name: string; url: OpenUrl; openedAt: number | null }) {
+  const m = useMessages(signinMessages)
+  const since = useSecondsSince(openedAt)
+  const host = new URL(url.url).host
+  const opened = openedAt !== null
+  const view = opened ? "waiting" : "steps"
+  return (
+    <div className="flex min-h-[19rem] flex-col justify-center text-left text-[1.1rem]">
+      <AutoHeight swap={view}>
+        <Crossfade swap={view}>
+          {opened ? (
+            <div className="flex flex-col gap-3">
+              <Waiting title={m.waitingFor(name)} seconds={since ?? 0} body={m.browserWait} />
+              <div className="self-start">
+                <OpenLink url={url.url}>{m.openAgain}</OpenLink>
+              </div>
+              <p className="text-body text-ink-dim">{m.notOpened}</p>
+            </div>
+          ) : (
+            <section className="flex flex-col gap-2.5">
+              <h3 className="text-[1.15rem] font-semibold text-ink">{m.browserTitle}</h3>
+              <Steps steps={[m.browserPress(host), m.browserAllow, m.browserBack]} />
+              <div className="self-start">
+                <OpenLink
+                  url={url.url}
+                  variant="primary"
+                  size="md"
+                  marks={{ "data-autofocus": true }}
+                  onOpen={() => useSignIn.setState({ openedAt: Date.now() })}
+                />
+              </div>
+            </section>
+          )}
+        </Crossfade>
+      </AutoHeight>
+    </div>
+  )
+}
+
+function Steps({ steps }: { steps: readonly string[] }) {
+  return (
+    <ol className="flex flex-col gap-2">
+      {steps.map((text, i) => (
+        <li key={text} className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className="mt-[0.15rem] grid size-[1.45rem] shrink-0 place-items-center rounded-full bg-brand-soft font-mono text-[0.85rem] text-brand tabular-nums"
+          >
+            {i + 1}
+          </span>
+          <span className="text-body leading-snug text-ink">{text}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** A page the tool names beside a question; the button opens it. */
+function BrowserLink({ url }: { url: OpenUrl }) {
   const m = useMessages(signinMessages)
   const host = new URL(url.url).host
   return (
-    <div
-      className={
-        compact ? "flex w-full max-w-[24rem] flex-col gap-2" : "flex max-w-[26rem] flex-col items-center gap-3"
-      }
-    >
-      <p className={compact ? "text-body text-ink-soft" : "text-[1.1rem] text-ink"}>
-        {url.purpose ? sentence(url.purpose) : m.continueOn(host)}
-      </p>
-      <div className={compact ? "self-start" : undefined}>
-        <OpenLink url={url.url} variant={compact ? "secondary" : "primary"} size={compact ? "sm" : "md"} />
+    <div className="flex w-full max-w-[24rem] flex-col gap-2">
+      <p className="text-body text-ink-soft">{url.purpose ? sentence(url.purpose) : m.continueOn(host)}</p>
+      <div className="self-start">
+        <OpenLink url={url.url} />
       </div>
     </div>
   )
@@ -550,19 +611,7 @@ function RedirectStage({ need, s }: { need: Need; s: SignInView }) {
       <section className="flex flex-col gap-2.5">
         <h3 className="text-[1.15rem] font-semibold text-ink">{wm.redirect.title}</h3>
         <p className="text-body leading-snug text-ink-soft">{wm.redirect.lead}</p>
-        <ol className="flex flex-col gap-2">
-          {wm.redirect.steps.map((text, i) => (
-            <li key={text} className="flex items-start gap-3">
-              <span
-                aria-hidden
-                className="mt-[0.15rem] grid size-[1.45rem] shrink-0 place-items-center rounded-full bg-brand-soft font-mono text-[0.85rem] text-brand tabular-nums"
-              >
-                {i + 1}
-              </span>
-              <span className="text-body leading-snug text-ink">{text}</span>
-            </li>
-          ))}
-        </ol>
+        <Steps steps={wm.redirect.steps} />
         <div className="flex flex-wrap items-center gap-2">
           {s.url && <OpenLink url={s.url.url} />}
           <Button size="sm" variant="secondary" onClick={s.again}>
@@ -595,19 +644,7 @@ function TokenStage({ need, s }: { need: Need; s: SignInView }) {
     <div className="flex min-h-[19rem] flex-col gap-4 text-left text-[1.1rem]">
       <section className="flex flex-col gap-2.5">
         <h3 className="text-[1.15rem] font-semibold text-ink">{wm.token.title}</h3>
-        <ol className="flex flex-col gap-2">
-          {wm.token.steps.map((text, i) => (
-            <li key={text} className="flex items-start gap-3">
-              <span
-                aria-hidden
-                className="mt-[0.15rem] grid size-[1.45rem] shrink-0 place-items-center rounded-full bg-brand-soft font-mono text-[0.85rem] text-brand tabular-nums"
-              >
-                {i + 1}
-              </span>
-              <span className="text-body leading-snug text-ink">{text}</span>
-            </li>
-          ))}
-        </ol>
+        <Steps steps={wm.token.steps} />
         <div className="self-start">
           <OpenLink url="https://web.max.ru/">{wm.token.open}</OpenLink>
         </div>
