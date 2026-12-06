@@ -39,6 +39,10 @@ const en = {
   qrLabel: "QR code to scan with your phone",
   expiresIn: (seconds: number) => `This code expires in ${seconds} s.`,
   expired: "This code has expired. A new one is on its way.",
+  enterCodeOn: (host: string) => `Enter this code on ${host}, then allow the sign-in there.`,
+  copyCode: "Copy the code",
+  worksFor: (minutes: number) => `The code works for ${minutes} more minutes.`,
+  deviceExpired: "This code has expired. Start again for a new one.",
   clientIdIntro:
     "Zoom lets a program in only through an app registered in the Zoom App Marketplace, and Zoom has not approved a WireCat app for everyone yet. So you make one for your own account, once: the guide shows each screen. Then copy its Public Client ID from Basic Information → App Credentials, after turning on Use Public Client OAuth, and paste it here. Not the Client ID or the Client Secret: the tool uses neither.",
   howToMakeApp: "How to make the app",
@@ -51,6 +55,7 @@ const en = {
     qrReady: "The QR code is ready to scan.",
     scanned: "Code scanned. Finishing the sign-in.",
     pairReady: "A code to type on the phone is ready.",
+    deviceReady: (host: string) => `A code to enter on ${host} is ready.`,
     browser: "Continue in the browser.",
     asks: (prompt: string) => `The sign-in asks for the ${prompt}.`,
     slow: "Still waiting.",
@@ -61,7 +66,8 @@ const en = {
     if (id === "qr") return "Use QR code instead"
     if (id === "phone") return "Use phone number instead"
     if (id === "browser") return "Use the browser instead"
-    return `Use ${label.toLowerCase()} instead`
+    // A name with capitals inside ("WireCat App") is a product's, so it keeps them.
+    return `Use ${/[A-Z]/.test(label.slice(1)) ? label : label.toLowerCase()} instead`
   },
   stopping: "Stopping…",
   back: {
@@ -124,6 +130,11 @@ const ru: typeof en = {
   qrLabel: "QR-код для сканирования телефоном",
   expiresIn: (seconds) => `Код истечет через ${seconds} с.`,
   expired: "Срок кода истек. Новый уже в пути.",
+  enterCodeOn: (host: string) => `Введите этот код на ${host} и разрешите там вход.`,
+  copyCode: "Скопировать код",
+  worksFor: (minutes: number) =>
+    `Код действует еще ${plural("ru", minutes, { one: "# минуту", few: "# минуты", many: "# минут", other: "# минуты" })}.`,
+  deviceExpired: "Срок кода истек. Начните заново, чтобы получить новый.",
   clientIdIntro:
     "Zoom пускает программу только через приложение, зарегистрированное в Zoom App Marketplace, а приложение WireCat для всех Zoom еще не одобрил. Поэтому вы один раз создаете свое, для своего аккаунта: в инструкции показан каждый экран. Затем включите Use Public Client OAuth в Basic Information → App Credentials, скопируйте Public Client ID и вставьте его сюда. Не Client ID и не Client Secret: инструмент не использует ни то, ни другое.",
   howToMakeApp: "Как создать приложение",
@@ -136,6 +147,7 @@ const ru: typeof en = {
     qrReady: "QR-код готов к сканированию.",
     scanned: "Код отсканирован. Завершаем вход.",
     pairReady: "Код для ввода на телефоне готов.",
+    deviceReady: (host: string) => `Код для ввода на ${host} готов.`,
     browser: "Продолжите в браузере.",
     asks: (prompt) => `Для входа нужно ввести: ${prompt}.`,
     slow: "Все еще ждем.",
@@ -213,6 +225,10 @@ const es: typeof en = {
   qrLabel: "Código QR para escanear con el teléfono",
   expiresIn: (seconds) => `Este código caduca en ${seconds} s.`,
   expired: "Este código ha caducado. Ya viene uno nuevo.",
+  enterCodeOn: (host: string) => `Escribe este código en ${host} y permite allí el inicio de sesión.`,
+  copyCode: "Copiar el código",
+  worksFor: (minutes: number) => `El código vale ${minutes} minutos más.`,
+  deviceExpired: "Este código ha caducado. Empieza de nuevo para obtener otro.",
   clientIdIntro:
     "Zoom deja entrar a un programa solo a través de una app registrada en Zoom App Marketplace, y Zoom aún no ha aprobado una app de WireCat para todos. Así que creas una para tu propia cuenta, una sola vez: la guía muestra cada pantalla. Después activa Use Public Client OAuth en Basic Information → App Credentials, copia el Public Client ID y pégalo aquí. No el Client ID ni el Client Secret: la herramienta no usa ninguno.",
   howToMakeApp: "Cómo crear la app",
@@ -225,6 +241,7 @@ const es: typeof en = {
     qrReady: "El código QR está listo para escanear.",
     scanned: "Código escaneado. Terminando el inicio de sesión.",
     pairReady: "Ya está listo el código para escribir en el teléfono.",
+    deviceReady: (host: string) => `Ya está listo el código para escribir en ${host}.`,
     browser: "Continúa en el navegador.",
     asks: (prompt) => `El inicio de sesión pide: ${prompt}.`,
     slow: "Seguimos esperando.",

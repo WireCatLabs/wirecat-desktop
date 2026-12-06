@@ -87,7 +87,8 @@ Rust accepts an entry only when:
 4. It sets none of `partOf`, `commandPrefix`, `memory`, `taskBoard`, `crmBoard`, `crm`, `bot`, `storeReset`,
    `storeResetPreview`, `configRepair`, `storeRecover` or `signIn.command` (a command line shown for the owner to copy).
    Its `signIn.methods`, the sign-ins the app runs in its own window, hold only `id` (a lower-case name), `label` (one
-   line, at most 40 characters), `words` and `stdin`. The words start with `{profile}` and fill no other slot;
+   line, at most 40 characters), `words`, `stdin`, cli-core's `site`, `login` and `owner` flags, and
+   `kind: "device"`. The words start with `{profile}` and fill no other slot;
    `stdin: true` sends what the owner types as the command's whole stdin, closed after it. A variable, a setting or a
    flag for what the owner typed (`password`, `clientId`, `clientFile`, `address`, `oauth`, `portal`, `appId`) is
    refused. Its `accountRemove` words (`signOut`, `remove.keepData`, `remove.deleteData`) start with `{profile}` and
@@ -402,7 +403,10 @@ for listed tools, and nothing the owner adds reaches another computer.
   `records`. `signIn.methods` (cli-base's `ManifestIdentity.signIn.methods`) lets the tool sign in in the window,
   under rule 4 above: the window shows the tool's `signIn.asks` and, for a `stdin` method, a token field; with
   `site: "--site"` and `login: "--login"` (cli-core's application password, the only flags taken) it asks the
-  site and the user name too, and the password goes on stdin. The review
+  site and the user name too, and the password goes on stdin. `owner: "--owner"` (cli-core's resource owner) asks
+  the account or organization the sign-in reads, required unless the method has `kind: "device"` (cli-core's
+  device-code sign-in: a code shown with the page to enter it on, no stdin); Desktop 0.12.13 and older refuse a tool
+  whose method has either key, so a CLI declares them only once a Desktop that reads them is out. The review
   says the tool signs in in the window, and an update that changes the methods lists the sign-in among the changed
   parts. `accountRemove` (cli-base's `desktop.accountRemove`) has the catalog's shape and gives the account menu
   Sign out and Remove account (`account.rs`); a manifest without it gets `null`. An update that adds it or changes

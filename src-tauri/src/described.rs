@@ -155,6 +155,9 @@ pub fn overlay(entry: &Value, desktop: &Value) -> Result<(Value, Vec<String>), S
     // A search field's example is a query the person may pick, passed after `--` like one they typed, not a command.
     commands["search"].as_object_mut().map(|m| m.remove("fields"));
     community::words(&commands).map_err(|p| p.to_string())?;
+    for method in out["signIn"]["methods"].as_array().into_iter().flatten() {
+        community::method_flags(method["id"].as_str().unwrap_or_default(), method).map_err(|p| p.to_string())?;
+    }
     for (key, link) in [
         ("signIn.guide", &out["signIn"]["guide"]),
         ("bot.create", &out["bot"]["create"]),
@@ -539,6 +542,13 @@ mod tests {
         assert!(refused(&|d| d["signIn"]["guide"] = json!("http://example.com")).starts_with("signIn.guide"));
         assert!(refused(&|d| d["signIn"]["links"] = json!(["Example.com/x"])).starts_with("signIn.links"));
         assert!(refused(&|d| d["signIn"]["appSetup"] = json!(["app", "$(id)"])).contains("not allowed"));
+        let method = |key: &str, value: &str| {
+            let mut m = json!({ "id": "app", "label": "App", "words": ["{profile}", "session", "start", "--json"] });
+            m[key] = json!(value);
+            json!([m])
+        };
+        assert!(refused(&|d| d["signIn"]["methods"] = method("owner", "--org")).contains("the flag --owner"));
+        assert!(refused(&|d| d["signIn"]["methods"] = method("kind", "browser")).contains("\"device\""));
     }
 
     #[test]

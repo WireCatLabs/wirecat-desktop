@@ -126,6 +126,10 @@ const ToolSchema = v.object({
             /** The flags for the site and user name of an application password sign-in (cli-core's `--site`, `--login`). */
             site: v.optional(v.string()),
             login: v.optional(v.string()),
+            /** cli-core's `--owner`: the account or organization the sign-in reads; optional on a device sign-in. */
+            owner: v.optional(v.string()),
+            /** `device`: the tool shows a one-time code and the page to enter it on. */
+            kind: v.optional(v.literal("device")),
             /** The first release of the tool with this way in; an older one is asked to update before the steps. */
             minVersion: v.optional(v.string()),
           }),

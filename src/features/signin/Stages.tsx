@@ -38,6 +38,7 @@ import { useTools } from "@/shared/tools-store"
 import { useNow } from "@/shared/use-elapsed"
 import { AutoHeight } from "@/ui/AutoHeight"
 import { Button } from "@/ui/Button"
+import { CopyButton } from "@/ui/CopyButton"
 import { Crossfade } from "@/ui/Crossfade"
 import { cx } from "@/ui/cx"
 import { ErrorNotice } from "@/ui/ErrorNotice"
@@ -341,6 +342,7 @@ function BrowserLink({ url, compact = false }: { url: OpenUrl; compact?: boolean
 
 function PairStage({ pairing }: { pairing: Pairing }) {
   const m = useMessages(signinMessages)
+  if (pairing.url) return <DeviceCode pairing={{ ...pairing, url: pairing.url }} />
   return (
     <div className={STAGE}>
       {/* wa's place is a whole instruction of its own ("WhatsApp on the phone: tap …"), not a place to name after "on". */}
@@ -358,6 +360,37 @@ function PairStage({ pairing }: { pairing: Pairing }) {
       {pairing.expiresAt && <ExpiresIn at={pairing.expiresAt} />}
     </div>
   )
+}
+
+/**
+ * cli-core's device sign-in: the code goes on the provider's page, not on a phone, so the page's button and a copy of
+ * the code sit beside it. The tool's own `where` repeats the page as text, so the window says it in its own words.
+ */
+function DeviceCode({ pairing }: { pairing: Pairing & { url: string } }) {
+  const m = useMessages(signinMessages)
+  const host = new URL(pairing.url).host
+  return (
+    <div className={STAGE}>
+      <p>{m.enterCodeOn(host)}</p>
+      <p className="selectable font-mono text-[2.2rem] font-semibold tracking-[0.18em] text-ink tabular-nums">
+        {pairing.code}
+      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <OpenLink url={pairing.url} variant="primary" size="md" />
+        <CopyButton value={pairing.code} label={m.copyCode} text={m.copyCode} size="md" />
+      </div>
+      {pairing.expiresAt && <DeviceExpires at={pairing.expiresAt} />}
+    </div>
+  )
+}
+
+/** A device code lives minutes, not seconds, and no new one comes by itself when it ends. */
+function DeviceExpires({ at }: { at: string }) {
+  const m = useMessages(signinMessages)
+  const seconds = Math.max(0, Math.round((Date.parse(at) - useNow(true)) / 1000))
+  const text =
+    seconds === 0 ? m.deviceExpired : seconds > 120 ? m.worksFor(Math.ceil(seconds / 60)) : m.expiresIn(seconds)
+  return <p className="text-body text-ink-dim tabular-nums">{text}</p>
 }
 
 /** Seconds since `at`, ticking; null before it, or when there is no `at`. */

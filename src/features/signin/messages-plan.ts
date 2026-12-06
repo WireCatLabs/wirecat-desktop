@@ -1,4 +1,5 @@
 import type { Messages } from "@/i18n"
+import { GITHUB_PLANS } from "./messages-plan-github"
 
 /**
  * What each sign-in will ask and what happens to it. Every claim is the tool's own behaviour, checked in its source
@@ -35,6 +36,7 @@ import type { Messages } from "@/i18n"
  * the user's profile, available by default only over https, a site can turn it off); wordpress-cli 0.1.2 `session start
  * --help` (the password asked hidden or read from stdin, never an argument, checked with WordPress, kept in the
  * keyring, else a private file) and its `--wcat-describe` (Users → Profile → Application Passwords, WordPress 5.7+).
+ * GitHub: `messages-plan-github.ts`.
  */
 /**
  * `appKeys`: the steps open with making the owner's own app keys (`messages-telegram.ts`), the first time only.
@@ -46,7 +48,7 @@ import type { Messages } from "@/i18n"
  */
 type PlanStep = { text: string; link: { url: string; label: string; ask?: string; waits?: string } }
 
-type Plan = {
+export type Plan = {
   steps: (string | PlanStep)[]
   time?: string
   kept?: string[]
@@ -97,6 +99,15 @@ const en = {
   needAddress: "Type the mail address first.",
   needPassword: "Paste the app password first, or use your own app below.",
   needToken: "Paste the token first.",
+  owner: "Account or organization",
+  ownerHint: "The GitHub user or organization this profile reads, such as octo-org.",
+  ownerOptional: "Account or organization (optional)",
+  ownerOptionalHint: "Leave it empty if the app is on one account only.",
+  needOwner: "Type the account or organization first.",
+  badOwner: "Type the name as GitHub shows it: letters, digits, dots, dashes and underscores, such as octo-org.",
+  device: {
+    steps: ["WireCat shows a one-time code.", "Open the service's page, enter the code and allow the sign-in."],
+  } as Plan,
   ownApp: "Use my own app",
   ownGuide: "How to make the app",
   clientFile: "Choose the client file",
@@ -291,6 +302,7 @@ const en = {
         "The key is saved in your system's password store, or in a private file in the tool's own folder when there is none.",
       ],
     },
+    ...GITHUB_PLANS.en,
     wordpress: {
       steps: [
         "Open your site's dashboard, signed in as the user your agent should act as, and go to Users → Profile, or Profile if you are not an administrator.",
@@ -408,6 +420,16 @@ const ru: PlanText = {
   needAddress: "Сначала введите адрес почты.",
   needPassword: "Сначала вставьте пароль приложения или выберите свое приложение ниже.",
   needToken: "Сначала вставьте токен.",
+  owner: "Аккаунт или организация",
+  ownerHint: "Пользователь или организация на GitHub, которую читает этот профиль, например octo-org.",
+  ownerOptional: "Аккаунт или организация (необязательно)",
+  ownerOptionalHint: "Оставьте пустым, если приложение установлено только в одном аккаунте.",
+  needOwner: "Сначала впишите аккаунт или организацию.",
+  badOwner:
+    "Впишите имя так, как его показывает GitHub: буквы, цифры, точки, дефисы и подчеркивания, например octo-org.",
+  device: {
+    steps: ["WireCat покажет одноразовый код.", "Откройте страницу сервиса, введите код и разрешите вход."],
+  },
   ownApp: "Использовать свое приложение",
   ownGuide: "Как создать приложение",
   clientFile: "Выбрать файл клиента",
@@ -584,6 +606,7 @@ const ru: PlanText = {
         "Ключ сохраняется в системном хранилище паролей, а если его нет, в закрытом файле в папке инструмента.",
       ],
     },
+    ...GITHUB_PLANS.ru,
     wordpress: {
       steps: [
         "Откройте консоль сайта под пользователем, от имени которого будет работать агент, и перейдите в «Пользователи → Профиль», а если вы не администратор, в «Профиль».",
@@ -700,6 +723,18 @@ const es: PlanText = {
   needAddress: "Escribe primero la dirección de correo.",
   needPassword: "Pega primero la contraseña de aplicación, o usa tu propia app abajo.",
   needToken: "Pega primero el token.",
+  owner: "Cuenta u organización",
+  ownerHint: "El usuario u organización de GitHub que lee este perfil, como octo-org.",
+  ownerOptional: "Cuenta u organización (opcional)",
+  ownerOptionalHint: "Déjalo vacío si la aplicación está en una sola cuenta.",
+  needOwner: "Escribe primero la cuenta u organización.",
+  badOwner: "Escribe el nombre como lo muestra GitHub: letras, cifras, puntos, guiones y guiones bajos, como octo-org.",
+  device: {
+    steps: [
+      "WireCat muestra un código de un solo uso.",
+      "Abre la página del servicio, escribe el código y permite el inicio de sesión.",
+    ],
+  },
   ownApp: "Usar mi propia app",
   ownGuide: "Cómo crear la app",
   clientFile: "Elegir el archivo del cliente",
@@ -876,6 +911,7 @@ const es: PlanText = {
         "La clave se guarda en el almacén de contraseñas del sistema o, si no lo hay, en un archivo privado en la carpeta de la herramienta.",
       ],
     },
+    ...GITHUB_PLANS.es,
     wordpress: {
       steps: [
         "Abre el escritorio de tu sitio con la sesión del usuario con el que actuará tu agente y ve a Usuarios → Perfil, o a Perfil si no eres administrador.",

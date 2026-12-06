@@ -125,4 +125,43 @@ describe("explaining a failed sign-in", () => {
     ).toBe("browserNoReturn")
     expect(explain({ tool: "drive", reason: "provider.rate-limited", message: "x" }).reason).toBe("rateLimited")
   })
+
+  it("explains cli-core's device sign-in: a code nobody entered, a declined page, a refused app", () => {
+    const device = { tool: "github", code: "timeout", reason: "oauth.timeout", message: "GitHub sign-in timed out" }
+    expect(explain({ ...device, at: "pair" }).reason).toBe("codeExpired")
+    expect(explain({ ...device, at: "browser" }).reason).toBe("browserNoReturn")
+    const stopped = { tool: "github", code: "took_too_long", message: "x", at: "pair" as const }
+    expect(explain({ ...stopped, device: true }).reason).toBe("codeExpired")
+    expect(explain(stopped).reason).toBe("timeout")
+    expect(explain({ tool: "github", reason: "oauth.declined", message: "GitHub sign-in was declined" }).reason).toBe(
+      "denied",
+    )
+    expect(explain({ tool: "github", reason: "sign-in.client-rejected", message: "x" })).toEqual({
+      reason: "clientRejected",
+      primary: "retry",
+      fallback: "report",
+    })
+  })
+
+  it("offers gthb's owners to pick from, never one for the owner, and the app's install page", () => {
+    const owners = ["octo-org", "octo-owner"]
+    const choice = { tool: "github", reason: "github.owner-choice", message: "x", details: { owners, page: null } }
+    expect(explain({ ...choice, takesOwner: true })).toEqual({
+      reason: "ownerChoice",
+      primary: "chooseOwner",
+      fallback: null,
+      owners,
+    })
+    expect(explain(choice).reason).toBe("unknown")
+    const install = "https://github.com/apps/wirecat-app/installations/new"
+    const missing = { tool: "github", reason: "github.app-not-installed", message: "x", takesOwner: true }
+    expect(explain({ ...missing, details: { owners: [], page: install } })).toEqual({
+      reason: "appNotInstalled",
+      primary: "openPage",
+      fallback: "retry",
+      page: install,
+    })
+    expect(explain({ ...missing, details: { owners, page: install } }).owners).toEqual(owners)
+    expect(explain(missing)).toEqual({ reason: "appNotInstalled", primary: "retry", fallback: null })
+  })
 })

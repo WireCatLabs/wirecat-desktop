@@ -144,7 +144,16 @@ function HandMadeSignIn() {
             ? tm.switching[s.switchingTo]
             : s.phase === "scan" && s.scannedAt !== null
               ? m.announce.scanned
-              : announcement(m.announce, s.phase, s.codes, s.progress?.step === "waiting", s.stopping, s.need?.prompt)}
+              : s.phase === "pair" && s.pairing?.url
+                ? m.announce.deviceReady(new URL(s.pairing.url).host)
+                : announcement(
+                    m.announce,
+                    s.phase,
+                    s.codes,
+                    s.progress?.step === "waiting",
+                    s.stopping,
+                    s.need?.prompt,
+                  )}
         </p>
       </div>
     </Dialog>
@@ -302,13 +311,14 @@ function Actions() {
         )}
         {/* With a provider to pick, the address or password may be what was wrong: back to the plan to change them. */}
         {/* Zoom's missing app has its own Save and sign in; a bare retry would fail the same way. */}
-        {explained?.reason !== "clientIdMissing" && !owner && (
+        {/* An owner choice runs again from its own list: without a pick it would fail the same way. */}
+        {explained?.reason !== "clientIdMissing" && explained?.reason !== "ownerChoice" && !owner && (
           <Button
             variant="secondary"
             onClick={entry?.signIn?.pick ? () => useSignIn.setState({ phase: "plan", failure: null }) : s.again}
             data-autofocus
           >
-            {explained?.reason === "qrExpired" ? wm.actions.newCode : m.tryAgain}
+            {explained?.reason === "qrExpired" || explained?.reason === "codeExpired" ? wm.actions.newCode : m.tryAgain}
           </Button>
         )}
       </>

@@ -139,6 +139,25 @@ const en = {
       cause: (name) =>
         `The ${name} key belongs to the whole account, and this window could not ask which user is you. Sign in from a terminal, then choose who you are on the Tools page, under ${name}.`,
     },
+    codeExpired: {
+      title: () => "The code expired before it was entered.",
+      cause: () => "A code works for a few minutes. Start again for a new one, then enter it on the page and allow.",
+    },
+    clientRejected: {
+      title: (name) => `The service refused the app ${name} signs in with.`,
+      cause: () =>
+        "The app may be set up wrong or no longer allowed. If you use an app of your own, check its settings, then try again. Otherwise, report it.",
+    },
+    appNotInstalled: {
+      title: () => "WireCat App is not installed where this sign-in can read.",
+      cause: (name) =>
+        `${name} reads only the accounts and organizations WireCat App is installed on. Install it, choose its repositories, then try again.`,
+    },
+    ownerChoice: {
+      title: () => "WireCat App is installed on more than one account.",
+      cause: () =>
+        "A profile reads one account or organization. Choose it below. A new code then appears here: enter it on GitHub.",
+    },
     unknown: {
       title: (name) => `${name} could not finish the sign-in.`,
       cause: () => "What the tool said is under Details. Try again, or report it if it repeats.",
@@ -154,8 +173,14 @@ const en = {
       mailAppPassword: "Make an app password",
       mailRefused: "Make an app password",
       mailImapOff: "How to turn on IMAP",
+      appNotInstalled: "Install WireCat App",
     } as Partial<Record<FailureReason, string>>,
     openPageOther: "Open the help page",
+    chooseOwner: {
+      legend: "Account or organization",
+      run: "Continue with this one",
+      need: "Choose an account or organization first.",
+    },
     terminal: "Sign in from a terminal",
   },
   details: "Details",
@@ -361,6 +386,25 @@ const ru: WizardText = {
       cause: (name) =>
         `Ключ ${name} принадлежит всему аккаунту, а окно не смогло спросить, какой пользователь — вы. Войдите из терминала, а потом выберите себя на странице «Инструменты», в разделе ${name}.`,
     },
+    codeExpired: {
+      title: () => "Срок кода истек, а его так и не ввели.",
+      cause: () => "Код действует несколько минут. Начните заново, введите новый код на странице и разрешите вход.",
+    },
+    clientRejected: {
+      title: (name) => `Сервис отклонил приложение, через которое входит ${name}.`,
+      cause: () =>
+        "Возможно, приложение настроено неверно или больше не разрешено. Если вы используете свое приложение, проверьте его настройки и попробуйте снова. Иначе сообщите об ошибке.",
+    },
+    appNotInstalled: {
+      title: () => "WireCat App не установлено там, где этот вход может читать.",
+      cause: (name) =>
+        `${name} читает только аккаунты и организации, где установлено WireCat App. Установите его, выберите репозитории и попробуйте снова.`,
+    },
+    ownerChoice: {
+      title: () => "WireCat App установлено в нескольких аккаунтах.",
+      cause: () =>
+        "Профиль читает один аккаунт или организацию. Выберите ниже. Потом здесь появится новый код: введите его на GitHub.",
+    },
     unknown: {
       title: (name) => `${name} не смог завершить вход.`,
       cause: () => "Что сказал инструмент — в «Подробностях». Попробуйте снова или сообщите, если повторится.",
@@ -376,8 +420,14 @@ const ru: WizardText = {
       mailAppPassword: "Создать пароль приложения",
       mailRefused: "Создать пароль приложения",
       mailImapOff: "Как включить IMAP",
+      appNotInstalled: "Установить WireCat App",
     },
     openPageOther: "Открыть справку",
+    chooseOwner: {
+      legend: "Аккаунт или организация",
+      run: "Продолжить с этим",
+      need: "Сначала выберите аккаунт или организацию.",
+    },
     terminal: "Войти из терминала",
   },
   details: "Подробности",
@@ -582,6 +632,26 @@ const es: WizardText = {
       cause: (name) =>
         `La clave de ${name} es de toda la cuenta, y esta ventana no pudo preguntar qué usuario eres. Inicia sesión desde una terminal y luego elige quién eres en la página Herramientas, en ${name}.`,
     },
+    codeExpired: {
+      title: () => "El código caducó antes de escribirlo.",
+      cause: () =>
+        "Un código vale unos minutos. Empieza de nuevo, escribe el código nuevo en la página y permite el acceso.",
+    },
+    clientRejected: {
+      title: (name) => `El servicio rechazó la aplicación con la que inicia sesión ${name}.`,
+      cause: () =>
+        "Puede que la aplicación esté mal configurada o ya no esté permitida. Si usas una aplicación propia, revisa sus ajustes y vuelve a intentarlo. Si no, infórmalo.",
+    },
+    appNotInstalled: {
+      title: () => "WireCat App no está instalada donde este inicio de sesión puede leer.",
+      cause: (name) =>
+        `${name} solo lee las cuentas y organizaciones donde está instalada WireCat App. Instálala, elige sus repositorios y vuelve a intentarlo.`,
+    },
+    ownerChoice: {
+      title: () => "WireCat App está instalada en más de una cuenta.",
+      cause: () =>
+        "Un perfil lee una sola cuenta u organización. Elígela abajo. Después aparece aquí un código nuevo: escríbelo en GitHub.",
+    },
     unknown: {
       title: (name) => `${name} no pudo terminar el inicio de sesión.`,
       cause: () => "Lo que dijo la herramienta está en Detalles. Vuelve a intentarlo o infórmalo si se repite.",
@@ -597,8 +667,14 @@ const es: WizardText = {
       mailAppPassword: "Crear una contraseña de aplicación",
       mailRefused: "Crear una contraseña de aplicación",
       mailImapOff: "Cómo activar IMAP",
+      appNotInstalled: "Instalar WireCat App",
     },
     openPageOther: "Abrir la ayuda",
+    chooseOwner: {
+      legend: "Cuenta u organización",
+      run: "Continuar con esta",
+      need: "Elige primero una cuenta u organización.",
+    },
     terminal: "Iniciar sesión desde una terminal",
   },
   details: "Detalles",

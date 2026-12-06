@@ -34,6 +34,8 @@ import type { Platform } from "./types"
 // Attio (`?signin=attio`): the pasted access token is checked, then saved.
 // Linear (`?signin=linear`): the pasted personal API key is checked, then saved.
 // WordPress (`?signin=wordpress`): the site, the user name and the pasted application password are checked, then saved.
+// GitHub (`?signin=gthb`, `?signin=gthb:token`, `?signin-plan=gthb`): the code and GitHub's page, or a token with its
+// owner; `?gthb=owner-choice|not-installed|expired|declined|client-rejected` fails as gthb and cli-core do.
 
 const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search)
 const fails = query.get("signin-fail")
@@ -136,6 +138,7 @@ const scripts: Record<string, (s: Script, method: string, inputs: SignInInputs) 
     if (await s.wait(1500)) return STOPPED
     return signedIn
   },
+  gthb: github,
   async bitrix(s, method) {
     if (method === "app") {
       s.emit({
@@ -526,6 +529,57 @@ async function zoomAppSetup(): Promise<ZoomAppAnswer> {
       configKey: "zoom.client_id",
     },
   }
+}
+
+const GITHUB_DEVICE = "https://github.com/login/device"
+const GITHUB_INSTALL = "https://github.com/apps/wirecat-app/installations/new"
+const GITHUB_OWNERS = ["octo-org", "octo-owner"]
+
+/**
+ * gthb as github-cli PR #46 signs in under `--json`: the page as `open_url`, then the code with the page as `url`
+ * (cli-core 3.14.5). `?gthb=owner-choice` refuses until an owner is passed, `not-installed` names the install page,
+ * `expired`, `declined` and `client-rejected` end as cli-core's device flow does.
+ */
+async function github(s: Script, method: string, inputs: SignInInputs): Promise<SignInEvent> {
+  const fail = query.get("gthb")
+  if (method === "token") {
+    if (await s.wait(1500)) return STOPPED
+    return signedIn
+  }
+  s.emit({ event: "openUrl", url: GITHUB_DEVICE, purpose: "Enter the sign-in code on GitHub's page" })
+  s.emit({
+    event: "pairingCode",
+    code: "WDJB-MJHT",
+    place: `Open ${GITHUB_DEVICE} and enter it there`,
+    expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    url: GITHUB_DEVICE,
+  })
+  if (await s.wait(5000)) return STOPPED
+  const refused = (
+    code: string,
+    reason: string,
+    message: string,
+    details?: { owners: string[]; page: string | null },
+  ) => ({ event: "failed", code, reason, message, details: details ?? null }) as SignInEvent
+  if (fail === "owner-choice" && !inputs.owner)
+    return refused(
+      "validation_error",
+      "github.owner-choice",
+      `WireCat App reads ${GITHUB_OWNERS.join(", ")}; a profile reads one owner, so name it: gthb ${s.profile} session start --owner <owner>`,
+      { owners: GITHUB_OWNERS, page: null },
+    )
+  if (fail === "not-installed")
+    return refused(
+      "permission_error",
+      "github.app-not-installed",
+      `WireCat App is not installed on any account you can read; install it at ${GITHUB_INSTALL}, choose the repositories, then run session start again`,
+      { owners: [], page: GITHUB_INSTALL },
+    )
+  if (fail === "expired") return refused("timeout", "oauth.timeout", "GitHub sign-in timed out")
+  if (fail === "declined") return refused("authentication_error", "oauth.declined", "GitHub sign-in was declined")
+  if (fail === "client-rejected")
+    return refused("configuration_error", "sign-in.client-rejected", "GitHub rejected the OAuth client")
+  return signedIn
 }
 
 /**

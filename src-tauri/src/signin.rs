@@ -87,6 +87,8 @@ pub struct Inputs {
     /// The site and the user name an application password belongs to; the password comes in `password`.
     pub site: Option<String>,
     pub login: Option<String>,
+    /// The GitHub user or organization the sign-in reads, typed in the plan or picked from the tool's own list.
+    pub owner: Option<String>,
 }
 
 /// A run ready to start: its words, the variables it reads, and the client file it may name, removed with this.
@@ -134,6 +136,12 @@ pub fn args(tool: &Tool, method: &str, profile: &str, inputs: Inputs) -> Result<
     }
     if let Some(login) = inputs.login {
         args.extend([flag(method.login.as_ref(), "a user name")?.clone(), valid_login(&login)?]);
+    }
+    if method.owner.is_some() && !method.is_device() && inputs.owner.is_none() {
+        return Err("This sign-in needs the account or organization it reads.".into());
+    }
+    if let Some(owner) = inputs.owner {
+        args.extend([flag(method.owner.as_ref(), "an account or organization")?.clone(), valid_owner(&owner)?]);
     }
     let app = method.portal.is_some();
     if app && (inputs.portal.is_none() || inputs.app_id.is_none() || inputs.password.is_none()) {
@@ -281,6 +289,18 @@ fn valid_site(site: &str) -> Result<String, String> {
         return Err("Type the site's address, such as blog.example.com or https://example.com/blog.".into());
     }
     Ok(site.to_string())
+}
+
+/// An owner as cli-core's `checkOwner` takes it: a letter or digit, then letters, digits, `.`, `_` and `-`. Never a
+/// flag, a space or a path, so nothing but the name reaches `--owner`.
+pub(crate) fn valid_owner(owner: &str) -> Result<String, String> {
+    static SHAPE: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$").unwrap());
+    let owner = owner.trim();
+    if !SHAPE.is_match(owner) {
+        return Err("Type the account or organization name as the service shows it, such as octo-org.".into());
+    }
+    Ok(owner.to_string())
 }
 
 /// The user name the application password belongs to: one line, never a flag, and no colon, which Basic sign-in would
@@ -464,6 +484,7 @@ fn finish(
             message: format!("The sign-in took longer than {} minutes.", TIMEOUT.as_secs() / 60),
             code: Some(TOOK_TOO_LONG.into()),
             reason: None,
+            details: None,
         },
         (Err(e), _) => failed(format!("Could not run {name}: {e}.")),
     }
@@ -471,7 +492,7 @@ fn finish(
 
 fn failed(message: String) -> SignInEvent {
     let code = crate::memo_cli::unknown_to_cli(&message).then(|| crate::signin_steps::NEEDS_UPDATE.to_string());
-    SignInEvent::Failed { message, code, reason: None }
+    SignInEvent::Failed { message, code, reason: None, details: None }
 }
 
 #[cfg(test)]
@@ -634,6 +655,43 @@ mod tests {
         let linear = catalog::tool("linear").unwrap();
         let site = Inputs { site: Some("blog.example.com".into()), password: Some("x".into()), ..Inputs::default() };
         assert!(args(linear, "token", "work", site).is_err(), "a method without --site takes no site");
+    }
+
+    fn github() -> Tool {
+        let mut entry = crate::community::tests::sample();
+        entry["signIn"]["methods"] = serde_json::json!([
+            { "id": "app", "label": "WireCat App", "words": ["{profile}", "session", "start", "--json"],
+              "kind": "device", "owner": "--owner" },
+            { "id": "token", "label": "Token", "words": ["{profile}", "session", "start", "token", "--json"],
+              "stdin": true, "owner": "--owner" },
+        ]);
+        serde_json::from_value(entry).unwrap()
+    }
+
+    #[test]
+    fn an_owner_is_a_flag_the_token_needs_and_the_device_sign_in_takes_when_chosen() {
+        let github = github();
+        let owner = |name: &str| Inputs { owner: Some(name.into()), ..Inputs::default() };
+        assert_eq!(
+            args(&github, "app", "work", Inputs::default()).unwrap().args,
+            ["work", "session", "start", "--json"]
+        );
+        assert_eq!(
+            args(&github, "app", "work", owner(" Octo-Org ")).unwrap().args,
+            ["work", "session", "start", "--json", "--owner", "Octo-Org"]
+        );
+        let token = Inputs { password: Some("t0ken".into()), ..owner("octo.org_2") };
+        let prepared = args(&github, "token", "work", token).unwrap();
+        assert_eq!(prepared.args, ["work", "session", "start", "token", "--json", "--owner", "octo.org_2"]);
+        assert_eq!(prepared.stdin.as_deref().map(String::as_str), Some("t0ken"));
+        let no_owner = Inputs { password: Some("t0ken".into()), ..Inputs::default() };
+        assert!(args(&github, "token", "work", no_owner).err().unwrap().contains("account or organization"));
+        for bad in ["--help", "-x", "a b", "a/b", "", "octo;id", &"a".repeat(101)] {
+            assert!(args(&github, "app", "work", owner(bad)).is_err(), "{bad}");
+        }
+        let linear = catalog::tool("linear").unwrap();
+        let typed = Inputs { password: Some("x".into()), ..owner("octo-org") };
+        assert!(args(linear, "token", "work", typed).is_err(), "a method without --owner takes no owner");
     }
 
     #[test]

@@ -32,6 +32,13 @@ its lines) and each tool's `session start` (the CLI: cli-core `src/terminal/sign
   `--address`, or `--site` and `--login` for cli-core's application password sign-in
   (`<bin> {profile} session start --json --site blog.example.com --login editor`, the password on stdin). Rust checks
   each value's shape before it becomes an argument (`signin.rs`); a secret is never an argument.
+- **The owner a sign-in reads:** a method with `owner: "--owner"` (cli-core's resource owner, a GitHub user or
+  organization) takes it typed in the plan, as cli-core's `checkOwner` shapes it. It is required unless the method
+  has `kind: "device"`; a device sign-in runs without it and, when the tool refuses with `details.owners`, the window
+  lists them, none picked, and runs again with `--owner` for the one chosen.
+- **A device sign-in** (`kind: "device"`) reads no stdin. The tool prints `open_url` and then `pairing_code` with the
+  same page as `url`; the code is shown with that page. Its words carry `--timeout` long enough for the code (gthb's
+  `15m`): under `--json` the tool's own deadline is otherwise five minutes.
 - **stdout:** the final answer, one JSON envelope. There is no `done` step.
 - **Stop:** `SIGTERM` to the run, then a kill after five seconds.
 
@@ -40,7 +47,7 @@ its lines) and each tool's `session start` (the CLI: cli-core `src/terminal/sign
 | `event` | Fields | The app |
 | --- | --- | --- |
 | `qr` | `qr: { text, expires_at, scan }` | draws `text` (a half-block drawing) as a QR image; a new one replaces the old. `expires_at` may be null |
-| `pairing_code` | `code`, `where`, `expires_at` | shows the code to type on the phone, and where |
+| `pairing_code` | `code`, `where`, `expires_at`, `url` | shows the code to type on the phone, and where. With `url` (cli-core 3.14.5's device sign-in), the code goes on that page instead: the window says "Enter this code on `<host>`", with the page's button, a copy of the code and the time left. A `url` that is not `https://` is dropped |
 | `open_url` | `url`, `purpose` | an "Open in browser" button. A URL that is not `https://` is dropped |
 | `needs` | `field`, `secret`, `prompt`, `hint` | an input field. A missing `secret` counts as secret |
 | `progress` | `step`, `message` | a line under a spinner |
@@ -72,6 +79,21 @@ Success:
 `already_logged_in` means the same as `already_linked`. `received` is optional. The app reads nothing else from the
 item: the account's id and name stay in Rust.
 
-Failure is the usual error envelope, `{ "error": { "message", "code", "reason" } }`. `reason` is cli-base's finer
-name for the failure (`device.in-use`, `mail.app-password-required`). A message with `unknown command`, `unknown option`
-or `too many arguments` means the tool is too old for these flags; the app then asks the owner to update it.
+Failure is the usual error envelope, `{ "error": { "message", "code", "reason", "details" } }`. `reason` is cli-base's
+finer name for the failure (`device.in-use`, `mail.app-password-required`). Of `details` the app reads only `owners`
+(names to pick from, each shaped as `--owner` takes it, at most 100) and `install_url` or `configure_url` (a page that
+fixes the refusal, `https://` only); Rust checks each before the window sees it.
+
+The reasons of a sign-in the window words itself (`src/domain/signin-failure.ts`):
+
+| `reason` | The window |
+| --- | --- |
+| `oauth.timeout` | at a device code: the code expired, with Show a new code; elsewhere: the browser never came back |
+| `oauth.declined` | access was not allowed, with Try again |
+| `oauth.expired` | the sign-in has expired, with Try again |
+| `sign-in.client-rejected` | the service refused the app the tool signs in with, with Try again and a report |
+| `github.owner-choice` | gthb's app is on several owners: their list, none picked, and Continue runs again with `--owner` |
+| `github.app-not-installed` | gthb's app is on no owner it can read: Install WireCat App opens `install_url`, then Try again |
+
+A message with `unknown command`, `unknown option` or `too many arguments` means the tool is too old for these flags;
+the app then asks the owner to update it.

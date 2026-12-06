@@ -109,6 +109,47 @@ export const OFFICIAL = {
 }
 const OFFICIAL_LINEAR = { id: "linear", i18n: { ru: { tagline: "Задачи и проекты Linear из реестра" } } }
 
+/** gthb from the signed list with github-cli's manifest methods: WireCat App's code, or a token for one owner. */
+export const OFFICIAL_GTHB = {
+  ...wirecat,
+  id: "gthb",
+  name: "GitHub",
+  tagline: "GitHub issues and pull requests in your WireCat store",
+  bin: "wcat-github",
+  package: "@wirecat/github-cli",
+  summary: "Your chosen GitHub repositories' issues, pull requests, reviews, commits, releases and READMEs",
+  docs: "https://github.com/WireCatLabs/github-cli#readme",
+  repo: "https://github.com/WireCatLabs/github-cli",
+  storage: { app: "github-cli", env: "GTHB" },
+  meetings: null,
+  sync: null,
+  signIn: {
+    gives: "Lets your agent read the repositories you choose.",
+    asks: "Install WireCat App on your GitHub account or organization, then enter a code on GitHub.",
+    methods: [
+      {
+        id: "app",
+        label: "WireCat App",
+        words: ["{profile}", "session", "start", "--json", "--timeout", "15m"],
+        kind: "device",
+        owner: "--owner",
+      },
+      {
+        id: "token",
+        label: "Fine-grained token",
+        words: ["{profile}", "session", "start", "token", "--json"],
+        stdin: true,
+        owner: "--owner",
+      },
+    ],
+    links: ["github.com"],
+  },
+}
+
+/** `?signin=gthb…`, `?signin-plan=gthb…` and `?gthb=…` need gthb in the list, as `?official=1` does. */
+const wantsGithub = (params: URLSearchParams) =>
+  ["signin", "signin-plan"].some((key) => params.get(key)?.startsWith("gthb")) || params.has("gthb")
+
 /** A list kept 24 days more; `?registry=expiring` leaves it three days, `expired` ran out two days ago. */
 function registryMock(params: URLSearchParams): Pick<CommunityStatus, "state" | "expiresAt"> {
   const registry = params.get("registry")
@@ -136,7 +177,10 @@ export function extraToolsMock(params: URLSearchParams): ExtraTools {
         : []
   const rejected: ExtraTools["rejected"] =
     community === "bad" ? [{ source: "community", text: 'shady: the command word "setup;rm" is not allowed.' }] : []
-  const official = params.get("official") === "1" ? [OFFICIAL, OFFICIAL_LINEAR] : []
+  const official = [
+    ...(params.get("official") === "1" ? [OFFICIAL, OFFICIAL_LINEAR] : []),
+    ...(params.get("official") === "1" || wantsGithub(params) ? [OFFICIAL_GTHB] : []),
+  ]
   return {
     tools: [
       ...official.map((entry) => ({ source: "official" as const, entry })),
