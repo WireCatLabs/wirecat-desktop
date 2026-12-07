@@ -146,7 +146,18 @@ pub fn overlay(entry: &Value, desktop: &Value) -> Result<(Value, Vec<String>), S
         merge(&mut out["sync"], &said, "sync", &mut changed);
     }
     if !desktop["signIn"].is_null() && !entry["signIn"].is_null() {
-        merge(&mut out["signIn"], &pick(&desktop["signIn"], &SIGN_IN), "signIn", &mut changed);
+        let mut said = pick(&desktop["signIn"], &SIGN_IN);
+        // Every rule reads the methods as written first. With none of them understood, the answer says nothing about
+        // them and the catalog's stay.
+        if let Some(methods) = said.get("methods") {
+            community::words(&json!({ "signIn": { "methods": methods } })).map_err(|p| p.to_string())?;
+            for method in methods.as_array().into_iter().flatten() {
+                community::method_flags(method["id"].as_str().unwrap_or_default(), method)
+                    .map_err(|p| p.to_string())?;
+            }
+            said["methods"] = community::understood_methods(entry["id"].as_str().unwrap_or_default(), methods);
+        }
+        merge(&mut out["signIn"], &said, "signIn", &mut changed);
     }
     if changed.is_empty() {
         return Ok((out, changed));
@@ -156,7 +167,15 @@ pub fn overlay(entry: &Value, desktop: &Value) -> Result<(Value, Vec<String>), S
     commands["search"].as_object_mut().map(|m| m.remove("fields"));
     community::words(&commands).map_err(|p| p.to_string())?;
     for method in out["signIn"]["methods"].as_array().into_iter().flatten() {
-        community::method_flags(method["id"].as_str().unwrap_or_default(), method).map_err(|p| p.to_string())?;
+        let id = method["id"].as_str().unwrap_or_default();
+        community::method_flags(id, method).map_err(|p| p.to_string())?;
+        // `method_flags` lets a newer kind through for the filter that follows it; a kept method runs only as one read.
+        if !method["kind"].is_null() && method["kind"] != "device" {
+            return Err(format!(
+                "signIn.methods: the sign-in {} is of a kind this app does not run.",
+                community::for_log(id)
+            ));
+        }
     }
     for (key, link) in [
         ("signIn.guide", &out["signIn"]["guide"]),
@@ -548,7 +567,19 @@ mod tests {
             json!([m])
         };
         assert!(refused(&|d| d["signIn"]["methods"] = method("owner", "--org")).contains("the flag --owner"));
-        assert!(refused(&|d| d["signIn"]["methods"] = method("kind", "browser")).contains("\"device\""));
+        assert!(refused(&|d| d["signIn"]["methods"] = method("kind", "Browser!")).contains("plain lower-case name"));
+        let shell = json!([{ "id": "app", "label": "App", "words": ["{profile}", "a;rm"], "kind": "passkey" }]);
+        assert!(refused(&|d| d["signIn"]["methods"] = shell.clone()).contains("not allowed"), "even left out");
+
+        let mut d = desktop("bitrix");
+        d["signIn"]["methods"] = method("kind", "passkey");
+        let (out, _) = overlay(&entry("bitrix"), &d).unwrap();
+        assert_eq!(out["signIn"]["methods"], entry("bitrix")["signIn"]["methods"], "only newer methods: the catalog's");
+        let mut known = method("kind", "device")[0].clone();
+        known["id"] = json!("device");
+        d["signIn"]["methods"] = json!([method("kind", "passkey")[0], method("rpId", "--rp-id")[0], known]);
+        let (out, changed) = overlay(&entry("bitrix"), &d).unwrap();
+        assert_eq!(out["signIn"]["methods"], json!([known]), "{changed:?}");
     }
 
     #[test]
@@ -629,7 +660,9 @@ mod tests {
         assert!(refused(&|d| d["storage"]["app"] = json!("cli-memo")).starts_with("storage"));
         assert!(refused(&|d| d["doctor"] = json!(["doctor", "; rm -rf ~"])).contains("not allowed"));
         assert!(refused(&|d| d["crm"] = json!({ "set": ["crm"] })).starts_with("crm"));
-        assert!(refused(&|d| d["unknown"] = json!(1)).starts_with("unknown"));
+        let mut newer = desktop("notion");
+        newer["unknown"] = json!(1);
+        assert!(overlay(&entry("notion"), &newer).unwrap().0.get("unknown").is_none(), "a newer answer's key");
         refused(&|d| d["doctor"] = json!({ "args": ["doctor"] }));
         assert!(refused(&|d| d["accountRemove"]["remove"]["confirm"] = json!("--dry-run")).contains("remove.confirm"));
     }

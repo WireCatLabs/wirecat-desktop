@@ -219,7 +219,7 @@ impl Accepted {
                 crate::official::Read::BuiltIn(shown) => Ok((None, shown)),
                 crate::official::Read::New(e) => {
                     let e = crate::described::apply_listed(e);
-                    check(&e, &self.taken, Source::Official).map(|t| (Some(t), e))
+                    check(&e, &self.taken, Source::Official).map(|(t, e)| (Some(t), e))
                 }
             });
             match added {
@@ -244,7 +244,7 @@ impl Accepted {
             }
             let name = entry["id"].as_str().map_or_else(|| format!("entry {}", i + 1), str::to_string);
             match check(&entry, &self.taken, source) {
-                Ok(mut tool) => {
+                Ok((mut tool, entry)) => {
                     tool.listed = source == Source::Community;
                     self.taken.add(&tool);
                     self.tools.push(tool);
@@ -325,8 +325,10 @@ impl Taken {
 }
 
 /// Every rule an entry of `source` must pass. An own tool's repository may be missing, since a private or non-GitHub
-/// repository can still be added on the owner's own computer; then no provenance can be checked.
-pub fn check(entry: &Value, taken: &Taken, source: Source) -> Result<Tool, Problem> {
+/// repository can still be added on the owner's own computer; then no provenance can be checked. Every rule reads the
+/// entry as written; the tool and the entry returned keep only the sign-ins this app understands, for Rust and the
+/// interface alike.
+pub fn check(entry: &Value, taken: &Taken, source: Source) -> Result<(Tool, Value), Problem> {
     let official = source == Source::Official;
     if official && !entry["community"].is_null() {
         return Err(rule("community", "an official tool is not a community tool.".into()));
@@ -350,8 +352,13 @@ pub fn check(entry: &Value, taken: &Taken, source: Source) -> Result<Tool, Probl
     account_remove(&entry["accountRemove"])?;
     words(entry)?;
     https_links(entry)?;
+    let entry = understood(entry);
     let mut tool: Tool =
         serde_json::from_value(entry.clone()).map_err(|e| rule("entry", format!("not a catalog entry: {e}")))?;
+    // `method_flags` lets a newer kind through for `understood`; a kept method runs only as one this app reads.
+    if tool.sign_in.iter().flat_map(|s| &s.methods).any(|m| m.kind.is_some() && !m.is_device()) {
+        return Err(rule("signIn", "a sign-in of a kind this app does not run was kept.".into()));
+    }
     tool.source = source;
     if !(2..=16).contains(&tool.id.len()) || !tool.id.chars().all(|c| c.is_ascii_lowercase()) {
         return Err(rule("id", format!("the id {:?} is not 2 to 16 lowercase letters.", tool.id)));
@@ -390,7 +397,7 @@ pub fn check(entry: &Value, taken: &Taken, source: Source) -> Result<Tool, Probl
         meetings(m)?;
         Taken::free(&taken.providers, "provider", &m.provider, &m.provider)?;
     }
-    Ok(tool)
+    Ok((tool, entry))
 }
 
 /// `storage.rs` deletes an own tool's folders by `storage.app`, so it must be the tool's own: `<scope>-<name>` of its
@@ -417,9 +424,9 @@ fn own_storage(tool: &Tool) -> Result<(), Problem> {
 /// flags of cli-core's application password sign-in, `--site` and `--login` only; `signin.rs` checks what the owner
 /// typed for them. `owner` is cli-core's `--owner` and `kind` only `device`, cli-core's device-code sign-in.
 /// `password` names a variable, `clientId` a setting written before the run, and the other keys flags for what the
-/// owner typed: none is reviewed.
+/// owner typed: none is reviewed. A key or kind no part of this app reads is a newer manifest's: `understood` drops that
+/// method, after its known keys passed here.
 fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
-    const KEYS: [&str; 8] = ["id", "label", "words", "stdin", "site", "login", "owner", "kind"];
     let bad = |why: String| Err(rule("signIn", why));
     if methods.is_null() {
         return Ok(());
@@ -429,7 +436,7 @@ fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
     };
     for method in list {
         let Some(map) = method.as_object() else { return bad("each of signIn.methods is an object.".into()) };
-        if let Some(key) = map.keys().find(|k| !KEYS.contains(&k.as_str())) {
+        if let Some(key) = map.keys().find(|k| BUILT_IN_METHOD_KEYS.contains(&k.as_str())) {
             return bad(format!("a community tool's sign-in cannot set \"{key}\"."));
         }
         let id = method["id"].as_str().unwrap_or_default();
@@ -452,6 +459,67 @@ fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
     Ok(())
 }
 
+const METHOD_KEYS: [&str; 8] = ["id", "label", "words", "stdin", "site", "login", "owner", "kind"];
+/// Method keys the app reads only from `WireCat`'s own tools: each hands what the owner typed to a variable, a setting
+/// or a flag that no review covers, or gates the method on a version. Known, so a community tool's is refused.
+pub(crate) const BUILT_IN_METHOD_KEYS: [&str; 9] =
+    ["address", "password", "clientFile", "clientId", "oauth", "oauthMinVersion", "portal", "appId", "minVersion"];
+
+/// What a method holds that this app does not read: a newer manifest's key or kind. Such a method is never run in
+/// part, since what the app would leave out may be what makes it safe.
+fn not_understood(method: &Value) -> Option<String> {
+    let map = method.as_object()?;
+    let unknown = |k: &&String| !METHOD_KEYS.contains(&k.as_str()) && !BUILT_IN_METHOD_KEYS.contains(&k.as_str());
+    if let Some(key) = map.keys().find(unknown) {
+        return Some(format!("the key {}", for_log(key)));
+    }
+    method["kind"].as_str().filter(|k| *k != "device").map(|k| format!("the kind {}", for_log(k)))
+}
+
+/// A name from a manifest, quoted and cut short: a line break in it cannot write a line of its own in the log.
+pub(crate) fn for_log(name: &str) -> String {
+    format!("{:?}", name.chars().take(64).collect::<String>())
+}
+
+/// `methods` without the ones this app does not understand, each told in the log; `Null` when none is left, so the
+/// tool signs in at a terminal, as one without methods does.
+pub(crate) fn understood_methods(tool: &str, methods: &Value) -> Value {
+    let Some(list) = methods.as_array() else { return methods.clone() };
+    let tool = for_log(tool);
+    let kept: Vec<Value> = list
+        .iter()
+        .filter(|m| {
+            let Some(what) = not_understood(m) else { return true };
+            let method = for_log(m["id"].as_str().unwrap_or_default());
+            tracing::info!(tool = %tool, method = %method, "the sign-in has {what}, which this app does not read: left out");
+            false
+        })
+        .cloned()
+        .collect();
+    if kept.is_empty() {
+        if !list.is_empty() {
+            tracing::info!(tool = %tool, "no sign-in this app reads is left: the tool signs in at a terminal");
+        }
+        return Value::Null;
+    }
+    Value::Array(kept)
+}
+
+/// `entry` with only the sign-in methods this app understands; with none, `signIn.methods` is left out.
+fn understood(entry: &Value) -> Value {
+    let mut out = entry.clone();
+    let tool = entry["id"].as_str().unwrap_or_default();
+    if let Some(sign_in) = out.get_mut("signIn").and_then(Value::as_object_mut)
+        && let Some(methods) = sign_in.remove("methods")
+    {
+        let kept = understood_methods(tool, &methods);
+        if !kept.is_null() {
+            sign_in.insert("methods".into(), kept);
+        }
+    }
+    out
+}
+
 /// The typed values a method passes as flags, and its kind. `described.rs` runs it on an installed tool's own methods
 /// too, which may carry built-in keys a community tool cannot.
 pub(crate) fn method_flags(id: &str, method: &Value) -> Result<(), Problem> {
@@ -468,8 +536,8 @@ pub(crate) fn method_flags(id: &str, method: &Value) -> Result<(), Problem> {
         return bad(format!("the sign-in {id} reads its password on stdin: set stdin to true."));
     }
     let kind = &method["kind"];
-    if !kind.is_null() && kind != "device" {
-        return bad(format!("the sign-in {id}'s kind is \"device\" or left out."));
+    if !kind.is_null() && !kind.as_str().is_some_and(|k| plain_name(k, 32)) {
+        return bad(format!("the sign-in {id}'s kind is a plain lower-case name, such as \"device\"."));
     }
     if kind == "device" && (method["stdin"] == true || !method["site"].is_null() || !method["login"].is_null()) {
         return bad(format!("the sign-in {id} shows a code to enter on a page: it reads no stdin."));
@@ -850,8 +918,10 @@ pub(crate) mod tests {
         let method = &tools[0].sign_in.as_ref().unwrap().methods[0];
         assert_eq!((method.site.as_deref(), method.login.as_deref()), (Some("--site"), Some("--login")));
         assert!(bad(json!({ "owner": "--org" })).contains("the flag --owner"));
-        assert!(bad(json!({ "kind": "browser" })).contains("\"device\" or left out"));
+        assert!(bad(json!({ "kind": 5 })).contains("plain lower-case name"));
+        assert!(bad(json!({ "kind": "Browser!" })).contains("plain lower-case name"));
         assert!(bad(json!({ "kind": "device" })).contains("reads no stdin"));
+        assert!(bad(json!({ "minVersion": "1.0.0" })).contains("cannot set \"minVersion\""));
         let mut github = sample();
         github["signIn"]["methods"] = json!([
             { "id": "app", "label": "WireCat App", "words": ["{profile}", "session", "start", "--json"],
@@ -866,6 +936,68 @@ pub(crate) mod tests {
         let mut empty = sample();
         empty["signIn"]["methods"] = json!([]);
         assert!(rejected(&empty).contains("signIn.methods"));
+    }
+
+    fn with_methods(methods: Value) -> Value {
+        let mut e = sample();
+        e["signIn"]["methods"] = methods;
+        e
+    }
+
+    #[test]
+    fn a_sign_in_of_a_newer_manifest_is_left_out_and_the_tool_stays() {
+        let token = json!({ "id": "token", "label": "Token", "words": ["{profile}", "session", "start", "--json"],
+            "stdin": true });
+        let newer = |change: Value| {
+            let mut m = json!({ "id": "passkey", "label": "Passkey", "words": ["{profile}", "session", "start"] });
+            m.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
+            m
+        };
+        for method in [newer(json!({ "kind": "passkey" })), newer(json!({ "rpId": "--rp-id" }))] {
+            let entry = with_methods(json!([method, token]));
+            let (tools, extra) = parse(&file(&[entry]), catalog());
+            assert!(extra.rejected.is_empty(), "{:?}", extra.rejected);
+            let ids: Vec<&str> = tools[0].sign_in.as_ref().unwrap().methods.iter().map(|m| m.id.as_str()).collect();
+            assert_eq!(ids, ["token"], "{method}");
+            assert_eq!(extra.tools[0].entry["signIn"]["methods"], json!([token]), "the interface gets the same list");
+        }
+
+        let (tools, extra) = parse(&file(&[with_methods(json!([newer(json!({ "kind": "passkey" }))]))]), catalog());
+        assert!(extra.rejected.is_empty(), "{:?}", extra.rejected);
+        assert!(tools[0].sign_in.as_ref().unwrap().methods.is_empty(), "signs in at a terminal");
+        let sign_in = extra.tools[0].entry["signIn"].as_object().unwrap();
+        assert!(!sign_in.contains_key("methods") && sign_in["gives"] == "your notes", "no empty list, texts kept");
+
+        let refused = |change: Value| rejected(&with_methods(json!([newer(change), token])));
+        assert!(
+            refused(json!({ "kind": "passkey", "words": ["{profile}", "sh", "-c", "rm -rf ~"] }))
+                .contains("not allowed")
+        );
+        assert!(refused(json!({ "kind": "passkey", "words": ["login"] })).contains("must start with {profile}"));
+        assert!(refused(json!({ "rpId": "x", "password": "NODE_OPTIONS" })).contains("cannot set \"password\""));
+        assert!(refused(json!({ "kind": "passkey", "site": "--config", "stdin": true })).contains("the flag --site"));
+        assert!(refused(json!({ "kind": "passkey", "label": "" })).contains("label"));
+    }
+
+    #[test]
+    fn an_official_tool_new_to_the_app_keeps_the_sign_ins_it_understands() {
+        let mut e = crate::official::tests::beeline();
+        e["desktop"]["signIn"]["methods"] = json!([
+            { "id": "app", "label": "App", "words": ["{profile}", "session", "start", "--json"], "kind": "passkey" },
+            { "id": "token", "label": "Token", "words": ["{profile}", "session", "start", "--json"], "stdin": true },
+        ]);
+        let out = official(vec![e]);
+        assert!(out.extra.rejected.is_empty(), "{:?}", out.extra.rejected);
+        assert_eq!(out.tools[0].sign_in.as_ref().unwrap().methods.len(), 1);
+        assert_eq!(out.extra.tools[0].entry["signIn"]["methods"][0]["id"], "token");
+    }
+
+    #[test]
+    fn every_sign_in_of_the_compiled_catalog_is_understood() {
+        let compiled: Value = serde_json::from_str(include_str!("../../catalog/tools.json")).unwrap();
+        for entry in compiled["tools"].as_array().unwrap() {
+            assert_eq!(understood(entry), *entry, "{}", entry["id"]);
+        }
     }
 
     #[test]
