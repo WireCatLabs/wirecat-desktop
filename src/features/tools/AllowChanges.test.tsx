@@ -7,7 +7,7 @@ import { AllowChanges } from "./AllowChanges"
 
 const drive = findTool("drive")
 if (!drive) throw new Error("drive is in the catalog")
-const row = (on: boolean) => ({ on, from: "shared config", locked: false })
+const row = (on: boolean) => ({ on, from: "shared config" })
 
 describe("Allow changes on a tool", () => {
   it("turns the tool's own switch off with its config set", async () => {
@@ -27,13 +27,24 @@ describe("Allow changes on a tool", () => {
     expect(screen.getByRole("button", { name: "Open Settings" })).toBeInTheDocument()
   })
 
-  it("explains a refused turn on, and a locked switch cannot be pressed", async () => {
+  it("explains a turn on refused as not the owner's", async () => {
     vi.spyOn(platform, "writesShow").mockResolvedValue({ tool: row(false), all: row(true) })
-    vi.spyOn(platform, "writesSet").mockRejectedValue(new Error("only the owner"))
+    vi.spyOn(platform, "writesSet").mockRejectedValue(new Error("permission.owner-only"))
     render(<AllowChanges tool={drive} />)
     await userEvent.click(await screen.findByRole("switch", { name: "Allow changes in Google Drive" }))
     expect(await screen.findByText("Could not change it.")).toBeInTheDocument()
     expect(screen.getByText(/Only you can turn changes on/)).toBeInTheDocument()
+    expect(screen.queryByText(/permission\.owner-only/)).toBeNull()
+  })
+
+  it("shows any other refusal in the tool's words, without the owner's hint", async () => {
+    const readOnly = "this process is read-only (DRIVE_READ_ONLY is set)"
+    vi.spyOn(platform, "writesShow").mockResolvedValue({ tool: row(false), all: row(true) })
+    vi.spyOn(platform, "writesSet").mockRejectedValue(new Error(readOnly))
+    render(<AllowChanges tool={drive} />)
+    await userEvent.click(await screen.findByRole("switch", { name: "Allow changes in Google Drive" }))
+    expect(await screen.findByText(readOnly)).toBeInTheDocument()
+    expect(screen.queryByText(/Only you can turn changes on/)).toBeNull()
   })
 
   it("shows nothing for a version without the switch", async () => {

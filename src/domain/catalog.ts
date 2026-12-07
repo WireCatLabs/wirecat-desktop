@@ -98,7 +98,7 @@ const ToolSchema = v.object({
        * or own entry's list is ignored: a domain is trusted only through Desktop's review.
        */
       links: v.optional(v.array(v.pipe(v.string(), v.regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/)))),
-      /** b24's `session status`: the portal each profile is on, read by `signInOnPortal`. */
+      /** The tool's `session status`: b24's portal per profile (`signInOnPortal`), drive's and gcal's access (`signInAccess`). */
       identity: v.optional(v.array(v.string())),
       identityCheck: v.optional(v.string()),
       /**

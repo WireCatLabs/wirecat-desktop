@@ -151,7 +151,10 @@ export function Plan() {
   )
 }
 
-/** On by default: a sign-in asks for changes too unless the owner turns it off here (`--access read`). */
+/**
+ * On for a new profile: a sign-in asks for changes too unless the owner turns it off here (`--access read`). A profile
+ * signed in already starts from what it holds, read first.
+ */
 function AllowChanges() {
   const m = useMessages(accessMessages)
   const on = useSignIn((s) => s.allowChanges)
@@ -161,7 +164,8 @@ function AllowChanges() {
     <section className="flex items-start gap-3">
       <Switch
         id={id}
-        checked={on}
+        checked={on === true}
+        disabled={on === null}
         onChange={(allowChanges) => useSignIn.setState({ allowChanges })}
         aria-describedby={said}
         className="mt-[0.1rem]"
@@ -171,7 +175,7 @@ function AllowChanges() {
           {m.label}
         </label>
         <p id={said} className="text-[0.95rem] leading-snug text-ink-soft" aria-live="polite">
-          {on ? m.on : m.off}
+          {on === null ? m.reading : on ? m.on : m.off}
         </p>
       </div>
     </section>

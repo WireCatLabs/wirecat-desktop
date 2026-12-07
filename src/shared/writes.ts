@@ -9,6 +9,9 @@ const asked = (t: CatalogTool) => !isCommunity(t) && !isOwn(t) && isWirecatPacka
 
 const EVERY = ["writes", "every"] as const
 
+/** cli-core's refusal of a turn-on from an agent's run; Rust passes it as the error's whole text (`writes.rs`). */
+export const OWNER_ONLY = "permission.owner-only"
+
 /** One tool's "Allow changes" switch, and the one for every tool from the same answer. */
 export function useWrites(id: string) {
   return useQuery({ queryKey: toolKeys.writes(id), queryFn: () => platform.writesShow(id) })
@@ -16,7 +19,8 @@ export function useWrites(id: string) {
 
 /**
  * The switch for every tool lives in one shared file, so the first installed tool that reports it answers for all, and
- * the same tool changes it. `null` when no installed tool reports it yet.
+ * the same tool changes it. `null` when the tools that answered are all too old for it; when none answered, the read
+ * fails with the last tool's error.
  */
 export function useEveryToolWrites() {
   const installs = useTools((s) => s.installs)
@@ -24,10 +28,18 @@ export function useEveryToolWrites() {
   return useQuery({
     queryKey: [...EVERY, ids.join(",")],
     queryFn: async () => {
+      let answered = false
+      let failure: unknown = null
       for (const id of ids) {
-        const writes = await platform.writesShow(id).catch(() => null)
-        if (writes?.all) return { tool: id, all: writes.all }
+        try {
+          const writes = await platform.writesShow(id)
+          if (writes.all) return { tool: id, all: writes.all }
+          answered = true
+        } catch (e) {
+          failure = e
+        }
       }
+      if (!answered && failure) throw failure
       return null
     },
     enabled: ids.length > 0,

@@ -1013,14 +1013,48 @@ describe("the setup wizard every tool shares", () => {
     useTools.setState({
       installs: { drive: [{ path: "/bin/drive", version: "0.82.0", manager: "npm", problem: null }] },
     })
+    vi.spyOn(platform, "signInAccess").mockResolvedValue({ saved: false, provider: null })
     const dialog = await plan("drive")
     const allow = within(dialog).getByRole("switch", { name: "Allow changes" })
-    expect(allow).toHaveAttribute("aria-checked", "true")
+    await vi.waitFor(() => expect(allow).toHaveAttribute("aria-checked", "true"))
     await userEvent.click(allow)
     expect(within(dialog).getByText(/will ask for reading only/)).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
     await vi.waitFor(() => expect(platform.signIn).toHaveBeenCalled())
     expect(vi.mocked(platform.signIn).mock.calls[0]?.[4]).toMatchObject({ readOnly: true })
+  })
+
+  it("Allow changes: signing in again starts from a read-only sign-in, even when Start is pressed before it is read", async () => {
+    useTools.setState({
+      installs: { drive: [{ path: "/bin/drive", version: "0.82.0", manager: "npm", problem: null }] },
+    })
+    let answer: (a: { saved: boolean; provider: string | null }) => void = () => undefined
+    const access = vi.spyOn(platform, "signInAccess").mockReturnValue(new Promise((done) => (answer = done)))
+    const dialog = await plan("drive")
+    const allow = within(dialog).getByRole("switch", { name: "Allow changes" })
+    expect(access).toHaveBeenCalledWith("drive", "personal")
+    expect(allow).toBeDisabled()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
+    expect(platform.signIn).not.toHaveBeenCalled()
+    await act(async () => answer({ saved: true, provider: "read" }))
+    await vi.waitFor(() => expect(platform.signIn).toHaveBeenCalled())
+    expect(vi.mocked(platform.signIn).mock.calls[0]?.[4]).toMatchObject({ readOnly: true })
+  })
+
+  it.each([
+    ["a read-write sign-in", { saved: true, provider: "read-write" }, "true"],
+    ["a sign-in that does not say", { saved: true, provider: null }, "false"],
+    ["a sign-in whose access is unknown", { saved: true, provider: "unknown" }, "false"],
+    ["a failed read", null, "false"],
+  ])("Allow changes: signing in again after %s never widens it unasked", async (_, answer, checked) => {
+    useTools.setState({ installs: { gcal: [{ path: "/bin/gcal", version: "0.42.0", manager: "npm", problem: null }] } })
+    const access = vi.spyOn(platform, "signInAccess")
+    if (answer) access.mockResolvedValue(answer)
+    else access.mockRejectedValue(new Error("the keyring is locked"))
+    const dialog = await plan("gcal")
+    const allow = within(dialog).getByRole("switch", { name: "Allow changes" })
+    await vi.waitFor(() => expect(allow).toHaveAttribute("aria-checked", checked))
+    expect(allow).not.toBeDisabled()
   })
 
   it("Allow changes: a version from before reading-only sign-ins, or an unknown one, gets no switch", async () => {

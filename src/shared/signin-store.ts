@@ -115,8 +115,11 @@ type SignInState = {
     | null
   /** Gmail's way in: the browser, with WireCat's Google app or the owner's own client, or an app password. */
   way: MailWay
-  /** Off asks the provider for reading only, for a method that can (`readOnly`); on by default. */
-  allowChanges: boolean
+  /**
+   * Off asks the provider for reading only, for a method that can (`readOnly`). On for a new profile; a profile signed in
+   * already starts from the access it holds, `null` while that is read.
+   */
+  allowChanges: boolean | null
   /**
    * The plan's own steps before the run. Mail: the provider (`choose`), then the app password. Bitrix24: the portal
    * (`choose`) and the way in, then how to make the webhook and the field it is pasted in, or the local application's
@@ -200,7 +203,7 @@ const closed = {
   planError: null,
   planMissing: null as SignInState["planMissing"],
   way: "browser" as MailWay,
-  allowChanges: true,
+  allowChanges: true as boolean | null,
   planStep: "choose" as PlanStep,
   portal: "",
   source: {} as Record<string, string>,
@@ -572,6 +575,24 @@ export const useSignIn = create<SignInState>()((set, get) => {
     set({ planStep: "paste", planMissing: null })
   }
 
+  /**
+   * Signing in again must never widen what the profile allows unasked: only a read-write sign-in, or none, starts with
+   * changes on; a read-only one, an unknown answer or a failed read start off.
+   */
+  let accessRead: Promise<void> = Promise.resolve()
+  const readAccess = (tool: string, profile: string) => {
+    accessRead = platform
+      .signInAccess(tool, profile)
+      .then(
+        (a) => !a.saved || a.provider === "read-write",
+        () => false,
+      )
+      .then((allowChanges) => {
+        const s = get()
+        if (s.tool === tool && s.profile === profile && s.allowChanges === null) set({ allowChanges })
+      })
+  }
+
   /** What the window can tell before b24 runs: the address's shape, its portal, and another profile already on it. */
   const compareThenRun = async (run: () => void) => {
     const { tool, profile, portal, run: at } = get()
@@ -647,7 +668,20 @@ export const useSignIn = create<SignInState>()((set, get) => {
       if (switching && previous.tool) stopInBackground(previous.tool)
       const run = previous.run + 1
       if (method === undefined && !switching) {
-        set({ ...closed, ...keep, tool, profile, method: chosen, run, phase: "plan", onFinish: onFinish ?? null })
+        const reads = !same && readOnlyOffered(tool, chosen)
+        const access = reads ? { allowChanges: null } : {}
+        set({
+          ...closed,
+          ...keep,
+          ...access,
+          tool,
+          profile,
+          method: chosen,
+          run,
+          phase: "plan",
+          onFinish: onFinish ?? null,
+        })
+        if (reads) readAccess(tool, profile)
         return
       }
       const reusing = (reuse || switching) && keys.size > 0
@@ -681,6 +715,10 @@ export const useSignIn = create<SignInState>()((set, get) => {
     begin() {
       const { tool, profile, method, phase, onFinish, ownId, ownFile, planStep } = get()
       if (phase !== "plan" || !tool || !profile || !method) return
+      if (get().allowChanges === null) {
+        const pressed = get().run
+        return void accessRead.then(() => get().run === pressed && get().tool === tool && get().begin())
+      }
       if (screenOf(tool) === BITRIX && planStep !== "paste" && planStep !== "app") return bitrixNext()
       if (screenOf(tool) === BITRIX && planStep === "app") {
         if (!appIdShaped(get().appId)) return set({ planMissing: "appId", appProblem: null })

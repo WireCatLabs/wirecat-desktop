@@ -1968,6 +1968,17 @@ export type Shown = {
 	images: { [key in string]: string },
 };
 
+/**
+ *  What a profile's sign-in lets the tool do at the provider, so signing in again starts from it and never widens it
+ *  unasked.
+ */
+export type SignInAccess = {
+	/**  The tool keeps a sign-in for the profile. */
+	saved: boolean,
+	/**  The tool's `access.provider` (`read-write`, `read`, `unknown`); None when it did not say. */
+	provider: string | null,
+};
+
 /**  A profile already signed in to the portal the owner is about to sign in to, and whose webhook it holds. */
 export type Signed = {
 	profile: string,
@@ -2159,8 +2170,6 @@ export type WriteSwitch = {
 	on: boolean,
 	/**  The tool's own words for where the value comes from. */
 	from: string | null,
-	/**  Set by an environment variable (`<PREFIX>_READ_ONLY`), which `config set` cannot override. */
-	locked: boolean,
 };
 
 /**  `None` for a switch the installed tool does not report: a version from before it, never a guessed value. */

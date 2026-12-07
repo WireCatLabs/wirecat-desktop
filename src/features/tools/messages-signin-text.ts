@@ -6,8 +6,9 @@ export const RU_GIVES: Record<string, string> = {
   wa: "Агент сможет читать ваши чаты в WhatsApp, искать в них и отправлять сообщения, когда вы попросите.",
   slk: "Агент сможет читать и писать в вашем рабочем пространстве Slack от вашего имени.",
   zm: "Агент сможет находить ваши встречи в Zoom и читать их расшифровки и итоги.",
-  drive: "Агент сможет находить и читать ваши файлы на Google Drive, а менять их, если вы разрешите.",
-  gcal: "Агент сможет находить и читать события вашего Google Календаря, а менять календарь, если вы разрешите.",
+  drive:
+    "Агент сможет находить и читать ваши файлы на Google Drive. В актуальной версии инструмента он сможет и менять их, если вы разрешите изменения.",
+  gcal: "Агент сможет находить и читать события вашего Google Календаря. В актуальной версии инструмента он сможет и менять календарь, если вы разрешите изменения.",
   email:
     "Агент сможет искать и читать вашу почту на этом компьютере. Синхронизация копирует почту сюда и никогда не меняет ваш ящик.",
   notion: "Агент сможет читать страницы и базы данных Notion, которые видит ваш токен.",
@@ -56,8 +57,9 @@ export const ES_GIVES: Record<string, string> = {
   wa: "Tu agente podrá leer y buscar en tus chats de WhatsApp, y enviar mensajes cuando se lo pidas.",
   slk: "Tu agente podrá leer y escribir en tu espacio de trabajo de Slack en tu nombre.",
   zm: "Tu agente podrá encontrar tus reuniones de Zoom y leer sus transcripciones y resúmenes.",
-  drive: "Tu agente podrá encontrar y leer tus archivos de Google Drive, y cambiarlos si lo permites.",
-  gcal: "Tu agente podrá encontrar y leer los eventos de tu Google Calendar, y cambiar tu calendario si lo permites.",
+  drive:
+    "Tu agente podrá encontrar y leer tus archivos de Google Drive. Con una versión actual de la herramienta, también podrá cambiarlos si permites los cambios.",
+  gcal: "Tu agente podrá encontrar y leer los eventos de tu Google Calendar. Con una versión actual de la herramienta, también podrá cambiar tu calendario si permites los cambios.",
   email:
     "Tu agente podrá buscar y leer tu correo en este equipo. La sincronización copia el correo aquí y nunca cambia tu buzón.",
   notion: "Tu agente podrá leer las páginas y bases de datos de Notion que ve tu token.",

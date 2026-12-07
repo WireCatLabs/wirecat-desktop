@@ -95,6 +95,7 @@ import type {
   SendTo,
   Shown as SetupShown,
   Signed,
+  SignInAccess,
   SyncSchedule,
   TemplatePreview,
   ToolNetwork,
@@ -708,6 +709,8 @@ export type Platform = {
   signInAnswer(id: string, value: string): Promise<void>
   /** The tool's profiles signed in to `host`, with the employee each webhook acts as (b24); never the address. */
   signInOnPortal(id: string, host: string): Promise<Signed[]>
+  /** Whether the tool keeps a sign-in for the profile, and what it lets the tool do at the provider (drive, gcal). */
+  signInAccess(id: string, profile: string): Promise<SignInAccess>
   /** Asks the tool to stop, then ends it after a few seconds; `signIn` then answers `stopped`, or `done` with what came. */
   signInStop(id: string): Promise<void>
   /**

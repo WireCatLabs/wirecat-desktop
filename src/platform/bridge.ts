@@ -485,6 +485,7 @@ function createTauri(): Platform {
       invoke("sign_in", { id, method, profile, inputs: inputs ?? null, onEvent: signInChannel(onEvent) }),
     signInAnswer: (id, value) => invoke("sign_in_answer", { id, value }),
     signInOnPortal: (id, host) => invoke("sign_in_on_portal", { id, host }),
+    signInAccess: (id, profile) => invoke("sign_in_access", { id, profile }),
     signInStop: (id) => invoke("sign_in_stop", { id }),
     setupShow: (id, profile) => invoke("setup_show", { id, profile }),
     setupCheck: (id, profile, answers) => invoke("setup_check", { id, profile, answers }),

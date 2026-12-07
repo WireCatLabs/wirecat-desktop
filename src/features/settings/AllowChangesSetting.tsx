@@ -2,7 +2,7 @@ import { useId } from "react"
 import { useMessages } from "@/i18n"
 import { errorText } from "@/shared/errors"
 import { writesMessages } from "@/shared/messages-writes"
-import { useEveryToolWrites, useSetWrites } from "@/shared/writes"
+import { OWNER_ONLY, useEveryToolWrites, useSetWrites } from "@/shared/writes"
 import { Collapse } from "@/ui/Collapse"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { SectionTitle } from "@/ui/SectionTitle"
@@ -42,7 +42,7 @@ export function AllowChangesSetting() {
           <Switch
             id={switchId}
             checked={found.all.on}
-            disabled={found.all.locked || set.isPending}
+            disabled={set.isPending}
             onChange={(on) => set.mutate({ id: found.tool, all: true, on })}
             aria-describedby={stateId}
             className="mt-[0.1rem]"
@@ -52,13 +52,13 @@ export function AllowChangesSetting() {
               {m.everySwitch}
             </label>
             <p id={stateId} className="text-[0.9rem] text-ink-soft" aria-live="polite">
-              {found.all.locked && found.all.from ? m.locked(found.all.from) : found.all.on ? m.everyOn : m.everyOff}
+              {found.all.on ? m.everyOn : m.everyOff}
             </p>
           </div>
         </div>
       )}
       <Collapse open={Boolean(failed)}>
-        <ErrorNotice inline raw={failed} detail={set.variables?.on ? m.ownerOnly : undefined}>
+        <ErrorNotice inline detail={failed === OWNER_ONLY ? m.ownerOnly : failed}>
           {m.setFailed}
         </ErrorNotice>
       </Collapse>

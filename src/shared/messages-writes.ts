@@ -11,7 +11,6 @@ const en = {
   ceilingTool: (tool: string) =>
     `Allow changes is off for ${tool}, so nothing below goes above read only. Turn it on above to use these levels.`,
   ceilingEvery: "Changes are off for every WireCat tool in Settings, so nothing below goes above read only.",
-  locked: (from: string) => `Set by ${from} when this tool starts, so it cannot be changed here.`,
   everyHeading: "Changes in every tool",
   everyIntro:
     "One switch for every WireCat tool. Off, no tool sends, changes or deletes anything, whatever its own switch says. Only you can turn it on, here or at a terminal.",
@@ -38,7 +37,6 @@ const ru: typeof en = {
     `Изменения в ${tool} выключены, поэтому уровни ниже не поднимаются выше «только чтение». Включите их выше, чтобы уровни заработали.`,
   ceilingEvery:
     "В настройках изменения выключены для всех инструментов WireCat, поэтому уровни ниже не поднимаются выше «только чтение».",
-  locked: (from) => `Задано через ${from} при запуске инструмента, поэтому здесь не меняется.`,
   everyHeading: "Изменения во всех инструментах",
   everyIntro:
     "Один переключатель для всех инструментов WireCat. Когда он выключен, ни один инструмент ничего не отправляет, не меняет и не удаляет, что бы ни говорил его собственный переключатель. Включить его можете только вы, здесь или в терминале.",
@@ -66,7 +64,6 @@ const es: typeof en = {
     `Los cambios están desactivados en ${tool}, así que nada de lo de abajo pasa de solo lectura. Actívalos arriba para usar estos niveles.`,
   ceilingEvery:
     "En Ajustes los cambios están desactivados para todas las herramientas de WireCat, así que nada de lo de abajo pasa de solo lectura.",
-  locked: (from) => `Lo fija ${from} al iniciar la herramienta, así que aquí no se puede cambiar.`,
   everyHeading: "Cambios en todas las herramientas",
   everyIntro:
     "Un interruptor para todas las herramientas de WireCat. Desactivado, ninguna herramienta envía, cambia ni borra nada, diga lo que diga su propio interruptor. Solo tú puedes activarlo, aquí o en una terminal.",

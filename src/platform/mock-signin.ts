@@ -604,7 +604,7 @@ async function setupScript(s: Script): Promise<SignInEvent> {
 
 export function signInMock(): Pick<
   Platform,
-  "signIn" | "signInAnswer" | "signInStop" | "zoomAppSetup" | "signInOnPortal" | "setupApply"
+  "signIn" | "signInAnswer" | "signInStop" | "zoomAppSetup" | "signInOnPortal" | "signInAccess" | "setupApply"
 > {
   let stop: (() => void) | null = null
   let reply: ((value: string) => void) | null = null
@@ -671,6 +671,12 @@ export function signInMock(): Pick<
     async signInOnPortal(_id, host) {
       await delay(500)
       return query.get("b24-same") === "1" && host === "acme.bitrix24.ru" ? [{ profile: "work", user: "12" }] : []
+    },
+    // `?signin-access=read`: profile personal holds a read-only sign-in, so signing in again starts with changes off.
+    async signInAccess(_id, profile) {
+      await delay(400)
+      if (profile !== "personal" && !linkedProfiles.includes(profile)) return { saved: false, provider: null }
+      return { saved: true, provider: query.get("signin-access") === "read" ? "read" : "read-write" }
     },
   }
 }

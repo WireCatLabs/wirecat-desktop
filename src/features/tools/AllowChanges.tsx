@@ -4,7 +4,7 @@ import { useMessages } from "@/i18n"
 import { errorText } from "@/shared/errors"
 import { goSettingsAt } from "@/shared/go-ai-model"
 import { writesMessages } from "@/shared/messages-writes"
-import { useSetWrites, useWrites } from "@/shared/writes"
+import { OWNER_ONLY, useSetWrites, useWrites } from "@/shared/writes"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
@@ -40,7 +40,7 @@ export function AllowChanges({ tool }: { tool: CatalogTool }) {
               <Switch
                 id={switchId}
                 checked={own.on}
-                disabled={own.locked || set.isPending}
+                disabled={set.isPending}
                 onChange={(on) => set.mutate({ id: tool.id, all: false, on })}
                 aria-describedby={stateId}
                 className="mt-[0.1rem]"
@@ -50,7 +50,7 @@ export function AllowChanges({ tool }: { tool: CatalogTool }) {
                   {m.toolSwitch(tool.name)}
                 </label>
                 <p id={stateId} className="text-[0.9rem] text-ink-soft" aria-live="polite">
-                  {own.locked && own.from ? m.locked(own.from) : own.on ? m.toolOn(tool.name) : m.toolOff(tool.name)}
+                  {own.on ? m.toolOn(tool.name) : m.toolOff(tool.name)}
                 </p>
               </div>
             </div>
@@ -65,7 +65,7 @@ export function AllowChanges({ tool }: { tool: CatalogTool }) {
           </div>
         </Collapse>
         <Collapse open={Boolean(failed)}>
-          <ErrorNotice inline raw={failed} detail={set.variables?.on ? m.ownerOnly : undefined}>
+          <ErrorNotice inline detail={failed === OWNER_ONLY ? m.ownerOnly : failed}>
             {m.setFailed}
           </ErrorNotice>
         </Collapse>
