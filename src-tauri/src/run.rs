@@ -81,8 +81,23 @@ fn agent_env(names: impl Iterator<Item = std::ffi::OsString>) -> Vec<std::ffi::O
 /// catalog, so it is kept when it succeeds too.
 pub const CALLER_ENV: &str = "WIRECAT_CALLER";
 
+/// The one place a background process is made: on Windows a console program started from this windowed app opens a
+/// console window of its own unless told not to, which flashed on the owner's screen at every run.
+pub fn hidden(program: impl AsRef<std::ffi::OsStr>) -> Command {
+    let cmd = Command::new(program);
+    #[cfg(windows)]
+    let cmd = {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let mut cmd = cmd;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        cmd
+    };
+    cmd
+}
+
 pub fn command(program: &Path, args: &[&str], path_env: Option<&std::ffi::OsStr>) -> Command {
-    let mut cmd = Command::new(program);
+    let mut cmd = hidden(program);
     crate::host_open::for_host(&mut cmd);
     cmd.args(args)
         .stdin(Stdio::null())
@@ -108,12 +123,6 @@ pub fn command(program: &Path, args: &[&str], path_env: Option<&std::ffi::OsStr>
     {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
     }
     cmd
 }
@@ -468,7 +477,7 @@ pub(crate) fn kill(child: &mut Child) {
     }
     #[cfg(windows)]
     {
-        let _ = Command::new("taskkill").args(["/PID", &child.id().to_string(), "/T", "/F"]).output();
+        let _ = hidden("taskkill").args(["/PID", &child.id().to_string(), "/T", "/F"]).output();
     }
     // A child that ignores SIGTERM (an npm postinstall, a messenger engine) would outlive the group's leader.
     let deadline = Instant::now() + Duration::from_secs(2);
@@ -489,6 +498,37 @@ pub(crate) fn kill(child: &mut Child) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A process made with `Command::new` outside `hidden` flashes a console window on Windows; the allowed ones open
+    /// a window the owner asked for (a terminal) or never run on Windows.
+    #[test]
+    fn every_background_process_is_made_hidden() {
+        let allowed = [("run.rs", 1), ("terminal.rs", 3)];
+        let mut folders = vec![Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut files = Vec::new();
+        while let Some(folder) = folders.pop() {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() { folders.push(path) } else { files.push(path) }
+            }
+        }
+        let mut found = Vec::new();
+        for path in files {
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            if path.extension().is_none_or(|e| e != "rs") || name.ends_with("_e2e.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            let code = text.split("\nmod tests {").next().unwrap();
+            let count = code.matches("Command::new(").count();
+            let expected = allowed.iter().find(|(file, _)| *file == name).map_or(0, |(_, n)| *n);
+            if count != expected {
+                found
+                    .push(format!("{name}: {count} Command::new, {expected} allowed; use run::hidden or run::command"));
+            }
+        }
+        assert!(found.is_empty(), "{found:#?}");
+    }
 
     #[test]
     fn a_capped_read_keeps_the_cap_and_drains_the_rest() {
