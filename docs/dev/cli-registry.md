@@ -91,7 +91,9 @@ Rust accepts an entry only when:
    `kind: "device"`. The words start with `{profile}` and fill no other slot;
    `stdin: true` sends what the owner types as the command's whole stdin, closed after it. A variable, a setting or a
    flag for what the owner typed (`password`, `clientId`, `clientFile`, `address`, `oauth`, `portal`, `appId`) is
-   refused. Its `accountRemove` words (`signOut`, `remove.keepData`, `remove.deleteData`) start with `{profile}` and
+   refused. A method with a key or a `kind` that no part of the app reads comes from a newer manifest: after its known
+   keys pass these rules, it is left out with a line in the log and the tool stays. With none left, `signIn.methods`
+   is left out and the tool signs in at a terminal. Its `accountRemove` words (`signOut`, `remove.keepData`, `remove.deleteData`) start with `{profile}` and
    fill no other slot, and `remove.dryRun` and `remove.confirm` are cli-core's `--dry-run` and `--yes`: the app adds
    the first to the preview and the second to the real removal, so swapped flags would delete on the preview.
 5. The file is at most 512 KB and the first 32 entries are read.
@@ -114,6 +116,9 @@ own repository's `release.yml` on `main`. So a community tool must publish with 
   nothing of ours is updated, uninstalled or deleted on its behalf; and its npm release must be built by the
   repository the entry names.
 - **What it does not guarantee:** what the binary does once it runs, or that the repository's owner is who they say.
+- **Newer manifests.** A key the app does not read is left out (a sign-in method with one is left out whole), so an
+  older Desktop silently ignores a new key. A key that limits a tool therefore goes inside the method it limits, or
+  under a name older Desktops refuse (the list in rule 4).
 
 ## The registry
 
@@ -406,7 +411,9 @@ for listed tools, and nothing the owner adds reaches another computer.
   site and the user name too, and the password goes on stdin. `owner: "--owner"` (cli-core's resource owner) asks
   the account or organization the sign-in reads, required unless the method has `kind: "device"` (cli-core's
   device-code sign-in: a code shown with the page to enter it on, no stdin); Desktop 0.12.13 and older refuse a tool
-  whose method has either key, so a CLI declares them only once a Desktop that reads them is out. The review
+  whose method has either key, so a CLI declares them only once a Desktop that reads them is out. Desktop 0.12.15
+  and older refuse a tool whose method has any key or kind they do not read; later releases leave that one method
+  out and keep the tool (issue #546). A key of `desktop` that the app does not read is left out the same way. The review
   says the tool signs in in the window, and an update that changes the methods lists the sign-in among the changed
   parts. `accountRemove` (cli-base's `desktop.accountRemove`) has the catalog's shape and gives the account menu
   Sign out and Remove account (`account.rs`); a manifest without it gets `null`. An update that adds it or changes

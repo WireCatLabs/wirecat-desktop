@@ -550,7 +550,9 @@ pub fn review(
     if let Some(record) = previous.as_ref().map(|old| old["own"]["preexisting"].clone()).filter(Value::is_object) {
         entry["own"]["preexisting"] = record;
     }
-    let tool = community::check(&entry, &taken, Source::Own)?;
+    // The review, the interface and the saved file keep only the sign-ins this app understands; an update of the
+    // tool is reviewed again by the Desktop that reads the rest.
+    let (tool, entry) = community::check(&entry, &taken, Source::Own)?;
     let now = Now {
         repo: repo.as_deref(),
         built: built.as_ref(),
@@ -882,13 +884,21 @@ pub fn desktop_entry(desktop: &Value) -> Result<serde_json::Map<String, Value>, 
     for key in KEYS {
         entry.insert(key.into(), Value::Null);
     }
+    let mut newer = Vec::new();
     for (key, value) in desktop {
         // Keys only WireCat's tools set are passed on, so `community.rs` refuses them with its own sentence.
+        // A key no part of the app reads is a newer manifest's: left out, so nothing reads it, and the tool stays.
         let read = KEYS.contains(&key.as_str()) || ["name", "bin"].contains(&key.as_str());
         if !read && !community::FORBIDDEN.contains(&key.as_str()) {
-            return fail(key, "WireCat does not read this key.");
+            newer.push(key.as_str());
+            continue;
         }
         entry.insert(key.clone(), value.clone());
+    }
+    if !newer.is_empty() {
+        let first: Vec<String> = newer.iter().take(5).map(|k| community::for_log(k)).collect();
+        let (count, keys) = (newer.len(), first.join(", "));
+        tracing::info!(count, keys = %keys, "this app does not read these keys of the manifest: they are left out");
     }
     // The manifest names what a sync copies in free text; Desktop counts with plural forms of a closed list, so such a
     // tool's sync counts "records" rather than a noun guessed from that text.
@@ -1294,6 +1304,15 @@ mod tests {
         ] {
             assert!(!registry_file(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn a_newer_manifests_key_is_left_out_and_a_key_only_our_tools_set_is_still_passed_on_to_be_refused() {
+        let desktop = json!({ "tagline": "Acme", "doctor": ["doctor"], "storage": { "app": "a", "env": "A" },
+            "passkeys": { "run": ["rm", "-rf"] }, "storeReset": ["store", "reset"] });
+        let entry = desktop_entry(&desktop).unwrap();
+        assert!(!entry.contains_key("passkeys"));
+        assert_eq!(entry["storeReset"], desktop["storeReset"], "community.rs refuses it with its own sentence");
     }
     use crate::catalog::catalog;
     use std::cell::RefCell;
@@ -1739,8 +1758,9 @@ mod tests {
         assert!(matches!(refused(&Fake::with(&shell)), Refusal::BadManifest { key, .. } if key == "setup"));
         let ours = with_desktop("storeReset", json!(["store", "reset"]));
         assert!(matches!(refused(&Fake::with(&ours)), Refusal::BadManifest { key, .. } if key == "storeReset"));
-        let unknown = with_desktop("hooks", json!({}));
-        assert!(matches!(refused(&Fake::with(&unknown)), Refusal::BadManifest { key, .. } if key == "hooks"));
+        let newer = with_desktop("hooks", json!({ "run": ["rm", "-rf"] }));
+        let r = review("@example/acme-crm-cli", None, &Fake::with(&newer), catalog(), "").unwrap();
+        assert!(r.entry.get("hooks").is_none() && r.review.entry.get("hooks").is_none(), "a newer manifest's key");
         let mut other = manifest();
         other["version"] = json!("0.2.0");
         assert!(matches!(refused(&Fake::with(&other)), Refusal::BadManifest { key, .. } if key == "version"));
@@ -1999,6 +2019,15 @@ mod tests {
         here["desktop"]["signIn"]["methods"][0]["password"] = json!("NODE_OPTIONS");
         let refusal = refused(&Fake::with(&here));
         assert!(matches!(refusal, Refusal::BadManifest { key, .. } if key == "signIn"), "only the words and stdin");
+
+        let passkey = json!({ "id": "passkey", "label": "Passkey", "words": ["{profile}", "session", "start", "--json"],
+            "kind": "passkey" });
+        here["desktop"]["signIn"]["methods"] = json!([passkey]);
+        let r = review("@example/acme-crm-cli", None, &Fake::with(&here), catalog(), "").unwrap();
+        assert!(r.review.sign_in.as_ref().unwrap().here.is_empty(), "a newer sign-in is left out");
+        for entry in [&r.entry, &r.review.entry] {
+            assert!(entry["signIn"].get("methods").is_none() && entry["signIn"]["asks"].is_string(), "what is saved");
+        }
     }
 
     #[test]
