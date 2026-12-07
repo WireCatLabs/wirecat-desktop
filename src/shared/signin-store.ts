@@ -14,6 +14,7 @@ import { findTool, screenOf, signInMethods } from "@/domain/catalog"
 import { type AppPasswordProvider, appPasswordProvider, appPasswordValue, type MailWay } from "@/domain/mail-signin"
 import { type Gap, gapOf } from "@/domain/needs"
 import type { FailedAt } from "@/domain/signin-failure"
+import { isNewer } from "@/domain/status"
 import { isTelegramAppsUrl, keysStillGood, telegramFailure } from "@/domain/telegram-signin"
 import { platform } from "@/platform/bridge"
 import { tooOld as refusedAsOld } from "@/platform/command-error"
@@ -114,6 +115,8 @@ type SignInState = {
     | null
   /** Gmail's way in: the browser, with WireCat's Google app or the owner's own client, or an app password. */
   way: MailWay
+  /** Off asks the provider for reading only, for a method that can (`readOnly`); on by default. */
+  allowChanges: boolean
   /**
    * The plan's own steps before the run. Mail: the provider (`choose`), then the app password. Bitrix24: the portal
    * (`choose`) and the way in, then how to make the webhook and the field it is pasted in, or the local application's
@@ -197,6 +200,7 @@ const closed = {
   planError: null,
   planMissing: null as SignInState["planMissing"],
   way: "browser" as MailWay,
+  allowChanges: true,
   planStep: "choose" as PlanStep,
   portal: "",
   source: {} as Record<string, string>,
@@ -282,9 +286,20 @@ const WRONG_PASSWORD = new Set(["mail.app-password-required", "mail.login-refuse
 const kept = (
   s: Pick<
     SignInState,
-    "address" | "site" | "login" | "owner" | "ownFile" | "ownId" | "way" | "portal" | "appId" | "source"
+    | "address"
+    | "site"
+    | "login"
+    | "owner"
+    | "ownFile"
+    | "ownId"
+    | "way"
+    | "allowChanges"
+    | "portal"
+    | "appId"
+    | "source"
   >,
 ) => ({
+  allowChanges: s.allowChanges,
   address: s.address,
   site: s.site,
   login: s.login,
@@ -337,15 +352,28 @@ export const oauthTooOld = (tool: string | null, method: string | null, installs
 export const methodTooOld = (tool: string | null, method: string | null, installs = useTools.getState().installs) =>
   tooOld(tool, tool ? methodOf(tool, method)?.minVersion : undefined, installs)
 
+/**
+ * The method can ask for reading only on the installed version. An unknown version counts as too old: the words would
+ * reach a tool that refuses an option it does not know.
+ */
+export function readOnlyOffered(tool: string | null, method: string | null, installs = useTools.getState().installs) {
+  const m = tool ? methodOf(tool, method) : undefined
+  if (!tool || !m?.readOnly) return false
+  if (!m.readOnlyMinVersion) return true
+  const version = installs[tool]?.[0]?.version
+  return Boolean(version) && !isNewer(m.readOnlyMinVersion, version as string)
+}
+
 function inputsFor(
   tool: string,
   method: string,
-  s: Pick<SignInState, "address" | "site" | "login" | "owner" | "way" | "portal" | "appId">,
+  s: Pick<SignInState, "address" | "site" | "login" | "owner" | "way" | "allowChanges" | "portal" | "appId">,
 ): SignInInputs {
   const { address, way } = s
   const m = methodOf(tool, method)
   if (!m) return {}
   const inputs: SignInInputs = {}
+  if (!s.allowChanges && readOnlyOffered(tool, method)) inputs.readOnly = true
   if (m.portal && m.appId) {
     inputs.portal = s.portal
     inputs.appId = s.appId.trim()

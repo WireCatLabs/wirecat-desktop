@@ -57,6 +57,7 @@ import { tailscaleMock } from "./mock-tailscale"
 import { tasksMock } from "./mock-tasks"
 import { toolNotificationsMock } from "./mock-tool-notifications"
 import { updateMock } from "./mock-update"
+import { writesMock } from "./mock-writes"
 import type { Repair } from "./repair-schemas"
 import type {
   Diagnosis,
@@ -355,6 +356,11 @@ export function createMock(os: Platform["os"]): Platform {
   const accounts = params.get("accounts")
   if (accounts && !installed.has(accounts)) installed.set(accounts, LATEST[ownerId(accounts)] ?? "1.0.0")
   if (params.has("ydisk-folders")) installed.set("ydisk", LATEST.ydisk ?? "1.0.0")
+  // `?signin-access=1`: Drive and Calendar new enough to sign in for reading only, so their plan offers Allow changes.
+  if (params.has("signin-access")) {
+    installed.set("drive", "0.82.0")
+    installed.set("gcal", "0.42.0")
+  }
   const hubspotOwner = params.get("hubspot-owner")
   if (hubspotOwner) installed.set("hubspot", hubspotOwner === "old" ? "0.11.0" : "0.12.0")
   // The own tool `?own=1` lists starts in the website's screenshots, so its row does not read as a fault.
@@ -852,6 +858,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...quickSearchMock,
     ...settingsMock,
     ...permissionsMock(settingsMock),
+    ...writesMock(),
     async listenLinks(onLink) {
       // `?link=/v1/task/80` (or a whole wirecat:// link) is the link the app started from; a refused one opens as null.
       const link = params.get("link")

@@ -223,6 +223,10 @@ pub struct SignInMethod {
     /// The words that make a new profile sign in by OAuth with the tool's own app (mail's `--method oauth`).
     #[serde(default)]
     pub oauth: Option<Vec<String>>,
+    /// The words that make the sign-in ask the provider for reading only (drive's and gcal's `--access read`), from
+    /// `readOnlyMinVersion`; without them the tool asks for changes too.
+    #[serde(default)]
+    pub read_only: Option<Vec<String>>,
     /// The typed secret is the tool's whole stdin, closed after it: b24 reads its webhook address, or its local
     /// application's key, until EOF; pbx reads a CDR database's password.
     #[serde(default)]

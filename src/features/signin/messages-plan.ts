@@ -12,7 +12,8 @@ import { GITHUB_PLANS } from "./messages-plan-github"
  * Microsoft app, no WireCat Google app yet), `src/providers.ts` (Outlook.com's IMAP switch, Gmail's app password),
  * `session start` (the server found from the address, the domain alone sent to DNS and autoconfig, the password
  * checked before it is saved); gcal 0.19 and drive 0.59 ask for `calendar.readonly` and `drive.readonly`, and keep the
- * owner's client with the sign-in; zoom-cli `docs/zoom-app.md` (no WireCat Zoom app, the Public Client ID).
+ * owner's client with the sign-in; newer ones ask for changes too unless `--access read`, so the steps claim neither
+ * (the "Allow changes" switch says which); zoom-cli `docs/zoom-app.md` (no WireCat Zoom app, the Public Client ID).
  * Yandex Disk (2026-11-18): ydisk-cli PR #7 `docs/installation.md` and cli-docs `content/docs/ydisk*.mdx`, checked
  * against Yandex's register-api and Disk API quickstart (the app type, the Disk rights by Yandex's own labels, the
  * token page; the token checked before it is kept in the keyring, else a private file).
@@ -198,12 +199,12 @@ const en = {
     drive: {
       steps: [
         "Press the button to open Google in your browser.",
-        "Choose the account and allow read-only access to Drive, with WireCat's app.",
+        "Choose the account and allow the access to Drive that WireCat's app asks for.",
         "Come back here. The window goes on by itself.",
       ],
       kept: [
         "Your Google password is typed only on Google's own page.",
-        "Read-only: the tool cannot change your files. The folders you choose are copied to this computer only.",
+        "The folders you choose are copied to this computer only.",
         "The sign-in is saved in your system's password store, or in the tool's own folder when there is none.",
       ],
       own: {
@@ -213,12 +214,12 @@ const en = {
     gcal: {
       steps: [
         "Press the button to open Google in your browser.",
-        "Choose the account and allow read-only access to Calendar, with WireCat's app.",
+        "Choose the account and allow the access to Calendar that WireCat's app asks for.",
         "Come back here. The window goes on by itself.",
       ],
       kept: [
         "Your Google password is typed only on Google's own page.",
-        "Read-only: the tool cannot change your calendar. Your events are copied to this computer only.",
+        "Your events are copied to this computer only.",
         "The sign-in is saved in your system's password store, or in the tool's own folder when there is none.",
       ],
       own: {
@@ -506,12 +507,12 @@ const ru: PlanText = {
     drive: {
       steps: [
         "Нажмите кнопку, чтобы открыть Google в браузере.",
-        "Выберите аккаунт и разрешите приложению WireCat доступ к Диску только для чтения.",
+        "Выберите аккаунт и разрешите доступ к Диску, который запрашивает приложение WireCat.",
         "Вернитесь сюда. Окно само перейдет дальше.",
       ],
       kept: [
         "Пароль от Google вводится только на странице самого Google.",
-        "Только чтение: инструмент не может изменить ваши файлы. Выбранные папки копируются только на этот компьютер.",
+        "Выбранные папки копируются только на этот компьютер.",
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
       own: {
@@ -521,12 +522,12 @@ const ru: PlanText = {
     gcal: {
       steps: [
         "Нажмите кнопку, чтобы открыть Google в браузере.",
-        "Выберите аккаунт и разрешите приложению WireCat доступ к Календарю только для чтения.",
+        "Выберите аккаунт и разрешите доступ к Календарю, который запрашивает приложение WireCat.",
         "Вернитесь сюда. Окно само перейдет дальше.",
       ],
       kept: [
         "Пароль от Google вводится только на странице самого Google.",
-        "Только чтение: инструмент не может изменить ваш календарь. События копируются только на этот компьютер.",
+        "События копируются только на этот компьютер.",
         "Вход сохраняется в системном хранилище паролей, а если его нет — в папке самого инструмента.",
       ],
       own: {
@@ -815,12 +816,12 @@ const es: PlanText = {
     drive: {
       steps: [
         "Pulsa el botón para abrir Google en el navegador.",
-        "Elige la cuenta y permite a la app de WireCat acceso de solo lectura a Drive.",
+        "Elige la cuenta y permite el acceso a Drive que pide la app de WireCat.",
         "Vuelve aquí. La ventana continúa sola.",
       ],
       kept: [
         "Tu contraseña de Google solo se escribe en la propia página de Google.",
-        "Solo lectura: la herramienta no puede cambiar tus archivos. Las carpetas que elijas se copian solo a este equipo.",
+        "Las carpetas que elijas se copian solo a este equipo.",
         "El inicio de sesión se guarda en el almacén de contraseñas del sistema, o en la carpeta de la propia herramienta si no hay ninguno.",
       ],
       own: {
@@ -830,12 +831,12 @@ const es: PlanText = {
     gcal: {
       steps: [
         "Pulsa el botón para abrir Google en el navegador.",
-        "Elige la cuenta y permite a la app de WireCat acceso de solo lectura a Calendar.",
+        "Elige la cuenta y permite el acceso a Calendar que pide la app de WireCat.",
         "Vuelve aquí. La ventana continúa sola.",
       ],
       kept: [
         "Tu contraseña de Google solo se escribe en la propia página de Google.",
-        "Solo lectura: la herramienta no puede cambiar tu calendario. Tus eventos se copian solo a este equipo.",
+        "Tus eventos se copian solo a este equipo.",
         "El inicio de sesión se guarda en el almacén de contraseñas del sistema, o en la carpeta de la propia herramienta si no hay ninguno.",
       ],
       own: {

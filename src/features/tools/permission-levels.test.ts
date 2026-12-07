@@ -30,6 +30,7 @@ const cmd = (path: string, writes: boolean, available = true): CommandAccess => 
 const view = (p: Partial<Permissions>): Permissions => ({
   levels: [],
   ceiling: null,
+  ceilingSource: null,
   commands: [],
   commandsError: null,
   ...p,

@@ -589,6 +589,8 @@ function createTauri(): Platform {
       invoke("settings_set", { id, profile, defaults, setting, value }),
     settingsUnset: (id, profile, defaults, setting) => invoke("settings_unset", { id, profile, defaults, setting }),
     permissionsShow: (id, profile) => call(PermissionsSchema, "permissions_show", { id, profile }),
+    writesShow: (id) => invoke("writes_show", { id }),
+    writesSet: (id, all, on) => invoke("writes_set", { id, all, on }),
     checkUpdate: async () => {
       // A later check that finds nothing keeps the update already offered installable.
       const next = await check()

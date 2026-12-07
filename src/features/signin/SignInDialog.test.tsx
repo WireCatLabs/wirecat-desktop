@@ -1009,6 +1009,29 @@ describe("the setup wizard every tool shares", () => {
     expect(within(dialog).getByRole("button", { name: "Try again" })).toHaveFocus()
   })
 
+  it("Allow changes: on by default, and off signs in for reading only on a version that can", async () => {
+    useTools.setState({
+      installs: { drive: [{ path: "/bin/drive", version: "0.82.0", manager: "npm", problem: null }] },
+    })
+    const dialog = await plan("drive")
+    const allow = within(dialog).getByRole("switch", { name: "Allow changes" })
+    expect(allow).toHaveAttribute("aria-checked", "true")
+    await userEvent.click(allow)
+    expect(within(dialog).getByText(/will ask for reading only/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
+    await vi.waitFor(() => expect(platform.signIn).toHaveBeenCalled())
+    expect(vi.mocked(platform.signIn).mock.calls[0]?.[4]).toMatchObject({ readOnly: true })
+  })
+
+  it("Allow changes: a version from before reading-only sign-ins, or an unknown one, gets no switch", async () => {
+    useTools.setState({ installs: { gcal: [{ path: "/bin/gcal", version: "0.41.3", manager: "npm", problem: null }] } })
+    const dialog = await plan("gcal")
+    expect(within(dialog).queryByRole("switch", { name: "Allow changes" })).toBeNull()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
+    await vi.waitFor(() => expect(platform.signIn).toHaveBeenCalled())
+    expect(vi.mocked(platform.signIn).mock.calls[0]?.[4]?.readOnly).toBeUndefined()
+  })
+
   it("Zoom app: a checklist with each value to copy, the Public Client ID, and transcript files as the way without an app", async () => {
     const set = vi.spyOn(platform, "settingsSet").mockResolvedValue()
     const dialog = await plan("zm")

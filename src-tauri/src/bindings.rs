@@ -56,6 +56,7 @@ fn types() -> Types {
         .register::<crate::search_harder::HarderStatus>()
         .register::<crate::search_harder::HarderOutcome>()
         .register::<crate::local_only::LocalOnly>()
+        .register::<crate::writes::Writes>()
         .register::<crate::owner::OwnerRead>()
         .register::<crate::business::CompaniesRead>()
         .register::<crate::business::CompanyPage>()

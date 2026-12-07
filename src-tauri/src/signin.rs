@@ -81,6 +81,9 @@ pub struct Inputs {
     /// Sign in in the browser with the tool's own app, which a new mail profile for Gmail would not do by itself.
     #[serde(default)]
     pub oauth: bool,
+    /// The owner turned "Allow changes" off: the provider is asked for reading only.
+    #[serde(default)]
+    pub read_only: bool,
     /// The portal a local application signs in to; its id and key come with it, the key in `password`.
     pub portal: Option<String>,
     pub app_id: Option<String>,
@@ -185,6 +188,9 @@ pub fn args(tool: &Tool, method: &str, profile: &str, inputs: Inputs) -> Result<
         client = Some(file);
     } else if inputs.oauth {
         args.extend(method.oauth.clone().ok_or_else(|| "This sign-in takes no browser choice.".to_string())?);
+    }
+    if inputs.read_only {
+        args.extend(method.read_only.clone().ok_or_else(|| "This sign-in cannot ask for reading only.".to_string())?);
     }
     Ok(Prepared { args, env, stdin, unset, _client: client, first: None })
 }
@@ -778,6 +784,16 @@ mod tests {
         let prepared = args(email, "gmail", "work", own).unwrap();
         assert!(!prepared.args.contains(&"--method".to_string()));
         assert!(args(email, "imap", "work", Inputs { oauth: true, ..Inputs::default() }).is_err());
+    }
+
+    #[test]
+    fn reading_only_adds_the_methods_own_words_and_is_refused_where_it_has_none() {
+        let read = || Inputs { read_only: true, ..Inputs::default() };
+        for tool in ["drive", "gcal"] {
+            let words = args(catalog::tool(tool).unwrap(), "browser", "work", read()).unwrap().args;
+            assert_eq!(words, ["work", "session", "start", "--json", "--access", "read"], "{tool}");
+        }
+        assert!(args(catalog::tool("tg").unwrap(), "qr", "work", read()).is_err());
     }
 
     #[test]

@@ -66,4 +66,6 @@ export type SignInInputs = {
   login?: string
   /** The account or organization the sign-in reads, for a method that names cli-core's `--owner`. */
   owner?: string
+  /** "Allow changes" was turned off: the method's `readOnly` words ask the provider for reading only. */
+  readOnly?: boolean
 }

@@ -1,6 +1,6 @@
 use super::{attempt, known_tool};
 use crate::error::AppError;
-use crate::{permissions, settings};
+use crate::{permissions, settings, writes};
 
 #[tauri::command]
 pub async fn settings_show(id: String, profile: Option<String>) -> Result<settings::Settings, AppError> {
@@ -47,6 +47,26 @@ pub async fn permissions_show(id: String, profile: Option<String>) -> Result<per
     crate::log::command("permissions_show", async move {
         let tool = known_tool(&id)?;
         attempt(move || permissions::show(tool, profile.as_deref())).await
+    })
+    .await
+}
+
+/// The tool's "Allow changes" switch and, from the same answer, the one for every `WireCat` tool.
+#[tauri::command]
+pub async fn writes_show(id: String) -> Result<writes::Writes, AppError> {
+    crate::log::command("writes_show", async move {
+        let tool = known_tool(&id)?;
+        attempt(move || writes::show(tool)).await
+    })
+    .await
+}
+
+/// `all` changes the switch for every `WireCat` tool through this tool's `config set`.
+#[tauri::command]
+pub async fn writes_set(id: String, all: bool, on: bool) -> Result<(), AppError> {
+    crate::log::command("writes_set", async move {
+        let tool = known_tool(&id)?;
+        attempt(move || writes::set(tool, all, on)).await
     })
     .await
 }

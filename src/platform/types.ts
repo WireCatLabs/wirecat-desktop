@@ -99,6 +99,7 @@ import type {
   TemplatePreview,
   ToolNetwork,
   TranscriptsFound,
+  Writes,
   ZoomAppAnswer,
 } from "./bindings"
 import type { BotProfile, BotResult } from "./bot-schemas"
@@ -973,6 +974,10 @@ export type Platform = {
   settingsUnset(id: string, profile: string | null, defaults: boolean, setting: string): Promise<void>
   /** Levels the owner set, plus per-command access when the tool reports it. Saved with `settingsSet`. */
   permissionsShow(id: string, profile: string | null): Promise<Permissions>
+  /** The tool's "Allow changes" switch and the one for every tool, each null when the installed version has none. */
+  writesShow(id: string): Promise<Writes>
+  /** `all` changes the switch for every WireCat tool through this tool. Rejects with the tool's own message. */
+  writesSet(id: string, all: boolean, on: boolean): Promise<void>
   /** Null when this is the newest release. */
   checkUpdate(): Promise<AppUpdate | null>
   /** Downloads and installs the update `checkUpdate` found; the app keeps running until `restart`. */

@@ -28,12 +28,22 @@ pub struct CommandAccess {
     pub permission: Option<String>,
 }
 
+/// What holds every level at the ceiling: the first-run answer, which `writes.all` also writes, or this tool's own
+/// `writes` switch (cli-core names it "writes switch for <tool>").
+#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum CeilingSource {
+    Setup,
+    ToolSwitch,
+}
+
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Permissions {
     /// What the owner wrote, nearest layer first as the tool resolved it. Built-in defaults are not here.
     pub levels: Vec<OwnLevel>,
     pub ceiling: Option<String>,
+    pub ceiling_source: Option<CeilingSource>,
     /// `None` when the tool does not say per command whether this profile may run it.
     pub commands: Option<Vec<CommandAccess>>,
     pub commands_error: Option<String>,
@@ -52,7 +62,7 @@ fn is_key(key: &str) -> bool {
 }
 
 /// Keys and levels pass by shape, not through `redact::json`: its key masking would hide `account.*` levels.
-fn own_levels(item: &Value, env_prefix: &str) -> (Vec<OwnLevel>, Option<String>) {
+fn own_levels(item: &Value, env_prefix: &str) -> (Vec<OwnLevel>, Option<(String, CeilingSource)>) {
     let row = item["settings"].as_array().and_then(|rows| rows.iter().find(|r| r["setting"] == "permissions"));
     let Some(row) = row else { return (Vec::new(), None) };
     let mut ceiling = None;
@@ -60,7 +70,9 @@ fn own_levels(item: &Value, env_prefix: &str) -> (Vec<OwnLevel>, Option<String>)
     for (key, level) in row["value"].as_object().into_iter().flatten() {
         let Some(level) = level.as_str().filter(|l| LEVELS.contains(l)) else { continue };
         if key == CEILING_KEY {
-            ceiling = Some(level.to_string());
+            let by_switch = row["sources"][key].as_str().is_some_and(|s| s.starts_with("writes switch for "));
+            let source = if by_switch { CeilingSource::ToolSwitch } else { CeilingSource::Setup };
+            ceiling = Some((level.to_string(), source));
             continue;
         }
         if !is_key(key) {
@@ -119,7 +131,8 @@ pub fn show(tool: &Tool, profile: Option<&str>) -> Result<Permissions, String> {
         Some(v) if out.code == Some(0) && v.get("item").is_some() => &v["item"],
         _ => return Err(settings::failure(&out, json.as_ref())),
     };
-    let (levels, ceiling) = own_levels(item, &tool.storage.env);
+    let (levels, held) = own_levels(item, &tool.storage.env);
+    let (ceiling, ceiling_source) = held.map_or((None, None), |(level, source)| (Some(level), Some(source)));
 
     // Without a profile the tool has no levels to check a command against, so it reports none.
     let (commands, commands_error) = match profile {
@@ -129,7 +142,7 @@ pub fn show(tool: &Tool, profile: Option<&str>) -> Result<Permissions, String> {
             Err(e) => (None, Some(e)),
         },
     };
-    Ok(Permissions { levels, ceiling, commands, commands_error })
+    Ok(Permissions { levels, ceiling, ceiling_source, commands, commands_error })
 }
 
 fn listed(tool: &Tool, src: &PermissionsSource, profile: &str) -> Result<Option<Vec<CommandAccess>>, String> {
@@ -157,12 +170,19 @@ mod tests {
                          "messages": "config file: personal.defaults", "*": "setup answer"}}
         ]});
         let (levels, ceiling) = own_levels(&item, "TG");
-        assert_eq!(ceiling.as_deref(), Some("readonly"));
+        assert_eq!(ceiling, Some(("readonly".into(), CeilingSource::Setup)));
         assert_eq!(levels.len(), 2, "unknown levels and malformed keys are dropped");
         let account = levels.iter().find(|l| l.key == "account.devices.end").unwrap();
         assert_eq!((account.level.as_str(), account.origin), ("allow", Origin::Profile));
         let messages = levels.iter().find(|l| l.key == "messages").unwrap();
         assert_eq!(messages.origin, Origin::Defaults);
+    }
+
+    #[test]
+    fn a_ceiling_from_the_tools_own_writes_switch_is_told_apart() {
+        let item = json!({"settings": [{"setting": "permissions", "from": "config file", "value": {"*": "readonly"},
+                                        "sources": {"*": "writes switch for drive"}}]});
+        assert_eq!(own_levels(&item, "DRIVE").1, Some(("readonly".into(), CeilingSource::ToolSwitch)));
     }
 
     #[test]

@@ -118,6 +118,9 @@ const ToolSchema = v.object({
             clientId: v.optional(v.string()),
             oauth: v.optional(v.array(v.string())),
             oauthMinVersion: v.optional(v.string()),
+            /** The words that ask the provider for reading only (`--access read`), from `readOnlyMinVersion`. */
+            readOnly: v.optional(v.array(v.string())),
+            readOnlyMinVersion: v.optional(v.string()),
             /** The typed secret is the tool's whole stdin (b24's webhook or app key, a CDR password), in `password`. */
             stdin: v.optional(v.boolean()),
             /** The flags for a local application's portal and id (b24's `--portal`, `--client-id`). */

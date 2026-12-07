@@ -2155,6 +2155,20 @@ export type UpdateProgress = {
 	total: number | null,
 };
 
+export type WriteSwitch = {
+	on: boolean,
+	/**  The tool's own words for where the value comes from. */
+	from: string | null,
+	/**  Set by an environment variable (`<PREFIX>_READ_ONLY`), which `config set` cannot override. */
+	locked: boolean,
+};
+
+/**  `None` for a switch the installed tool does not report: a version from before it, never a guessed value. */
+export type Writes = {
+	tool: WriteSwitch | null,
+	all: WriteSwitch | null,
+};
+
 export type ZoomAppAnswer = { state: "ready"; setup: ZoomAppSetup } | 
 /**  The installed zm has no `app` command; the window uses its built-in list. */
 { state: "old" } | { state: "failed"; message: string };

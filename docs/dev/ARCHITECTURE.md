@@ -439,6 +439,8 @@ src-tauri/src/
   config_repair.rs a tool's broken config file mended through its own repair command; values are never printed.
   store_recover.rs a damaged store: the tool's `store recover` report and its steps, each run as the tool wrote it.
   permissions.rs the Permissions block: each command's level per profile, from the tool's own config.
+  writes.rs     "Allow changes": cli-core's `writes` (one tool) and `writes.all` (every tool) from `config show`,
+                changed with that tool's `config set`; a version without the rows shows no switch.
   zoom_app.rs   what zm needs made in the Zoom App Marketplace, from `zm app --json`.
   cache.rs      what the app remembers about a tool's program while it runs (memory only).
   command_tree.rs what an installed tool can run, from its own `commands --json`, read once per installed version and

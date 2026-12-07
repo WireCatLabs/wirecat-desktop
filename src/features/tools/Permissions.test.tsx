@@ -117,6 +117,7 @@ describe("Permissions", () => {
           : { key: "messages", level: "allow", origin: "profile", from: "config file: personal.profiles.work" },
       ],
       ceiling: null,
+      ceilingSource: null,
       commands: null,
       commandsError: null,
     }))
@@ -164,6 +165,7 @@ describe("Permissions", () => {
         { key: "messages", level: "readonly", origin: "profile", from: "config file: personal.profiles.default" },
       ],
       ceiling: "readonly",
+      ceilingSource: "setup",
       commands: null,
       commandsError: null,
     })
@@ -174,10 +176,25 @@ describe("Permissions", () => {
     expect(screen.getByText(/you chose this when you first set up WireCat/)).toBeInTheDocument()
   })
 
+  it("points to the tool's own switch, not to setup, when that switch holds the ceiling", async () => {
+    vi.spyOn(platform, "permissionsShow").mockResolvedValue({
+      levels: [],
+      ceiling: "readonly",
+      ceilingSource: "toolSwitch",
+      commands: null,
+      commandsError: null,
+    })
+    localStorage.setItem("wirecat.config.last", JSON.stringify({ targets: { tg: "personal" } }))
+    show()
+    expect(await screen.findByText(/Allow changes is off for Telegram/)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Open setup" })).not.toBeInTheDocument()
+  })
+
   it("says why no terminal opened for the first-run answer, with the command to run", async () => {
     vi.spyOn(platform, "permissionsShow").mockResolvedValue({
       levels: [],
       ceiling: "readonly",
+      ceilingSource: "setup",
       commands: null,
       commandsError: null,
     })
@@ -196,6 +213,7 @@ describe("Permissions", () => {
     vi.spyOn(platform, "permissionsShow").mockResolvedValue({
       levels: [],
       ceiling: null,
+      ceilingSource: null,
       commands: null,
       commandsError: null,
     })

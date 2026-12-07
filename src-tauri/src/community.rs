@@ -462,8 +462,19 @@ fn sign_in_methods(methods: &Value) -> Result<(), Problem> {
 const METHOD_KEYS: [&str; 8] = ["id", "label", "words", "stdin", "site", "login", "owner", "kind"];
 /// Method keys the app reads only from `WireCat`'s own tools: each hands what the owner typed to a variable, a setting
 /// or a flag that no review covers, or gates the method on a version. Known, so a community tool's is refused.
-pub(crate) const BUILT_IN_METHOD_KEYS: [&str; 9] =
-    ["address", "password", "clientFile", "clientId", "oauth", "oauthMinVersion", "portal", "appId", "minVersion"];
+pub(crate) const BUILT_IN_METHOD_KEYS: [&str; 11] = [
+    "address",
+    "password",
+    "clientFile",
+    "clientId",
+    "oauth",
+    "oauthMinVersion",
+    "readOnly",
+    "readOnlyMinVersion",
+    "portal",
+    "appId",
+    "minVersion",
+];
 
 /// What a method holds that this app does not read: a newer manifest's key or kind. Such a method is never run in
 /// part, since what the app would leave out may be what makes it safe.

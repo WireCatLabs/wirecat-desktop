@@ -13,6 +13,7 @@ import {
   methodOf,
   oauthTooOld,
   ownerRequired,
+  readOnlyOffered,
   setClientFile,
   setPassword,
   useSignIn,
@@ -23,9 +24,11 @@ import { Button } from "@/ui/Button"
 import { Disclosure } from "@/ui/Disclosure"
 import { useFieldError } from "@/ui/FieldError"
 import { wideFieldClass } from "@/ui/field"
+import { Switch } from "@/ui/Switch"
 import { AsteriskSource } from "./AsteriskSource"
 import { BitrixSteps } from "./BitrixSteps"
 import { AppPasswordStep, GoogleClient } from "./MailSteps"
+import { accessMessages } from "./messages-access"
 import { mailMessages } from "./messages-mail"
 import { type PlanText, planFor, planMessages } from "./messages-plan"
 import { telegramMessages } from "./messages-telegram"
@@ -40,6 +43,7 @@ export function Plan() {
   const tm = useMessages(telegramMessages)
   const wm = useMessages(wizardMessages)
   const toolM = useMessages(toolsMessages)
+  const installs = useTools((t) => t.installs)
   const provider = guidedProvider(s)
   const route = routeOf(s)
   const chosen = tool ? methodOf(tool, method) : undefined
@@ -130,6 +134,7 @@ export function Plan() {
         {!gmail && plan?.own && chosen && (chosen.clientFile || chosen.clientId) && (
           <OwnApp own={plan.own} kind={chosen.clientFile ? "file" : "id"} m={m} />
         )}
+        {readOnlyOffered(tool, method, installs) && <AllowChanges />}
       </div>
       <section className="flex flex-col gap-2 border-line border-t pt-4">
         <h3 className="text-[1.15rem] font-semibold text-ink">{m.kept}</h3>
@@ -143,6 +148,33 @@ export function Plan() {
         </ul>
       </section>
     </div>
+  )
+}
+
+/** On by default: a sign-in asks for changes too unless the owner turns it off here (`--access read`). */
+function AllowChanges() {
+  const m = useMessages(accessMessages)
+  const on = useSignIn((s) => s.allowChanges)
+  const id = useId()
+  const said = useId()
+  return (
+    <section className="flex items-start gap-3">
+      <Switch
+        id={id}
+        checked={on}
+        onChange={(allowChanges) => useSignIn.setState({ allowChanges })}
+        aria-describedby={said}
+        className="mt-[0.1rem]"
+      />
+      <div className="flex flex-col gap-0.5">
+        <label htmlFor={id} className="cursor-pointer font-medium text-ink">
+          {m.label}
+        </label>
+        <p id={said} className="text-[0.95rem] leading-snug text-ink-soft" aria-live="polite">
+          {on ? m.on : m.off}
+        </p>
+      </div>
+    </section>
   )
 }
 

@@ -6,8 +6,8 @@ export const RU_GIVES: Record<string, string> = {
   wa: "Агент сможет читать ваши чаты в WhatsApp, искать в них и отправлять сообщения, когда вы попросите.",
   slk: "Агент сможет читать и писать в вашем рабочем пространстве Slack от вашего имени.",
   zm: "Агент сможет находить ваши встречи в Zoom и читать их расшифровки и итоги.",
-  drive: "Агент сможет находить и читать ваши файлы на Google Drive. Изменять их он не сможет.",
-  gcal: "Агент сможет находить и читать события вашего Google Календаря. Изменять календарь он не сможет.",
+  drive: "Агент сможет находить и читать ваши файлы на Google Drive, а менять их, если вы разрешите.",
+  gcal: "Агент сможет находить и читать события вашего Google Календаря, а менять календарь, если вы разрешите.",
   email:
     "Агент сможет искать и читать вашу почту на этом компьютере. Синхронизация копирует почту сюда и никогда не меняет ваш ящик.",
   notion: "Агент сможет читать страницы и базы данных Notion, которые видит ваш токен.",
@@ -29,8 +29,8 @@ export const RU_ASKS: Record<string, string> = {
   slk: "User OAuth Token (xoxp-) приложения Slack, которое вы создаете в своем рабочем пространстве по манифесту из slk.",
   zm: "Страница Zoom, которую вы открываете кнопкой в WireCat, чтобы разрешить доступ. Сначала Zoom нужно ваше собственное приложение, которое один раз создается в Zoom App Marketplace.",
   drive:
-    "Страница Google, которую вы открываете кнопкой в WireCat. Там выберите аккаунт и разрешите доступ к Drive только на чтение.",
-  gcal: "Страница Google, которую вы открываете кнопкой в WireCat. Там выберите аккаунт и разрешите доступ к Календарю только на чтение.",
+    "Страница Google, которую вы открываете кнопкой в WireCat. Там выберите аккаунт и разрешите доступ к Drive, который она запрашивает.",
+  gcal: "Страница Google, которую вы открываете кнопкой в WireCat. Там выберите аккаунт и разрешите доступ к Календарю, который она запрашивает.",
   email:
     "Ваш адрес почты, затем вход Microsoft в браузере или пароль приложения — отдельный пароль только для этой программы.",
   notion: "Личный токен доступа Notion или токен внутреннего подключения, которое вы создали в Notion.",
@@ -56,8 +56,8 @@ export const ES_GIVES: Record<string, string> = {
   wa: "Tu agente podrá leer y buscar en tus chats de WhatsApp, y enviar mensajes cuando se lo pidas.",
   slk: "Tu agente podrá leer y escribir en tu espacio de trabajo de Slack en tu nombre.",
   zm: "Tu agente podrá encontrar tus reuniones de Zoom y leer sus transcripciones y resúmenes.",
-  drive: "Tu agente podrá encontrar y leer tus archivos de Google Drive. No puede cambiarlos.",
-  gcal: "Tu agente podrá encontrar y leer los eventos de tu Google Calendar. No puede cambiar tu calendario.",
+  drive: "Tu agente podrá encontrar y leer tus archivos de Google Drive, y cambiarlos si lo permites.",
+  gcal: "Tu agente podrá encontrar y leer los eventos de tu Google Calendar, y cambiar tu calendario si lo permites.",
   email:
     "Tu agente podrá buscar y leer tu correo en este equipo. La sincronización copia el correo aquí y nunca cambia tu buzón.",
   notion: "Tu agente podrá leer las páginas y bases de datos de Notion que ve tu token.",
@@ -81,8 +81,8 @@ export const ES_ASKS: Record<string, string> = {
   slk: "El User OAuth Token (xoxp-) de una app de Slack que creas en tu espacio de trabajo con el manifiesto que da slk.",
   zm: "Una página de Zoom que abres con un botón en WireCat, para aprobar el acceso. Antes, Zoom necesita una app tuya, que se crea una sola vez en el Zoom App Marketplace.",
   drive:
-    "Una página de Google que abres con un botón en WireCat. Allí elige la cuenta y permite el acceso de solo lectura a Drive.",
-  gcal: "Una página de Google que abres con un botón en WireCat. Allí elige la cuenta y permite el acceso de solo lectura a Calendar.",
+    "Una página de Google que abres con un botón en WireCat. Allí elige la cuenta y permite el acceso a Drive que pide.",
+  gcal: "Una página de Google que abres con un botón en WireCat. Allí elige la cuenta y permite el acceso a Calendar que pide.",
   email:
     "Tu dirección de correo, y después el inicio de sesión de Microsoft en el navegador o una contraseña de aplicación: una contraseña solo para este programa.",
   notion: "Un token de acceso personal de Notion, o el token de una conexión interna que creaste en Notion.",
