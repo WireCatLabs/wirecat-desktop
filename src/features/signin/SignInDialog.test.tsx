@@ -1024,7 +1024,7 @@ describe("the setup wizard every tool shares", () => {
     expect(vi.mocked(platform.signIn).mock.calls[0]?.[4]).toMatchObject({ readOnly: true })
   })
 
-  it("Allow changes: signing in again starts from a read-only sign-in, even when Start is pressed before it is read", async () => {
+  it("Allow changes: signing in again starts from a read-only sign-in, and Start waits for it", async () => {
     useTools.setState({
       installs: { drive: [{ path: "/bin/drive", version: "0.82.0", manager: "npm", problem: null }] },
     })
@@ -1034,19 +1034,23 @@ describe("the setup wizard every tool shares", () => {
     const allow = within(dialog).getByRole("switch", { name: "Allow changes" })
     expect(access).toHaveBeenCalledWith("drive", "personal")
     expect(allow).toBeDisabled()
-    await userEvent.click(within(dialog).getByRole("button", { name: "Start sign-in" }))
-    expect(platform.signIn).not.toHaveBeenCalled()
+    const start = within(dialog).getByRole("button", { name: "Start sign-in" })
+    expect(start).toBeDisabled()
+    expect(within(dialog).getByText(/Checking what this profile's sign-in allows now/)).toBeInTheDocument()
     await act(async () => answer({ saved: true, provider: "read" }))
+    await vi.waitFor(() => expect(start).not.toBeDisabled())
+    expect(within(dialog).queryByText(/Could not check this profile's access/)).toBeNull()
+    await userEvent.click(start)
     await vi.waitFor(() => expect(platform.signIn).toHaveBeenCalled())
     expect(vi.mocked(platform.signIn).mock.calls[0]?.[4]).toMatchObject({ readOnly: true })
   })
 
   it.each([
-    ["a read-write sign-in", { saved: true, provider: "read-write" }, "true"],
-    ["a sign-in that does not say", { saved: true, provider: null }, "false"],
-    ["a sign-in whose access is unknown", { saved: true, provider: "unknown" }, "false"],
-    ["a failed read", null, "false"],
-  ])("Allow changes: signing in again after %s never widens it unasked", async (_, answer, checked) => {
+    ["a read-write sign-in", { saved: true, provider: "read-write" }, "true", false],
+    ["a sign-in that does not say", { saved: true, provider: null }, "false", true],
+    ["a sign-in whose access is unknown", { saved: true, provider: "unknown" }, "false", true],
+    ["a failed read", null, "false", true],
+  ])("Allow changes: signing in again after %s never widens it unasked", async (_, answer, checked, unread) => {
     useTools.setState({ installs: { gcal: [{ path: "/bin/gcal", version: "0.42.0", manager: "npm", problem: null }] } })
     const access = vi.spyOn(platform, "signInAccess")
     if (answer) access.mockResolvedValue(answer)
@@ -1055,6 +1059,7 @@ describe("the setup wizard every tool shares", () => {
     const allow = within(dialog).getByRole("switch", { name: "Allow changes" })
     await vi.waitFor(() => expect(allow).toHaveAttribute("aria-checked", checked))
     expect(allow).not.toBeDisabled()
+    expect(Boolean(within(dialog).queryByText(/Could not check this profile's access/))).toBe(unread)
   })
 
   it("Allow changes: a version from before reading-only sign-ins, or an unknown one, gets no switch", async () => {

@@ -301,8 +301,23 @@ pub fn access(tool: &Tool, profile: &str) -> Result<SignInAccess, String> {
 
 fn access_of(json: &serde_json::Value) -> SignInAccess {
     let item = &json["item"];
-    let provider = item["access"]["provider"].as_str().filter(|p| ["read-write", "read", "unknown"].contains(p));
+    let said = item["access"]["provider"].as_str().filter(|p| ["read-write", "read", "unknown"].contains(p));
+    let provider = said.or_else(|| calendar_access(&item["scopes"]));
     SignInAccess { saved: item["state"] != "missing", provider: provider.map(str::to_string) }
+}
+
+/// gcal names its access only after asking Google (`--check`), which fails on an expired sign-in, the usual reason to
+/// sign in again; the scopes its plain status lists say the same offline.
+fn calendar_access(scopes: &serde_json::Value) -> Option<&'static str> {
+    const SCOPE: &str = "https://www.googleapis.com/auth/calendar";
+    let held: Vec<&str> = scopes.as_array()?.iter().filter_map(serde_json::Value::as_str).collect();
+    if held.iter().any(|s| *s == SCOPE || *s == format!("{SCOPE}.events")) {
+        Some("read-write")
+    } else if held.iter().any(|s| *s == format!("{SCOPE}.readonly")) {
+        Some("read")
+    } else {
+        None
+    }
 }
 
 fn user_id(v: &serde_json::Value) -> Option<String> {
@@ -857,6 +872,14 @@ mod tests {
         assert_eq!(status(json!({"state": "saved", "scopes": []})).provider, None, "a version that does not say");
         assert_eq!(status(json!({"state": "saved", "access": {"provider": "admin"}})).provider, None);
         assert!(!status(json!({"state": "missing", "verified": false})).saved);
+        let scopes = |list: &[&str]| status(json!({"state": "saved", "scopes": list})).provider;
+        let calendar = "https://www.googleapis.com/auth/calendar";
+        let events = format!("{calendar}.events");
+        let readonly = format!("{calendar}.readonly");
+        assert_eq!(scopes(&[&readonly, &events]).as_deref(), Some("read-write"), "gcal offline, no --check");
+        assert_eq!(scopes(&[calendar]).as_deref(), Some("read-write"));
+        assert_eq!(scopes(&["openid", &readonly]).as_deref(), Some("read"));
+        assert_eq!(scopes(&["openid"]), None);
     }
 
     #[test]

@@ -1764,7 +1764,7 @@
       "signIn": {
         "gives": "Lets your agent find your calendar events and read them. With a current version of the tool, it can also change your calendar if you allow changes.",
         "asks": "A Google page you open from WireCat with one button. Choose the account there and allow the access to Calendar it asks for.",
-        "identity": ["{profile}", "session", "status", "--check", "--no-record", "--json"],
+        "identity": ["{profile}", "session", "status", "--no-record", "--json"],
         "methods": [
           {
             "id": "browser",

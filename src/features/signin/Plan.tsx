@@ -158,6 +158,7 @@ export function Plan() {
 function AllowChanges() {
   const m = useMessages(accessMessages)
   const on = useSignIn((s) => s.allowChanges)
+  const unread = useSignIn((s) => s.accessUnread)
   const id = useId()
   const said = useId()
   return (
@@ -175,7 +176,7 @@ function AllowChanges() {
           {m.label}
         </label>
         <p id={said} className="text-[0.95rem] leading-snug text-ink-soft" aria-live="polite">
-          {on === null ? m.reading : on ? m.on : m.off}
+          {on === null ? m.reading : on ? m.on : `${unread ? `${m.unread} ` : ""}${m.off}`}
         </p>
       </div>
     </section>

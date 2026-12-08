@@ -120,6 +120,8 @@ type SignInState = {
    * already starts from the access it holds, `null` while that is read.
    */
   allowChanges: boolean | null
+  /** The profile's access could not be read or was not said, so the switch started off for that reason. */
+  accessUnread: boolean
   /**
    * The plan's own steps before the run. Mail: the provider (`choose`), then the app password. Bitrix24: the portal
    * (`choose`) and the way in, then how to make the webhook and the field it is pasted in, or the local application's
@@ -204,6 +206,7 @@ const closed = {
   planMissing: null as SignInState["planMissing"],
   way: "browser" as MailWay,
   allowChanges: true as boolean | null,
+  accessUnread: false,
   planStep: "choose" as PlanStep,
   portal: "",
   source: {} as Record<string, string>,
@@ -297,12 +300,14 @@ const kept = (
     | "ownId"
     | "way"
     | "allowChanges"
+    | "accessUnread"
     | "portal"
     | "appId"
     | "source"
   >,
 ) => ({
   allowChanges: s.allowChanges,
+  accessUnread: s.accessUnread,
   address: s.address,
   site: s.site,
   login: s.login,
@@ -580,16 +585,20 @@ export const useSignIn = create<SignInState>()((set, get) => {
    * changes on; a read-only one, an unknown answer or a failed read start off.
    */
   let accessRead: Promise<void> = Promise.resolve()
+  let beginWaits = false
   const readAccess = (tool: string, profile: string) => {
     accessRead = platform
       .signInAccess(tool, profile)
       .then(
-        (a) => !a.saved || a.provider === "read-write",
-        () => false,
+        (a) => ({
+          allowChanges: !a.saved || a.provider === "read-write",
+          accessUnread: a.saved && a.provider !== "read" && a.provider !== "read-write",
+        }),
+        () => ({ allowChanges: false, accessUnread: true }),
       )
-      .then((allowChanges) => {
+      .then((found) => {
         const s = get()
-        if (s.tool === tool && s.profile === profile && s.allowChanges === null) set({ allowChanges })
+        if (s.tool === tool && s.profile === profile && s.allowChanges === null) set(found)
       })
   }
 
@@ -716,8 +725,14 @@ export const useSignIn = create<SignInState>()((set, get) => {
       const { tool, profile, method, phase, onFinish, ownId, ownFile, planStep } = get()
       if (phase !== "plan" || !tool || !profile || !method) return
       if (get().allowChanges === null) {
+        if (beginWaits) return
+        beginWaits = true
         const pressed = get().run
-        return void accessRead.then(() => get().run === pressed && get().tool === tool && get().begin())
+        return void accessRead.then(() => {
+          beginWaits = false
+          const s = get()
+          if (s.run === pressed && s.tool === tool && s.allowChanges !== null) s.begin()
+        })
       }
       if (screenOf(tool) === BITRIX && planStep !== "paste" && planStep !== "app") return bitrixNext()
       if (screenOf(tool) === BITRIX && planStep === "app") {
