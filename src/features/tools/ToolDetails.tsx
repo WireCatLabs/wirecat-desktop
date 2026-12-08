@@ -18,6 +18,7 @@ import { ErrorNotice } from "@/ui/ErrorNotice"
 import { noticeBox } from "@/ui/notice"
 import { Pill } from "@/ui/Pill"
 import { Skeleton } from "@/ui/Skeleton"
+import { AllowChanges } from "./AllowChanges"
 import { Enrichment } from "./Enrichment"
 import { FilesSetup } from "./FilesSetup"
 import { Health } from "./Health"
@@ -235,6 +236,7 @@ export function ToolDetails({ tool }: { tool: CatalogTool }) {
       </section>
       <ConfirmUninstall tool={tool} open={confirming} onClose={() => setConfirming(false)} />
       <RemoveCopyDialog tool={tool} copy={removing} onClose={() => setRemoving(null)} />
+      {installs.length > 0 && <AllowChanges tool={tool} />}
       {installs.length > 0 && tool.permissions && <Permissions tool={tool} />}
       {installs.length > 0 && tool.notesSetup && <FilesSetup tool={tool} />}
       {installs.length > 0 && tool.enrichment && <Enrichment tool={tool} />}

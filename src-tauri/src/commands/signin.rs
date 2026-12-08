@@ -85,6 +85,16 @@ pub async fn sign_in_on_portal(id: String, host: String) -> Result<Vec<signin::S
     .await
 }
 
+/// What the profile's sign-in lets the tool do now, so its "Allow changes" switch starts from it.
+#[tauri::command]
+pub async fn sign_in_access(id: String, profile: String) -> Result<signin::SignInAccess, AppError> {
+    crate::log::command("sign_in_access", async move {
+        let tool = known_tool(&id)?;
+        attempt(move || signin::access(tool, &profile)).await
+    })
+    .await
+}
+
 /// Hands the running sign-in the answer to its last `needs` step, on its stdin; the value is wiped after the write.
 #[tauri::command]
 pub fn sign_in_answer(id: String, value: String) -> Result<(), AppError> {

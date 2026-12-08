@@ -124,6 +124,7 @@ mod tool_network;
 mod tool_notifications;
 mod tools;
 mod window_size;
+mod writes;
 mod zoom_app;
 
 use install::Running;
@@ -538,6 +539,8 @@ pub fn run() {
             commands::settings::settings_set,
             commands::settings::settings_unset,
             commands::settings::permissions_show,
+            commands::settings::writes_show,
+            commands::settings::writes_set,
             commands::signin::sign_in,
             commands::signin::bot_sign_in,
             commands::signin::list_bots,
@@ -545,6 +548,7 @@ pub fn run() {
             commands::signin::remove_bot,
             commands::signin::sign_in_answer,
             commands::signin::sign_in_on_portal,
+            commands::signin::sign_in_access,
             commands::signin::setup_show,
             commands::signin::setup_check,
             commands::signin::setup_apply,

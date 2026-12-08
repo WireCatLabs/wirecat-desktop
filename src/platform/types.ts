@@ -95,10 +95,12 @@ import type {
   SendTo,
   Shown as SetupShown,
   Signed,
+  SignInAccess,
   SyncSchedule,
   TemplatePreview,
   ToolNetwork,
   TranscriptsFound,
+  Writes,
   ZoomAppAnswer,
 } from "./bindings"
 import type { BotProfile, BotResult } from "./bot-schemas"
@@ -707,6 +709,8 @@ export type Platform = {
   signInAnswer(id: string, value: string): Promise<void>
   /** The tool's profiles signed in to `host`, with the employee each webhook acts as (b24); never the address. */
   signInOnPortal(id: string, host: string): Promise<Signed[]>
+  /** Whether the tool keeps a sign-in for the profile, and what it lets the tool do at the provider (drive, gcal). */
+  signInAccess(id: string, profile: string): Promise<SignInAccess>
   /** Asks the tool to stop, then ends it after a few seconds; `signIn` then answers `stopped`, or `done` with what came. */
   signInStop(id: string): Promise<void>
   /**
@@ -973,6 +977,10 @@ export type Platform = {
   settingsUnset(id: string, profile: string | null, defaults: boolean, setting: string): Promise<void>
   /** Levels the owner set, plus per-command access when the tool reports it. Saved with `settingsSet`. */
   permissionsShow(id: string, profile: string | null): Promise<Permissions>
+  /** The tool's "Allow changes" switch and the one for every tool, each null when the installed version has none. */
+  writesShow(id: string): Promise<Writes>
+  /** `all` changes the switch for every WireCat tool through this tool. Rejects with the tool's own message. */
+  writesSet(id: string, all: boolean, on: boolean): Promise<void>
   /** Null when this is the newest release. */
   checkUpdate(): Promise<AppUpdate | null>
   /** Downloads and installs the update `checkUpdate` found; the app keeps running until `restart`. */

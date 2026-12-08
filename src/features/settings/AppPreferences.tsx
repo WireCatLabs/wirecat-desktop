@@ -7,6 +7,7 @@ import { Button } from "@/ui/Button"
 import { SectionTitle } from "@/ui/SectionTitle"
 import { Select } from "@/ui/Select"
 import { AiModelSetting } from "./AiModelSetting"
+import { AllowChangesSetting } from "./AllowChangesSetting"
 import { BackgroundAgentSetting } from "./BackgroundAgentSetting"
 import { ChatAgentSetting } from "./ChatAgentSetting"
 import { CommunitySetting } from "./CommunitySetting"
@@ -46,6 +47,7 @@ export function AppPreferences() {
         <BackgroundAgentSetting />
         <ChatAgentSetting />
         <LocalOnlySetting />
+        <AllowChangesSetting />
         <PictureReadingSetting />
         <ReadersSetting />
         <Suspense fallback={null}>

@@ -43,6 +43,7 @@ export const toolKeys = {
   permissions: (id: string, profile: string | null) => ["tool", id, "permissions", profile] as const,
   /** Every permissions answer of the tool: the defaults show through in each profile. */
   allPermissions: (id: string) => ["tool", id, "permissions"] as const,
+  writes: (id: string) => ["tool", id, "writes"] as const,
   crmOwners: (id: string, profile: string) => ["tool", id, "crmOwners", profile] as const,
   crmOwner: (id: string, profile: string) => ["tool", id, "crmOwner", profile] as const,
   notificationRules: (id: string) => ["tool", id, "notificationRules"] as const,

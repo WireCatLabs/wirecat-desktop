@@ -105,6 +105,25 @@ fn describable_entry(entry: &Value) -> bool {
         && entry["package"].as_str().is_some_and(|p| p.starts_with("@wirecat/"))
 }
 
+/// The catalog gates a method's read-only words on the tool's version, so a tool's own answer that names the method
+/// without them keeps the catalog's: the sign-in's "Allow changes" switch would vanish on every installed copy otherwise.
+fn with_read_only(catalog: &Value, mut said: Value) -> Value {
+    for method in said.as_array_mut().into_iter().flatten() {
+        if !method["readOnly"].is_null() {
+            continue;
+        }
+        let same = catalog.as_array().into_iter().flatten().find(|m| m["id"] == method["id"]);
+        if let (Some(known), Some(map)) = (same, method.as_object_mut()) {
+            for key in ["readOnly", "readOnlyMinVersion"] {
+                if !known[key].is_null() {
+                    map.insert(key.into(), known[key].clone());
+                }
+            }
+        }
+    }
+    said
+}
+
 /// `entry` with the commands `desktop` states, and the paths that changed. Like the drift check, a `null` or missing
 /// key says nothing, an object is merged key by key and a word list replaces the catalog's whole.
 pub fn overlay(entry: &Value, desktop: &Value) -> Result<(Value, Vec<String>), String> {
@@ -155,7 +174,8 @@ pub fn overlay(entry: &Value, desktop: &Value) -> Result<(Value, Vec<String>), S
                 community::method_flags(method["id"].as_str().unwrap_or_default(), method)
                     .map_err(|p| p.to_string())?;
             }
-            said["methods"] = community::understood_methods(entry["id"].as_str().unwrap_or_default(), methods);
+            let understood = community::understood_methods(entry["id"].as_str().unwrap_or_default(), methods);
+            said["methods"] = with_read_only(&entry["signIn"]["methods"], understood);
         }
         merge(&mut out["signIn"], &said, "signIn", &mut changed);
     }
@@ -483,6 +503,21 @@ mod tests {
         .map(|(k, v)| (k.to_string(), v.to_string()))
         .collect();
         assert_eq!(all, expected);
+    }
+
+    #[test]
+    fn a_tools_methods_without_read_only_words_keep_the_catalogs_and_its_own_win() {
+        let mut d = desktop("gcal");
+        d["signIn"]["methods"] = json!([{"id": "browser", "label": "Browser",
+            "words": ["{profile}", "session", "start", "--json", "--no-browser"], "clientFile": "--client-file"}]);
+        let (out, _) = overlay(&entry("gcal"), &d).unwrap();
+        let method = &out["signIn"]["methods"][0];
+        assert_eq!(method["words"][4], "--no-browser", "the tool's words still win");
+        assert_eq!(method["readOnly"], entry("gcal")["signIn"]["methods"][0]["readOnly"]);
+        assert_eq!(method["readOnlyMinVersion"], entry("gcal")["signIn"]["methods"][0]["readOnlyMinVersion"]);
+        d["signIn"]["methods"][0]["readOnly"] = json!(["--access", "readonly"]);
+        let (out, _) = overlay(&entry("gcal"), &d).unwrap();
+        assert_eq!(out["signIn"]["methods"][0]["readOnly"][1], "readonly");
     }
 
     #[test]

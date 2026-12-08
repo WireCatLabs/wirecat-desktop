@@ -1,4 +1,5 @@
 import { delay } from "./mock-delay"
+import { writesCeiling } from "./mock-writes"
 import type { CommandAccess, Level, OwnLevel, Permissions } from "./permissions-schemas"
 import type { Platform } from "./types"
 
@@ -116,9 +117,11 @@ export function permissionsMock(
       await delay(300)
       if (!(id in state)) throw new Error("WireCat cannot show this tool's permissions yet.")
       const levels = merged(id, profile)
-      const ceiling: Level | null = mode === "readonly" ? "readonly" : null
+      const switched = writesCeiling(id)
+      const ceilingSource = mode === "readonly" ? "setup" : switched
+      const ceiling: Level | null = ceilingSource ? "readonly" : null
       const commands = profile === null || mode === "old" ? null : access(levels, ceiling)
-      return { levels, ceiling, commands, commandsError: null }
+      return { levels, ceiling, ceilingSource, commands, commandsError: null }
     },
 
     async settingsSet(id, profile, defaults, setting, value) {

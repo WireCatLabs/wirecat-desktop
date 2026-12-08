@@ -98,7 +98,7 @@ const ToolSchema = v.object({
        * or own entry's list is ignored: a domain is trusted only through Desktop's review.
        */
       links: v.optional(v.array(v.pipe(v.string(), v.regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/)))),
-      /** b24's `session status`: the portal each profile is on, read by `signInOnPortal`. */
+      /** The tool's `session status`: b24's portal per profile (`signInOnPortal`), drive's and gcal's access (`signInAccess`). */
       identity: v.optional(v.array(v.string())),
       identityCheck: v.optional(v.string()),
       /**
@@ -118,6 +118,9 @@ const ToolSchema = v.object({
             clientId: v.optional(v.string()),
             oauth: v.optional(v.array(v.string())),
             oauthMinVersion: v.optional(v.string()),
+            /** The words that ask the provider for reading only (`--access read`), from `readOnlyMinVersion`. */
+            readOnly: v.optional(v.array(v.string())),
+            readOnlyMinVersion: v.optional(v.string()),
             /** The typed secret is the tool's whole stdin (b24's webhook or app key, a CDR password), in `password`. */
             stdin: v.optional(v.boolean()),
             /** The flags for a local application's portal and id (b24's `--portal`, `--client-id`). */

@@ -253,7 +253,13 @@ function Actions() {
         <Button variant="secondary" onClick={close}>
           {m.cancel}
         </Button>
-        <Button variant="primary" onClick={s.begin} data-autofocus>
+        <Button
+          variant="primary"
+          onClick={s.begin}
+          disabled={s.allowChanges === null}
+          busy={s.allowChanges === null}
+          data-autofocus
+        >
           {guided ? mm.next : pm.start}
         </Button>
       </>

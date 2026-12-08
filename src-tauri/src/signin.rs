@@ -81,6 +81,9 @@ pub struct Inputs {
     /// Sign in in the browser with the tool's own app, which a new mail profile for Gmail would not do by itself.
     #[serde(default)]
     pub oauth: bool,
+    /// The owner turned "Allow changes" off: the provider is asked for reading only.
+    #[serde(default)]
+    pub read_only: bool,
     /// The portal a local application signs in to; its id and key come with it, the key in `password`.
     pub portal: Option<String>,
     pub app_id: Option<String>,
@@ -186,7 +189,26 @@ pub fn args(tool: &Tool, method: &str, profile: &str, inputs: Inputs) -> Result<
     } else if inputs.oauth {
         args.extend(method.oauth.clone().ok_or_else(|| "This sign-in takes no browser choice.".to_string())?);
     }
+    if inputs.read_only {
+        args.extend(read_only_words(tool, method, || crate::tools::installed_version(tool))?);
+    }
     Ok(Prepared { args, env, stdin, unset, _client: client, first: None })
+}
+
+/// An older copy refuses the option it does not know, and one whose version cannot be read counts as older, as the
+/// window's switch does.
+fn read_only_words(
+    tool: &Tool,
+    method: &catalog::SignInMethod,
+    version: impl FnOnce() -> Option<String>,
+) -> Result<Vec<String>, String> {
+    let words = method.read_only.clone().ok_or_else(|| "This sign-in cannot ask for reading only.".to_string())?;
+    if let Some(min) = &method.read_only_min_version
+        && crate::tools::older(version().as_deref(), min)
+    {
+        return Err(format!("{} signs in for reading only from version {min}. Update it first.", tool.name));
+    }
+    Ok(words)
 }
 
 fn flag<'a>(name: Option<&'a String>, what: &str) -> Result<&'a String, String> {
@@ -248,6 +270,54 @@ pub fn on_portal(tool: &Tool, host: &str) -> Result<Vec<Signed>, String> {
         found.push(Signed { profile: profile.name, user });
     }
     Ok(found)
+}
+
+/// What a profile's sign-in lets the tool do at the provider, so signing in again starts from it and never widens it
+/// unasked.
+#[derive(specta::Type, serde::Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SignInAccess {
+    /// The tool keeps a sign-in for the profile.
+    pub saved: bool,
+    /// The tool's `access.provider` (`read-write`, `read`, `unknown`); None when it did not say.
+    pub provider: Option<String>,
+}
+
+/// From the tool's own `session status` (the catalog's `identity` words); the profile list first, so a new profile is
+/// not asked.
+pub fn access(tool: &Tool, profile: &str) -> Result<SignInAccess, String> {
+    let words = tool.sign_in.as_ref().and_then(|s| s.identity.as_ref());
+    let words = words.ok_or_else(|| format!("{} does not report its sign-in", tool.name))?;
+    let profiles = crate::tools::profiles(tool)?.unwrap_or_default();
+    if !profiles.iter().any(|p| p.name == profile && p.signed_in != Some(false)) {
+        return Ok(SignInAccess { saved: false, provider: None });
+    }
+    let (out, json) = crate::skills::call(tool, &catalog::with_profile(words, Some(profile))?, IDENTITY)?;
+    match json {
+        Some(v) if out.code == Some(0) => Ok(access_of(&v)),
+        _ => Err(crate::skills::failure(&out, json.as_ref())),
+    }
+}
+
+fn access_of(json: &serde_json::Value) -> SignInAccess {
+    let item = &json["item"];
+    let said = item["access"]["provider"].as_str().filter(|p| ["read-write", "read", "unknown"].contains(p));
+    let provider = said.or_else(|| calendar_access(&item["scopes"]));
+    SignInAccess { saved: item["state"] != "missing", provider: provider.map(str::to_string) }
+}
+
+/// gcal names its access only after asking Google (`--check`), which fails on an expired sign-in, the usual reason to
+/// sign in again; the scopes its plain status lists say the same offline.
+fn calendar_access(scopes: &serde_json::Value) -> Option<&'static str> {
+    const SCOPE: &str = "https://www.googleapis.com/auth/calendar";
+    let held: Vec<&str> = scopes.as_array()?.iter().filter_map(serde_json::Value::as_str).collect();
+    if held.iter().any(|s| *s == SCOPE || *s == format!("{SCOPE}.events")) {
+        Some("read-write")
+    } else if held.iter().any(|s| *s == format!("{SCOPE}.readonly")) {
+        Some("read")
+    } else {
+        None
+    }
 }
 
 fn user_id(v: &serde_json::Value) -> Option<String> {
@@ -778,6 +848,38 @@ mod tests {
         let prepared = args(email, "gmail", "work", own).unwrap();
         assert!(!prepared.args.contains(&"--method".to_string()));
         assert!(args(email, "imap", "work", Inputs { oauth: true, ..Inputs::default() }).is_err());
+    }
+
+    #[test]
+    fn reading_only_adds_the_methods_own_words_from_its_version_and_is_refused_where_it_has_none() {
+        for (id, min) in [("drive", "0.82.0"), ("gcal", "0.42.0")] {
+            let tool = catalog::tool(id).unwrap();
+            let method = &tool.sign_in.as_ref().unwrap().methods[0];
+            assert_eq!(read_only_words(tool, method, || Some(min.into())).unwrap(), ["--access", "read"], "{id}");
+            assert!(read_only_words(tool, method, || Some("0.1.0".into())).unwrap_err().contains(min), "{id}");
+            assert!(read_only_words(tool, method, || None).is_err(), "{id}: an unread version counts as older");
+        }
+        let read = Inputs { read_only: true, ..Inputs::default() };
+        assert!(args(catalog::tool("tg").unwrap(), "qr", "work", read).is_err());
+    }
+
+    #[test]
+    fn the_access_a_sign_in_holds_is_the_tools_own_word_and_a_missing_one_is_not_saved() {
+        use serde_json::json;
+        let status = |item: serde_json::Value| access_of(&json!({ "item": item }));
+        let read = status(json!({"state": "saved", "access": {"provider": "read", "wirecat": "on"}}));
+        assert_eq!(read, SignInAccess { saved: true, provider: Some("read".into()) });
+        assert_eq!(status(json!({"state": "saved", "scopes": []})).provider, None, "a version that does not say");
+        assert_eq!(status(json!({"state": "saved", "access": {"provider": "admin"}})).provider, None);
+        assert!(!status(json!({"state": "missing", "verified": false})).saved);
+        let scopes = |list: &[&str]| status(json!({"state": "saved", "scopes": list})).provider;
+        let calendar = "https://www.googleapis.com/auth/calendar";
+        let events = format!("{calendar}.events");
+        let readonly = format!("{calendar}.readonly");
+        assert_eq!(scopes(&[&readonly, &events]).as_deref(), Some("read-write"), "gcal offline, no --check");
+        assert_eq!(scopes(&[calendar]).as_deref(), Some("read-write"));
+        assert_eq!(scopes(&["openid", &readonly]).as_deref(), Some("read"));
+        assert_eq!(scopes(&["openid"]), None);
     }
 
     #[test]

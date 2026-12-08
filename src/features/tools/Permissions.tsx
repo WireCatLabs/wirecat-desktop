@@ -8,8 +8,11 @@ import type { TerminalRun } from "@/platform/agents-schemas"
 import { platform } from "@/platform/bridge"
 import type { CommandAccess, Permissions as Data, Level, OwnLevel } from "@/platform/permissions-schemas"
 import { errorText } from "@/shared/errors"
+import { goSettingsAt } from "@/shared/go-ai-model"
 import { terminalMessages } from "@/shared/messages-terminal"
+import { writesMessages } from "@/shared/messages-writes"
 import { ReportThis } from "@/shared/ReportThis"
+import { useWrites } from "@/shared/writes"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { CopyField } from "@/ui/CopyField"
@@ -51,6 +54,7 @@ import {
 import { groupLabel } from "./tool-text"
 
 type Words = PermissionsText
+type CeilingSource = Data["ceilingSource"]
 
 const TONE: Record<GroupState, LampTone> = {
   allowed: "ok",
@@ -149,7 +153,9 @@ export function Permissions({ tool }: { tool: CatalogTool }) {
         </button>
       </h4>
       {/* Outside the closed body: these limit every level, so they stay in sight. */}
-      {data?.ceiling && <Ceiling tool={tool} profile={profile} ceiling={data.ceiling} />}
+      {data?.ceiling && (
+        <Ceiling tool={tool} profile={profile} ceiling={data.ceiling} source={data.ceilingSource ?? null} />
+      )}
       {data &&
         locks(data.commands, m).map((reason) => (
           <p key={reason} className={cx("text-[0.9rem] text-ink", noticeBox("warn"))}>
@@ -288,15 +294,30 @@ function Notes(props: { tool: CatalogTool; data: Data | null; defaultsView: bool
   return null
 }
 
-function Ceiling({ tool, profile, ceiling }: { tool: CatalogTool; profile: string | null; ceiling: Level }) {
+function Ceiling(props: { tool: CatalogTool; profile: string | null; ceiling: Level; source: CeilingSource }) {
+  const { tool, profile, ceiling, source } = props
   const command = setupCommand(tool, profile)
   const m = useMessages(permissionsMessages).permissions
+  const w = useMessages(writesMessages)
   const refused = useMessages(terminalMessages)
+  const every = useWrites(tool.id).data?.all
   const [why, setWhy] = useState<TerminalRun["reason"]>(null)
   const open = async (profile: string) => {
     const run = await platform.openSetup(tool.id, profile)
     setWhy(run.started ? null : (run.reason ?? "terminal"))
   }
+  // The switches replace setup as the way back to changes; a tool without them still points to setup.
+  if (source === "toolSwitch")
+    return <p className={cx("text-[0.9rem] text-ink", noticeBox("warn"))}>{w.ceilingTool(tool.name)}</p>
+  if (ceiling === "readonly" && every?.on === false)
+    return (
+      <div className={cx("flex flex-wrap items-center gap-x-3 gap-y-2", noticeBox("warn"))}>
+        <p className="min-w-0 flex-1 text-[0.9rem] text-ink">{w.ceilingEvery}</p>
+        <Button size="sm" variant="ghost" onClick={() => goSettingsAt("allow-changes")}>
+          {w.openSettings}
+        </Button>
+      </div>
+    )
   return (
     <div className={cx("flex flex-wrap items-center gap-x-3 gap-y-2", noticeBox("warn"))}>
       <p className="min-w-0 flex-1 text-[0.9rem] text-ink">{m.ceiling(ceiling === "deny")}</p>

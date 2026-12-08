@@ -22,8 +22,10 @@ export const CommandAccessSchema = v.object({
 
 export const PermissionsSchema = v.object({
   levels: v.array(OwnLevelSchema),
-  /** The first-run answer no level goes above, written only by `setup`. */
+  /** The level no other goes above: the first-run answer, or an "Allow changes" switch that is off. */
   ceiling: v.nullable(LevelSchema),
+  /** `toolSwitch`: this tool's "Allow changes" is off; `setup`: the first-run answer or the switch for every tool. */
+  ceilingSource: v.optional(v.nullable(v.picklist(["setup", "toolSwitch"])), null),
   /** null when the tool does not report, per command, whether this profile may run it. */
   commands: v.nullable(v.array(CommandAccessSchema)),
   commandsError: v.nullable(v.string()),

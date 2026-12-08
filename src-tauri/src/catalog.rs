@@ -195,8 +195,9 @@ pub struct SignInSource {
     /// (`qr`, `open_url`, `pairing_code`, `needs`, `progress`) and, with `--answer-stdin`, reads each answer on stdin.
     #[serde(default)]
     pub methods: Vec<SignInMethod>,
-    /// b24's `session status`: which portal each profile is signed in to, so a second profile with the same webhook
-    /// is refused before it runs. Never the address itself.
+    /// The tool's `session status`. b24's says which portal each profile is signed in to, so a second profile with the
+    /// same webhook is refused before it runs (never the address itself); drive's and gcal's say whether the sign-in
+    /// reads only (gcal's through its scopes, `signin::calendar_access`).
     #[serde(default)]
     pub identity: Option<Vec<String>>,
     /// The flag that makes `identity` ask the portal whose webhook it is.
@@ -223,6 +224,12 @@ pub struct SignInMethod {
     /// The words that make a new profile sign in by OAuth with the tool's own app (mail's `--method oauth`).
     #[serde(default)]
     pub oauth: Option<Vec<String>>,
+    /// The words that make the sign-in ask the provider for reading only (drive's and gcal's `--access read`), from
+    /// `readOnlyMinVersion`; without them the tool asks for changes too.
+    #[serde(default)]
+    pub read_only: Option<Vec<String>>,
+    #[serde(default)]
+    pub read_only_min_version: Option<String>,
     /// The typed secret is the tool's whole stdin, closed after it: b24 reads its webhook address, or its local
     /// application's key, until EOF; pbx reads a CDR database's password.
     #[serde(default)]
