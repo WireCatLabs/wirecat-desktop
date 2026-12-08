@@ -70,7 +70,7 @@ describe("Config", () => {
     expect(screen.getByRole("tab", { name: "Settings" })).toBeInTheDocument()
     await user.click(await screen.findByRole("radio", { name: "work" }))
     expect(await screen.findByRole("switch", { name: /^record/ })).toBeInTheDocument()
-    expect(screen.getByText(/TG_REQUESTS_PER_MINUTE/)).toBeInTheDocument()
+    expect(screen.getByText(/WCTG_REQUESTS_PER_MINUTE/)).toBeInTheDocument()
 
     await user.click(screen.getByRole("tab", { name: "JSON" }))
     const editor = screen.getByRole("textbox", { name: "Settings as JSON" }) as HTMLTextAreaElement

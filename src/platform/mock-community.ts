@@ -76,7 +76,7 @@ export const OWN_WIRECAT = {
   summary: "Beeline Cloud PBX call recordings as meetings: sync, transcribe on this computer, search and export",
   docs: "https://github.com/WireCatLabs/beeline-cli#readme",
   repo: "https://github.com/WireCatLabs/beeline-cli",
-  storage: { app: "beeline-cli", env: "BEELINE" },
+  storage: { app: "beeline-cli", env: "WCBEELINE" },
   mcpServer: null,
   sync: {
     run: ["{profile}", "meetings", "sync", "--record", "--json"],
@@ -120,7 +120,7 @@ export const OFFICIAL_GTHB = {
   summary: "Your chosen GitHub repositories' issues, pull requests, reviews, commits, releases and READMEs",
   docs: "https://github.com/WireCatLabs/github-cli#readme",
   repo: "https://github.com/WireCatLabs/github-cli",
-  storage: { app: "github-cli", env: "GTHB" },
+  storage: { app: "github-cli", env: "WCGTHB" },
   meetings: null,
   sync: null,
   signIn: {

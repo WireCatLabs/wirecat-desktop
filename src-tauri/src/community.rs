@@ -1151,7 +1151,7 @@ pub(crate) mod tests {
         ours["bin"] = json!("wcat-beeline");
         ours["package"] = json!("@wirecat/beeline-cli");
         ours["repo"] = json!("https://github.com/WireCatLabs/beeline-cli");
-        ours["storage"] = json!({ "app": "beeline-cli", "env": "BEELINE" });
+        ours["storage"] = json!({ "app": "beeline-cli", "env": "WCBEELINE" });
         let mut lookalike = sample();
         lookalike["id"] = json!("evil");
         lookalike["bin"] = json!("evil");

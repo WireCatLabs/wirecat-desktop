@@ -341,7 +341,7 @@
       "storeReset": ["store", "reset", "--no-backup", "--yes", "--record", "--json"],
       "storage": {
         "app": "tg-cli",
-        "env": "TG"
+        "env": "WCTG"
       },
       "settings": {
         "show": ["{profile}", "config", "show", "--no-record", "--json"],
@@ -769,7 +769,7 @@
       "storeReset": ["store", "reset", "--no-backup", "--yes", "--record", "--json"],
       "storage": {
         "app": "max-cli",
-        "env": "MAX"
+        "env": "WCMAX"
       },
       "settings": {
         "show": ["{profile}", "config", "show", "--no-record", "--json"],
@@ -1196,7 +1196,7 @@
       "storeReset": ["store", "reset", "--no-backup", "--yes", "--record", "--json"],
       "storage": {
         "app": "whatsapp-cli",
-        "env": "WA"
+        "env": "WCWA"
       },
       "settings": {
         "show": ["{profile}", "config", "show", "--no-record", "--json"],
@@ -1340,7 +1340,7 @@
       "storeReset": null,
       "storage": {
         "app": "slack-cli",
-        "env": "SLACK"
+        "env": "WCSLACK"
       },
       "settings": null,
       "signIn": {
@@ -1497,7 +1497,7 @@
       "storeReset": null,
       "storage": {
         "app": "zoom-cli",
-        "env": "ZM"
+        "env": "WCZM"
       },
       "settings": {
         "show": ["config", "show", "--no-record", "--json"],
@@ -1661,7 +1661,7 @@
       "storeReset": null,
       "storage": {
         "app": "drive-cli",
-        "env": "DRIVE"
+        "env": "WCDRIVE"
       },
       "settings": {
         "show": ["config", "show", "--no-record", "--json"],
@@ -1758,7 +1758,7 @@
       "storeReset": null,
       "storage": {
         "app": "gcal-cli",
-        "env": "GCAL"
+        "env": "WCGCAL"
       },
       "settings": null,
       "signIn": {
@@ -2115,7 +2115,7 @@
       "storeReset": null,
       "storage": {
         "app": "files-cli",
-        "env": "FILES"
+        "env": "WCFILES"
       },
       "settings": null,
       "signIn": null
@@ -2294,7 +2294,7 @@
       "storeReset": null,
       "storage": {
         "app": "mail-cli",
-        "env": "MAIL"
+        "env": "WCMAIL"
       },
       "settings": {
         "show": ["{profile}", "config", "show", "--no-record", "--json"],
@@ -2591,7 +2591,7 @@
       "storeReset": null,
       "storage": {
         "app": "yandex-disk-cli",
-        "env": "YDISK"
+        "env": "WCYDISK"
       },
       "settings": null,
       "signIn": {
@@ -2604,7 +2604,7 @@
             "id": "token",
             "label": "Yandex OAuth token",
             "words": ["{profile}", "session", "start", "--json"],
-            "password": "YDISK_TOKEN",
+            "password": "WCYDISK_TOKEN",
             "stdin": true
           }
         ]
@@ -2683,7 +2683,7 @@
       "storeReset": null,
       "storage": {
         "app": "bitrix24-cli",
-        "env": "B24"
+        "env": "WCB24"
       },
       "settings": null,
       "signIn": {
@@ -2787,7 +2787,7 @@
       "storeReset": null,
       "storage": {
         "app": "amo-cli",
-        "env": "AMO"
+        "env": "WCAMO"
       },
       "settings": null,
       "signIn": {
@@ -3209,7 +3209,7 @@
       "storeReset": null,
       "storage": {
         "app": "asterisk-cli",
-        "env": "PBX"
+        "env": "WCPBX"
       },
       "settings": {
         "show": ["{profile}", "config", "show", "--no-record", "--json"],

@@ -96,7 +96,7 @@ export function recordOn(id: string, profile: string | undefined): boolean {
   return value === true
 }
 
-const ENV_PREFIX: Record<string, string> = { tg: "TG", max: "MAX", wa: "WA" }
+const ENV_PREFIX: Record<string, string> = { tg: "WCTG", max: "WCMAX", wa: "WCWA" }
 const ENVIRONMENT: Record<string, Layer> = { tg: { requests_per_minute: 12 } }
 
 const pbx: Layer = {}

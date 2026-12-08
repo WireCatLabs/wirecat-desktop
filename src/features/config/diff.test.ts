@@ -25,7 +25,7 @@ const rows = [
   row("record", false),
   row("color", null),
   row("proxy", "•••", { origin: "profile", masked: true, resettable: true }),
-  row("requests_per_minute", 12, { origin: "environment", locked: "Set by TG_REQUESTS_PER_MINUTE" }),
+  row("requests_per_minute", 12, { origin: "environment", locked: "Set by WCTG_REQUESTS_PER_MINUTE" }),
   row("task_agent_close", "ask", { origin: "store", scope: "store", resettable: true }),
 ]
 const doc = Object.fromEntries(rows.map((r) => [r.key, r.value]))
