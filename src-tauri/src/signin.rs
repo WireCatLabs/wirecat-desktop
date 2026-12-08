@@ -814,7 +814,7 @@ mod tests {
         assert_eq!(prepared.env.len(), 0);
         assert_eq!(prepared.stdin.as_deref().map(String::as_str), Some("k3y5ecr3t"));
         assert!(!prepared.args.iter().any(|a| a.contains("k3y5ecr3t")));
-        assert_eq!(prepared.unset, ["B24_BITRIX24_CLIENT_ID", "B24_BITRIX24_CLIENT_SECRET"]);
+        assert_eq!(prepared.unset, ["WCB24_BITRIX24_CLIENT_ID", "WCB24_BITRIX24_CLIENT_SECRET"]);
         for (portal, id) in [
             ("https://acme.bitrix24.ru/", "local.1"),
             ("acme", "local.1"),

@@ -267,7 +267,7 @@ fn normalise(src: &SettingsSource, env_prefix: &str, v: &Value, profile: Option<
         SettingsShape::Profiles => profiles_shape(item, profile),
     };
     let defaults_view = src.per_profile && profile.is_none();
-    // With no profile named, TG_PROFILE, default_profile or a profile literally named "default" can still supply
+    // With no profile named, WCTG_PROFILE, default_profile or a profile literally named "default" can still supply
     // values; they are not the defaults, and `set --defaults` would not change what is shown.
     let from_a_profile = defaults_view && found.iter().any(|r| r.origin == Origin::Profile);
     let rows = found
@@ -330,21 +330,21 @@ mod tests {
                 {"setting": "limit", "value": 20, "from": "config file"},
                 {"setting": "color", "value": null, "from": "default"},
                 {"setting": "sends_per_hour", "value": 5, "from": "config defaults"},
-                {"setting": "requests_per_minute", "value": 30, "from": "TG_REQUESTS_PER_MINUTE"},
+                {"setting": "requests_per_minute", "value": 30, "from": "WCTG_REQUESTS_PER_MINUTE"},
                 {"setting": "proxy", "value": "http://u:p@host", "from": "config file"},
                 {"setting": "permissions", "value": {"send": "ask"}, "from": "config file"},
                 {"setting": "default_profile", "value": null, "from": "default"}
             ],
             "store_settings": [{"setting": "task_agent_close", "value": "ask", "from": "store", "scope": "store"}]
         }});
-        let s = normalise(src("tg"), "TG", &v, Some("work"));
+        let s = normalise(src("tg"), "WCTG", &v, Some("work"));
         assert!(row(&s, "limit").resettable);
         assert_eq!(row(&s, "limit").origin, Origin::Profile);
         assert!(!row(&s, "sends_per_hour").resettable, "inherited from the defaults");
         assert!(!row(&s, "color").resettable);
         let env = row(&s, "requests_per_minute");
         assert_eq!(env.origin, Origin::Environment);
-        assert!(env.locked.as_deref().unwrap().contains("TG_REQUESTS_PER_MINUTE"));
+        assert!(env.locked.as_deref().unwrap().contains("WCTG_REQUESTS_PER_MINUTE"));
         let proxy = row(&s, "proxy");
         assert_eq!((proxy.value.clone(), proxy.masked), (json!("•••"), true));
         assert!(row(&s, "permissions").locked.is_some());
@@ -416,11 +416,11 @@ mod tests {
 
     #[test]
     fn origin_from_the_tools_words() {
-        assert_eq!(origin_of("TG_TIMEOUT", "TG"), Origin::Environment);
-        assert_eq!(origin_of("TG", "TG"), Origin::Other);
-        assert_eq!(origin_of("config file: personal.profiles.work", "TG"), Origin::Profile);
-        assert_eq!(origin_of("config file: personal.defaults", "TG"), Origin::Defaults);
-        assert_eq!(origin_of("resolved per purpose", "TG"), Origin::Computed);
+        assert_eq!(origin_of("WCTG_TIMEOUT", "WCTG"), Origin::Environment);
+        assert_eq!(origin_of("WCTG", "WCTG"), Origin::Other);
+        assert_eq!(origin_of("config file: personal.profiles.work", "WCTG"), Origin::Profile);
+        assert_eq!(origin_of("config file: personal.defaults", "WCTG"), Origin::Defaults);
+        assert_eq!(origin_of("resolved per purpose", "WCTG"), Origin::Computed);
     }
 
     #[test]

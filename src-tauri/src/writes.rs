@@ -124,7 +124,7 @@ mod tests {
         let refused = |reason: &str, message: &str| json!({"error": {"reason": reason, "message": message}});
         let owner = refused(OWNER_ONLY, "only the owner turns changes on");
         assert_eq!(refusal(&out(1), Some(&owner)), OWNER_ONLY);
-        let read_only = refused("permission.read-only-lock", "this process is read-only (TG_READ_ONLY)");
-        assert_eq!(refusal(&out(1), Some(&read_only)), "this process is read-only (TG_READ_ONLY)");
+        let read_only = refused("permission.read-only-lock", "this process is read-only (WCTG_READ_ONLY)");
+        assert_eq!(refusal(&out(1), Some(&read_only)), "this process is read-only (WCTG_READ_ONLY)");
     }
 }

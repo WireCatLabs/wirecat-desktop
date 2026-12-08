@@ -132,7 +132,9 @@ pub fn overlay(entry: &Value, desktop: &Value) -> Result<(Value, Vec<String>), S
     if let Some(key) = community::FORBIDDEN.iter().find(|k| !checked[**k].is_null()) {
         return Err(format!("{key}: only the compiled catalog sets it."));
     }
-    if desktop["storage"] != entry["storage"] {
+    // Only the folder must match: the variable prefix moved to `WC` (cli-base WC-CMD-35), and a copy from before the
+    // move answers with its old prefix. The catalog's storage stays either way.
+    if desktop["storage"]["app"] != entry["storage"]["app"] {
         return Err("storage: it names another data folder than the catalog.".into());
     }
     let mut out = entry.clone();
@@ -693,6 +695,9 @@ mod tests {
             overlay(&entry("notion"), &d).unwrap_err()
         };
         assert!(refused(&|d| d["storage"]["app"] = json!("cli-memo")).starts_with("storage"));
+        let mut old_prefix = desktop("notion");
+        old_prefix["storage"]["env"] = json!("NOTION");
+        assert_eq!(overlay(&entry("notion"), &old_prefix).unwrap().0["storage"], entry("notion")["storage"]);
         assert!(refused(&|d| d["doctor"] = json!(["doctor", "; rm -rf ~"])).contains("not allowed"));
         assert!(refused(&|d| d["crm"] = json!({ "set": ["crm"] })).starts_with("crm"));
         let mut newer = desktop("notion");

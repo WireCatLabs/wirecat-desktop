@@ -38,7 +38,7 @@ describe("Allow changes on a tool", () => {
   })
 
   it("shows any other refusal in the tool's words, without the owner's hint", async () => {
-    const readOnly = "this process is read-only (DRIVE_READ_ONLY is set)"
+    const readOnly = "this process is read-only (WCDRIVE_READ_ONLY is set)"
     vi.spyOn(platform, "writesShow").mockResolvedValue({ tool: row(false), all: row(true) })
     vi.spyOn(platform, "writesSet").mockRejectedValue(new Error(readOnly))
     render(<AllowChanges tool={drive} />)

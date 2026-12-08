@@ -4,7 +4,7 @@ import type { Platform } from "./types"
 
 // "Allow changes": cli-core's `writes` per tool and `writes.all` for every tool, one shared file. `?writes=old` is a
 // version from before the switches, `off` has Drive's switch off, `all-off` the one for every tool, `read-only` refuses
-// every change of Telegram's as a process under TG_READ_ONLY does, `refused` turns nothing on, as from an AI agent's
+// every change of Telegram's as a process under WCTG_READ_ONLY does, `refused` turns nothing on, as from an AI agent's
 // terminal.
 
 const mode = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("writes")
@@ -16,7 +16,8 @@ const state = {
 
 /** What the window words itself (`writes.rs`); any other refusal is shown in the tool's words. */
 const REFUSED = "permission.owner-only"
-const READ_ONLY = "this process is read-only (TG_READ_ONLY is set); start it without TG_READ_ONLY to change settings"
+const READ_ONLY =
+  "this process is read-only (WCTG_READ_ONLY is set); start it without WCTG_READ_ONLY to change settings"
 
 /** What holds the permissions page at reading only, for `mock-permissions.ts`. */
 export function writesCeiling(id: string): "toolSwitch" | "setup" | null {
