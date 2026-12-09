@@ -359,7 +359,7 @@ export function createMock(os: Platform["os"]): Platform {
   // `?signin-access=1`: Drive and Calendar new enough to sign in for reading only, so their plan offers Allow changes.
   if (params.has("signin-access")) {
     installed.set("drive", "0.82.0")
-    installed.set("gcal", "0.42.0")
+    installed.set("gcal", "0.45.0")
   }
   const hubspotOwner = params.get("hubspot-owner")
   if (hubspotOwner) installed.set("hubspot", hubspotOwner === "old" ? "0.11.0" : "0.12.0")
