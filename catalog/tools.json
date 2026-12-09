@@ -1516,7 +1516,7 @@
         "readOnly": []
       },
       "signIn": {
-        "gives": "Lets your agent find your Zoom meetings and read their transcripts and summaries.",
+        "gives": "Lets your agent find your Zoom meetings, read their transcripts and summaries, and create, change or cancel meetings.",
         "asks": "A Zoom page you open from WireCat with one button, to approve access. Zoom first needs an app of your own, made once in the Zoom App Marketplace.",
         "guide": "https://wirecat.dev/en/docs/zm/zoom-app",
         "appSetup": ["app", "--json"],
@@ -1762,8 +1762,8 @@
       },
       "settings": null,
       "signIn": {
-        "gives": "Lets your agent find your calendar events and read them. With a current version of the tool, it can also change your calendar if you allow changes.",
-        "asks": "A Google page you open from WireCat with one button. Choose the account there and allow the access to Calendar it asks for.",
+        "gives": "Lets your agent find your calendar events and read them. With a current version of the tool, it can also change your calendar, show others when you are busy but not your event titles, and read and make Google Meet calls, if you allow changes.",
+        "asks": "A Google page you open from WireCat with one button. Choose the account there and allow the access it asks for. With changes allowed, it also asks for Google Meet and for sharing your free and busy times. You can untick either and still sign in.",
         "identity": ["{profile}", "session", "status", "--no-record", "--json"],
         "methods": [
           {
@@ -2453,8 +2453,8 @@
       },
       "settings": null,
       "signIn": {
-        "gives": "Lets your agent read the Notion pages and databases your token can see.",
-        "asks": "A Notion personal access token, or the token of an internal connection you made in Notion.",
+        "gives": "Lets your agent read and change the Notion pages and databases your token can see.",
+        "asks": "A Notion personal access token, or the token of an internal connection you made in Notion with Read, Update and Insert content turned on.",
         "identity": ["{profile}", "session", "status", "--no-record", "--json"],
         "identityCheck": "--check",
         "methods": [
@@ -2884,7 +2884,7 @@
       "settings": null,
       "signIn": {
         "gives": "Lets your agent read the workspace's deals, people and companies with the rights of the token.",
-        "asks": "An access token: in Attio, Workspace settings → Developers → New access token, with read access to records, object configuration and user management. Only a workspace admin can make one.",
+        "asks": "An access token: in Attio, Workspace settings → Developers → New access token, with read-write on records, notes and tasks and read on object configuration and user management. Only an admin can make one. For read only, give read scopes alone or turn writes off.",
         "methods": [
           {
             "id": "token",
@@ -2966,8 +2966,8 @@
       },
       "settings": null,
       "signIn": {
-        "gives": "Lets your agent read the account's CRM, and change it if you give the key the write scopes.",
-        "asks": "A service key or a legacy private app's access token from your HubSpot account, with read scopes, and write scopes if you want changes.",
+        "gives": "Lets your agent read and change the account's CRM. Turn writes off to keep it read only.",
+        "asks": "A service key or a legacy private app's access token from your HubSpot account, with read and write scopes.",
         "setupFrom": "0.1.0",
         "links": ["hubspot.com"],
         "methods": [
@@ -3078,7 +3078,13 @@
       },
       "accountRemove": {
         "signOut": ["{profile}", "session", "end", "--record", "--json"],
-        "remove": null,
+        "remove": {
+          "minVersion": "0.12.0",
+          "keepData": ["{profile}", "account", "remove", "--keep-data", "--record", "--json"],
+          "deleteData": ["{profile}", "account", "remove", "--delete-data", "--record", "--json"],
+          "dryRun": "--dry-run",
+          "confirm": "--yes"
+        },
         "removes": ["signIn"],
         "keeps": ["settings", "data", "listed"]
       }
@@ -3153,7 +3159,13 @@
       },
       "accountRemove": {
         "signOut": ["{profile}", "session", "end", "--record", "--json"],
-        "remove": null,
+        "remove": {
+          "minVersion": "0.9.0",
+          "keepData": ["{profile}", "account", "remove", "--keep-data", "--record", "--json"],
+          "deleteData": ["{profile}", "account", "remove", "--delete-data", "--record", "--json"],
+          "dryRun": "--dry-run",
+          "confirm": "--yes"
+        },
         "removes": ["signIn"],
         "keeps": ["settings", "data", "listed"]
       }

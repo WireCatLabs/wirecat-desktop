@@ -1240,7 +1240,11 @@ describe("signing in to Attio", () => {
     act(() => useSignIn.getState().start("attio", "work"))
     const dialog = screen.getByRole("dialog", { name: "Sign in to Attio" })
     expect(within(dialog).getByText(/Workspace settings, then the Developers tab/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/record_permission:read, object_configuration:read/)).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        /record_permission:read-write, note:read-write, task:read-write, object_configuration:read/,
+      ),
+    ).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole("button", { name: /Open Attio/ }))
     expect(open).toHaveBeenLastCalledWith("https://app.attio.com/")
     await userEvent.click(within(dialog).getByRole("button", { name: /Attio's help page/ }))
