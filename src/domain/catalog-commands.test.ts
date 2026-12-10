@@ -7,6 +7,25 @@ import { isNewer } from "./status"
 type Program = { version: string; global: string[]; commands: string[] }
 const programs: Record<string, Program> = fixture
 
+// Options a tool hides from `commands --json` on purpose that the catalog still runs. Only these pass; each must stay
+// hidden and still be run, so the list cannot grow stale.
+const HIDDEN = [
+  {
+    bin: "wcat-wirecat",
+    command: "models local-only set",
+    flag: "--from-app",
+    why: "hidden from agents, still parsed for the app: https://github.com/WireCatLabs/wirecat/pull/1029",
+  },
+  {
+    bin: "wcat-wirecat",
+    command: "models picture-reading set",
+    flag: "--from-app",
+    why: "hidden from agents, still parsed for the app: https://github.com/WireCatLabs/wirecat/pull/1029",
+  },
+]
+const isHidden = (bin: string, command: string | undefined, flag: string) =>
+  HIDDEN.some((h) => h.bin === bin && h.command === command && h.flag === flag)
+
 // The notes setup's model words run on the program `modelsBy` names (Rust `notes_setup::models_tool`).
 const MODEL_WORDS = ["models", "download", "use"]
 
@@ -67,6 +86,7 @@ function check(use: Use) {
     .map((w) => w.split("=")[0] ?? w)
     .filter((w) => w.startsWith("--") && w !== "--help")
     .filter((w) => !command?.options.includes(w) && !program.global.includes(w))
+    .filter((w) => !isHidden(use.bin, command?.path.join(" "), w))
   const first = args.findIndex((w) => w.startsWith("--"))
   const lead = (first < 0 ? args : args.slice(0, first)).filter((w) => !w.startsWith("{"))
   return { command: command?.path.join(" "), whole: command?.path.length === lead.length, unknown }
@@ -89,6 +109,25 @@ describe("catalog commands against the tools' own command lists", () => {
       .map((u) => ({ where: u.where, ...check(u) }))
       .filter((r) => !r.command || r.unknown.length > 0)
     expect(wrong).toEqual([])
+  })
+
+  it("accepts a hidden option only while the tool hides it and the catalog runs it", () => {
+    const stale = HIDDEN.filter(
+      (h) =>
+        programs[h.bin]?.global.includes(h.flag) ||
+        programs[h.bin]?.commands
+          .map(parsed)
+          .some((c) => c.path.join(" ") === h.command && c.options.includes(h.flag)) ||
+        !uses.some(
+          (u) =>
+            u.bin === h.bin &&
+            u.gate !== null &&
+            released(u) &&
+            u.words.includes(h.flag) &&
+            check(u).command === h.command,
+        ),
+    )
+    expect(stale).toEqual([])
   })
 
   it("enables a command once the tool has released it", () => {
