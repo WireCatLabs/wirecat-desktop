@@ -46,7 +46,7 @@ WireCat Desktop runs on:
 
 - **macOS**, on Apple Silicon and Intel
 - **Windows**, 64-bit
-- **Linux**, 64-bit (x86_64), with packages for the common distributions and a portable build for the rest
+- **Linux**, 64-bit (x86_64 and arm64), with packages for the common distributions and a portable build for the rest
 
 1. Get the installer for your system from the [download page](https://wirecat.dev/en/download) or the
    [latest release](https://github.com/WireCatLabs/wirecat-desktop/releases/latest). The download page also has

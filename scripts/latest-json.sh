@@ -65,6 +65,9 @@ add release-macos-latest '*_universal.app.tar.gz' darwin-aarch64 darwin-x86_64 d
 add release-ubuntu-22.04 '*.AppImage' linux-x86_64 linux-x86_64-appimage
 add release-ubuntu-22.04 '*.deb' linux-x86_64-deb
 add release-ubuntu-22.04 '*.rpm' linux-x86_64-rpm
+add release-ubuntu-22.04-arm '*.AppImage' linux-aarch64 linux-aarch64-appimage
+add release-ubuntu-22.04-arm '*.deb' linux-aarch64-deb
+add release-ubuntu-22.04-arm '*.rpm' linux-aarch64-rpm
 [ "$failed" = 0 ] || exit 1
 
 jq -n --arg v "$version" --arg d "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" --argjson p "$platforms" \
