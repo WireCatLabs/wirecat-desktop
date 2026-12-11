@@ -16,7 +16,7 @@ stops them from updating for good.
 - **Checked before it goes up.** `latest.json` is written only after each updater `.sig` passes `minisign -V` against
   that public key, and only from files that equal the assets on the draft, byte for byte.
 - **Public only when whole.** The release stays a private draft until `latest.json` has `darwin-aarch64`,
-  `darwin-x86_64`, `linux-x86_64` and `windows-x86_64`, each with `url` and `signature`.
+  `darwin-x86_64`, `linux-x86_64`, `linux-aarch64` and `windows-x86_64`, each with `url` and `signature`.
 - **Nothing installs without a click.** The app checks at start and every 6 hours (`CHECK_EVERY_MS`). It downloads
   nothing until the owner presses Install. No check runs while the update dialog is open or an install runs.
 
@@ -44,15 +44,19 @@ prerelease, so a copy sees a release only after the `publish` job.
 
 ### Platform keys
 
-A copy looks up `<os>-<arch>-<bundle>` first, then `<os>-<arch>`. So a `.deb` copy finds only `linux-x86_64-deb`.
+A copy looks up `<os>-<arch>-<bundle>` first, then `<os>-<arch>`. So an amd64 `.deb` copy finds only
+`linux-x86_64-deb`.
 
 | Asset | Keys |
 | --- | --- |
 | `*_x64-setup.exe` (NSIS) | `windows-x86_64`, `windows-x86_64-nsis` |
 | `*_universal.app.tar.gz` | `darwin-aarch64`, `darwin-x86_64`, `darwin-universal`, and each with `-app` |
-| `*.AppImage` | `linux-x86_64`, `linux-x86_64-appimage` |
-| `*.deb` | `linux-x86_64-deb` |
-| `*.rpm` | `linux-x86_64-rpm` |
+| `*_amd64.AppImage` | `linux-x86_64`, `linux-x86_64-appimage` |
+| `*_amd64.deb` | `linux-x86_64-deb` |
+| `*.x86_64.rpm` | `linux-x86_64-rpm` |
+| `*_aarch64.AppImage` | `linux-aarch64`, `linux-aarch64-appimage` |
+| `*_arm64.deb` | `linux-aarch64-deb` |
+| `*.aarch64.rpm` | `linux-aarch64-rpm` |
 
 ## How a copy takes the update
 
@@ -62,7 +66,7 @@ A copy looks up `<os>-<arch>-<bundle>` first, then `<os>-<arch>`. So a `.deb` co
 | --- | --- | --- |
 | `self` | Windows, macOS, AppImage | The updater plugin replaces the app. Windows uses `installMode: passive`. |
 | `deb`, `rpm` | Linux package | Downloads the package and hands it to the system (below). |
-| `apt` | A `.deb` copy with `/etc/apt/sources.list.d/wirecat.sources` | PackageKit installs the named version from apt.wirecat.dev, then the app restarts (below). The dialog also shows `sudo apt update && sudo apt install wirecat`, with Copy and Open in terminal. |
+| `apt` | An amd64 `.deb` copy with `/etc/apt/sources.list.d/wirecat.sources` (the repository has no arm64, so an arm64 `.deb` is `deb`) | PackageKit installs the named version from apt.wirecat.dev, then the app restarts (below). The dialog also shows `sudo apt update && sudo apt install wirecat`, with Copy and Open in terminal. |
 | `other` | A Linux build with no bundle type (`pnpm app`) | Nothing: the app cannot tell which file replaces it. |
 
 After each release, [`mac-update-check.yml`](../../.github/workflows/mac-update-check.yml) installs the release

@@ -111,6 +111,11 @@ jobs:
             target: ""
             out: target/release
             exe: wirecat-desktop
+          # Built natively: cross-compiling needs arm64 copies of WebKitGTK and its libraries, and linuxdeploy runs only on its own arch.
+          - os: ubuntu-22.04-arm
+            target: ""
+            out: target/release
+            exe: wirecat-desktop
           # One universal app: both darwin entries of latest.json, one download for every Mac.
           - os: macos-latest
             target: --target universal-apple-darwin
@@ -163,6 +168,10 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
+            target: ""
+            bundles: ""
+            out: target/release
+          - os: ubuntu-22.04-arm
             target: ""
             bundles: ""
             out: target/release
@@ -406,7 +415,7 @@ jobs:
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern latest.json --dir .
           missing=""
-          for key in darwin-aarch64 darwin-x86_64 linux-x86_64 windows-x86_64; do
+          for key in darwin-aarch64 darwin-x86_64 linux-x86_64 linux-aarch64 windows-x86_64; do
             jq -e --arg k "$key" '.platforms[$k].url and .platforms[$k].signature' latest.json >/dev/null || missing="$missing $key"
           done
           if [ -n "$missing" ]; then

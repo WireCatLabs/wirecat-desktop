@@ -145,23 +145,47 @@ jobs:
 
   linux:
     needs: tag
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            deb: "*_amd64.deb"
+            appimage: "*_amd64.AppImage"
+            name: linux
+          - os: ubuntu-22.04-arm
+            deb: "*_arm64.deb"
+            appimage: "*_aarch64.AppImage"
+            name: linux-arm64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - env:
+      - id: install
+        env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.tag.outputs.tag }}
+          DEB: ${{ matrix.deb }}
+          APPIMAGE: ${{ matrix.appimage }}
         run: |
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.deb" --pattern "*.AppImage" --dir dl
-          gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" --pattern "*.deb" --dir old
+          if [ "$RUNNER_ARCH" = ARM64 ] && ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name' | grep -q '_arm64\.deb$'; then
+            echo "::notice::$TAG has no arm64 packages (they came later), so nothing is checked on arm64."
+            exit 0
+          fi
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$DEB" --pattern "$APPIMAGE" --dir dl
           bash .github/scripts/ubuntu-dns.sh
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -q
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -q xvfb
           # A copy of the first release, whose package was still called wire-cat, must give way to the new one.
-          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -q ./old/*.deb
+          # That release had no arm64 build.
+          if [ "$RUNNER_ARCH" != ARM64 ]; then
+            gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" --pattern "*.deb" --dir old
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -q ./old/*.deb
+          fi
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -q ./dl/*.deb
           dpkg-query -W -f '${Package} ${Version} ${Status}\n' wirecat wire-cat || true
           bin="$(dpkg -L "$(dpkg-deb -f dl/*.deb Package)" | grep '^/usr/bin/' | head -1)"
@@ -179,12 +203,12 @@ jobs:
           export APPIMAGE_EXTRACT_AND_RUN=1
           check "$(ls dl/*.AppImage)"
       # The self-test opens no window, so it needs no display.
-      - if: needs.tag.outputs.self_test == 'true'
+      - if: needs.tag.outputs.self_test == 'true' && steps.install.outputs.ran
         run: bash bin/install-check-self-test "$APP" self-test
-      - if: always() && needs.tag.outputs.self_test == 'true'
+      - if: always() && needs.tag.outputs.self_test == 'true' && steps.install.outputs.ran
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: self-test-linux
+          name: self-test-${{ matrix.name }}
           path: self-test
           if-no-files-found: ignore
 
@@ -249,7 +273,7 @@ jobs:
           TAG: ${{ needs.tag.outputs.tag }}
         run: |
           dnf install -y -q gh jq
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.rpm" --dir dl
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.x86_64.rpm" --dir dl
           gh release download v0.1.0 --repo "$GITHUB_REPOSITORY" --pattern "*.rpm" --dir old
           dnf install -y -q ./old/*.rpm
           dnf install -y -q ./dl/*.rpm

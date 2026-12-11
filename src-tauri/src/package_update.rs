@@ -40,7 +40,9 @@ pub fn kind(linux: bool, bundle: Option<BundleType>, apt_source: bool) -> Kind {
 }
 
 pub fn current() -> Kind {
-    kind(cfg!(target_os = "linux"), tauri::utils::platform::bundle_type(), Path::new(APT_SOURCE).exists())
+    // apt.wirecat.dev serves amd64 only, so an arm64 .deb that ships the source still updates through latest.json.
+    let apt_source = cfg!(target_arch = "x86_64") && Path::new(APT_SOURCE).exists();
+    kind(cfg!(target_os = "linux"), tauri::utils::platform::bundle_type(), apt_source)
 }
 
 #[derive(specta::Type, Serialize, Clone)]
