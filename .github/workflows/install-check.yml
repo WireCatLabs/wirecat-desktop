@@ -170,8 +170,8 @@ jobs:
           DEB: ${{ matrix.deb }}
           APPIMAGE: ${{ matrix.appimage }}
         run: |
-          if [ "$RUNNER_ARCH" = ARM64 ] && ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[].name' | grep -q '_arm64\.deb$'; then
+          assets="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          if [ "$RUNNER_ARCH" = ARM64 ] && ! grep -q '_arm64\.deb$' <<<"$assets"; then
             echo "::notice::$TAG has no arm64 packages (they came later), so nothing is checked on arm64."
             exit 0
           fi

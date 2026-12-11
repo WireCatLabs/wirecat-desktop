@@ -111,7 +111,8 @@ jobs:
             target: ""
             out: target/release
             exe: wirecat-desktop
-          # Built natively: cross-compiling needs arm64 copies of WebKitGTK and its libraries, and linuxdeploy runs only on its own arch.
+          # Built natively: cross-compiling needs arm64 copies of WebKitGTK and its libraries, and linuxdeploy runs
+          # only on its own architecture.
           - os: ubuntu-22.04-arm
             target: ""
             out: target/release

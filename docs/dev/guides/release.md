@@ -19,7 +19,8 @@ What `latest.json` holds and how a copy reads it: [updater-api.md](../updater-ap
    `package.json`), `build` (compiles on Linux, macOS and Windows with no secret), `sign` (bundles and signs that
    build in the `release` environment and uploads it to the draft), `updater` (checks every updater signature against
    the public key and writes `latest.json`), `notarize-dmg`, then `publish`. `publish` checks that `latest.json` has
-   all five platforms (macOS on both chips, Linux x86_64 and aarch64, Windows) and makes the release public and latest. `apt-repo` then rebuilds the apt repository at
+   all five platforms (macOS on both chips, Linux x86_64 and aarch64, Windows) and makes the release public and
+   latest. `apt-repo` then rebuilds the apt repository at
    `https://apt.wirecat.dev` from the last three releases and deploys it to GitHub Pages
    ([apt-repo.yml](../../../.github/workflows/apt-repo.yml), [bin/apt-repo-build](../../../bin/apt-repo-build)). To try a change to this workflow, run it on your
    branch with nothing published: `gh workflow run release.yml --ref <branch> -f dry_run=true`.
@@ -56,7 +57,8 @@ draft and the tag (`git push origin :refs/tags/v<version>`) and run `bin/tag-rel
 - **Linux on ubuntu-22.04.** An AppImage runs only where glibc is at least as new as the build machine's; 22.04
   reaches more systems than 24.04.
 - **Linux arm64 on `ubuntu-22.04-arm`, built natively.** GitHub's arm64 runners are free for a public repository.
-  Cross-compiling would need arm64 copies of WebKitGTK and every library it links, and the AppImage tool runs only on its own architecture.
+  Cross-compiling would need arm64 copies of WebKitGTK and every library it links, and the AppImage tool runs only
+  on its own architecture.
   apt.wirecat.dev stays amd64 only: an arm64 `.deb` copy updates through `linux-aarch64-deb` in `latest.json`.
 - **One universal macOS `.dmg`.** One download for every Mac, and one job fills both `darwin-aarch64` and
   `darwin-x86_64` in `latest.json`. Cost: a bigger file and a longer build.
