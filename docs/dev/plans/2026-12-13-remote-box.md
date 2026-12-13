@@ -15,7 +15,7 @@ optional Tailscale) and `docs/arm64.md` there (Desktop 0.12.19 already ships a s
 ## The answer in short
 
 - **The seam is the command boundary**, not the process runner. Every page reaches Rust through one function,
-  `invoke()` in `src/platform/bridge.ts:167`, and every Rust command is a plain `async fn` in
+  `invoke()` in `src/platform/bridge.ts:168`, and every Rust command is a plain `async fn` in
   `src-tauri/src/commands/`. The same functions can answer a request that came from another computer.
 - **The box runs the same Desktop binary without a window** (`wirecat-desktop --serve-stdio` today; a listener
   later) and answers with the same command functions. Detection, masking (rule 4), the keyring and the catalog all
@@ -101,8 +101,11 @@ Notes on the SSH line:
   needs the host key in `known_hosts`; the error says to run `ssh <host>` once in a terminal.
 - **`env -u DISPLAY -u WAYLAND_DISPLAY`**: a box with Desktop 0.12.19 or older does not know the flag and would start
   its window. Without a display it fails at once instead, and the laptop says "update WireCat on the box".
-- **Program name**: `wirecat-desktop` on PATH, which the `.deb` installs. An AppImage on the box is not found (phase
-  4 decides the box's package).
+- **Program name**: `wirecat-desktop` on PATH, which the `.deb` installs as `/usr/bin/wirecat-desktop` (checked with
+  `dpkg -L wirecat` on an installed 0.12.12). An AppImage on the box is not found (phase 4 decides the box's package).
+- **The CLIs' command servers** (`cli_server.rs`) that `list_profiles` and `diagnose` start are ended when the input
+  closes, with the same `cli_server::stop_all` the window calls when it closes, so a check leaves no Node process
+  idling on the box.
 - One `ssh` per request in phase 1: about 0.3–1 s of connection on a LAN (not measured on the box yet). Phase 2 keeps
   one connection (SSH `ControlMaster`, or one child with many requests).
 

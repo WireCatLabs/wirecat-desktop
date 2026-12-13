@@ -28,6 +28,8 @@ pub fn from_command_line() -> Option<i32> {
         return None;
     }
     serve(std::io::stdin().lock(), std::io::stdout().lock());
+    // As the window does when it closes: the CLIs' own command servers would otherwise idle on a small box.
+    crate::cli_server::stop_all();
     Some(0)
 }
 
@@ -143,9 +145,9 @@ fn last_line(s: &str) -> &str {
 }
 
 fn read_answer(host: &str, out: &run::Output) -> Result<Value, AppError> {
-    let mut lines = out.stdout.lines().filter(|l| !l.trim().is_empty());
-    let ready = lines.next().and_then(|l| serde_json::from_str::<Value>(l).ok());
-    let Some(ready) = ready.filter(|r| r["ready"] == true) else {
+    // The box's shell profile may print before the server starts.
+    let mut lines = out.stdout.lines().filter_map(|l| serde_json::from_str::<Value>(l).ok());
+    let Some(ready) = lines.find(|r| r["ready"] == true) else {
         return Err(match out.code {
             // ssh's own failure: the address, the key or the host key.
             Some(255) => AppError::Failed(format!(
@@ -169,7 +171,6 @@ fn read_answer(host: &str, out: &run::Output) -> Result<Value, AppError> {
         )));
     }
     let answer = lines
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .find(|a| a["id"] == 1)
         .ok_or_else(|| AppError::Failed(format!("WireCat Desktop on {host} stopped without an answer.")))?;
     if let Some(ok) = answer.get("ok") {
@@ -251,6 +252,12 @@ mod tests {
     fn the_answer_is_the_command_s_own_value() {
         let out = output(Some(0), &format!("{READY}\n{{\"id\":1,\"ok\":[{{\"id\":\"tg\"}}]}}\n"), "");
         assert_eq!(read_answer("box", &out).unwrap(), json!([{ "id": "tg" }]));
+    }
+
+    #[test]
+    fn lines_the_box_s_shell_prints_before_the_server_are_skipped() {
+        let out = output(Some(0), &format!("Welcome to radxa7a\n{READY}\n{{\"id\":1,\"ok\":true}}\n"), "");
+        assert_eq!(read_answer("box", &out).unwrap(), json!(true));
     }
 
     #[test]

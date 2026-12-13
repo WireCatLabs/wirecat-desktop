@@ -157,11 +157,10 @@ function RemoteTool({ host, tool }: { host: string; tool: ToolState }) {
         <span className="min-w-0 flex-1 truncate font-mono text-[0.8rem] text-ink-dim" title={copy?.path}>
           {copy?.path}
         </span>
-        {profiles === undefined && (
-          <Button size="sm" variant="ghost" onClick={open}>
-            {m.check}
-          </Button>
-        )}
+        {/* Stays in place once used, so the row never shifts; the panel below opens instead. */}
+        <Button size="sm" variant="ghost" disabled={profiles !== undefined} onClick={open}>
+          {m.check}
+        </Button>
       </div>
       <Collapse open={profiles !== undefined && profiles !== null}>
         {profiles === "loading" ? (
