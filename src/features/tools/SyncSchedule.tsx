@@ -20,14 +20,19 @@ import { syncKey, useSync } from "./sync-store"
 /** The schedule is read again this often while the row shows, so a later timed run clears an old failure. */
 const SCHEDULE_READ_EVERY_MS = 2 * 60_000
 
-/** The run's failure as the sync's own words: `reason` is an error code or a reason id, never for reading. */
-const failureOf = (reason: string | null) => advice({ message: "", code: reason, reason, run: null })
+/**
+ * The run's failure as the sync's own words. cli-core keeps it as `<code> (<reason id>)`, an older tool as the code
+ * alone; neither is for reading.
+ */
+function scheduleFailure(reason: string | null): AdviceKind {
+  const [, code = reason, id = reason] = /^([a-z_]+) \(([a-z0-9.-]+)\)$/.exec(reason ?? "") ?? []
+  return advice({ message: "", code, reason: id, run: null }).kind
+}
 
-function lastWords(last: ScheduleRun | null, m: SyncScheduleText, why: Record<AdviceKind, string>): string {
+function lastWords(last: ScheduleRun | null, kind: AdviceKind | null, m: SyncScheduleText, why: string | null): string {
   if (!last) return m.noRunYet
-  if (last.exitCode === 0) return m.lastOk(ago(last.at))
-  const kind = failureOf(last.reason).kind
-  return m.lastFailed(ago(last.at), kind === "failed" ? null : why[kind])
+  if (last.exitCode === 0 || !kind) return m.lastOk(ago(last.at))
+  return m.lastFailed(ago(last.at), why)
 }
 
 const timing = (
@@ -81,9 +86,11 @@ export function SyncSchedule({ tool, profile }: { tool: CatalogTool; profile: st
   const on = schedule?.state === "on" ? schedule : null
   const last = on?.last ?? null
   const failing = last && last.exitCode !== 0 ? last : null
+  const kind = failing ? scheduleFailure(failing.reason) : null
+  const because = kind === null || kind === "failed" ? null : why[kind]
   const lost =
     failing &&
-    failureOf(failing.reason).kind === "signedOut" &&
+    kind === "signedOut" &&
     !signedInSince({ signedInAt }, tool.id, profile, Date.parse(failing.at)) &&
     !(run?.phase === "failed" && run.failure && advice(run.failure).kind === "signedOut")
 
@@ -120,7 +127,7 @@ export function SyncSchedule({ tool, profile }: { tool: CatalogTool; profile: st
           <span className="flex min-w-0 items-center gap-2">
             <Lamp tone={failing ? "bad" : last ? "ok" : "idle"} size="sm" />
             <span>
-              {timing(on, m, duration)} · {lastWords(last, m, why)}
+              {timing(on, m, duration)} · {lastWords(last, kind, m, because)}
             </span>
           </span>
         ) : null}
