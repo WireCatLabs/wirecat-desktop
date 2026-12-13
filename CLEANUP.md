@@ -99,3 +99,11 @@
 - `/home/leemour/Projects/AI/wirecat-desktop-wt-companies-read` (worktree, branch `feat/companies-one-read`, never pushed, 9.9 GB `src-tauri/target`): another session's staged, uncommitted take on the wcat 3.10.14 Companies reads, idle since 13:47; the same work shipped from `feat/companies-wcat-3-10-14`. Remove once its owner confirms. 2026-12-03
 - `.claude/worktrees/remote-host` (branch `feat/remote-host`, its own 14 GB `src-tauri/target`, plus `dist/` from the build): WireCat Box phase 1 (TASK-164); remove once its PR is merged. 2026-12-13
 - Branch `feat/remote-box-tools` (stacked on `feat/remote-host`, same worktree `.claude/worktrees/remote-host`): WireCat Box phase 2; remove once its PR is merged. 2026-12-13
+- On the board `radxa@192.168.1.86`, the test install of PR #567 (dry-run build, run 49146600970): folder
+  `/home/radxa/Applications/wirecat-pr567` (AppImage, `.deb`, unpacked `squashfs-root`, 350 MB), the wrapper
+  `/home/radxa/.local/bin/wirecat-desktop`, and `/home/radxa/.zshenv` (only the PATH line for `ssh host cmd`; the file
+  did not exist before). Remove once the box gets WireCat from the `.deb` or apt. Left by the test, keep or remove as
+  the owner likes: tg 0.148.5 and pnpm 11.28.8 installed through the box (`~/.local/share/dev.wirecat.desktop/pnpm`, a
+  PATH block in `~/.zshrc`), the run history of the removed test schedule `~/.local/share/tg-cli/schedules/tg-boxtest`
+  and tg's files for profile `boxtest` under `~/.local/share/tg-cli` (no sign-in). 2026-12-13
+- `/var/tmp/claude/claude-1000/s/638093556706/scratchpad/arm64-567`: the downloaded dry-run artifacts. 2026-12-13

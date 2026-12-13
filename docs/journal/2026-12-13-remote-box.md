@@ -40,6 +40,13 @@ x86_64. Теперь `package_update::source_serves`: путь apt, если у�
 архитектуру машины (или поля нет). `pkexec apt-get` не добавлен: PackageKit — существующий путь, пакет называется
 `wirecat`, а не `wirecat-desktop`. Нет PackageKit — уже обработано (`?update=apt&update-fail=unavailable`).
 
+**TASK-168 · Проверка #563, #565, #567 на настоящей плате (radxa@192.168.1.86)**
+Статус: сделано, багов в коде PR не найдено. Сборка arm64: dry run релиза на ветке `feat/remote-box-schedules`
+(run 49146600970, артефакт `release-ubuntu-22.04-arm`, без тега и без публикации), AppImage распакован на плате (нет
+libfuse2) в `~/Applications/wirecat-pr567`. Ноутбук: настоящий `remote::invoke` (тот же код, что за `remote_invoke`
+окна) из временного `#[ignore]`-теста, не закоммичен; окно Tauri не запускалось (Wayland, кликать нечем), состояния
+окна — моки браузера. Подробно FIND-294.
+
 ## 2. Вопросы Славы
 
 Нет.
@@ -107,6 +114,38 @@ reason id (например, «no session» у max) по-прежнему вид
 страница показывает любой упавший прогон как «keyring на боксе был закрыт». После разблокировки остается только
 причина от CLI: если CLI прочитал пустоту и сказал `authentication_error`, строка покажет «вход сброшен» и
 Reconnect. Закрывается только в CLI (NEED-2904).
+
+**FIND-294 · На плате все работает (2026-12-13, 0.12.19 из ветки #567).** Через ноутбучный `remote::invoke`:
+`box_status` → `keyring: unlocked`, `credentialStorage: keyring`, `timers: {credentialStorage: keyring, linger: true}`;
+первый запрос с SSH 1.4 с, следующие 0.4–2.3 с по одному соединению. `detect_tools` видит wcat 3.14.1 и files 0.9.0
+(mise), `readiness` находит Node 24 через login shell; `install_tool tg` поставил 0.148.5 за 32 с, 33 события дошли
+строками. `diagnose`, `list_profiles`, `sync_last`, `store_compat`, `background_status`, `sync_run` (профиль без
+входа → `profile.unknown`) отвечают; `uninstall_tool` отклонен по имени; недоступный адрес → сообщение ssh. Ответы
+бокса проходят схемы окна (`RemoteBoxSchema`, `RemoteToolsSchema`, `RemoteProfilesSchema`, `RemoteDiagnosisSchema`).
+Расписание `tg boxtest` (без входа) на 04:17: появился `tg-schedule-tg-boxtest.timer`, в `.service` нет
+`Environment=` (FIND-293), но процесс прогона (`/proc/<MainPID>/environ`) получил `WIRECAT_CREDENTIAL_STORAGE=keyring`
+от user-менеджера; прогон упал `authentication_error (auth.failed)`, «no session». Выключение удалило `.timer`,
+`.service` и `timers.target.wants`; история прогонов CLI осталась в `~/.local/share/tg-cli/schedules/tg-boxtest`.
+`ssh -L` для входа через браузер к боксу открылся и освободил порт. Не проверено: вход (QR, код, браузер) — запрещено
+на реальных сервисах; закрытый keyring — только мок `?remote=locked`, keyring владельца не закрывали.
+
+**FIND-295 · AppImage на боксе не находится по `ssh host команда`.** PATH такого `ssh` —
+`/usr/local/bin:/usr/bin:/bin:/usr/games`, без `~/.local/bin` (zsh читает только `~/.zshenv`, его не было). Для теста:
+обертка `~/.local/bin/wirecat-desktop` → `squashfs-root/AppRun` и строка PATH в `~/.zshenv` (CLEANUP.md). Продукту
+нужен `.deb` (`/usr/bin/wirecat-desktop`), как и написано в плане; без libfuse2 AppImage сам не монтируется.
+
+**FIND-296 · PATH расписания несет папки AppImage.** `schedule command` сохраняет PATH сервера, а AppRun ставит в его
+начало `squashfs-root/usr/bin` и др. (`~/.local/share/tg-cli/schedules/tg-boxtest/schedule.json`). `host_open.rs`
+чистит окружение AppImage только для открываемых программ, не для CLI. Так и на `main` у любой установки AppImage
+(на ноутбуке — `/tmp/.mount_*`, которой при срабатывании таймера уже нет). Вреда не видно: пропавшая папка в PATH
+пропускается. Не чинил.
+
+**FIND-297 · Строка прогресса pnpm при установке маскируется как `[secret]`.** Лента `+++…` после `Packages: +173`
+похожа на токен для `redact.rs`. Косметика, так же локально. Не чинил.
+
+**RISK-135 · Таймер указывает на путь pnpm с хешем.** `ExecStart` таймера —
+`…/pnpm/home/global/v11/<хеш>/node_modules/@wirecat/tg-cli/dist/bin/tg.js`. Если обновление инструмента или другой
+глобальный пакет меняет этот каталог, таймер может сломаться до пересоздания расписания. Не проверено (вывод из пути).
 
 ## 4. Вопросы к Славе
 

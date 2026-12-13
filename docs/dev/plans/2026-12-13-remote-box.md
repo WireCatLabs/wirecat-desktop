@@ -215,7 +215,7 @@ Owner-only access, nothing secret in a URL, and the box's secrets stay on the bo
   `ssh host command` reads, so `--serve-stdio` makes `keyring` the default for every CLI it starts
   (`run::credential_storage`); a value the box does set wins, and anything but `keyring` is shown on the Tools page as
   a warning. The file fallback (`fix/keyring-file-fallback`, cli-base's `credentials.json`) is for computers without
-  a keyring, not for the box. Not checked on the board yet.
+  a keyring, not for the box. Checked on the board on 2026-12-13 (FIND-294): `credentialStorage: keyring`.
 - **A locked keyring is its own state, never "not signed in"** (RISK-131). `box_status` reads the Secret Service
   default collection's `Locked` property over D-Bus (it never unlocks, which would prompt nobody): `unlocked`,
   `locked`, or `absent` (no Secret Service, or no keyring yet). While it is locked, the Tools page shows "The keyring on
@@ -322,8 +322,9 @@ The owner's decision of 2026-12-13: sync on a timer on the box, the box's own sc
   locked but is read after the unlock depends on what the CLI reported (RISK-134, NEED-2904).
 - Dev mock: `?section=tools&box=<host>&remote=locked` (Telegram personal's timed run failed),
   `&remote=timers-files|nolinger|notimers`.
-- Needs the board: `systemctl --user show-environment` over a non-interactive `ssh`, the timer firing with nobody
-  connected, and what a forced-keyring read does under a timer while the keyring is locked.
+- Checked on the board on 2026-12-13 (FIND-294): `show-environment` over a non-interactive `ssh` reads the setting, a
+  timer is made and removed, and its run gets `WIRECAT_CREDENTIAL_STORAGE=keyring`. Still open: a locked keyring under
+  a timer, and the timer firing on its own with nobody connected.
 
 ## Not in phase 2
 
@@ -333,6 +334,6 @@ The owner's decision of 2026-12-13: sync on a timer on the box, the box's own sc
 - A terminal sign-in ("Open terminal") is refused on the box; a terminal running `ssh -t <host> <tool> <profile>
   setup` would be the way.
 - One box: its address is the one Settings keeps; no list of boxes.
-- Nothing tried on the board yet: it was offline (FIND-289). Needs the board: the SSH transport with real keys, the
-  ready line through the box's shell, a QR and a phone-code sign-in, a browser sign-in through the forward, the
-  keyring states, an install with the box's Node.
+- Tried on the board on 2026-12-13 (FIND-294): the SSH transport with real keys, the ready line through the box's
+  shell, an install with the box's Node, the unlocked keyring, a schedule. Still open: a QR, a phone-code and a browser
+  sign-in against a real service, a locked keyring on the real box.
