@@ -364,6 +364,9 @@ const CLOUDFLARE: CloudflareStatus = {
   signedIn: false,
   hostname: "wirecat.example.com",
   running: false,
+  keyringUnreachable: false,
+  secretsFile: null,
+  keyringOnly: false,
 }
 
 describe("MCP server (or connect web) through a Cloudflare tunnel", () => {
@@ -377,6 +380,51 @@ describe("MCP server (or connect web) through a Cloudflare tunnel", () => {
     expect(await screen.findByRole("radio", { name: /Tailscale Funnel/ })).toBeChecked()
     expect(screen.getByText(tunnelMessages.en.cloudflare.privacy)).toBeVisible()
     expect(status).not.toHaveBeenCalled()
+  })
+
+  it("says where the secrets are kept when the keyring did not take them", async () => {
+    const user = userEvent.setup()
+    vi.spyOn(platform, "mcpServerStatus").mockResolvedValue(OFF)
+    vi.spyOn(platform, "tailscaleStatus").mockResolvedValue(READY)
+    vi.spyOn(platform, "cloudflareStatus").mockResolvedValue({
+      ...CLOUDFLARE,
+      secretsFile: "~/.config/dev.wirecat.desktop/secrets.json",
+    })
+    await guideAtAddress(user)
+    await user.click(await screen.findByRole("radio", { name: /Cloudflare tunnel/ }))
+
+    expect(await screen.findByText(/a file only you can read/)).toHaveTextContent(
+      "~/.config/dev.wirecat.desktop/secrets.json",
+    )
+    expect(screen.getByRole("button", { name: "Start the server" })).toBeVisible()
+  })
+
+  it("keeps the address and says the keyring did not answer instead of asking to connect from scratch", async () => {
+    const user = userEvent.setup()
+    vi.spyOn(platform, "mcpServerStatus").mockResolvedValue(OFF)
+    vi.spyOn(platform, "tailscaleStatus").mockResolvedValue(READY)
+    vi.spyOn(platform, "cloudflareStatus").mockResolvedValue({ ...CLOUDFLARE, keyringUnreachable: true })
+    await guideAtAddress(user)
+    await user.click(await screen.findByRole("radio", { name: /Cloudflare tunnel/ }))
+
+    expect(await screen.findByText(tunnelMessages.en.cloudflare.keyringUnreachable)).toBeVisible()
+    expect(screen.getByText(/is yours on Cloudflare/)).toHaveTextContent("wirecat.example.com")
+  })
+
+  it("with the keyring required, asks to unlock it and offers no file", async () => {
+    const user = userEvent.setup()
+    vi.spyOn(platform, "mcpServerStatus").mockResolvedValue(OFF)
+    vi.spyOn(platform, "tailscaleStatus").mockResolvedValue(READY)
+    vi.spyOn(platform, "cloudflareStatus").mockResolvedValue({
+      ...CLOUDFLARE,
+      keyringUnreachable: true,
+      keyringOnly: true,
+    })
+    await guideAtAddress(user)
+    await user.click(await screen.findByRole("radio", { name: /Cloudflare tunnel/ }))
+
+    expect(await screen.findByText(tunnelMessages.en.cloudflare.keyringOnly)).toBeVisible()
+    expect(screen.queryByText(tunnelMessages.en.cloudflare.keyringUnreachable)).not.toBeInTheDocument()
   })
 
   it("starts the tunnel with the tool's paths, then the server with the tunnel's address", async () => {

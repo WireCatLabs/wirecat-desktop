@@ -263,11 +263,20 @@ export type CloudflareStatus = {
 	supported: boolean,
 	installed: boolean,
 	version: string | null,
-	/**  The login certificate is in the keyring: the next step is the address. */
+	/**  The login certificate is kept: the next step is the address. */
 	signedIn: boolean,
-	/**  The tunnel exists and its credentials are in the keyring. */
+	/**  The tunnel exists and its credentials are kept. */
 	hostname: string | null,
 	running: boolean,
+	/**
+	 *  The system keyring did not answer and the app's file holds no copy, so `signed_in` and whether the tunnel's
+	 *  credentials are kept are not known.
+	 */
+	keyringUnreachable: boolean,
+	/**  The owner-only file that holds the secrets because the keyring did not answer, while it holds any. */
+	secretsFile: string | null,
+	/**  `WIRECAT_CREDENTIAL_STORAGE=keyring`: a keyring that does not answer is never replaced by the file. */
+	keyringOnly: boolean,
 };
 
 /**  How long the kept copy still lets community tools be installed and updated. */

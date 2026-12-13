@@ -194,36 +194,46 @@ export function CloudflareGuide({ cloudflare }: { cloudflare: ReturnType<typeof 
   }
 
   return (
-    <ol className="flex flex-col divide-y divide-line rounded-inset border border-line" aria-label={m.list}>
-      {steps.map((step, i) => {
-        const open = step.id === current
-        return (
-          <li key={step.id} className="flex flex-col px-4 py-3" aria-current={open ? "step" : undefined}>
-            <StepHead
-              title={m.titles[step.id]}
-              done={step.done}
-              index={i}
-              open={open}
-              checking={checking}
-              checked={checked === step.id}
-              onCheck={async () => {
-                await check()
-                setChecked(step.id)
-              }}
-            />
-            <Collapse open={open} className="flex flex-col gap-2.5 pt-2.5 pl-9 text-[0.9rem]">
-              {step.missing && checked === step.id && <p className="text-warn-ink">{m.missing[step.missing]}</p>}
-              {body[step.id]}
-            </Collapse>
-            {step.id === "address" && step.done && status.hostname && (
-              <div className="flex flex-col gap-2 pt-2.5 pl-9 text-[0.9rem]">
-                <p>{m.yours(<span className="selectable font-mono text-ink">{status.hostname}</span>)}</p>
-                <AccountStep again m={m} check={check} />
-              </div>
-            )}
-          </li>
-        )
-      })}
-    </ol>
+    <>
+      <ol className="flex flex-col divide-y divide-line rounded-inset border border-line" aria-label={m.list}>
+        {steps.map((step, i) => {
+          const open = step.id === current
+          return (
+            <li key={step.id} className="flex flex-col px-4 py-3" aria-current={open ? "step" : undefined}>
+              <StepHead
+                title={m.titles[step.id]}
+                done={step.done}
+                index={i}
+                open={open}
+                checking={checking}
+                checked={checked === step.id}
+                onCheck={async () => {
+                  await check()
+                  setChecked(step.id)
+                }}
+              />
+              <Collapse open={open} className="flex flex-col gap-2.5 pt-2.5 pl-9 text-[0.9rem]">
+                {step.missing && checked === step.id && <p className="text-warn-ink">{m.missing[step.missing]}</p>}
+                {body[step.id]}
+              </Collapse>
+              {step.id === "address" && step.done && status.hostname && (
+                <div className="flex flex-col gap-2 pt-2.5 pl-9 text-[0.9rem]">
+                  <p>{m.yours(<span className="selectable font-mono text-ink">{status.hostname}</span>)}</p>
+                  <AccountStep again m={m} check={check} />
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {status.keyringUnreachable && (
+        <p className="max-w-[62ch] text-[0.9rem] text-warn-ink">
+          {status.keyringOnly ? m.keyringOnly : m.keyringUnreachable}
+        </p>
+      )}
+      {status.secretsFile && (
+        <Note>{m.secretsFile(<span className="selectable font-mono">{status.secretsFile}</span>)}</Note>
+      )}
+    </>
   )
 }

@@ -10,6 +10,9 @@ const NOTHING: CloudflareStatus = {
   signedIn: false,
   hostname: null,
   running: false,
+  keyringUnreachable: false,
+  secretsFile: null,
+  keyringOnly: false,
 }
 
 const done = (s: CloudflareStatus) => cloudflareSteps(s).map((x) => x.done)
