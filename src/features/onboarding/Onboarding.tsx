@@ -267,11 +267,13 @@ function Steps({ onExit, onTour }: { onExit: () => void; onTour: () => void }) {
   }
 
   // The other steps set up this computer, so a box skips them and opens its own Tools page, where the same work is.
+  // The window turns to the box before the setup ends: ending it applies this computer's choices to the accounts
+  // installed, and by then there are none, so nothing of this computer's is set up on the box.
   const toBox = (host: string) => {
     leave()
+    useBox.getState().show(host)
     finish()
     onExit()
-    useBox.getState().show(host)
   }
 
   const kind = primaryAction(step, toInstall, nodeReady)

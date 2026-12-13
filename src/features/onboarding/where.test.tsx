@@ -3,9 +3,11 @@ import { machineMessages } from "@/features/settings"
 import { useBox } from "@/features/tools"
 import { platform } from "@/platform/bridge"
 import { CommandError } from "@/platform/command-error"
+import { useMachineSetup } from "@/shared/machine-setup-store"
 import { useNav } from "@/shared/nav"
 import { useOnboarding } from "@/shared/onboarding-store"
 import { useRemoteHost } from "@/shared/remote-host"
+import { useTools } from "@/shared/tools-store"
 import { currentStep, endInstalls, m, primaryButton, startOnboarding } from "@/testing/onboarding"
 import { loadPages } from "@/testing/pages"
 import { screen, waitFor, within } from "@/testing/render"
@@ -81,5 +83,24 @@ describe("where WireCat runs, the setup's first question", () => {
     await user.click(primaryButton(m.flow.getStarted))
     expect(currentStep()).toBe("computer")
     expect(useBox.getState().host).toBeNull()
+  })
+
+  it("never sets this computer's choices up on the box", async () => {
+    const { user } = startOnboarding({
+      installed: { tg: "1.0.0" },
+      profiles: { tg: [{ name: "personal", signedIn: true }] },
+    })
+    // An owner who once said Get started with a nightly sync, chose Set up later, and came back for a box.
+    useMachineSetup.setState({ answered: true, nightly: true })
+    useOnboarding.setState({ status: "later" })
+    await waitFor(() => expect(useTools.getState().installs.tg?.length).toBe(1))
+    const local = vi.spyOn(platform, "syncScheduleStatus")
+    const remote = vi.spyOn(platform, "remoteInvoke")
+    await lookAt(user, BOX)
+    await user.click(await screen.findByRole("button", { name: w.open(BOX) }))
+    await new Promise((r) => setTimeout(r, 500))
+    expect(local).not.toHaveBeenCalled()
+    expect(remote).not.toHaveBeenCalledWith(BOX, "sync_schedule_status", expect.anything(), expect.anything())
+    expect(remote).not.toHaveBeenCalledWith(BOX, "sync_schedule_set", expect.anything(), expect.anything())
   })
 })
