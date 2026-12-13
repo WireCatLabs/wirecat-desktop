@@ -5,9 +5,10 @@ type Received = { chats: number; messages: number; people: number }
 
 const en = {
   title: (name: string) => `Sign in to ${name}`,
-  intro: (profile: ReactNode, name: string): ReactNode => (
+  /** `box`: the SSH address of the WireCat Box the sign-in runs on, null on this computer. */
+  intro: (profile: ReactNode, name: string, box: string | null): ReactNode => (
     <>
-      Signs {profile} in to {name} on this computer.
+      Signs {profile} in to {name} {box ? <>on {box}</> : "on this computer"}.
     </>
   ),
   starting: "Starting the sign-in",
@@ -100,9 +101,9 @@ const en = {
 
 const ru: typeof en = {
   title: (name) => `Вход в ${name}`,
-  intro: (profile, name) => (
+  intro: (profile, name, box) => (
     <>
-      Выполняет вход профиля {profile} в {name} на этом компьютере.
+      Выполняет вход профиля {profile} в {name} {box ? <>на {box}</> : "на этом компьютере"}.
     </>
   ),
   starting: "Начинаем вход",
@@ -197,9 +198,9 @@ const ru: typeof en = {
 
 const es: typeof en = {
   title: (name) => `Iniciar sesión en ${name}`,
-  intro: (profile, name) => (
+  intro: (profile, name, box) => (
     <>
-      Inicia sesión con {profile} en {name} en este ordenador.
+      Inicia sesión con {profile} en {name} {box ? <>en {box}</> : "en este ordenador"}.
     </>
   ),
   starting: "Iniciando la sesión",

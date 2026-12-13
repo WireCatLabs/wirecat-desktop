@@ -96,8 +96,29 @@ pub fn hidden(program: impl AsRef<std::ffi::OsStr>) -> Command {
     cmd
 }
 
+/// Set once when this binary serves another computer (`remote.rs`).
+pub static SERVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The CLIs' own switch (cli-base, WC-SECR-4): `keyring` makes a locked keyring an error instead of a sign-in written
+/// to a file.
+const CREDENTIAL_STORAGE: &str = "WIRECAT_CREDENTIAL_STORAGE";
+
+/// What the box's CLIs are told about where sign-ins go. The box keeps them in its keyring only (the owner's decision,
+/// plan `2026-12-13-remote-box.md`); the box's own setting wins, but SSH starts the server without the login shell
+/// that sets it (`.zshrc` is not read by `ssh host command`), so it is the default there.
+pub fn credential_storage() -> Option<String> {
+    std::env::var(CREDENTIAL_STORAGE)
+        .ok()
+        .or_else(|| SERVING.load(std::sync::atomic::Ordering::Relaxed).then(|| "keyring".to_string()))
+}
+
 pub fn command(program: &Path, args: &[&str], path_env: Option<&std::ffi::OsStr>) -> Command {
     let mut cmd = hidden(program);
+    if std::env::var_os(CREDENTIAL_STORAGE).is_none()
+        && let Some(storage) = credential_storage()
+    {
+        cmd.env(CREDENTIAL_STORAGE, storage);
+    }
     crate::host_open::for_host(&mut cmd);
     cmd.args(args)
         .stdin(Stdio::null())

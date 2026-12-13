@@ -6,6 +6,8 @@ import { useSignIn } from "@/shared/signin-store"
 import { Button } from "@/ui/Button"
 import { Disclosure } from "@/ui/Disclosure"
 import { ErrorNotice } from "@/ui/ErrorNotice"
+import { KeyringLocked } from "./BoxBar"
+import { useBox } from "./box-store"
 import { signInLostMessages } from "./messages-signin-lost"
 import { useTerminal } from "./terminal-store"
 
@@ -30,6 +32,9 @@ export function SignInLost(props: {
   const { tool, profile, cause = "ended", details, inline = false } = props
   const m = useMessages(signInLostMessages)
   const go = props.onReconnect ?? (profile ? () => reconnect(tool, profile) : null)
+  const box = useBox((s) => s.host)
+  // On a WireCat Box the sign-in is there, its keyring only closed: a new sign-in would fail the same way.
+  if (box && cause === "keyring") return <KeyringLocked host={box} inline={inline} />
   return (
     <ErrorNotice
       tone="warn"

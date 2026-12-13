@@ -2,8 +2,10 @@ import { type FormEvent, useId, useState } from "react"
 import { findTool } from "@/domain/catalog"
 import { useMessages } from "@/i18n"
 import type { Diagnosis, Profile, ToolState } from "@/platform/bindings"
+import { boxPlatform } from "@/platform/box"
 import { platform } from "@/platform/bridge"
 import { errorText } from "@/shared/errors"
+import { useRemoteHost } from "@/shared/remote-host"
 import { ToolIcon } from "@/shared/ToolIcon"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
@@ -14,7 +16,6 @@ import { Pill } from "@/ui/Pill"
 import { SectionTitle } from "@/ui/SectionTitle"
 import { Skeleton } from "@/ui/Skeleton"
 import { remoteMessages } from "./messages-remote"
-import { useRemoteHost } from "./remote-host"
 
 type Looked = { host: string; tools: ToolState[] }
 
@@ -37,7 +38,7 @@ export function RemoteSetting() {
     setBusy(true)
     setError(null)
     try {
-      setLooked({ host: target, tools: await platform.remoteDetectTools(target, true) })
+      setLooked({ host: target, tools: await boxPlatform(target, platform).detectTools(true) })
     } catch (err) {
       setLooked(null)
       setError(errorText(err))
@@ -126,7 +127,7 @@ function RemoteTool({ host, tool }: { host: string; tool: ToolState }) {
     setError(null)
     setChecked({ profile, state: "running" })
     try {
-      setChecked({ profile, state: "done", result: await platform.remoteDiagnose(host, tool.id, profile) })
+      setChecked({ profile, state: "done", result: await boxPlatform(host, platform).diagnose(tool.id, profile) })
     } catch (e) {
       setChecked(null)
       setError(errorText(e))
@@ -138,7 +139,7 @@ function RemoteTool({ host, tool }: { host: string; tool: ToolState }) {
     setError(null)
     setProfiles("loading")
     try {
-      const found = await platform.remoteListProfiles(host, tool.id)
+      const found = await boxPlatform(host, platform).listProfiles(tool.id)
       setProfiles(found)
       if (found === null) await run(null)
     } catch (e) {

@@ -13,8 +13,12 @@ pub async fn node_offer() -> Result<node::Offer, AppError> {
 
 #[tauri::command]
 pub async fn setup_node(running: State<'_, Arc<Running>>, on_event: Channel<node::NodeEvent>) -> Result<(), AppError> {
+    set_up_node(Arc::clone(&running), on_event).await
+}
+
+/// `setup_node` itself, for the window and for another computer's request (`remote.rs`).
+pub async fn set_up_node(running: Arc<Running>, on_event: Channel<node::NodeEvent>) -> Result<(), AppError> {
     crate::log::command("setup_node", async move {
-        let running = Arc::clone(&running);
         blocking(move || {
             node::set_up(&running, &|e| {
                 let _ = on_event.send(e);
@@ -27,6 +31,10 @@ pub async fn setup_node(running: State<'_, Arc<Running>>, on_event: Channel<node
 
 #[tauri::command]
 pub fn cancel_node_setup(running: State<'_, Arc<Running>>) {
+    cancel_node(&running);
+}
+
+pub fn cancel_node(running: &Running) {
     crate::log::command_now("cancel_node_setup", || {
         running.cancel(node::OPERATION);
     });

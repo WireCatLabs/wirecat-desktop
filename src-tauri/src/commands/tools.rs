@@ -50,10 +50,14 @@ pub async fn install_tool(
     running: State<'_, Arc<Running>>,
     on_event: Channel<InstallEvent>,
 ) -> Result<(), AppError> {
+    install(id, Arc::clone(&running), on_event).await
+}
+
+/// `install_tool` itself, for the window and for another computer's request (`remote.rs`).
+pub async fn install(id: String, running: Arc<Running>, on_event: Channel<InstallEvent>) -> Result<(), AppError> {
     crate::log::command("install_tool", async move {
         let tool = catalog::owner(known_tool(&id)?);
         not_own(tool)?;
-        let running = Arc::clone(&running);
         let done = blocking(move || {
             install::install(tool, &running, &on_event);
             crate::described::after_change(tool);
@@ -139,9 +143,13 @@ pub async fn background_run(
 
 #[tauri::command]
 pub fn cancel_install(id: String, running: State<'_, Arc<Running>>) {
+    cancel(&id, &running);
+}
+
+pub fn cancel(id: &str, running: &Running) {
     crate::log::command_now("cancel_install", || {
         // Only an install's own key: any other string would stop whatever runs under it, a sync or a backup.
-        if let Ok(tool) = catalog::tool(&id) {
+        if let Ok(tool) = catalog::tool(id) {
             running.cancel(&catalog::owner(tool).id);
         }
     });

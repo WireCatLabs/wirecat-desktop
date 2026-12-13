@@ -152,6 +152,12 @@ impl Running {
             keys.stopping.insert(id.to_string());
         }
     }
+    /// Every run is asked to stop, as when the computer that started them over SSH went away.
+    pub fn cancel_all(&self) {
+        let mut keys = self.0.lock().unwrap();
+        let live = std::mem::take(&mut keys.live);
+        keys.stopping.extend(live);
+    }
 }
 
 #[derive(Debug)]

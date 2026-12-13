@@ -26,3 +26,12 @@ export const RemoteDiagnosisSchema = v.object({
   report: v.nullable(v.unknown()),
   stderr: v.string(),
 })
+
+/** The box itself: its version, and whether the keyring its tools keep their sign-ins in is open (`remote::status`). */
+export const RemoteBoxSchema = v.object({
+  version: v.string(),
+  keyring: v.fallback(v.picklist(["unlocked", "locked", "absent", "unknown"]), "unknown"),
+  credentialStorage: v.nullable(v.string()),
+})
+
+export type BoxStatus = v.InferOutput<typeof RemoteBoxSchema>

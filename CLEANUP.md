@@ -98,3 +98,4 @@
 - `/home/leemour/.cache/agent-tmp/desktop-quick-e2e` — throwaway HOME and a copy of the synthetic seed42 store from the `--quick` end-to-end check, remove. 2026-11-30
 - `/home/leemour/Projects/AI/wirecat-desktop-wt-companies-read` (worktree, branch `feat/companies-one-read`, never pushed, 9.9 GB `src-tauri/target`): another session's staged, uncommitted take on the wcat 3.10.14 Companies reads, idle since 13:47; the same work shipped from `feat/companies-wcat-3-10-14`. Remove once its owner confirms. 2026-12-03
 - `.claude/worktrees/remote-host` (branch `feat/remote-host`, its own 14 GB `src-tauri/target`, plus `dist/` from the build): WireCat Box phase 1 (TASK-164); remove once its PR is merged. 2026-12-13
+- Branch `feat/remote-box-tools` (stacked on `feat/remote-host`, same worktree `.claude/worktrees/remote-host`): WireCat Box phase 2; remove once its PR is merged. 2026-12-13

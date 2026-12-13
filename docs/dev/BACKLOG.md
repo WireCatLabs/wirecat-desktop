@@ -5,13 +5,15 @@ group links the plan it came from, as it stood before the plan was deleted.
 
 ## WireCat Box ([remote box](plans/2026-12-13-remote-box.md))
 
-- **Desktop.** Phase 2: the Tools page switches to the box over a kept SSH connection; installs, sign-in (QR, phone
-  codes) and sync with their events as lines; a `remote` platform in `bridge.ts` that refuses every command the box
-  does not serve; browser OAuth through an SSH port forward.
-- **Desktop.** Phase 3: `--serve` with a WebSocket on 127.0.0.1 behind `tailscale serve` (identity headers, the
-  owner's login only) or TLS on the LAN; mDNS `_wirecat._tcp`; pairing by code (a PAKE).
-- **Desktop.** Phase 4: a systemd user unit and the lingering guide, the app's own Node.js on the box, updates of the
-  box (NEED-2903), credentials in files on a headless box (the keyring file fallback).
+- **Desktop.** Phase 2 follow-ups: try it on the board (SSH with real keys, QR, phone code, a browser sign-in through
+  the port forward, the keyring states, an install with the box's Node); a terminal sign-in on the box as
+  `ssh -t <host> <tool> <profile> setup`; uninstall, schedules, permissions, background services and bots on the box;
+  a notice of a locked box keyring before the owner opens the Tools page.
+- **Desktop.** Phase 3 (after its own security review): `--serve` with a WebSocket on 127.0.0.1 behind
+  `tailscale serve` (identity headers, the owner's login only) or TLS on the LAN; mDNS `_wirecat._tcp`; pairing by code
+  (a PAKE); the window's build served to a browser on the tailnet.
+- **Desktop.** Phase 4: the systemd user unit once `--serve` exists (sketch in the plan); the apt updater
+  (`package_update.rs`) on arm64; unattended-upgrades' origin for WireCat in the box's own setup.
 - **CLIs.** A device code sign-in where the provider has one, so a box without SSH can sign in to Google and Microsoft.
 
 ## Updates and releases
