@@ -64,6 +64,9 @@ src-tauri/src/
   lib.rs        start-up and the `invoke_handler` list naming every command.
   self_test.rs  `--self-test`, only with `WIRECAT_SELF_TEST=1`, before any window: install-check.yml's install of a
                 catalog tool through `install::install` (and `node::set_up` with `--own-node`), one JSON line.
+  remote.rs     `--serve-stdio`, before any window: this binary as another computer's server (the WireCat Box), a
+                few read-only commands as JSON lines; and the laptop's side, `ssh -T -- <host>` to it. See "WireCat
+                on another computer".
   commands/     Tauri commands, one file per feature: the whole native surface, one function each. A command
                 fails with `error.rs`'s `{ kind, message }` (`unknown_tool`, `invalid_profile`, `not_installed`,
                 `busy`, `internal`, `failed`); `platform/command-error.ts` turns it into an `Error` with that message, and the
@@ -1275,6 +1278,20 @@ memo. It is shown only when no tool recorded a profile for the account, and neve
 The board is `src/ui/Board.tsx` (`useBoardDrag`, `useSlide`, `Board`, `DragCopy`, `cardClass`), shared with the Tasks
 board: `canDrop` refuses the card's own column, and `all` with the reason the board then says; `copyable` makes Alt,
 Ctrl or ⌘ at the drop a copy. A change is said once memo made it, a refusal by the board's `putBack`.
+
+## WireCat on another computer
+
+Plan: `docs/dev/plans/2026-12-13-remote-box.md`. The seam is the command boundary, not `run.rs`: much of the backend
+reads the local disk, PATH and keyring without starting a process. The box runs this same binary as
+`wirecat-desktop --serve-stdio` (`remote::from_command_line`, checked in `main.rs` after the self-test), which reads
+`{id, cmd, args}` lines and answers `{id, ok}` or `{id, error}` with the same command functions the window calls, so the
+catalog, masking (rule 4) and the keyring are the box's own. Served today: `detect_tools`, `list_profiles`, `diagnose`;
+anything else is refused by name. The laptop's `remote_detect_tools`, `remote_list_profiles` and `remote_diagnose` run
+`ssh -o BatchMode=yes -o ConnectTimeout=10 -T -- <host> env -u DISPLAY -u WAYLAND_DISPLAY wirecat-desktop --serve-stdio`,
+one connection per call: fixed words, and an address checked to be `user@host` or a host name. Without a display a
+Desktop too old for the flag fails at once instead of opening its window. The interface checks the box's answers with
+valibot (`remote-schemas.ts`), since the box may run another version. Settings shows it as "WireCat on another
+computer", read only; the address is kept in the window's storage and the SSH key stays with `ssh`.
 
 ## Growing the app
 

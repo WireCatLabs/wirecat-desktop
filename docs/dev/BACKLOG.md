@@ -3,6 +3,17 @@
 Work that is not built yet. Each item says where it starts: **Desktop**, or the tool that needs a change first. A
 group links the plan it came from, as it stood before the plan was deleted.
 
+## WireCat Box ([remote box](plans/2026-12-13-remote-box.md))
+
+- **Desktop.** Phase 2: the Tools page switches to the box over a kept SSH connection; installs, sign-in (QR, phone
+  codes) and sync with their events as lines; a `remote` platform in `bridge.ts` that refuses every command the box
+  does not serve; browser OAuth through an SSH port forward.
+- **Desktop.** Phase 3: `--serve` with a WebSocket on 127.0.0.1 behind `tailscale serve` (identity headers, the
+  owner's login only) or TLS on the LAN; mDNS `_wirecat._tcp`; pairing by code (a PAKE).
+- **Desktop.** Phase 4: a systemd user unit and the lingering guide, the app's own Node.js on the box, updates of the
+  box (NEED-2903), credentials in files on a headless box (the keyring file fallback).
+- **CLIs.** A device code sign-in where the provider has one, so a box without SSH can sign in to Google and Microsoft.
+
 ## Updates and releases
 
 - **Desktop.** `scripts/latest-json.sh` writes `"notes": ""` (0.6.8's `latest.json`, checked 2026-11-16), so the

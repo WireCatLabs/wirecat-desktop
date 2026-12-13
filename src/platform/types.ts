@@ -279,6 +279,10 @@ export type Platform = {
   deprecatedTools(): Promise<Record<string, string>>
   listProfiles(id: string): Promise<Profile[] | null>
   diagnose(id: string, profile: string | null): Promise<Diagnosis>
+  /** The same three on another computer over SSH (`remote.rs`); `host` is `user@host` or a name from the SSH config. */
+  remoteDetectTools(host: string, fresh: boolean): Promise<ToolState[]>
+  remoteListProfiles(host: string, id: string): Promise<Profile[] | null>
+  remoteDiagnose(host: string, id: string, profile: string | null): Promise<Diagnosis>
   install(id: string, onEvent: (e: InstallEvent) => void): Promise<void>
   uninstall(id: string, onEvent: (e: InstallEvent) => void): Promise<void>
   cancelInstall(id: string): Promise<void>

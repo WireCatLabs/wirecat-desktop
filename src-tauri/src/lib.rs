@@ -95,6 +95,7 @@ mod recordings;
 mod records_import;
 mod redact;
 mod registry;
+mod remote;
 mod report;
 mod run;
 mod runs;
@@ -149,6 +150,12 @@ fn listen_for_links(app: &tauri::AppHandle) {
 #[must_use]
 pub fn self_test() -> Option<i32> {
     self_test::from_command_line()
+}
+
+/// The exit code when another computer started the app as its server (`remote.rs`), before any window.
+#[must_use]
+pub fn serve() -> Option<i32> {
+    remote::from_command_line()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -279,6 +286,9 @@ pub fn run() {
             commands::tools::install_tool,
             commands::tools::uninstall_tool,
             commands::tools::remove_copy,
+            commands::remote::remote_detect_tools,
+            commands::remote::remote_list_profiles,
+            commands::remote::remote_diagnose,
             commands::tools::background_status,
             commands::tools::background_run,
             commands::mail_agent::mail_agent_status,
