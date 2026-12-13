@@ -197,6 +197,19 @@ polkit-агента nmcli (`src/nmcli/polkit-agent.c`, проверка `nmc->as
 **FIND-302 · Плата недоступна во время TASK-170.** `tailscale status`: `radxa7a … offline, last seen 37m ago`;
 `ssh radxa@radxa7a` — timeout, `radxa7a.local` не резолвится, прежний LAN-адрес 192.168.1.86 — «No route to host».
 Возможно, идет provision или перезагрузка. Тесты (a)–(c) на плате не выполнены.
+**поправка (22:35):** плата вернулась после перезагрузки (`uptime` 0 min), provision не запущен; тесты сделаны, см. FIND-303.
+
+**FIND-303 · Стек до #571 работает на плате по Tailscale и по LAN (2026-12-13 23:20).** Сборка: dry run релиза на
+`feat/remote-box-first-run` (run 49166164020), AppImage arm64 распакован в `~/Applications/wirecat-pr571`, обертка
+`~/.local/bin/wirecat-desktop` теперь указывает на него. Проверка — протокол `--serve-stdio` по той же строке `ssh`, что
+строит `remote.rs` (скрипт в scratchpad, только чтение; окно Tauri не запускалось, UI — моки и тесты).
+(a) `radxa@radxa7a` → 100.101.180.58 через `tailscale0`: `box_status` (keyring locked после перезагрузки,
+`credentialStorage: keyring`, timers keyring + linger), `detect_tools` (tg 0.148.5, memo 3.14.2, files 0.9.0),
+`box_health` все 7 полей (47 °C, Tailscale on, 0 обновлений, 1 сеть Wi-Fi, `canJoin: false`).
+(b) `radxa@192.168.1.86` через `wlp194s0` — то же; Tailscale ноутбука не трогали, т.е. «без Tailscale на пути», не
+«с выключенным Tailscale». (c) Группы `wirecat-box` нет, `nmcli general permissions` — `auth` для всех трех действий,
+значит Join выключен с «needs the wirecat-box package»; `wifi_connect` не вызывался. Старая сборка #567 до замены
+отказывала `box_health` по имени, как и должен старый бокс.
 
 ## 4. Вопросы к Славе
 
