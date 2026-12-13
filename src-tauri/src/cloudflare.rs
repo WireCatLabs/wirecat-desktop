@@ -227,20 +227,24 @@ pub fn status() -> Status {
     s.version = program.is_file().then(|| version(&program)).flatten();
     s.installed = s.version.is_some();
     let Ok(store) = secrets::store() else { return s };
+    if let Some(r) = kept(&store, load(), &mut s) {
+        s.running = ready(&r);
+        s.hostname = Some(r.hostname);
+    }
+    s
+}
+
+/// Fills in what the kept secrets say, and gives back the tunnel's record while its address stands.
+fn kept(store: &secrets::Secrets, record: Option<Record>, s: &mut Status) -> Option<Record> {
     let cert = store.read(CERT);
     s.signed_in = matches!(cert, Ok(Some(_)));
     s.keyring_unreachable = cert.is_err();
-    if let Some(r) = load() {
-        let credentials = store.read(CREDENTIALS);
-        s.keyring_unreachable |= credentials.is_err();
-        // Unknown is not gone: the guide keeps the address instead of asking for a new tunnel.
-        if !matches!(credentials, Ok(None)) {
-            s.running = ready(&r);
-            s.hostname = Some(r.hostname);
-        }
-    }
     s.secrets_file = store.file_in_use();
-    s
+    let r = record?;
+    let credentials = store.read(CREDENTIALS);
+    s.keyring_unreachable |= credentials.is_err();
+    // Unknown is not gone: the guide keeps the address instead of asking for a new tunnel.
+    (!matches!(credentials, Ok(None))).then_some(r)
 }
 
 pub fn install(cancelled: &dyn Fn() -> bool) -> Result<String, String> {
@@ -608,6 +612,41 @@ pub fn routes() -> Vec<RouteState> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::secrets::testing::{Fake, temp};
+
+    fn tunnel() -> Record {
+        Record { hostname: "wirecat.example.com".into(), tunnel_id: "id".into(), ..Record::default() }
+    }
+
+    #[test]
+    fn a_keyring_that_does_not_answer_keeps_the_address_and_says_so() {
+        let (k, dir) = (Fake::default(), temp("cf-down"));
+        k.down.set(true);
+        let mut s = Status::default();
+        assert!(kept(&secrets::Secrets::new(&k, &dir), Some(tunnel()), &mut s).is_some());
+        assert!(s.keyring_unreachable && !s.signed_in);
+        assert_eq!(s.secrets_file, None);
+    }
+
+    #[test]
+    fn credentials_in_the_file_keep_the_address_and_name_the_file() {
+        let (k, dir) = (Fake::default(), temp("cf-file"));
+        k.down.set(true);
+        let store = secrets::Secrets::new(&k, &dir);
+        store.write(CREDENTIALS, "{}").unwrap();
+        let mut s = Status::default();
+        assert!(kept(&store, Some(tunnel()), &mut s).is_some());
+        assert!(!s.keyring_unreachable, "a file in use answers for the certificate it does not hold");
+        assert!(s.secrets_file.is_some_and(|f| f.ends_with("secrets.json")));
+    }
+
+    #[test]
+    fn a_keyring_that_answers_without_the_credentials_drops_the_address() {
+        let (k, dir) = (Fake::default(), temp("cf-gone"));
+        let mut s = Status::default();
+        assert!(kept(&secrets::Secrets::new(&k, &dir), Some(tunnel()), &mut s).is_none());
+        assert!(!s.keyring_unreachable);
+    }
 
     #[test]
     fn removes_only_the_scratch_secrets_a_killed_setup_left() {

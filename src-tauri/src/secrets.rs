@@ -202,16 +202,18 @@ fn write_private(path: &Path, body: &[u8]) -> std::io::Result<()> {
     std::io::Write::write_all(&mut options.open(path)?, body)
 }
 
+/// A keyring for tests that can stop answering, and a throwaway folder: tests never reach the owner's keyring.
 #[cfg(test)]
-mod tests {
-    use super::*;
+pub mod testing {
+    use super::{FILE, Keyring, Secrets};
     use std::cell::{Cell, RefCell};
     use std::collections::HashMap;
+    use std::path::{Path, PathBuf};
 
     #[derive(Default)]
-    struct Fake {
-        entries: RefCell<HashMap<String, String>>,
-        down: Cell<bool>,
+    pub struct Fake {
+        pub entries: RefCell<HashMap<String, String>>,
+        pub down: Cell<bool>,
     }
 
     impl Fake {
@@ -238,15 +240,35 @@ mod tests {
     }
 
     impl<'a> Secrets<'a> {
-        fn new(keyring: &'a dyn Keyring, dir: &Path) -> Secrets<'a> {
+        pub fn new(keyring: &'a dyn Keyring, dir: &Path) -> Secrets<'a> {
             Secrets { keyring, file: dir.join(FILE) }
         }
     }
 
-    fn temp(name: &str) -> PathBuf {
+    pub fn temp(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("wirecat-secrets-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir.join("config")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::testing::{Fake, temp};
+    use super::*;
+
+    // Runs only with the session bus cut off on the cargo command, so it can never reach the owner's keyring:
+    // DBUS_SESSION_BUS_ADDRESS=disabled: cargo test -- --ignored secrets::tests::the_real_keyring
+    #[test]
+    #[ignore = "needs DBUS_SESSION_BUS_ADDRESS=disabled:"]
+    fn the_real_keyring_with_no_session_bus_fails_instead_of_saying_absent() {
+        if std::env::var("DBUS_SESSION_BUS_ADDRESS").as_deref() != Ok("disabled:") {
+            return;
+        }
+        let started = std::time::Instant::now();
+        assert!(System.get("wirecat-desktop-test-no-bus").is_err());
+        assert!(System.set("wirecat-desktop-test-no-bus", "x").is_err());
+        assert!(started.elapsed() < std::time::Duration::from_secs(2), "took {:?}", started.elapsed());
     }
 
     #[test]
