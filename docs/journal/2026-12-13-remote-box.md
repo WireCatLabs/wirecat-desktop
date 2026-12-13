@@ -91,6 +91,9 @@ x86_64. Теперь `package_update::source_serves`: путь apt, если у�
 `<code> (<reason id>)` (`cli-core/src/background/schedules.ts:48` `failureOf`), а `SyncSchedule.tsx` сравнивал всю
 строку с кодом (`advice`): реальное `authentication_error (auth.failed)` не давало Reconnect, моки и тесты
 использовали голый код. Исправлено (`scheduleFailure`), голый код тоже понимается.
+**поправка:** голый код бывает только в старых моках; без reason id cli-core пишет `exit N`, так что ошибки входа без
+reason id (например, «no session» у max) по-прежнему видны как общая ошибка. Баг есть и на main у всех локальных
+расписаний; Settings (`machine-setup.ts`) причину с кодами не сравнивает и не затронут.
 
 **FIND-293 · Таймер CLI не несет `WIRECAT_CREDENTIAL_STORAGE`.** `schedule command` кладет в окружение расписания
 только профиль, папки, PATH и read-only (`cli-core/src/cli/messenger/schedule-command.ts:106`), в `.service` нет
