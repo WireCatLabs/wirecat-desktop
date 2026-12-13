@@ -19,7 +19,8 @@ type Joined = { ssid: string; state: "joined" | "lost" }
 
 /** A box with a Desktop older than this panel answers with the server's own refusal. */
 const tooOld = (message: string) => message.includes("is not available on another computer yet")
-const lost = (message: string) => message.includes("was lost")
+/** A box that left the network often goes silent instead of closing: the call then ends at its time limit. */
+const lost = (message: string) => message.includes("was lost") || message.includes("did not answer")
 
 /** The box itself, read over the same SSH connection as its tools: read-only, except joining the network asked for. */
 export function BoxHealth({ host }: { host: string }) {
@@ -60,7 +61,7 @@ export function BoxHealth({ host }: { host: string }) {
         [m.disk, space(health.disk, m.unknown, m.freeOf)],
         [m.uptime, health.uptimeS === null ? m.unknown : m.upFor(health.uptimeS)],
         [m.wifi, current(health, m)],
-        [m.tailscale, health.tailscale === null ? m.notInstalled : health.tailscale ? m.tsUp : m.tsDown],
+        [m.tailscale, health.tailscale === null ? m.unknown : health.tailscale ? m.tsUp : m.tsDown],
         [m.keyring, keyring === "locked" ? m.keyLocked : keyring === "unlocked" ? m.keyOpen : m.unknown],
         [m.upgrades, health.upgrades === null ? m.unknown : m.waiting(health.upgrades)],
       ]

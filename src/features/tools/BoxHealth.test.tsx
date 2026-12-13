@@ -95,6 +95,21 @@ describe("the WireCat Box's own state", () => {
     expect(screen.queryByDisplayValue("hunter2hunter2")).not.toBeInTheDocument()
   })
 
+  it("reads a join that never answered as the same expected drop: a box that left the network goes silent", async () => {
+    boxAnswering({
+      box_health: () => health(true),
+      wifi_connect: () => {
+        throw new CommandError("failed", `WireCat Desktop on ${BOX} did not answer wifi_connect in time.`)
+      },
+    })
+    await openBox()
+    await userEvent.click(await screen.findByRole("button", { name: "Wi-Fi networks near the box" }))
+    await userEvent.click(screen.getByRole("button", { name: "Join" }))
+    await userEvent.type(screen.getByLabelText("Password for Casa-5G"), "hunter2hunter2")
+    await userEvent.click(screen.getByRole("button", { name: "Join Casa-5G" }))
+    expect(await screen.findByText(/dropped while it joined Casa-5G/)).toBeInTheDocument()
+  })
+
   it("asks for Tailscale first when the box has none", async () => {
     boxAnswering({ box_health: () => health(true, false) })
     await openBox()
