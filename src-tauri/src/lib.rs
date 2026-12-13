@@ -11,6 +11,7 @@ mod backup;
 #[cfg(test)]
 mod bindings;
 mod bots;
+mod box_health;
 mod business;
 mod cache;
 mod call_recording;

@@ -1,6 +1,7 @@
 import * as v from "valibot"
 import { CommandError } from "./command-error"
 import {
+  BoxHealthSchema,
   type BoxStatus,
   RemoteBoxSchema,
   RemoteDiagnosisSchema,
@@ -77,6 +78,10 @@ export function boxPlatform(host: string, local: Platform): Platform {
   const served: Partial<Platform> = {
     box: host,
     boxStatus: askStatus,
+    boxHealth: async () => v.parse(BoxHealthSchema, await send("box_health")),
+    wifiJoin: async (ssid, password) => {
+      await send("wifi_connect", { ssid, password })
+    },
     readiness: () => send("readiness") as ReturnType<Platform["readiness"]>,
     detectTools: async (fresh = false) => v.parse(RemoteToolsSchema, await send("detect_tools", { fresh })),
     latestVersions: (fresh = false) => send("latest_versions", { fresh }) as ReturnType<Platform["latestVersions"]>,

@@ -74,7 +74,8 @@ reads (`box_status`, `readiness`, `detect_tools`, `latest_versions`, `deprecated
 watches (`setup_node`, `install_tool`, `sign_in`, `sync_run`, with `cancel_node_setup`, `cancel_install`,
 `sign_in_answer`, `sign_in_stop`, `sync_stop`). Anything else gets an error that names it. A command joins the list
 only after someone checks what it does on a computer the owner is not sitting at. An account's sync schedule
-(`sync_schedule_set`) joined after phase 2 ("Schedules on the box" below). A permission, a background service, an
+(`sync_schedule_set`) joined after phase 2 ("Schedules on the box" below). The box's own state and its Wi-Fi (`box_health`, `wifi_connect`) joined after that ("The box's own state and
+its Wi-Fi" below). A permission, a background service, an
 uninstall, bots and MCP servers are not served yet.
 
 **Events.** A command that reports progress takes a Tauri `Channel`. On the box the channel is `Channel::new` with no
@@ -326,6 +327,30 @@ The owner's decision of 2026-12-13: sync on a timer on the box, the box's own sc
 - Checked on the board on 2026-12-13 (FIND-294): `show-environment` over a non-interactive `ssh` reads the setting, a
   timer is made and removed, and its run gets `WIRECAT_CREDENTIAL_STORAGE=keyring`. Still open: a locked keyring under
   a timer, and the timer firing on its own with nobody connected.
+
+## The box's own state and its Wi-Fi
+
+The owner's ask of 2026-12-13, kept small on purpose: one panel above the box's tools, read over the same connection.
+
+- **`box_health`** (`src-tauri/src/box_health.rs`) reads, each `null` when its program is missing: the warmest CPU
+  thermal zone, `MemAvailable` and `MemTotal`, the home folder's disk, `/proc/uptime`, whether Tailscale's
+  `BackendState` is `Running` (nothing else from its status: addresses and keys stay on the box, rule 4), the
+  upgrades `apt-get -s upgrade` would install (a simulation, as of the box's last package list refresh), and the Wi-Fi
+  networks `nmcli -t -f ACTIVE,SSID,SIGNAL,SECURITY dev wifi list` gives, one row per name. The keyring row reuses
+  `box_status`. Checked on the board on 2026-12-13 with read-only commands: every format parsed here.
+- **`wifi_connect`** joins the network the owner picked: `nmcli --wait 40 dev wifi connect <ssid> password <pw>`, no
+  shell. The password is an argument, not `--ask` on stdin: with `--ask` nmcli also registers a polkit agent
+  (`src/nmcli/polkit-agent.c` in NetworkManager 1.52) and would read polkit's own password prompt from the same input.
+  It lives in the request line (wiped on the laptop), nmcli's arguments for the seconds it runs (visible in the box's
+  process list to its own user and root), and nowhere else: `run.rs` logs only the number of arguments, and the
+  password is replaced in nmcli's error before it is returned.
+- **Polkit.** Over SSH NetworkManager answers `auth` for `wifi.scan`, `network-control` and `settings.modify.system`
+  (`nmcli -t general permissions` on the board), which with nobody to ask is a refusal. Until the wirecat-box package
+  adds its rule, `canJoin` is false, Join is off and the panel names the package; the box refuses `wifi_connect` too.
+  The list still shows: nmcli lists what NetworkManager saw last.
+- **Switching drops the connection** when the box leaves the network the laptop reaches it on. The form warns first
+  (more strongly when Tailscale is off there); a connection lost during the join reads as that, with Refresh.
+- Not run on the board: a join (it would move the board off its network) and the new binary itself.
 
 ## Not in phase 2
 

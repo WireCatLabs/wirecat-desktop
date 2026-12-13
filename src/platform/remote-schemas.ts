@@ -52,3 +52,26 @@ export function timersProblem(status: BoxStatus | null): "notimers" | "files" | 
 }
 
 export type BoxStatus = v.InferOutput<typeof RemoteBoxSchema>
+
+const SpaceSchema = v.nullable(v.object({ available: v.number(), total: v.number() }))
+
+/**
+ * The box itself (`box_health::health`): each field is null where its program is missing or did not answer. `canJoin`
+ * is false while NetworkManager asks polkit for a password nobody can type (no wirecat-box package yet).
+ */
+export const BoxHealthSchema = v.object({
+  temperatureC: v.nullable(v.number()),
+  memory: SpaceSchema,
+  disk: SpaceSchema,
+  uptimeS: v.nullable(v.number()),
+  tailscale: v.nullable(v.boolean()),
+  upgrades: v.nullable(v.number()),
+  wifi: v.nullable(
+    v.object({
+      networks: v.array(v.object({ ssid: v.string(), signal: v.number(), security: v.string(), active: v.boolean() })),
+      canJoin: v.nullable(v.boolean()),
+    }),
+  ),
+})
+
+export type BoxHealth = v.InferOutput<typeof BoxHealthSchema>

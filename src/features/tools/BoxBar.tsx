@@ -8,6 +8,7 @@ import { Collapse } from "@/ui/Collapse"
 import { CopyField } from "@/ui/CopyField"
 import { ErrorNotice } from "@/ui/ErrorNotice"
 import { Segmented } from "@/ui/Segmented"
+import { BoxHealth } from "./BoxHealth"
 import { useBox } from "./box-store"
 import { boxMessages } from "./messages-box"
 
@@ -53,6 +54,7 @@ export function BoxBar() {
       <Collapse open={host !== null && (status?.keyring === "locked" || status?.keyring === "absent")}>
         {host && <KeyringLocked host={host} absent={status?.keyring === "absent"} />}
       </Collapse>
+      <Collapse open={host !== null && error === null}>{host && <BoxHealth key={host} host={host} />}</Collapse>
     </div>
   )
 }
