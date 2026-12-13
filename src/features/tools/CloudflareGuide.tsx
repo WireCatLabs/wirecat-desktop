@@ -226,7 +226,11 @@ export function CloudflareGuide({ cloudflare }: { cloudflare: ReturnType<typeof 
           )
         })}
       </ol>
-      {status.keyringUnreachable && <p className="max-w-[62ch] text-[0.9rem] text-warn-ink">{m.keyringUnreachable}</p>}
+      {status.keyringUnreachable && (
+        <p className="max-w-[62ch] text-[0.9rem] text-warn-ink">
+          {status.keyringOnly ? m.keyringOnly : m.keyringUnreachable}
+        </p>
+      )}
       {status.secretsFile && (
         <Note>{m.secretsFile(<span className="selectable font-mono">{status.secretsFile}</span>)}</Note>
       )}

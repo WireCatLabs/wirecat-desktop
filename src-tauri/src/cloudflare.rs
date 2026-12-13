@@ -207,6 +207,8 @@ pub struct Status {
     pub keyring_unreachable: bool,
     /// The owner-only file that holds the secrets because the keyring did not answer, while it holds any.
     pub secrets_file: Option<String>,
+    /// `WIRECAT_CREDENTIAL_STORAGE=keyring`: a keyring that does not answer is never replaced by the file.
+    pub keyring_only: bool,
 }
 
 fn version(program: &Path) -> Option<String> {
@@ -240,6 +242,7 @@ fn kept(store: &secrets::Secrets, record: Option<Record>, s: &mut Status) -> Opt
     s.signed_in = matches!(cert, Ok(Some(_)));
     s.keyring_unreachable = cert.is_err();
     s.secrets_file = store.file_in_use();
+    s.keyring_only = store.keyring_only();
     let r = record?;
     let credentials = store.read(CREDENTIALS);
     s.keyring_unreachable |= credentials.is_err();

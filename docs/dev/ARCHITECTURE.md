@@ -1180,8 +1180,11 @@ theirs (cli-base WC-SECR-4): in the OS keyring, and when it does not answer (loc
 file, and the guide shows it while it holds anything (`?cloudflare-secrets=file`). A secret in the file is read from
 there; the next login or tunnel that reaches the keyring removes the file copy. A keyring that does not answer while
 the file holds nothing is "not known", not "not connected": the guide keeps the address and says so
-(`?cloudflare-secrets=unreachable`). The app sets no `WIRECAT_CREDENTIAL_STORAGE` for the CLIs it runs; they keep
-their own sign-ins by their own rule.
+(`?cloudflare-secrets=unreachable`). `WIRECAT_CREDENTIAL_STORAGE` in the app's environment picks one store outright, as
+for the CLIs: `file` never touches the keyring; `keyring` never writes or reads the file, so a keyring that does not
+answer is an error that asks to unlock it (an agent box where agents can read files, `?cloudflare-secrets=keyring-only`);
+any other word is an error that names it. The app does not set the variable for the CLIs it runs; they inherit the
+owner's environment and keep their own sign-ins by their own rule.
 
 `tunnel.json` beside it records the name, tunnel id, routes, PID and metrics port, no secret. The owner's hostname
 leaves Rust unmasked, an exception to rule 4 like the Tailscale name: the owner needs it as it is; it is never logged.

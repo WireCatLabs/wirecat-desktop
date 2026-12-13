@@ -182,6 +182,8 @@ const en = {
     ),
     keyringUnreachable:
       "The system keyring did not answer, so WireCat cannot tell whether Cloudflare is connected. Unlock the keyring, or log out of the computer and back in, then check again. On a computer without a keyring, connect Cloudflare again: WireCat then keeps the login in a file only you can read.",
+    keyringOnly:
+      "The system keyring did not answer, so WireCat cannot tell whether Cloudflare is connected. WIRECAT_CREDENTIAL_STORAGE=keyring keeps WireCat's secrets out of files, so it will not use one. Unlock the keyring, or log out of the computer and back in, then check again.",
   },
 }
 
@@ -364,6 +366,8 @@ const ru: typeof en = {
     ),
     keyringUnreachable:
       "Системная связка ключей не ответила, поэтому WireCat не знает, подключен ли Cloudflare. Разблокируйте связку ключей или выйдите из системы и войдите снова, затем проверьте еще раз. На компьютере без связки ключей подключите Cloudflare заново: тогда WireCat сохранит вход в файле, который можете прочитать только вы.",
+    keyringOnly:
+      "Системная связка ключей не ответила, поэтому WireCat не знает, подключен ли Cloudflare. WIRECAT_CREDENTIAL_STORAGE=keyring не дает WireCat хранить секреты в файлах, поэтому файл не используется. Разблокируйте связку ключей или выйдите из системы и войдите снова, затем проверьте еще раз.",
   },
 }
 
@@ -552,6 +556,8 @@ const es: typeof en = {
     ),
     keyringUnreachable:
       "El llavero del sistema no respondió, así que WireCat no puede saber si Cloudflare está conectado. Desbloquea el llavero, o cierra la sesión del equipo y vuelve a entrar, y comprueba de nuevo. En un equipo sin llavero, conecta Cloudflare otra vez: WireCat guardará entonces el inicio de sesión en un archivo que solo tú puedes leer.",
+    keyringOnly:
+      "El llavero del sistema no respondió, así que WireCat no puede saber si Cloudflare está conectado. WIRECAT_CREDENTIAL_STORAGE=keyring mantiene los secretos de WireCat fuera de los archivos, así que no usará uno. Desbloquea el llavero, o cierra la sesión del equipo y vuelve a entrar, y comprueba de nuevo.",
   },
 }
 

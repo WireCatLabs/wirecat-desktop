@@ -5,10 +5,29 @@ use std::sync::atomic::{AtomicBool, Ordering};
 // The app's own secrets, the way WireCat's CLIs keep theirs (WC-SECR-4 in cli-base's `docs/standards/security.md`):
 // the OS keyring, and when it does not answer (locked, not running, no D-Bus) an owner-only file in the app's config
 // folder, without asking. A secret in the file is read from there until a later save reaches the keyring again, which
-// removes the file copy. No probe: a probe would touch the keyring for nothing and could pass where the real call fails.
+// removes the file copy. `WIRECAT_CREDENTIAL_STORAGE` picks one store outright, as for the CLIs. No probe: a probe would touch the keyring for nothing and could pass where the real call fails.
 
 const SERVICE: &str = "dev.wirecat.desktop";
 const FILE: &str = "secrets.json";
+/// The CLIs' family-wide choice of store, which the app follows too: `file`, or `keyring` for a computer whose secrets
+/// must never land in a file (an agent box where agents read files). Unset is `Auto`.
+pub const STORAGE_ENV: &str = "WIRECAT_CREDENTIAL_STORAGE";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Auto,
+    Keyring,
+    File,
+}
+
+pub fn mode_of(raw: Option<&str>) -> Result<Mode, String> {
+    match raw.map(str::trim) {
+        None | Some("") => Ok(Mode::Auto),
+        Some("keyring") => Ok(Mode::Keyring),
+        Some("file") => Ok(Mode::File),
+        Some(other) => Err(format!("{STORAGE_ENV} takes keyring or file; it is set to “{other}”.")),
+    }
+}
 
 pub trait Keyring {
     fn get(&self, name: &str) -> Result<Option<String>, String>;
@@ -53,30 +72,46 @@ pub enum Place {
 pub struct Secrets<'a> {
     keyring: &'a dyn Keyring,
     file: PathBuf,
+    mode: Mode,
 }
 
-/// The app's store: the system keyring with `secrets.json` in the app's config folder behind it.
+/// The app's store: the system keyring with `secrets.json` in the app's config folder behind it, or only one of the
+/// two when `WIRECAT_CREDENTIAL_STORAGE` says so.
 pub fn store() -> Result<Secrets<'static>, String> {
+    let mode = mode_of(std::env::var(STORAGE_ENV).ok().as_deref())?;
     let dir = crate::node::app_config().ok_or("no folder for the app's settings")?;
-    Ok(Secrets { keyring: &System, file: dir.join(FILE) })
+    Ok(Secrets { keyring: &System, file: dir.join(FILE), mode })
 }
 
 // One log line per run: every save and read after the first would say the same.
 static WARNED: AtomicBool = AtomicBool::new(false);
 
 impl Secrets<'_> {
-    /// The file, as the interface shows it, while it holds any secret.
+    /// The file, as the interface shows it, while it holds any secret the app reads.
     pub fn file_in_use(&self) -> Option<String> {
-        self.load().filter(|m| !m.is_empty()).map(|_| crate::paths::tilde(&self.file.to_string_lossy()))
+        if self.mode == Mode::Keyring {
+            return None;
+        }
+        self.load().filter(|m| !m.is_empty()).map(|_| self.shown())
+    }
+
+    pub fn keyring_only(&self) -> bool {
+        self.mode == Mode::Keyring
     }
 
     /// A keyring that does not answer and no copy in the file is an error, not "absent": a stale session bus would
     /// otherwise send the owner to connect again while the secret sits in the keyring. Once the file holds other
     /// secrets, this computer keeps them there and the name is simply absent.
     pub fn read(&self, name: &str) -> Result<Option<String>, String> {
+        if self.mode == Mode::Keyring {
+            return self.keyring.get(name).map_err(|e| Self::locked(&e));
+        }
         let file = self.load();
         if let Some(s) = file.as_ref().and_then(|m| m.get(name)) {
             return Ok(Some(s.clone()));
+        }
+        if self.mode == Mode::File {
+            return Ok(None);
         }
         match self.keyring.get(name) {
             Ok(s) => Ok(s),
@@ -95,6 +130,13 @@ impl Secrets<'_> {
     /// Every save in the app is a new sign-in, so it tries the keyring even when the file holds the name, and once
     /// the keyring takes it, removes the file copy.
     pub fn write(&self, name: &str, value: &str) -> Result<Place, String> {
+        if self.mode == Mode::Keyring {
+            self.keyring.set(name, value).map_err(|e| Self::locked(&e))?;
+            return Ok(Place::Keyring);
+        }
+        if self.mode == Mode::File {
+            return self.write_file(name, value);
+        }
         match self.keyring.set(name, value) {
             Ok(()) => {
                 self.remove_from_file(name)?;
@@ -102,17 +144,31 @@ impl Secrets<'_> {
             }
             Err(e) => {
                 self.warn(&e);
-                let mut m = self.load().ok_or_else(|| self.unreadable())?;
-                m.insert(name.to_string(), value.to_string());
-                self.save(&m)?;
-                Ok(Place::File)
+                self.write_file(name, value)
             }
         }
     }
 
+    fn write_file(&self, name: &str, value: &str) -> Result<Place, String> {
+        let mut m = self.load().ok_or_else(|| self.unreadable())?;
+        m.insert(name.to_string(), value.to_string());
+        self.save(&m)?;
+        Ok(Place::File)
+    }
+
+    fn locked(error: &str) -> String {
+        format!(
+            "The system keyring did not answer ({error}). {STORAGE_ENV}=keyring keeps WireCat's secrets out of files, \
+             so nothing was saved to one. Unlock the keyring, or log out of the computer and back in, then try again."
+        )
+    }
+
     /// Removes both copies. A keyring that does not answer fails the removal only when the file had no copy to remove.
     pub fn forget(&self, name: &str) -> Result<(), String> {
-        let from_file = self.remove_from_file(name)?;
+        let from_file = self.mode != Mode::Keyring && self.remove_from_file(name)?;
+        if self.mode == Mode::File {
+            return Ok(());
+        }
         match self.keyring.delete(name) {
             Ok(()) => Ok(()),
             Err(_) if from_file => Ok(()),
@@ -205,7 +261,7 @@ fn write_private(path: &Path, body: &[u8]) -> std::io::Result<()> {
 /// A keyring for tests that can stop answering, and a throwaway folder: tests never reach the owner's keyring.
 #[cfg(test)]
 pub mod testing {
-    use super::{FILE, Keyring, Secrets};
+    use super::{FILE, Keyring, Mode, Secrets};
     use std::cell::{Cell, RefCell};
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
@@ -241,7 +297,11 @@ pub mod testing {
 
     impl<'a> Secrets<'a> {
         pub fn new(keyring: &'a dyn Keyring, dir: &Path) -> Secrets<'a> {
-            Secrets { keyring, file: dir.join(FILE) }
+            Self::in_mode(keyring, dir, Mode::Auto)
+        }
+
+        pub fn in_mode(keyring: &'a dyn Keyring, dir: &Path, mode: Mode) -> Secrets<'a> {
+            Secrets { keyring, file: dir.join(FILE), mode }
         }
     }
 
@@ -269,6 +329,53 @@ mod tests {
         assert!(System.get("wirecat-desktop-test-no-bus").is_err());
         assert!(System.set("wirecat-desktop-test-no-bus", "x").is_err());
         assert!(started.elapsed() < std::time::Duration::from_secs(2), "took {:?}", started.elapsed());
+    }
+
+    #[test]
+    fn reads_the_same_words_as_the_clis_and_names_a_wrong_one() {
+        assert_eq!(mode_of(None), Ok(Mode::Auto));
+        assert_eq!(mode_of(Some(" ")), Ok(Mode::Auto));
+        assert_eq!(mode_of(Some("keyring")), Ok(Mode::Keyring));
+        assert_eq!(mode_of(Some("file")), Ok(Mode::File));
+        assert!(mode_of(Some("vault")).is_err_and(|e| e.contains("“vault”") && e.contains(STORAGE_ENV)));
+    }
+
+    #[test]
+    fn keyring_only_never_writes_a_file_and_says_to_unlock_it() {
+        let (k, dir) = (Fake::default(), temp("keyring-only"));
+        k.down.set(true);
+        let s = Secrets::in_mode(&k, &dir, Mode::Keyring);
+        assert!(s.write("cert", "pem").is_err_and(|e| e.contains("Unlock the keyring")));
+        assert!(!dir.exists(), "no folder, no file");
+        assert!(s.read("cert").is_err_and(|e| e.contains("Unlock the keyring")));
+        assert!(s.forget("cert").is_err());
+        k.down.set(false);
+        assert_eq!(s.write("cert", "pem"), Ok(Place::Keyring));
+        assert_eq!(s.read("cert"), Ok(Some("pem".into())));
+    }
+
+    #[test]
+    fn keyring_only_ignores_a_file_left_from_before() {
+        let (k, dir) = (Fake::default(), temp("keyring-only-left"));
+        k.down.set(true);
+        Secrets::new(&k, &dir).write("cert", "old").unwrap();
+        k.down.set(false);
+        let s = Secrets::in_mode(&k, &dir, Mode::Keyring);
+        assert_eq!(s.read("cert"), Ok(None));
+        assert_eq!(s.file_in_use(), None);
+        assert!(s.keyring_only());
+    }
+
+    #[test]
+    fn file_only_never_touches_the_keyring() {
+        let (k, dir) = (Fake::default(), temp("file-only"));
+        k.entries.borrow_mut().insert("cert".into(), "in keyring".into());
+        let s = Secrets::in_mode(&k, &dir, Mode::File);
+        assert_eq!(s.read("cert"), Ok(None));
+        assert_eq!(s.write("cert", "pem"), Ok(Place::File));
+        assert_eq!(s.read("cert"), Ok(Some("pem".into())));
+        assert_eq!(s.forget("cert"), Ok(()));
+        assert_eq!(k.entries.borrow().get("cert").map(String::as_str), Some("in keyring"));
     }
 
     #[test]

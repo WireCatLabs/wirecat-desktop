@@ -10,7 +10,8 @@ import type { Platform } from "./types"
 // the tunnel's address, but cloudflared is not running (after a restart of the computer). Logging in finishes by
 // itself after a few seconds. `?cloudflare-secrets=file`: the keyring does not answer, so the tunnel's key is in the
 // app's own file and the guide says where; `?cloudflare-secrets=unreachable`: it does not answer and no file holds a
-// copy, so whether Cloudflare is connected is not known.
+// copy, so whether Cloudflare is connected is not known; `?cloudflare-secrets=keyring-only`: the same with
+// WIRECAT_CREDENTIAL_STORAGE=keyring, so Connect fails instead of saving to a file.
 
 const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search)
 const TUNNEL_HOST = "wirecat.example.com"
@@ -26,7 +27,8 @@ function initial(): CloudflareStatus {
     signedIn: false,
     hostname: TUNNEL_HOST,
     running: false,
-    keyringUnreachable: params.get("cloudflare-secrets") === "unreachable",
+    keyringUnreachable: ["unreachable", "keyring-only"].includes(params.get("cloudflare-secrets") ?? ""),
+    keyringOnly: params.get("cloudflare-secrets") === "keyring-only",
     secretsFile: params.get("cloudflare-secrets") === "file" ? SECRETS_FILE : null,
   }
   switch (params.get("cloudflare")) {
@@ -86,6 +88,10 @@ export function cloudflareMock(): Pick<
         if (stopped) throw new Error("Stopped.")
       }
       if (fail === "login") throw new Error("Cloudflare did not log in: Failed to write the certificate.")
+      if (state.keyringOnly && state.keyringUnreachable)
+        throw new Error(
+          "The system keyring did not answer (Did not receive a reply). WIRECAT_CREDENTIAL_STORAGE=keyring keeps WireCat's secrets out of files, so nothing was saved to one. Unlock the keyring, or log out of the computer and back in, then try again.",
+        )
       // With the keyring silent the login lands in the app's file, as in `secrets.rs`.
       state = state.keyringUnreachable
         ? { ...state, signedIn: true, keyringUnreachable: false, secretsFile: SECRETS_FILE }

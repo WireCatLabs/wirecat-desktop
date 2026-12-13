@@ -275,6 +275,8 @@ export type CloudflareStatus = {
 	keyringUnreachable: boolean,
 	/**  The owner-only file that holds the secrets because the keyring did not answer, while it holds any. */
 	secretsFile: string | null,
+	/**  `WIRECAT_CREDENTIAL_STORAGE=keyring`: a keyring that does not answer is never replaced by the file. */
+	keyringOnly: boolean,
 };
 
 /**  How long the kept copy still lets community tools be installed and updated. */
