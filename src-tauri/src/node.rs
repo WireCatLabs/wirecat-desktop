@@ -81,6 +81,22 @@ pub fn app_data() -> Option<PathBuf> {
     Some(base.join(APP_ID))
 }
 
+/// The app's own config folder, the one Tauri's `app_config_dir` names: `<config dir>/dev.wirecat.desktop`.
+pub fn app_config() -> Option<PathBuf> {
+    let home = paths::home();
+    let base = if cfg!(windows) {
+        std::env::var_os("APPDATA").map(PathBuf::from).or_else(|| home.map(|h| h.join("AppData/Roaming")))
+    } else if cfg!(target_os = "macos") {
+        home.map(|h| h.join("Library/Application Support"))
+    } else {
+        std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+            .or_else(|| home.map(|h| h.join(".config")))
+    }?;
+    Some(base.join(APP_ID))
+}
+
 pub struct Installed {
     pub version: semver::Version,
     pub dir: PathBuf,

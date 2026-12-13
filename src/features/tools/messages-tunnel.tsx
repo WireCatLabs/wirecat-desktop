@@ -174,6 +174,14 @@ const en = {
     reading: "Reading cloudflared's state",
     list: "Set up a Cloudflare tunnel",
     yours: (host: ReactNode): ReactNode => <>{host} is yours on Cloudflare.</>,
+    secretsFile: (path: ReactNode): ReactNode => (
+      <>
+        The system keyring is not available, so WireCat keeps the Cloudflare login and the tunnel's key in {path}, a
+        file only you can read. The next time you connect while the keyring works, they move back to the keyring.
+      </>
+    ),
+    keyringUnreachable:
+      "The system keyring did not answer, so WireCat cannot tell whether Cloudflare is connected. Unlock the keyring, or log out of the computer and back in, then check again. On a computer without a keyring, connect Cloudflare again: WireCat then keeps the login in a file only you can read.",
   },
 }
 
@@ -347,6 +355,15 @@ const ru: typeof en = {
     reading: "Узнаем состояние cloudflared",
     list: "Настройка туннеля Cloudflare",
     yours: (host) => <>{host} теперь ваш в Cloudflare.</>,
+    secretsFile: (path) => (
+      <>
+        Системная связка ключей недоступна, поэтому WireCat хранит вход в Cloudflare и ключ туннеля в {path}, файле,
+        который можете прочитать только вы. Когда вы в следующий раз подключитесь при работающей связке ключей, они
+        вернутся в нее.
+      </>
+    ),
+    keyringUnreachable:
+      "Системная связка ключей не ответила, поэтому WireCat не знает, подключен ли Cloudflare. Разблокируйте связку ключей или выйдите из системы и войдите снова, затем проверьте еще раз. На компьютере без связки ключей подключите Cloudflare заново: тогда WireCat сохранит вход в файле, который можете прочитать только вы.",
   },
 }
 
@@ -526,6 +543,15 @@ const es: typeof en = {
     reading: "Leyendo el estado de cloudflared",
     list: "Configurar un túnel de Cloudflare",
     yours: (host) => <>{host} ya es tuyo en Cloudflare.</>,
+    secretsFile: (path) => (
+      <>
+        El llavero del sistema no está disponible, así que WireCat guarda el inicio de sesión de Cloudflare y la clave
+        del túnel en {path}, un archivo que solo tú puedes leer. La próxima vez que conectes con el llavero funcionando,
+        vuelven al llavero.
+      </>
+    ),
+    keyringUnreachable:
+      "El llavero del sistema no respondió, así que WireCat no puede saber si Cloudflare está conectado. Desbloquea el llavero, o cierra la sesión del equipo y vuelve a entrar, y comprueba de nuevo. En un equipo sin llavero, conecta Cloudflare otra vez: WireCat guardará entonces el inicio de sesión en un archivo que solo tú puedes leer.",
   },
 }
 

@@ -100,6 +100,7 @@ mod run;
 mod runs;
 mod search;
 mod search_harder;
+mod secrets;
 mod self_test;
 mod sender_bots;
 mod settings;

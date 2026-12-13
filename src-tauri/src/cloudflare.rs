@@ -1,4 +1,4 @@
-use crate::{catalog, cloudflare_install, mcp_server, node, run};
+use crate::{catalog, cloudflare_install, mcp_server, node, run, secrets};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 use std::net::TcpListener;
@@ -10,10 +10,10 @@ use std::time::{Duration, Instant};
 // A Cloudflare Tunnel on the owner's own Cloudflare account and domain, the fallback when Tailscale Funnel cannot give
 // an address (NEED-101 A; `docs/dev/mcp-server-api.md`, "The public address"). One locally managed tunnel, one
 // hostname, a path per tool as with Funnel. cloudflared is cloudflared's own release in the app's data folder, run as
-// the user. Secrets live in the OS keyring only: the login certificate until the tunnel exists, then the tunnel's
-// credentials, handed to cloudflared in its environment (`TUNNEL_CRED_CONTENTS`), never in an argument.
+// the user. Secrets live in the OS keyring, or in an owner-only file when it does not answer (`secrets.rs`): the login
+// certificate until the tunnel exists, then the tunnel's credentials, handed to cloudflared in its environment
+// (`TUNNEL_CRED_CONTENTS`), never in an argument.
 
-const KEYRING: &str = "dev.wirecat.desktop";
 const CERT: &str = "cloudflare-cert";
 const CREDENTIALS: &str = "cloudflare-tunnel-credentials";
 /// Only the login page on Cloudflare's dashboard is opened from cloudflared's output.
@@ -34,33 +34,22 @@ fn program() -> Result<PathBuf, String> {
     Ok(dir()?.join(if cfg!(windows) { "cloudflared.exe" } else { "cloudflared" }))
 }
 
-fn secret(name: &str) -> Result<keyring::Entry, String> {
-    keyring::Entry::new(KEYRING, name).map_err(|e| format!("Could not open the system keyring: {e}"))
-}
-
 fn read_secret(name: &str) -> Result<Option<String>, String> {
-    match secret(name)?.get_password() {
-        Ok(s) => Ok(Some(s)),
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(format!("Could not read the system keyring: {e}")),
-    }
+    secrets::store()?.read(name)
 }
 
 fn write_secret(name: &str, value: &str) -> Result<(), String> {
-    secret(name)?.set_password(value).map_err(|e| format!("Could not save to the system keyring: {e}"))
+    secrets::store()?.write(name, value).map(|_| ())
 }
 
 fn forget_secret(name: &str) -> Result<(), String> {
-    match secret(name)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("Could not remove it from the system keyring: {e}")),
-    }
+    secrets::store()?.forget(name)
 }
 
 /// A secret cloudflared can only read from a file (the login certificate), for the length of one command: owner-only,
 /// in the app's folder, and gone when this drops.
 /// A login or a tunnel setup killed halfway leaves cloudflared's certificate or the tunnel's credentials here; the
-/// keyring holds the real copies, so a file left beside them is only a second place for a secret.
+/// keyring (or `secrets.rs`'s file) holds the real copies, so a file left beside them is only a second place for a secret.
 pub fn remove_left_scratch() {
     if let Ok(dir) = dir() {
         remove_scratch_in(&dir);
@@ -208,11 +197,16 @@ pub struct Status {
     pub supported: bool,
     pub installed: bool,
     pub version: Option<String>,
-    /// The login certificate is in the keyring: the next step is the address.
+    /// The login certificate is kept: the next step is the address.
     pub signed_in: bool,
-    /// The tunnel exists and its credentials are in the keyring.
+    /// The tunnel exists and its credentials are kept.
     pub hostname: Option<String>,
     pub running: bool,
+    /// The system keyring did not answer and the app's file holds no copy, so `signed_in` and whether the tunnel's
+    /// credentials are kept are not known.
+    pub keyring_unreachable: bool,
+    /// The owner-only file that holds the secrets because the keyring did not answer, while it holds any.
+    pub secrets_file: Option<String>,
 }
 
 fn version(program: &Path) -> Option<String> {
@@ -232,13 +226,20 @@ pub fn status() -> Status {
     let Ok(program) = program() else { return s };
     s.version = program.is_file().then(|| version(&program)).flatten();
     s.installed = s.version.is_some();
-    s.signed_in = read_secret(CERT).ok().flatten().is_some();
-    if let Some(r) = load()
-        && read_secret(CREDENTIALS).ok().flatten().is_some()
-    {
-        s.running = ready(&r);
-        s.hostname = Some(r.hostname);
+    let Ok(store) = secrets::store() else { return s };
+    let cert = store.read(CERT);
+    s.signed_in = matches!(cert, Ok(Some(_)));
+    s.keyring_unreachable = cert.is_err();
+    if let Some(r) = load() {
+        let credentials = store.read(CREDENTIALS);
+        s.keyring_unreachable |= credentials.is_err();
+        // Unknown is not gone: the guide keeps the address instead of asking for a new tunnel.
+        if !matches!(credentials, Ok(None)) {
+            s.running = ready(&r);
+            s.hostname = Some(r.hostname);
+        }
     }
+    s.secrets_file = store.file_in_use();
     s
 }
 
@@ -374,8 +375,9 @@ fn tunnel_name(hostname: &str) -> String {
     format!("wirecat-{}", hostname.replace('.', "-"))
 }
 
-/// Makes the tunnel and its DNS record on the owner's domain, then keeps the tunnel's credentials in the keyring and the
-/// certificate no longer: from here on `WireCat` can run this one tunnel and nothing else in the account.
+/// Makes the tunnel and its DNS record on the owner's domain, then keeps the tunnel's credentials (in the keyring, else
+/// the file) and the certificate no longer: from here on `WireCat` can run this one tunnel and nothing else in the
+/// account.
 pub fn create(hostname: &str) -> Result<String, String> {
     let host = validate_hostname(hostname)?;
     let _one = TUNNEL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -553,9 +555,8 @@ pub fn open(tool: &str, port: u16) -> Result<String, String> {
     mcp_server::ensure_port_is_ours(catalog::tool(tool)?, port)?;
     let _one = TUNNEL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut r = load().ok_or("Choose the address on your domain first.")?;
-    let credentials = read_secret(CREDENTIALS)?.ok_or(
-        "The tunnel's credentials are not in the system keyring. Connect Cloudflare and choose the address again.",
-    )?;
+    let credentials = read_secret(CREDENTIALS)?
+        .ok_or("WireCat no longer has the tunnel's credentials. Connect Cloudflare and choose the address again.")?;
     let had = r.routes.iter().any(|x| x.tool == tool && x.port == port);
     if had && ready(&r) {
         return Ok(url_of(&r, tool));
@@ -580,7 +581,7 @@ pub fn close(tool: &str) -> Result<(), String> {
     r.pid = None;
     r.metrics = None;
     if was_running && !r.routes.is_empty() {
-        let credentials = read_secret(CREDENTIALS)?.ok_or("The tunnel's credentials are not in the system keyring.")?;
+        let credentials = read_secret(CREDENTIALS)?.ok_or("WireCat no longer has the tunnel's credentials.")?;
         return start(&mut r, &credentials);
     }
     save(&r)
