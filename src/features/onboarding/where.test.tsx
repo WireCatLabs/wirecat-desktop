@@ -47,6 +47,10 @@ describe("where WireCat runs, the setup's first question", () => {
     const held = primaryButton(m.flow.getStarted)
     expect(held).toHaveAttribute("aria-disabled", "true")
     expect(held).toHaveAccessibleDescription(w.first)
+    expect(screen.getByRole("link", { name: "How to set this up" })).toHaveAttribute(
+      "href",
+      "https://wirecat.dev/en/docs/desktop/remote-computer",
+    )
     await user.click(held)
     expect(currentStep()).toBe("welcome")
     await waitFor(() => expect(screen.queryByRole("region", { name: machineMessages.en.title })).toBeNull())

@@ -1,11 +1,12 @@
 import { type FormEvent, useId, useState } from "react"
 import { findTool } from "@/domain/catalog"
-import { useMessages } from "@/i18n"
+import { useLang, useMessages } from "@/i18n"
 import type { Diagnosis, Profile, ToolState } from "@/platform/bindings"
 import { boxPlatform } from "@/platform/box"
 import { platform } from "@/platform/bridge"
+import { ExtLink } from "@/shared/ExtLink"
 import { errorText } from "@/shared/errors"
-import { useRemoteHost } from "@/shared/remote-host"
+import { remoteDocs, useRemoteHost } from "@/shared/remote-host"
 import { ToolIcon } from "@/shared/ToolIcon"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
@@ -32,6 +33,7 @@ export function RemoteSetting({
   onLooked?: (host: string | null) => void
 } = {}) {
   const m = useMessages(remoteMessages)
+  const lang = useLang()
   const { host, set } = useRemoteHost()
   const [draft, setDraft] = useState(host)
   const [busy, setBusy] = useState(false)
@@ -90,6 +92,7 @@ export function RemoteSetting({
         <Button type="submit" size="sm" busy={busy} disabled={busy || !draft.trim()}>
           {busy ? m.looking : m.look}
         </Button>
+        <ExtLink href={remoteDocs(lang)}>{m.guide}</ExtLink>
       </form>
       <Collapse open={error !== null}>
         <ErrorNotice inline>{error}</ErrorNotice>

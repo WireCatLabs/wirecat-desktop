@@ -1,8 +1,9 @@
 import { RefreshCw } from "lucide-react"
-import { useMessages } from "@/i18n"
+import { useLang, useMessages } from "@/i18n"
 import { lingerLine, timersKeyringLine, unlockLine } from "@/platform/box"
 import { timersProblem } from "@/platform/remote-schemas"
-import { useRemoteHost } from "@/shared/remote-host"
+import { ExtLink } from "@/shared/ExtLink"
+import { remoteDocs, useRemoteHost } from "@/shared/remote-host"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
 import { CopyField } from "@/ui/CopyField"
@@ -20,6 +21,7 @@ const HERE = "here"
  */
 export function BoxBar() {
   const m = useMessages(boxMessages)
+  const lang = useLang()
   const saved = useRemoteHost((s) => s.host.trim())
   const { host, status, error } = useBox()
   if (!saved && !host) return null
@@ -43,6 +45,7 @@ export function BoxBar() {
             {status || error ? m.onBox(host, status?.version ?? null) : m.connecting(host)}
           </p>
         )}
+        {host && <ExtLink href={remoteDocs(lang)}>{m.guide}</ExtLink>}
       </div>
       <Collapse open={host !== null && error !== null}>
         {error && <ErrorNotice raw={error}>{m.unreachable}</ErrorNotice>}

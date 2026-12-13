@@ -347,23 +347,23 @@ fn manager_variable(environment: &str, name: &str) -> Option<String> {
 fn timer_refusal(timers: &Value) -> Option<String> {
     if timers.is_null() {
         return Some(
-            "WireCat cannot ask the box's systemd (systemctl --user show-environment failed), so it cannot tell \
-             whether a timed sync there would keep its sign-in in the keyring."
+            "WireCat cannot ask the remote computer's systemd (systemctl --user show-environment failed), so it \
+             cannot tell whether a timed sync there would keep its sign-in in the keyring."
                 .into(),
         );
     }
     if timers["credentialStorage"].as_str() != Some("keyring") {
         return Some(
-            "Timed syncs on the box would not run with WIRECAT_CREDENTIAL_STORAGE=keyring. Add that line to \
-             ~/.config/environment.d/50-wirecat.conf on the box and run systemctl --user set-environment \
-             WIRECAT_CREDENTIAL_STORAGE=keyring there, then try again."
+            "Timed syncs on the remote computer would not run with WIRECAT_CREDENTIAL_STORAGE=keyring. Add that \
+             line to ~/.config/environment.d/50-wirecat.conf on the remote computer and run systemctl --user \
+             set-environment WIRECAT_CREDENTIAL_STORAGE=keyring there, then try again."
                 .into(),
         );
     }
     if timers["linger"] == json!(false) {
         return Some(
-            "The box's timers stop when nobody is connected over SSH: lingering is off for its user. Run sudo \
-             loginctl enable-linger with that user name on the box once, then try again."
+            "The remote computer's timers stop when nobody is connected over SSH: lingering is off for its user. \
+             Run sudo loginctl enable-linger with that user name on the remote computer once, then try again."
                 .into(),
         );
     }
@@ -407,7 +407,7 @@ pub fn valid_host(host: &str) -> Result<&str, AppError> {
     } else {
         Err(AppError::Failed(format!(
             "\"{host}\" is not an SSH address. Use user@host or a host name from your SSH config, such as \
-             radxa@radxa7a.local."
+             me@my-server.local."
         )))
     }
 }
@@ -459,7 +459,7 @@ impl Conn {
         self.alive.store(false, Ordering::SeqCst);
         for (_, p) in self.pending.lock().unwrap().drain() {
             let _ = p.done.send(Err(AppError::Failed(format!(
-                "The connection to {} was lost. Check that the box is on and reachable, then try again.",
+                "The connection to {} was lost. Check that the remote computer is on and reachable, then try again.",
                 self.host
             ))));
         }
@@ -673,8 +673,8 @@ impl Forward {
         let taken = || std::net::TcpListener::bind(("127.0.0.1", port)).is_err();
         if taken() {
             return Err(format!(
-                "Port {port} on this computer is used by another program, so the sign-in page cannot answer the box. \
-                 Close that program and sign in again."
+                "Port {port} on this computer is used by another program, so the sign-in page cannot answer the \
+                 remote computer. Close that program and sign in again."
             ));
         }
         let spec = format!("127.0.0.1:{port}:127.0.0.1:{port}");
@@ -709,8 +709,8 @@ impl Forward {
         let _ = child.kill();
         let _ = child.wait();
         Err(format!(
-            "Could not forward port {port} to {host}, so the sign-in page cannot answer the box. Check the connection \
-             and sign in again."
+            "Could not forward port {port} to {host}, so the sign-in page cannot answer the remote computer. Check \
+             the connection and sign in again."
         ))
     }
 }

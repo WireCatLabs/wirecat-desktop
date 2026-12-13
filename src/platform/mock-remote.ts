@@ -54,11 +54,11 @@ export function remoteMock(
       : { credentialStorage: scenario === "timers-files" ? null : "keyring", linger: scenario !== "nolinger" }
   const timerRefusal =
     scenario === "notimers"
-      ? "WireCat cannot ask the box's systemd (systemctl --user show-environment failed), so it cannot tell whether a timed sync there would keep its sign-in in the keyring."
+      ? "WireCat cannot ask the remote computer's systemd (systemctl --user show-environment failed), so it cannot tell whether a timed sync there would keep its sign-in in the keyring."
       : scenario === "timers-files"
-        ? "Timed syncs on the box would not run with WIRECAT_CREDENTIAL_STORAGE=keyring. Add that line to ~/.config/environment.d/50-wirecat.conf on the box and run systemctl --user set-environment WIRECAT_CREDENTIAL_STORAGE=keyring there, then try again."
+        ? "Timed syncs on the remote computer would not run with WIRECAT_CREDENTIAL_STORAGE=keyring. Add that line to ~/.config/environment.d/50-wirecat.conf on the remote computer and run systemctl --user set-environment WIRECAT_CREDENTIAL_STORAGE=keyring there, then try again."
         : scenario === "nolinger"
-          ? "The box's timers stop when nobody is connected over SSH: lingering is off for its user. Run sudo loginctl enable-linger with that user name on the box once, then try again."
+          ? "The remote computer's timers stop when nobody is connected over SSH: lingering is off for its user. Run sudo loginctl enable-linger with that user name on the remote computer once, then try again."
           : null
   const schedules = new Map<string, SyncSchedule>([
     [
@@ -145,7 +145,7 @@ export function remoteMock(
           if (!canJoin)
             throw new CommandError(
               "failed",
-              "The box does not let WireCat change its Wi-Fi over SSH: NetworkManager there asks for a password nobody can type. Install the wirecat-box package on the box (it adds the polkit rule), then try again.",
+              "The box does not let WireCat change its Wi-Fi over SSH: NetworkManager there asks for a password nobody can type. Install the wirecat-box package on the remote computer (it adds the polkit rule), then try again.",
             )
           await delay(1500)
           if (scenario === "wifi-lost") throw lost(host)

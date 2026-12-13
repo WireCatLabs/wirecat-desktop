@@ -75,7 +75,7 @@ const en = {
     where: {
       label: "Where WireCat runs",
       here: "On this computer",
-      box: "On another computer (WireCat Box)",
+      box: "On another computer (over SSH)",
       boxLead:
         "That computer needs WireCat Desktop installed, and ssh from here must reach it without a password prompt, over your network or Tailscale. You can change this later in Settings, under WireCat on another computer.",
       first: "Enter that computer's SSH address and choose Look first.",
@@ -399,7 +399,7 @@ const ru: OnboardingText = {
     where: {
       label: "Где работает WireCat",
       here: "На этом компьютере",
-      box: "На другом компьютере (WireCat Box)",
+      box: "На другом компьютере (по SSH)",
       boxLead:
         "На том компьютере должен быть установлен WireCat Desktop, а ssh отсюда должен заходить на него без запроса пароля, по вашей сети или через Tailscale. Это можно поменять позже в настройках, в разделе «WireCat на другом компьютере».",
       first: "Сначала введите адрес SSH того компьютера и нажмите «Посмотреть».",
@@ -701,7 +701,7 @@ const es: OnboardingText = {
     where: {
       label: "Dónde funciona WireCat",
       here: "En este ordenador",
-      box: "En otro ordenador (WireCat Box)",
+      box: "En otro ordenador (por SSH)",
       boxLead:
         "Ese ordenador necesita WireCat Desktop instalado, y ssh desde aquí debe entrar en él sin pedir contraseña, por tu red o por Tailscale. Puedes cambiarlo después en Ajustes, en WireCat en otro ordenador.",
       first: "Primero escribe la dirección SSH de ese ordenador y elige Ver.",

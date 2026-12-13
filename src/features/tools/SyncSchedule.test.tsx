@@ -70,7 +70,9 @@ describe("an account's schedule on a WireCat Box", () => {
     failingWith("authentication_error (auth.failed)")
     render(<SyncSchedule tool={email} profile="personal" />)
     const region = await screen.findByRole("region", { name: "Sync schedule of Email personal" })
-    expect(await within(region).findByText(/failed \(the keyring on the box was locked\)/)).toBeInTheDocument()
+    expect(
+      await within(region).findByText(/failed \(the keyring on the remote computer was locked\)/),
+    ).toBeInTheDocument()
     expect(within(region).queryByRole("button", { name: "Reconnect" })).not.toBeInTheDocument()
     expect(region).not.toHaveTextContent(/sign-in .* has ended/)
   })

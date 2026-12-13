@@ -159,14 +159,14 @@ fn may_join(permissions: &str) -> bool {
     JOIN_NEEDS.iter().all(|need| permissions.lines().any(|l| l.strip_prefix(need) == Some(":yes")))
 }
 
-const NEEDS_PACKAGE: &str = "The box does not let WireCat change its Wi-Fi over SSH: NetworkManager there asks for a \
-                                 password nobody can type. Install the wirecat-box package on the box (it adds the \
-                                 polkit rule), then try again.";
+const NEEDS_PACKAGE: &str = "The remote computer does not let WireCat change its Wi-Fi over SSH: NetworkManager \
+                                 there asks for a password nobody can type. A setup package that allows it is coming \
+                                 later.";
 
 /// A name nmcli takes as a network, never as one of its own words or options.
 fn valid_ssid(ssid: &str) -> Result<&str, AppError> {
     if ssid.is_empty() || ssid.len() > 32 || ssid.starts_with('-') || ssid.chars().any(char::is_control) {
-        return Err(AppError::Failed("That is not a Wi-Fi network name the box can join.".into()));
+        return Err(AppError::Failed("That is not a Wi-Fi network name the remote computer can join.".into()));
     }
     Ok(ssid)
 }
@@ -191,12 +191,13 @@ fn join(ssid: &str, password: Option<&str>) -> Result<(), AppError> {
     }
     let mut cmd = run::command(Path::new(NMCLI), &argv, None);
     cmd.env("LC_ALL", "C");
-    let out = run::run_command(cmd, JOIN_TIMEOUT).map_err(|e| AppError::Failed(format!("nmcli on the box: {e}.")))?;
+    let out = run::run_command(cmd, JOIN_TIMEOUT)
+        .map_err(|e| AppError::Failed(format!("nmcli on the remote computer: {e}.")))?;
     if out.code == Some(0) {
         return Ok(());
     }
     let why = scrub(out.stderr.trim().lines().last().unwrap_or_default(), password);
-    Err(AppError::Failed(format!("The box could not join {ssid}: {why}")))
+    Err(AppError::Failed(format!("The remote computer could not join {ssid}: {why}")))
 }
 
 fn scrub(text: &str, password: Option<&str>) -> String {
