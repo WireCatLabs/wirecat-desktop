@@ -34,6 +34,20 @@ describe("the window pointed at a WireCat Box", () => {
     expect(remote.kind).toBe(platform.kind)
   })
 
+  it("sets an account's schedule on the box by name", async () => {
+    const on = { state: "on", when: "every 1h", every: "1h", daily: null, last: null }
+    const invoke = box({ sync_schedule_set: on })
+    const remote = boxPlatform(BOX, platform)
+    await expect(remote.syncScheduleSet("tg", "personal", "1h")).resolves.toEqual(on)
+    expect(invoke).toHaveBeenCalledWith(
+      BOX,
+      "sync_schedule_set",
+      { id: "tg", profile: "personal", every: "1h", at: null },
+      expect.any(Function),
+    )
+    await expect(remote.syncScheduleTest("tg", "personal")).rejects.toThrow(/not available on a WireCat Box/)
+  })
+
   it("sends an install to the box by name and hands its events on", async () => {
     const step = { event: "step", step: "install" }
     const invoke = box({}, { install_tool: [step] })

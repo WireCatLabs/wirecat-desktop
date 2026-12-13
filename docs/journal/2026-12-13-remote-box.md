@@ -23,6 +23,23 @@ SSH и потом WebSocket — транспорты одного протоко
 apt-репозиторий — отдельный PR #564. systemd-юнит для `--serve-stdio` не нужен (его запускает `ssh` на одно
 соединение); набросок юнита для `--serve` — в плане.
 
+**TASK-166 · Расписания синхронизации на боксе (решение Славы B, 2026-12-13)**
+Статус: сделано в коде и тестах, на плате не проверено. Ветка `feat/remote-box-schedules` поверх
+`feat/remote-box-tools`. Бокс отдает `sync_schedule_set` (список команд по-прежнему фиксированный; `sync_schedule_test`
+не отдается — его зовут только Settings этого компьютера). Таймер пишет сам CLI (`schedule command`, systemd user
+timer на боксе). Новое расписание бокс отклоняет (`remote::timer_refusal`), если таймеры не получат
+`WIRECAT_CREDENTIAL_STORAGE=keyring` (окружение user-менеджера, `systemctl --user show-environment`), если у
+пользователя нет linger или systemd не отвечает; выключить можно всегда. `box_status` отдает `timers`, BoxBar
+показывает причину и строку-исправление. Закрытый keyring при запуске — см. FIND-292, FIND-293, RISK-134.
+Dev-mock: `?section=tools&box=<host>&remote=locked` (у tg personal упавший прогон по расписанию),
+`&remote=timers-files|nolinger|notimers`. Попутно: `batch-update.test.tsx` падает и без этих изменений.
+
+**TASK-167 · Обновление Desktop через apt на arm64 (решение Славы A, 2026-12-13)**
+Статус: PR #566 поверх #564. Путь apt уже был (`Kind::Apt`, PackageKit + polkit, правило 6), но включался только на
+x86_64. Теперь `package_update::source_serves`: путь apt, если установленный `wirecat.sources` перечисляет
+архитектуру машины (или поля нет). `pkexec apt-get` не добавлен: PackageKit — существующий путь, пакет называется
+`wirecat`, а не `wirecat-desktop`. Нет PackageKit — уже обработано (`?update=apt&update-fail=unavailable`).
+
 ## 2. Вопросы Славы
 
 Нет.
@@ -70,6 +87,24 @@ apt-репозиторий — отдельный PR #564. systemd-юнит дл
 упасть сразу. Если на боксе открыт WireCat в сессии KDE, single-instance может передать аргументы окну. На боксе не
 проверено.
 
+**FIND-292 · Причина упавшего прогона по расписанию никогда не узнавалась.** cli-core пишет `reason` как
+`<code> (<reason id>)` (`cli-core/src/background/schedules.ts:48` `failureOf`), а `SyncSchedule.tsx` сравнивал всю
+строку с кодом (`advice`): реальное `authentication_error (auth.failed)` не давало Reconnect, моки и тесты
+использовали голый код. Исправлено (`scheduleFailure`), голый код тоже понимается.
+
+**FIND-293 · Таймер CLI не несет `WIRECAT_CREDENTIAL_STORAGE`.** `schedule command` кладет в окружение расписания
+только профиль, папки, PATH и read-only (`cli-core/src/cli/messenger/schedule-command.ts:106`), в `.service` нет
+`Environment=`. Значит, ключ доходит до таймера только из `~/.config/environment.d` бокса (provision пишет
+`50-wirecat.conf`). При принудительном `keyring` cli-base бросает сырую ошибку keyring
+(`cli-base/src/credentials.ts:155`), а `credentials.unreachable` выдает только max-cli и только в фоне
+(`max-cli/src/client/session.ts:78`). Что реально делает чтение из закрытого gnome-keyring под таймером (ошибка,
+пусто или ожидание промпта) — не проверено, нужна плата.
+
+**RISK-134 · Прогон упал при закрытом keyring, а владелец смотрит уже после разблокировки.** Пока keyring закрыт,
+страница показывает любой упавший прогон как «keyring на боксе был закрыт». После разблокировки остается только
+причина от CLI: если CLI прочитал пустоту и сказал `authentication_error`, строка покажет «вход сброшен» и
+Reconnect. Закрывается только в CLI (NEED-2904).
+
 ## 4. Вопросы к Славе
 
 **NEED-2901 · Какой транспорт — продукт: SSH или WebSocket с привязкой по коду?**
@@ -95,3 +130,13 @@ apt-репозиторий — отдельный PR #564. systemd-юнит дл
 - Я бы: **A** — бокс живет сам по себе.
 - Если не ответить: сервер на боксе устаревает молча, протокол расходится с ноутбуком.
 - **Ответ Славы (2026-12-13):** A — arm64 в apt-репозитории WireCat с автообновлениями (фаза 4). PR #564.
+
+**NEED-2904 · Научить CLI сообщать о закрытом keyring одинаково?**
+- Сейчас: при `WIRECAT_CREDENTIAL_STORAGE=keyring` ошибку keyring каждый CLI отдает по-своему; Desktop узнает
+  закрытый keyring по `credentials.unreachable` (только max) или по состоянию keyring сейчас (RISK-134).
+- Варианты: **A** cli-base: при принудительном `keyring` ошибка keyring → `provider_unavailable`
+  (`credentials.unreachable`); cli-core: расписание запоминает `WIRECAT_CREDENTIAL_STORAGE` рядом с PATH (не в
+  `locationVariables` — от них зависят имена юнитов) · **B** оставить на `environment.d` бокса и состояние «сейчас»
+- Я бы: **A** — правило 1 (недостающее — в CLI), и таймер не зависит от настройки бокса; нужен релиз cli-base,
+  cli-core и CLI.
+- Если не ответить: прогон, упавший ночью при закрытом keyring, утром может выглядеть как «вход сброшен».

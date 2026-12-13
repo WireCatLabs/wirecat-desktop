@@ -12,6 +12,7 @@ import { signedInSince, useSignIn } from "@/shared/signin-store"
 import { Button } from "@/ui/Button"
 import { Lamp } from "@/ui/Lamp"
 import { Skeleton } from "@/ui/Skeleton"
+import { useBox } from "./box-store"
 import { syncMessages } from "./messages-sync"
 import { type SyncScheduleText, syncScheduleMessages } from "./messages-sync-schedule"
 import { SignInLost } from "./SignInLost"
@@ -68,6 +69,9 @@ export function SyncSchedule({ tool, profile }: { tool: CatalogTool; profile: st
   const schedule = useSync((s) => s.schedules[key])
   const run = useSync((s) => s.runs[key])
   const signedInAt = useSignIn((s) => s.signedInAt)
+  const box = useBox((s) => s.host)
+  // While the box's keyring is locked its tools cannot read a sign-in, so a failed timed run says nothing about one.
+  const boxLocked = useBox((s) => s.host !== null && s.status?.keyring === "locked")
   const [open, setOpen] = useState(false)
   const [every, setEvery] = useState(tool.sync?.schedule?.every ?? "")
   const [saving, setSaving] = useState(false)
@@ -86,8 +90,8 @@ export function SyncSchedule({ tool, profile }: { tool: CatalogTool; profile: st
   const on = schedule?.state === "on" ? schedule : null
   const last = on?.last ?? null
   const failing = last && last.exitCode !== 0 ? last : null
-  const kind = failing ? scheduleFailure(failing.reason) : null
-  const because = kind === null || kind === "failed" ? null : why[kind]
+  const kind = failing ? (boxLocked ? "keyring" : scheduleFailure(failing.reason)) : null
+  const because = kind === null || kind === "failed" ? null : box && kind === "keyring" ? m.lockedOnBox : why[kind]
   const lost =
     failing &&
     kind === "signedOut" &&
@@ -102,7 +106,8 @@ export function SyncSchedule({ tool, profile }: { tool: CatalogTool; profile: st
       .setSchedule(tool.id, profile, next)
       .then(
         () => {
-          useMachineSetup.getState().byHand(tool.id, profile, next !== null)
+          // The first-run choices are this computer's; a schedule on the box is not one of them.
+          if (!box) useMachineSetup.getState().byHand(tool.id, profile, next !== null)
           setSaving(false)
           setOpen(false)
         },
@@ -159,7 +164,7 @@ export function SyncSchedule({ tool, profile }: { tool: CatalogTool; profile: st
         onSave={() => change(every)}
         onOff={() => change(null)}
         onCancel={() => setOpen(false)}
-        hint={m.hint(tool.name)}
+        hint={box ? m.hintBox(tool.name, box) : m.hint(tool.name)}
       />
     </section>
   )

@@ -93,6 +93,8 @@ export function boxPlatform(host: string, local: Platform): Platform {
     storePreflight: (id) => send("store_preflight", { id }) as ReturnType<Platform["storePreflight"]>,
     syncScheduleStatus: (id, profile) =>
       send("sync_schedule_status", { id, profile }) as ReturnType<Platform["syncScheduleStatus"]>,
+    syncScheduleSet: (id, profile, every, at) =>
+      send("sync_schedule_set", { id, profile, every, at: at ?? null }) as ReturnType<Platform["syncScheduleSet"]>,
     backgroundStatus: (id, profile) =>
       send("background_status", { id, profile }) as ReturnType<Platform["backgroundStatus"]>,
     permissionsShow: (id, profile) =>
@@ -145,3 +147,10 @@ export function boxPlatform(host: string, local: Platform): Platform {
 /** The line that unlocks the box's keyring after a reboot, typed in the owner's own terminal (the box's setup puts the
  * script there: `ubuntu_setup-radxa`, `keyring-unlock`). The password goes to the box only, never through WireCat. */
 export const unlockLine = (host: string) => `ssh -t ${host} .local/bin/keyring-unlock`
+
+/** Gives the box's timers the keyring setting now (`set-environment`) and after every restart (`environment.d`). */
+export const timersKeyringLine = (host: string) =>
+  `ssh ${host} 'mkdir -p ~/.config/environment.d && echo WIRECAT_CREDENTIAL_STORAGE=keyring >> ~/.config/environment.d/50-wirecat.conf && systemctl --user set-environment WIRECAT_CREDENTIAL_STORAGE=keyring'`
+
+/** Keeps the box's timers running with nobody connected; `sudo` on the box, typed by the owner (rule 6). */
+export const lingerLine = (host: string) => `ssh -t ${host} 'sudo loginctl enable-linger "$USER"'`

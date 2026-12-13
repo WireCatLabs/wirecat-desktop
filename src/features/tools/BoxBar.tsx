@@ -1,6 +1,7 @@
 import { RefreshCw } from "lucide-react"
 import { useMessages } from "@/i18n"
-import { unlockLine } from "@/platform/box"
+import { lingerLine, timersKeyringLine, unlockLine } from "@/platform/box"
+import { timersProblem } from "@/platform/remote-schemas"
 import { useRemoteHost } from "@/shared/remote-host"
 import { Button } from "@/ui/Button"
 import { Collapse } from "@/ui/Collapse"
@@ -22,6 +23,7 @@ export function BoxBar() {
   const { host, status, error } = useBox()
   if (!saved && !host) return null
   const box = host ?? saved
+  const timers = host ? timersProblem(status) : null
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -47,10 +49,37 @@ export function BoxBar() {
       <Collapse open={host !== null && Boolean(status?.credentialStorage) && status?.credentialStorage !== "keyring"}>
         {status?.credentialStorage && <ErrorNotice tone="warn">{m.files(status.credentialStorage)}</ErrorNotice>}
       </Collapse>
+      <Collapse open={timers !== null}>{host && timers && <TimersNotice host={host} problem={timers} />}</Collapse>
       <Collapse open={host !== null && (status?.keyring === "locked" || status?.keyring === "absent")}>
         {host && <KeyringLocked host={host} absent={status?.keyring === "absent"} />}
       </Collapse>
     </div>
+  )
+}
+
+/** Why a new schedule on the box is refused, with the line that fixes it there when there is one. */
+function TimersNotice({ host, problem }: { host: string; problem: "notimers" | "files" | "nolinger" }) {
+  const m = useMessages(boxMessages)
+  const fix =
+    problem === "files"
+      ? { why: m.timersFilesWhy, line: timersKeyringLine(host) }
+      : problem === "nolinger"
+        ? { why: m.nolingerWhy, line: lingerLine(host) }
+        : null
+  return (
+    <ErrorNotice
+      tone="warn"
+      detail={
+        fix && (
+          <div className="flex flex-col gap-2">
+            <p>{fix.why}</p>
+            <CopyField value={fix.line} label={m.copy} wrap />
+          </div>
+        )
+      }
+    >
+      {problem === "files" ? m.timersFiles : problem === "nolinger" ? m.nolinger : m.notimers}
+    </ErrorNotice>
   )
 }
 
