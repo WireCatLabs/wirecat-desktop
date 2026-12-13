@@ -64,9 +64,9 @@ src-tauri/src/
   lib.rs        start-up and the `invoke_handler` list naming every command.
   self_test.rs  `--self-test`, only with `WIRECAT_SELF_TEST=1`, before any window: install-check.yml's install of a
                 catalog tool through `install::install` (and `node::set_up` with `--own-node`), one JSON line.
-  remote.rs     `--serve-stdio`, before any window: this binary as another computer's server (the WireCat Box), a
-                few read-only commands as JSON lines; and the laptop's side, `ssh -T -- <host>` to it. See "WireCat
-                on another computer".
+  remote.rs     `--serve-stdio`, before any window: this binary as another computer's server (the WireCat Box), the
+                Tools page's commands as JSON lines with their events; and the laptop's side, one kept
+                `ssh -T -- <host>` to it. See "WireCat on another computer".
   commands/     Tauri commands, one file per feature: the whole native surface, one function each. A command
                 fails with `error.rs`'s `{ kind, message }` (`unknown_tool`, `invalid_profile`, `not_installed`,
                 `busy`, `internal`, `failed`); `platform/command-error.ts` turns it into an `Error` with that message, and the
@@ -1285,13 +1285,26 @@ Plan: `docs/dev/plans/2026-12-13-remote-box.md`. The seam is the command boundar
 reads the local disk, PATH and keyring without starting a process. The box runs this same binary as
 `wirecat-desktop --serve-stdio` (`remote::from_command_line`, checked in `main.rs` after the self-test), which reads
 `{id, cmd, args}` lines and answers `{id, ok}` or `{id, error}` with the same command functions the window calls, so the
-catalog, masking (rule 4) and the keyring are the box's own. Served today: `detect_tools`, `list_profiles`, `diagnose`;
-anything else is refused by name. The laptop's `remote_detect_tools`, `remote_list_profiles` and `remote_diagnose` run
-`ssh -o BatchMode=yes -o ConnectTimeout=10 -T -- <host> env -u DISPLAY -u WAYLAND_DISPLAY wirecat-desktop --serve-stdio`,
-one connection per call: fixed words, and an address checked to be `user@host` or a host name. Without a display a
-Desktop too old for the flag fails at once instead of opening its window. The interface checks the box's answers with
-valibot (`remote-schemas.ts`), since the box may run another version. Settings shows it as "WireCat on another
-computer", read only; the address is kept in the window's storage and the SSH key stays with `ssh`.
+catalog, masking (rule 4) and the keyring are the box's own. A command with a `Channel` gets one built with
+`Channel::new` and no window: its events go out as `{id, event}` lines before the answer. Requests run side by side,
+and the box stops every run it started when its input closes. Only `remote::SERVED` is answered; anything else is
+refused by name. The streaming commands are split so the `#[tauri::command]` and `remote::dispatch` call one function
+(`commands::tools::install`, `signin::run_sign_in`, `sync::run_sync`, `node::set_up_node`).
+
+The laptop keeps one `ssh -o BatchMode=yes -o ConnectTimeout=10 -T -- <host> env -u DISPLAY -u WAYLAND_DISPLAY
+wirecat-desktop --serve-stdio` per box and routes lines by id; the window reaches it through `remote_invoke(host, cmd,
+args, onEvent)`, with `cmd` checked against `SERVED` on both sides and the address checked to be `user@host` or a host
+name. A browser sign-in's loopback callback gets an `ssh -L` port forward for the length of the sign-in. Without a
+display a Desktop too old for the flag fails at once instead of opening its window.
+
+In the interface, `platform/box.ts` is the platform while the Tools page shows a box: served commands go to the box,
+opening a page, the window and the frame's own calls (update, news, bug report, quick search, tool alerts) stay local,
+everything else rejects ("not available on a WireCat Box yet"), never falling
+back to this computer. `features/tools/box-store.ts` switches `platform` (`showComputer`), drops what the stores and the
+query cache kept from the other computer, and turns back when the owner leaves the Tools page; the stores drop an answer
+that arrives after a switch. `box_status` names the box's keyring (`unlocked`, `locked`, `absent`): locked shows the
+unlock line instead of "not signed in". Settings' "WireCat on another computer" keeps the address (the SSH key stays
+with `ssh`) and reads only.
 
 ## Growing the app
 

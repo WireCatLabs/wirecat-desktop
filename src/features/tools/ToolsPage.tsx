@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useId } from "react"
 import { type CatalogTool, isCommunity, isOwn, isWirecatPackage, tools } from "@/domain/catalog"
 import { NodeNotice } from "@/features/system"
 import { useMessages } from "@/i18n"
+import { platform } from "@/platform/bridge"
 import { useCatalog } from "@/shared/catalog-store"
 import { useCompat } from "@/shared/compat-store"
 import { Page, PageHeader } from "@/shared/Page"
@@ -14,6 +15,8 @@ import { keepBelow } from "@/ui/motion"
 import { RefreshButton } from "@/ui/RefreshButton"
 import { Skeleton } from "@/ui/Skeleton"
 import { AddOwnTool } from "./AddOwnTool"
+import { BoxBar } from "./BoxBar"
+import { useBox } from "./box-store"
 import { InstallAll } from "./InstallAll"
 import { BatchProgress, useBatchRuns } from "./InstallProgress"
 import { toolsMessages } from "./messages"
@@ -66,7 +69,12 @@ export function ToolsPage() {
   const groups = GROUPS.map((g) => [g, shown.filter((t) => groupOf(t) === g)] as const)
 
   useEffect(() => {
-    useTools.getState().refreshIfStale()
+    // The browser build's `?box=<host>` opens the page on a WireCat Box (`mock-remote.ts`).
+    const box = platform.kind === "mock" ? new URLSearchParams(window.location.search).get("box") : null
+    if (box) useBox.getState().show(box)
+    else useTools.getState().refreshIfStale()
+    // Every other page works on this computer only: leaving the Tools page turns the window back to it.
+    return () => useBox.getState().show(null)
   }, [])
 
   return (
@@ -85,6 +93,7 @@ export function ToolsPage() {
         }
       />
 
+      <BoxBar />
       <ToolsIntro />
       <NodeNotice />
       <StoreDamageLine />

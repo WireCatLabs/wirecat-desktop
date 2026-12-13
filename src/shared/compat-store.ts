@@ -28,7 +28,9 @@ export const useCompat = create<CompatState>((set, get) => ({
 
   async load() {
     try {
-      set({ compat: await platform.storeCompat(), error: null })
+      const asked = platform
+      const compat = await asked.storeCompat()
+      if (platform === asked) set({ compat, error: null })
     } catch (e) {
       set({ compat: null, error: errorText(e) })
     }

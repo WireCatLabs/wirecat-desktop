@@ -86,11 +86,15 @@ export const useTools = create<ToolsState>((set, get) => {
   }
 
   const run = async (id: string) => {
+    // The computer the owner pressed Install on (a WireCat Box, or this one): a switch while the check waits must never
+    // send the run to the other one.
+    const on = platform
     if (get().sessions[id]?.check && !(await storeAllows(id))) return
+    if (platform !== on || !get().sessions[id]) return
     const operation = get().sessions[id]?.operation ?? "install"
     patchSession(id, (s) => ({ ...s, step: "check", began: { check: Date.now() } }))
     try {
-      await platform[operation](id, (e) => {
+      await on[operation](id, (e) => {
         patchSession(id, (s) => applyInstallEvent(s, e))
         // What the old version said about the store no longer holds for the new one.
         if (e.event === "done" || e.event === "removed") useCompat.getState().forget(id)
@@ -193,7 +197,8 @@ export const useTools = create<ToolsState>((set, get) => {
   // Only the real app keeps an answer across starts; the browser build's mock scenarios must each start clean.
   const keep = platform.kind === "tauri"
   const persist = () => {
-    if (!keep) return
+    // A WireCat Box's tools are not this computer's: what is kept across starts stays this computer's own.
+    if (!keep || platform.box) return
     const { installs, latest, switchFrom, deprecated } = get()
     const tools = Object.entries(installs).map(([id, copies]) => ({
       id,
@@ -205,7 +210,10 @@ export const useTools = create<ToolsState>((set, get) => {
   const saved = keep ? readSaved() : null
 
   const redetect = async (fresh: boolean) => {
-    const detected = await platform.detectTools(fresh)
+    const asked = platform
+    const detected = await asked.detectTools(fresh)
+    // The window turned to the other computer (a WireCat Box, or back) while this one answered.
+    if (platform !== asked) return
     set({
       installs: Object.fromEntries(detected.map((d) => [d.id, d.installs])),
       switchFrom: Object.fromEntries(detected.flatMap((d) => (d.switchFrom ? [[d.id, d.switchFrom]] : []))),
@@ -247,7 +255,9 @@ export const useTools = create<ToolsState>((set, get) => {
     async askLatest(fresh = false) {
       set({ checkingLatest: true })
       try {
-        const answer = await platform.latestVersions(fresh)
+        const asked = platform
+        const answer = await asked.latestVersions(fresh)
+        if (platform !== asked) return
         // npm answers per package: one that timed out keeps the version known before, or its update would vanish.
         const known = get().latest
         const latest = Object.fromEntries(Object.entries(answer).map(([id, v]) => [id, v ?? known?.[id] ?? null]))

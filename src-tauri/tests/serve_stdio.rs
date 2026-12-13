@@ -36,18 +36,30 @@ fn serve(requests: &str) -> (Option<i32>, Vec<serde_json::Value>) {
     (out.status.code(), lines)
 }
 
+fn answer(lines: &[serde_json::Value], id: u64) -> &serde_json::Value {
+    lines.iter().find(|l| l["id"] == id && l.get("event").is_none()).expect("an answer for each request")
+}
+
 #[test]
 fn the_app_serves_commands_without_a_window_and_ends_with_its_input() {
     let (code, lines) = serve(concat!(
         "{\"id\":1,\"cmd\":\"detect_tools\",\"args\":{\"fresh\":true}}\n",
         "{\"id\":2,\"cmd\":\"uninstall_tool\",\"args\":{\"id\":\"tg\"}}\n",
+        "{\"id\":3,\"cmd\":\"box_status\"}\n",
+        "{\"id\":4,\"cmd\":\"sync_run\",\"args\":{\"id\":\"tg\",\"profile\":\"personal\"}}\n",
     ));
     assert_eq!(code, Some(0));
     assert_eq!(lines[0]["ready"], true);
     assert_eq!(lines[0]["version"], env!("CARGO_PKG_VERSION"));
-    let tools = lines[1]["ok"].as_array().expect("detect_tools answers a list");
-    assert_eq!(lines[1]["id"], 1);
+    let tools = answer(&lines, 1)["ok"].as_array().expect("detect_tools answers a list");
     assert!(tools.iter().any(|t| t["id"] == "tg" && t["installs"].is_array()), "{tools:?}");
-    assert_eq!(lines[2]["id"], 2);
-    assert!(lines[2]["error"]["message"].as_str().unwrap().starts_with("uninstall_tool is not available"));
+    assert!(answer(&lines, 2)["error"]["message"].as_str().unwrap().starts_with("uninstall_tool is not available"));
+    // No Secret Service on this bus: the box says so instead of reporting "not signed in" later.
+    assert_eq!(answer(&lines, 3)["ok"]["keyring"], "absent");
+    // SSH starts the server without the login shell that sets it: the box's CLIs keep sign-ins in the keyring only.
+    assert_eq!(answer(&lines, 3)["ok"]["credentialStorage"], "keyring");
+    // A sync of a tool that is not installed ends with its own event, on the request's id, then the answer.
+    let synced: Vec<_> = lines.iter().filter(|l| l["id"] == 4).collect();
+    assert!(synced.iter().any(|l| l.get("event").is_some()), "{lines:?}");
+    assert!(synced.last().unwrap().get("event").is_none());
 }

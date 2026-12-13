@@ -14,10 +14,19 @@ pub async fn sync_run(
     running: State<'_, Arc<Running>>,
     on_event: Channel<sync::SyncEvent>,
 ) -> Result<(), AppError> {
+    run_sync(id, profile, Arc::clone(&running), on_event).await
+}
+
+/// `sync_run` itself, for the window and for another computer's request (`remote.rs`).
+pub async fn run_sync(
+    id: String,
+    profile: Option<String>,
+    running: Arc<Running>,
+    on_event: Channel<sync::SyncEvent>,
+) -> Result<(), AppError> {
     crate::log::command("sync_run", async move {
         let tool = known_tool(&id)?;
         let args = sync::args(tool, profile.as_deref())?;
-        let running = Arc::clone(&running);
         blocking(move || sync::run_guarded(tool, profile.as_deref(), &args, &running, &on_event)).await
     })
     .await
@@ -26,12 +35,16 @@ pub async fn sync_run(
 /// Asks that profile's running sync to stop: SIGTERM to its process, then its group after a few seconds.
 #[tauri::command]
 pub fn sync_stop(id: String, profile: Option<String>, running: State<'_, Arc<Running>>) -> Result<(), AppError> {
+    stop_sync(&id, profile.as_deref(), &running)
+}
+
+pub fn stop_sync(id: &str, profile: Option<&str>, running: &Running) -> Result<(), AppError> {
     crate::log::command_now("sync_stop", || {
-        let tool = known_tool(&id)?;
-        if let Some(p) = &profile {
+        let tool = known_tool(id)?;
+        if let Some(p) = profile {
             valid_profile(p)?;
         }
-        running.cancel(&sync::key(tool, profile.as_deref()));
+        running.cancel(&sync::key(tool, profile));
         Ok(())
     })
 }

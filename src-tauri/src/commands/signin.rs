@@ -18,10 +18,21 @@ pub async fn sign_in(
     running: State<'_, Arc<Running>>,
     on_event: Channel<signin::SignInEvent>,
 ) -> Result<(), AppError> {
+    run_sign_in(id, method, profile, inputs, Arc::clone(&running), on_event).await
+}
+
+/// `sign_in` itself, for the window and for another computer's request (`remote.rs`).
+pub async fn run_sign_in(
+    id: String,
+    method: String,
+    profile: String,
+    inputs: Option<signin::Inputs>,
+    running: Arc<Running>,
+    on_event: Channel<signin::SignInEvent>,
+) -> Result<(), AppError> {
     crate::log::command("sign_in", async move {
         let tool = known_tool(&id)?;
         let prepared = signin::args(tool, &method, &profile, inputs.unwrap_or_default())?;
-        let running = Arc::clone(&running);
         blocking(move || signin::run_guarded(tool, &prepared, &running, &on_event)).await
     })
     .await
@@ -107,8 +118,12 @@ pub fn sign_in_answer(id: String, value: String) -> Result<(), AppError> {
 /// Asks the running sign-in to stop; `sign_in` answers `stopped`, or `done` when the tool kept what had come.
 #[tauri::command]
 pub fn sign_in_stop(id: String, running: State<'_, Arc<Running>>) -> Result<(), AppError> {
+    stop_sign_in(&id, &running)
+}
+
+pub fn stop_sign_in(id: &str, running: &Running) -> Result<(), AppError> {
     crate::log::command_now("sign_in_stop", || {
-        running.cancel(&signin::key(&known_tool(&id)?.id));
+        running.cancel(&signin::key(&known_tool(id)?.id));
         Ok(())
     })
 }

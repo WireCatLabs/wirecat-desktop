@@ -844,7 +844,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...enrichmentMock(params),
     ...searchHarderMock(params),
     ...localOnlyMock(params),
-    ...remoteMock(params, tools),
+    ...remoteMock(params, tools, () => self),
     ...pictureReadingMock(params),
     ...speechMock(params),
     ...recordingsMock(params),
@@ -874,5 +874,6 @@ export function createMock(os: Platform["os"]): Platform {
     async window() {},
   }
   const mock: Platform = { ...stock, ...analyticsMock(stock) }
-  return showcase ? { ...mock, ...showcaseMock(mock, installed) } : mock
+  const self = showcase ? { ...mock, ...showcaseMock(mock, installed) } : mock
+  return self
 }

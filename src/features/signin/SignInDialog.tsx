@@ -9,6 +9,7 @@ import { isNewer } from "@/domain/status"
 import { telegramNote } from "@/domain/telegram-signin"
 import { useTerminal, useToolName } from "@/features/tools"
 import { useMessages } from "@/i18n"
+import { platform } from "@/platform/bridge"
 import { useBotSignIn } from "@/shared/bot-signin-store"
 import { recordError } from "@/shared/errors"
 import { botMessages } from "@/shared/messages-bot"
@@ -122,7 +123,7 @@ function HandMadeSignIn() {
   return (
     <Dialog open={live.tool !== null} wide="xl" scroll title={m.title(name)} onClose={live.close} actions={<Actions />}>
       <div ref={body} className="flex flex-col gap-3 text-[1.1rem]">
-        <p>{m.intro(<code className="font-mono text-ink">{s.profile}</code>, name)}</p>
+        <p>{m.intro(<code className="font-mono text-ink">{s.profile}</code>, name, platform.box ?? null)}</p>
         <Collapse open={notes.length > 0}>
           <p className={cx("selectable text-body leading-snug text-ink", noticeBox("warn"))}>{notes.join(" ")}</p>
         </Collapse>

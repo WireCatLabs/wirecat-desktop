@@ -35,6 +35,7 @@ import { StoreCheckSchema, StoreCompatSchema, StoreInfoSchema, TableListSchema }
 import { BackgroundAgentsSchema } from "./background-agent-schemas"
 import type { BackupEvent } from "./backup-schemas"
 import type { NotesModelEvent } from "./bindings"
+import { boxPlatform } from "./box"
 import { commandError } from "./command-error"
 import { DigestDaySchema, DigestSchema } from "./digest-schemas"
 import { GroupsReadSchema } from "./groups-schemas"
@@ -95,7 +96,6 @@ import {
   SpeechSettingSchema,
 } from "./recordings-schemas"
 import { ImportOutcomeSchema, RecordTypesSchema } from "./records-schemas"
-import { RemoteDiagnosisSchema, RemoteProfilesSchema, RemoteToolsSchema } from "./remote-schemas"
 import { ReportContextSchema, ReportSentSchema } from "./report-schemas"
 import { RunDetailSchema, RunsPageSchema } from "./runs-schemas"
 import type { InstallEvent, NodeEvent } from "./schemas"
@@ -224,9 +224,11 @@ function createTauri(): Platform {
     deprecatedTools: () => invoke("deprecated_tools"),
     listProfiles: (id) => invoke("list_profiles", { id }),
     diagnose: (id, profile) => invoke("diagnose", { id, profile }),
-    remoteDetectTools: (host, fresh) => call(RemoteToolsSchema, "remote_detect_tools", { host, fresh }),
-    remoteListProfiles: (host, id) => call(RemoteProfilesSchema, "remote_list_profiles", { host, id }),
-    remoteDiagnose: (host, id, profile) => call(RemoteDiagnosisSchema, "remote_diagnose", { host, id, profile }),
+    remoteInvoke: (host, cmd, args, onEvent) => {
+      const channel = new Channel<unknown>()
+      channel.onmessage = onEvent
+      return invoke("remote_invoke", { host, cmd, args, onEvent: channel })
+    },
     install: (id, onEvent) => invoke("install_tool", { id, onEvent: events(onEvent) }),
     uninstall: (id, onEvent) => invoke("uninstall_tool", { id, onEvent: events(onEvent) }),
     removeCopy: (id, path) => invoke("remove_copy", { id, path }),
@@ -709,9 +711,21 @@ export const withOpenFailure = (p: Platform): Platform => ({
   openUrl: (url) => p.openUrl(url).catch((e: unknown) => openFailed({ url, error: errorText(e) })),
 })
 
+/** This computer's platform, kept while the window shows a WireCat Box. */
+let own: Platform
+
+/**
+ * Points every page at a WireCat Box over SSH, or back at this computer with null. Callers reset what they cached from
+ * the other computer (`features/tools/box-store.ts`).
+ */
+export function showComputer(host: string | null) {
+  platform = host ? boxPlatform(host, own) : own
+}
+
 /** Must settle before anything reads `platform`. The mock is a dynamic import so a Tauri build never carries it. */
 export async function initPlatform() {
-  if (inTauri) platform = withOpenFailure(createTauri())
-  else if (__WITH_MOCK__) platform = withOpenFailure((await import("./mock")).createMock(detectOs()))
+  if (inTauri) own = withOpenFailure(createTauri())
+  else if (__WITH_MOCK__) own = withOpenFailure((await import("./mock")).createMock(detectOs()))
   else throw new Error("The browser mock is not part of this build")
+  platform = own
 }

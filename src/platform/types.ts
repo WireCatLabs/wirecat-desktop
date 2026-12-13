@@ -171,6 +171,7 @@ import type {
   SpeechSetting,
 } from "./recordings-schemas"
 import type { ExportOptions, ImportOutcome, RecordType } from "./records-schemas"
+import type { BoxStatus } from "./remote-schemas"
 import type { Repair } from "./repair-schemas"
 import type { ReportContext, ReportDraft, ReportSent } from "./report-schemas"
 import type { RunDetail, RunsPage } from "./runs-schemas"
@@ -279,10 +280,20 @@ export type Platform = {
   deprecatedTools(): Promise<Record<string, string>>
   listProfiles(id: string): Promise<Profile[] | null>
   diagnose(id: string, profile: string | null): Promise<Diagnosis>
-  /** The same three on another computer over SSH (`remote.rs`); `host` is `user@host` or a name from the SSH config. */
-  remoteDetectTools(host: string, fresh: boolean): Promise<ToolState[]>
-  remoteListProfiles(host: string, id: string): Promise<Profile[] | null>
-  remoteDiagnose(host: string, id: string, profile: string | null): Promise<Diagnosis>
+  /**
+   * One of a WireCat Box's commands by name, over the SSH connection kept to it (`remote.rs`, only the names in
+   * `remote::SERVED`); `host` is `user@host` or a name from the SSH config. Pages use `boxPlatform` instead.
+   */
+  remoteInvoke(
+    host: string,
+    cmd: string,
+    args: Record<string, unknown>,
+    onEvent: (e: unknown) => void,
+  ): Promise<unknown>
+  /** The SSH address of the WireCat Box the window shows (`box.ts`); unset on this computer. */
+  box?: string
+  /** The box's version and keyring, only while the window shows a box. */
+  boxStatus?(): Promise<BoxStatus>
   install(id: string, onEvent: (e: InstallEvent) => void): Promise<void>
   uninstall(id: string, onEvent: (e: InstallEvent) => void): Promise<void>
   cancelInstall(id: string): Promise<void>

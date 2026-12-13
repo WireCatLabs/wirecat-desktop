@@ -5,7 +5,7 @@ const en = {
   heading: "WireCat on another computer",
   badge: "Experiment",
   intro:
-    "See the WireCat tools on another computer you reach over SSH, such as a WireCat Box. That computer needs WireCat Desktop installed. Nothing is changed there: this only reads.",
+    "See the WireCat tools on another computer you reach over SSH, such as a WireCat Box. That computer needs WireCat Desktop installed. This card only reads. To install, sign in and sync there, switch the Tools page to that computer.",
   address: "SSH address",
   placeholder: "radxa@radxa7a.local",
   look: "Look",
@@ -29,7 +29,7 @@ const ru: typeof en = {
   heading: "WireCat на другом компьютере",
   badge: "Эксперимент",
   intro:
-    "Показывает инструменты WireCat на другом компьютере, к которому вы подключаетесь по SSH, например на WireCat Box. На нем должен быть установлен WireCat Desktop. Там ничего не меняется: только чтение.",
+    "Показывает инструменты WireCat на другом компьютере, к которому вы подключаетесь по SSH, например на WireCat Box. На нем должен быть установлен WireCat Desktop. Эта карточка только читает. Чтобы устанавливать, входить и синхронизировать там, переключите на него страницу «Инструменты».",
   address: "Адрес SSH",
   placeholder: "radxa@radxa7a.local",
   look: "Посмотреть",
@@ -52,7 +52,7 @@ const es: typeof en = {
   heading: "WireCat en otro ordenador",
   badge: "Experimento",
   intro:
-    "Muestra las herramientas de WireCat en otro ordenador al que te conectas por SSH, como una WireCat Box. Ese ordenador necesita WireCat Desktop instalado. Allí no se cambia nada: solo se lee.",
+    "Muestra las herramientas de WireCat en otro ordenador al que te conectas por SSH, como una WireCat Box. Ese ordenador necesita WireCat Desktop instalado. Esta tarjeta solo lee. Para instalar, iniciar sesión y sincronizar allí, cambia la página Herramientas a ese ordenador.",
   address: "Dirección SSH",
   placeholder: "radxa@radxa7a.local",
   look: "Ver",

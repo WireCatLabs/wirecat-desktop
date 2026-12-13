@@ -6,6 +6,7 @@ import { namesOwner } from "@/domain/crm-owner"
 import { knownOf, own, type SetupDocument, textsOf } from "@/domain/setup-flow"
 import { useTerminal, useToolName } from "@/features/tools"
 import { useLang, useMessages } from "@/i18n"
+import { platform } from "@/platform/bridge"
 import { running, useSignIn } from "@/shared/signin-store"
 import { useTools } from "@/shared/tools-store"
 import { AutoHeight } from "@/ui/AutoHeight"
@@ -70,7 +71,7 @@ export function SetupFlowDialog({ doc, images }: { doc: SetupDocument; images: R
   return (
     <Dialog open={s.tool !== null} wide="xl" scroll title={m.title(name)} onClose={s.close} actions={<FlowActions />}>
       <div ref={body} className="flex flex-col gap-3 text-[1.1rem]">
-        <p>{m.intro(<code className="font-mono text-ink">{s.profile}</code>, name)}</p>
+        <p>{m.intro(<code className="font-mono text-ink">{s.profile}</code>, name, platform.box ?? null)}</p>
         <AutoHeight swap={flow.at}>
           <Crossfade swap={flow.at} ms={MOTION.swap}>
             {step && (
