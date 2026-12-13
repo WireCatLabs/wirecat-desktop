@@ -94,6 +94,18 @@ describe("Transcription", () => {
     expect(await screen.findByText(/WireCat was started from an AI agent's terminal/)).toBeInTheDocument()
   })
 
+  it("asks to unlock the keyring when it is locked, whichever name wcat gives the reason", async () => {
+    // Rust turns cli-base 3.8's credentials.unreachable into this reason (speech.rs `worded`).
+    vi.spyOn(platform, "speechStatus").mockResolvedValue({ state: "ready", setting: openai })
+    vi.spyOn(platform, "speechUnset").mockRejectedValue(new Error("keyring.unreachable"))
+    const user = userEvent.setup()
+    render(<SpeechSetting />)
+
+    await user.click(await screen.findByRole("button", { name: "Back to the default" }))
+
+    expect(await screen.findByText(/The system keyring did not answer.*Unlock the keyring/)).toBeInTheDocument()
+  })
+
   it("offers the default when the saved setting is broken", async () => {
     vi.spyOn(platform, "speechStatus").mockRejectedValue(new Error("ai.setting-invalid"))
     const unset = vi.spyOn(platform, "speechUnset").mockResolvedValue(local)
