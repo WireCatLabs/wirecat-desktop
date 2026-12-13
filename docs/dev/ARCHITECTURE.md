@@ -67,6 +67,8 @@ src-tauri/src/
   remote.rs     `--serve-stdio`, before any window: this binary as another computer's server (the WireCat Box), the
                 Tools page's commands as JSON lines with their events; and the laptop's side, one kept
                 `ssh -T -- <host>` to it. See "WireCat on another computer".
+  box_health.rs the box's own state for its Tools page (temperature, memory, disk, Wi-Fi, Tailscale, updates), read
+                with fixed programs, and `wifi_connect`, the one call that takes a network name and its password.
   commands/     Tauri commands, one file per feature: the whole native surface, one function each. A command
                 fails with `error.rs`'s `{ kind, message }` (`unknown_tool`, `invalid_profile`, `not_installed`,
                 `busy`, `internal`, `failed`); `platform/command-error.ts` turns it into an `Error` with that message, and the
