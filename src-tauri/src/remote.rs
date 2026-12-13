@@ -246,7 +246,7 @@ fn dispatch(id: u64, cmd: &str, raw: Value, running: &Arc<Running>, out: &Out) -
                 answer(tools::account_rename_supported(args::<ToolArgs>(cmd, raw)?.id).await?)
             }
             "tool_network" => answer(tools::tool_network(args::<ToolArgs>(cmd, raw)?.id).await?),
-            // WireCat's own Node.js 24 on the box: the same version as on the laptop, and no version manager in the
+            // WireCat's own Node.js on the box: the same version as on the laptop, and no version manager in the
             // way of a shell that SSH starts without a login.
             "node_offer" => answer(node::node_offer().await?),
             "setup_node" => answer(node::set_up_node(running, events(id, out)).await?),

@@ -103,7 +103,7 @@
   `/home/radxa/Applications/wirecat-pr567` (AppImage, `.deb`, unpacked `squashfs-root`, 350 MB), the wrapper
   `/home/radxa/.local/bin/wirecat-desktop`, and `/home/radxa/.zshenv` (only the PATH line for `ssh host cmd`; the file
   did not exist before). Remove once the box gets WireCat from the `.deb` or apt. Left by the test, keep or remove as
-  the owner likes: tg 0.148.5 and pnpm 11.28.8 installed through the box (`~/.local/share/dev.wirecat.desktop/pnpm`, a
-  PATH block in `~/.zshrc`), the run history of the removed test schedule `~/.local/share/tg-cli/schedules/tg-boxtest`
+  the owner likes: tg 0.148.5 installed through the box (`~/.local/share/dev.wirecat.desktop/pnpm`, a PATH block in
+  `~/.zshrc`), pnpm 11.28.8 installed into mise's Node 24 (`npm install --global`), the run history of the removed test schedule `~/.local/share/tg-cli/schedules/tg-boxtest`
   and tg's files for profile `boxtest` under `~/.local/share/tg-cli` (no sign-in). 2026-12-13
 - `/var/tmp/claude/claude-1000/s/638093556706/scratchpad/arm64-567`: the downloaded dry-run artifacts. 2026-12-13

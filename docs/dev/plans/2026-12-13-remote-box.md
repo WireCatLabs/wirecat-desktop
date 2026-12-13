@@ -251,9 +251,10 @@ Owner-only access, nothing secret in a URL, and the box's secrets stay on the bo
   Lingering is already on for the box's user (its setup runs `loginctl enable-linger`, with `sudo`), so it starts at
   boot; the keyring still waits for the owner's unlock. Rule 6: the app explains, the owner runs it.
 - **Node.js.** The box has Node via mise, but a shell that SSH or a service starts without a login may not have mise's
-  Node on its PATH (`paths.rs` reads the login shell, `$SHELL -lic`; not checked on the box). Desktop's own Node 24
-  (`node.rs`) is the dependable choice there: same version as on the laptop, no mise in the way. Phase 2 serves
-  `node_offer` and `setup_node`, so the Tools page's Node.js notice sets it up on the box as it does here.
+  Node on its PATH (`paths.rs` reads the login shell, `$SHELL -lic`; on the board it found mise's Node 24, FIND-294).
+  Desktop's own Node (`node.rs`) is the dependable choice there: same version as on the laptop, no mise in the way.
+  Phase 2 serves `node_offer` and `setup_node`, so the Tools page's Node.js notice sets it up on the box as it does
+  here.
 - **Updates.** The window's updater plugin does not run in a server. Decided (NEED-2903): arm64 in the WireCat apt
   repository, with automatic upgrades on the box. PR #564 adds arm64 to `bin/apt-repo-build` and to the shipped
   `wirecat.sources`; it reaches apt.wirecat.dev with the first release after it merges. The box's
