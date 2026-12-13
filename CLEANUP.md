@@ -107,3 +107,4 @@
   `~/.zshrc`), pnpm 11.28.8 installed into mise's Node 24 (`npm install --global`), the run history of the removed test schedule `~/.local/share/tg-cli/schedules/tg-boxtest`
   and tg's files for profile `boxtest` under `~/.local/share/tg-cli` (no sign-in). 2026-12-13
 - `/var/tmp/claude/claude-1000/s/638093556706/scratchpad/arm64-567`: the downloaded dry-run artifacts. 2026-12-13
+- `/home/leemour/Projects/AI/wirecat-desktop/.claude/worktrees/apt-arm64` (worktree) and branch `ci/apt-arm64` — apt.wirecat.dev arm64 PR, remove after merge. 2026-12-13

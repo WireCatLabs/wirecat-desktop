@@ -66,7 +66,7 @@ A copy looks up `<os>-<arch>-<bundle>` first, then `<os>-<arch>`. So an amd64 `.
 | --- | --- | --- |
 | `self` | Windows, macOS, AppImage | The updater plugin replaces the app. Windows uses `installMode: passive`. |
 | `deb`, `rpm` | Linux package | Downloads the package and hands it to the system (below). |
-| `apt` | An amd64 `.deb` copy with `/etc/apt/sources.list.d/wirecat.sources` (the repository has no arm64, so an arm64 `.deb` is `deb`) | PackageKit installs the named version from apt.wirecat.dev, then the app restarts (below). The dialog also shows `sudo apt update && sudo apt install wirecat`, with Copy and Open in terminal. |
+| `apt` | An amd64 `.deb` copy with `/etc/apt/sources.list.d/wirecat.sources` (an arm64 `.deb` copy is still `deb`: `current()` in [`package_update.rs`](../../src-tauri/src/package_update.rs) checks the source only on x86_64) | PackageKit installs the named version from apt.wirecat.dev, then the app restarts (below). The dialog also shows `sudo apt update && sudo apt install wirecat`, with Copy and Open in terminal. |
 | `other` | A Linux build with no bundle type (`pnpm app`) | Nothing: the app cannot tell which file replaces it. |
 
 After each release, [`mac-update-check.yml`](../../.github/workflows/mac-update-check.yml) installs the release
