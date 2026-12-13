@@ -27,6 +27,33 @@ beforeEach(() => {
   useSync.setState({ runs: {}, last: {}, schedules: {}, profiles: {} })
 })
 
+const failingWith = (reason: string) =>
+  vi.spyOn(platform, "syncScheduleStatus").mockResolvedValue({
+    state: "on",
+    when: "every 5m",
+    every: "5m",
+    daily: null,
+    last: run({ exitCode: 4, reason, failures: 1, failingSince: ago(600) }),
+  })
+
+describe("a timed run's failure as cli-core records it", () => {
+  it("reads the code and the reason id from `<code> (<reason>)`", async () => {
+    failingWith("authentication_error (auth.failed)")
+    render(<SyncSchedule tool={email} profile="personal" />)
+    const region = await screen.findByRole("region", { name: "Sync schedule of Email personal" })
+    expect(await within(region).findByRole("button", { name: "Reconnect" })).toBeInTheDocument()
+    expect(region).not.toHaveTextContent("auth.failed")
+  })
+
+  it("tells a keyring that would not open from a sign-in that ended", async () => {
+    failingWith("provider_unavailable (credentials.unreachable)")
+    render(<SyncSchedule tool={email} profile="personal" />)
+    const region = await screen.findByRole("region", { name: "Sync schedule of Email personal" })
+    expect(await within(region).findByText(/failed \(Could not read the sign-in\)/)).toBeInTheDocument()
+    expect(within(region).queryByRole("button", { name: "Reconnect" })).not.toBeInTheDocument()
+  })
+})
+
 describe("an account's sync on a timer", () => {
   it("offers the catalog's intervals and turns it on with the tool's own schedule command", async () => {
     vi.spyOn(platform, "syncScheduleStatus").mockResolvedValue({ state: "off" })
