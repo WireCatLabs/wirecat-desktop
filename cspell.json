@@ -8,6 +8,8 @@
   "ignorePaths": ["CHANGELOG.md", "docs/journal/**", "src-tauri/target/**", "other/**"],
   "words": [
     "burobiz",
+    "PAKE",
+    "Radxa",
     "gthb",
     "mbox",
     "Siri",

@@ -41,6 +41,7 @@ import { pictureReadingMock } from "./mock-picture-reading"
 import { quickSearchMock } from "./mock-quick-search"
 import { recordingsMock, speechMock } from "./mock-recordings"
 import { recordsMock } from "./mock-records"
+import { remoteMock } from "./mock-remote"
 import { reportMock } from "./mock-report"
 import { runsMock } from "./mock-runs"
 import { searchMock } from "./mock-search"
@@ -843,6 +844,7 @@ export function createMock(os: Platform["os"]): Platform {
     ...enrichmentMock(params),
     ...searchHarderMock(params),
     ...localOnlyMock(params),
+    ...remoteMock(params, tools),
     ...pictureReadingMock(params),
     ...speechMock(params),
     ...recordingsMock(params),

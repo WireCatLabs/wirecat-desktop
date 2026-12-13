@@ -5,5 +5,8 @@ fn main() {
     if let Some(code) = wirecat_desktop_lib::self_test() {
         std::process::exit(code);
     }
+    if let Some(code) = wirecat_desktop_lib::serve() {
+        std::process::exit(code);
+    }
     wirecat_desktop_lib::run();
 }

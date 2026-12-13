@@ -95,6 +95,7 @@ import {
   SpeechSettingSchema,
 } from "./recordings-schemas"
 import { ImportOutcomeSchema, RecordTypesSchema } from "./records-schemas"
+import { RemoteDiagnosisSchema, RemoteProfilesSchema, RemoteToolsSchema } from "./remote-schemas"
 import { ReportContextSchema, ReportSentSchema } from "./report-schemas"
 import { RunDetailSchema, RunsPageSchema } from "./runs-schemas"
 import type { InstallEvent, NodeEvent } from "./schemas"
@@ -223,6 +224,9 @@ function createTauri(): Platform {
     deprecatedTools: () => invoke("deprecated_tools"),
     listProfiles: (id) => invoke("list_profiles", { id }),
     diagnose: (id, profile) => invoke("diagnose", { id, profile }),
+    remoteDetectTools: (host, fresh) => call(RemoteToolsSchema, "remote_detect_tools", { host, fresh }),
+    remoteListProfiles: (host, id) => call(RemoteProfilesSchema, "remote_list_profiles", { host, id }),
+    remoteDiagnose: (host, id, profile) => call(RemoteDiagnosisSchema, "remote_diagnose", { host, id, profile }),
     install: (id, onEvent) => invoke("install_tool", { id, onEvent: events(onEvent) }),
     uninstall: (id, onEvent) => invoke("uninstall_tool", { id, onEvent: events(onEvent) }),
     removeCopy: (id, path) => invoke("remove_copy", { id, path }),

@@ -24,6 +24,7 @@ pub mod person_profile;
 pub mod quick_search;
 pub mod recordings;
 pub mod records;
+pub mod remote;
 pub mod search;
 pub mod search_harder;
 pub mod settings;
