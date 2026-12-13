@@ -9,6 +9,9 @@ export { STEPS, type StepId }
 /** Absent on the first start; "later" when the owner postponed it, "done" once finished. */
 type Status = "new" | "later" | "done"
 
+/** Where the owner said WireCat runs: here, or a WireCat Box reached over SSH (Settings keeps its address). */
+export type Where = "here" | "box"
+
 type OnboardingState = {
   status: Status
   open: boolean
@@ -19,8 +22,13 @@ type OnboardingState = {
   resuming: boolean
   /** Starts with the base set checked; the owner may untick it. */
   chosen: string[]
+  where: Where
+  /** The box address whose tools were just listed; the setup can open the Tools page on it only then. */
+  box: string | null
   go(step: StepId): void
   toggle(id: string): void
+  runsOn(where: Where): void
+  boxAnswered(box: string | null): void
   later(): void
   finish(): void
   reopen(step?: StepId): void
@@ -36,9 +44,13 @@ export const useOnboarding = create<OnboardingState>()(
       reached: "welcome",
       resuming: false,
       chosen: [...BASE_TOOLS],
+      where: "here",
+      box: null,
       go: (step) => set((s) => ({ step, reached: furthest(s.reached, step), resuming: false })),
       toggle: (id) =>
         set((s) => ({ chosen: s.chosen.includes(id) ? s.chosen.filter((c) => c !== id) : [...s.chosen, id] })),
+      runsOn: (where) => set({ where, box: null }),
+      boxAnswered: (box) => set({ box }),
       later: () => set((s) => ({ status: s.status === "done" ? "done" : "later", open: false, resuming: false })),
       finish: () => set({ status: "done", open: false, resuming: false }),
       reopen: (step) =>

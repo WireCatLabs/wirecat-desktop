@@ -19,8 +19,18 @@ import { remoteMessages } from "./messages-remote"
 
 type Looked = { host: string; tools: ToolState[] }
 
-/** Read only, over SSH (`remote.rs`): the first slice of the WireCat Box, plan docs/dev/plans/2026-12-13-remote-box.md. */
-export function RemoteSetting() {
+/**
+ * Read only, over SSH (`remote.rs`): the first slice of the WireCat Box, plan docs/dev/plans/2026-12-13-remote-box.md.
+ * The first-run setup shows the same form `bare`, under its own question, and learns from `onLooked` which address
+ * answered.
+ */
+export function RemoteSetting({
+  bare = false,
+  onLooked,
+}: {
+  bare?: boolean
+  onLooked?: (host: string | null) => void
+} = {}) {
   const m = useMessages(remoteMessages)
   const { host, set } = useRemoteHost()
   const [draft, setDraft] = useState(host)
@@ -37,8 +47,10 @@ export function RemoteSetting() {
     set(target)
     setBusy(true)
     setError(null)
+    onLooked?.(null)
     try {
       setLooked({ host: target, tools: await boxPlatform(target, platform).detectTools(true) })
+      onLooked?.(target)
     } catch (err) {
       setLooked(null)
       setError(errorText(err))
@@ -49,8 +61,8 @@ export function RemoteSetting() {
 
   const installed = looked?.tools.filter((t) => t.installs.length > 0) ?? []
   return (
-    <section aria-labelledby={head} className="flex flex-col gap-3">
-      <div>
+    <section aria-labelledby={bare ? undefined : head} className="flex flex-col gap-3">
+      <div hidden={bare}>
         <div className="flex items-center gap-2">
           <SectionTitle as="h3" id={head}>
             {m.heading}

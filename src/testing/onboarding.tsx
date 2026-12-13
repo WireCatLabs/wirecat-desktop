@@ -266,6 +266,8 @@ export function startOnboarding({
     step,
     reached,
     chosen,
+    where: "here",
+    box: null,
   })
 
   const facts = { current: computer }

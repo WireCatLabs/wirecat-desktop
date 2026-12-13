@@ -72,6 +72,15 @@ const en = {
     agentTitle: "Your agent does the rest",
     agent: "Claude Code, Codex and other agents use the tools to search and act on your data when you ask them to.",
     time: "Setup takes a few minutes. You can skip any step.",
+    where: {
+      label: "Where WireCat runs",
+      here: "On this computer",
+      box: "On another computer (WireCat Box)",
+      boxLead:
+        "That computer needs WireCat Desktop installed, and ssh from here must reach it without a password prompt, over your network or Tailscale. You can change this later in Settings, under WireCat on another computer.",
+      first: "Enter that computer's SSH address and choose Look first.",
+      open: (host: string) => `Open Tools on ${host}`,
+    },
   },
   computer: {
     list: "Your computer",
@@ -387,6 +396,15 @@ const ru: OnboardingText = {
     agent:
       "Claude Code, Codex и другие агенты ищут в ваших данных и действуют с ними через эти инструменты, когда вы их об этом просите.",
     time: "Настройка займет несколько минут. Любой шаг можно пропустить.",
+    where: {
+      label: "Где работает WireCat",
+      here: "На этом компьютере",
+      box: "На другом компьютере (WireCat Box)",
+      boxLead:
+        "На том компьютере должен быть установлен WireCat Desktop, а ssh отсюда должен заходить на него без запроса пароля, по вашей сети или через Tailscale. Это можно поменять позже в настройках, в разделе «WireCat на другом компьютере».",
+      first: "Сначала введите адрес SSH того компьютера и нажмите «Посмотреть».",
+      open: (host: string) => `Открыть инструменты на ${host}`,
+    },
   },
   computer: {
     list: "Ваш компьютер",
@@ -680,6 +698,15 @@ const es: OnboardingText = {
     agent:
       "Claude Code, Codex y otros agentes usan las herramientas para buscar en tus datos y actuar sobre ellos cuando se lo pides.",
     time: "La configuración lleva unos minutos. Puedes saltarte cualquier paso.",
+    where: {
+      label: "Dónde funciona WireCat",
+      here: "En este ordenador",
+      box: "En otro ordenador (WireCat Box)",
+      boxLead:
+        "Ese ordenador necesita WireCat Desktop instalado, y ssh desde aquí debe entrar en él sin pedir contraseña, por tu red o por Tailscale. Puedes cambiarlo después en Ajustes, en WireCat en otro ordenador.",
+      first: "Primero escribe la dirección SSH de ese ordenador y elige Ver.",
+      open: (host: string) => `Abrir Herramientas en ${host}`,
+    },
   },
   computer: {
     list: "Tu ordenador",

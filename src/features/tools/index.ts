@@ -1,6 +1,7 @@
 export { AccountRow } from "./AccountRow"
 export { useCrmOwner, useProfiles, useSearchHarder } from "./api"
 export { BaseTools, closeBasePrompt } from "./BaseTools"
+export { useBox } from "./box-store"
 export { ClearDataOffer } from "./ClearDataOffer"
 export { CrmOwnerPicker } from "./CrmOwnerPicker"
 export { loadCommunityTools } from "./community"
