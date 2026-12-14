@@ -24,6 +24,7 @@ require "zlib"
 REPO = "WireCatLabs/wirecat-desktop"
 URL = "https://apt.wirecat.dev"
 RELEASES = 3
+ARCHES = %w[amd64 arm64].freeze
 ROOT = File.expand_path("..", __dir__)
 METAINFO = File.join(ROOT, "src-tauri/linux/wirecat.metainfo.xml")
 SOURCES_FILE = File.join(ROOT, "src-tauri/linux/wirecat.sources")
@@ -116,8 +117,10 @@ class Site
 
   def download
     FileUtils.mkdir_p(path(POOL))
+    # One call for every arch: gh fails only when no pattern matches, and releases before 0.12.19 have no arm64.
+    patterns = ARCHES.flat_map { |arch| ["--pattern", "wirecat_*_#{arch}.deb"] }
     releases.map { |r| r["tagName"] }.each do |tag|
-      run("gh", "release", "download", tag, "--repo", REPO, "--pattern", "wirecat_*_amd64.deb", "--dir", path(POOL))
+      run("gh", "release", "download", tag, "--repo", REPO, *patterns, "--dir", path(POOL))
     end
     debs = Dir.glob(path(POOL, "*.deb")).sort
     abort "no .deb in the last #{RELEASES} releases" if debs.empty?
@@ -131,16 +134,18 @@ class Site
   end
 
   def write_packages(debs)
-    entries = debs.map do |deb|
-      data = File.binread(deb)
-      "#{run('dpkg-deb', '-f', deb).chomp}\n" \
-        "Filename: #{deb.delete_prefix("#{@dir}/")}\n" \
-        "Size: #{data.bytesize}\n" \
-        "MD5sum: #{Digest::MD5.hexdigest(data)}\n" \
-        "SHA1: #{Digest::SHA1.hexdigest(data)}\n" \
-        "SHA256: #{Digest::SHA256.hexdigest(data)}\n"
+    ARCHES.each do |arch|
+      entries = debs.select { |deb| deb.end_with?("_#{arch}.deb") }.map do |deb|
+        data = File.binread(deb)
+        "#{run('dpkg-deb', '-f', deb).chomp}\n" \
+          "Filename: #{deb.delete_prefix("#{@dir}/")}\n" \
+          "Size: #{data.bytesize}\n" \
+          "MD5sum: #{Digest::MD5.hexdigest(data)}\n" \
+          "SHA1: #{Digest::SHA1.hexdigest(data)}\n" \
+          "SHA256: #{Digest::SHA256.hexdigest(data)}\n"
+      end
+      write_both(path(DIST, "main/binary-#{arch}/Packages"), entries.join("\n"))
     end
-    write_both(path(DIST, "main/binary-amd64/Packages"), entries.join("\n"))
   end
 
   def write_catalog
@@ -156,7 +161,8 @@ class Site
       File.write(xml, %(<?xml version="1.0"?>\n<components version="1.0" origin="wirecat-stable-main">\n#{component}</components>\n))
       run("appstreamcli", "convert", "--format=yaml", xml, yml)
       developer = metainfo[%r{<developer[^>]*>\s*<name>([^<]+)</name>}, 1]
-      write_both(path(DIST, "main/dep11/Components-amd64.yml"), "#{File.read(yml)}DeveloperName:\n  C: #{developer}\n")
+      catalog = "#{File.read(yml)}DeveloperName:\n  C: #{developer}\n"
+      ARCHES.each { |arch| write_both(path(DIST, "main/dep11/Components-#{arch}.yml"), catalog) }
       { "64x64" => ICON_64, "64x64@2" => ICON_128 }.each do |size, png|
         stage = File.join(tmp, size)
         FileUtils.mkdir_p(stage)
@@ -180,7 +186,7 @@ class Site
     end
     release = File.join(dist, "Release")
     File.write(release, "Origin: WireCat\nLabel: WireCat\nSuite: stable\nCodename: stable\n" \
-                        "Date: #{Time.now.utc.httpdate}\nArchitectures: amd64\nComponents: main\n" \
+                        "Date: #{Time.now.utc.httpdate}\nArchitectures: #{ARCHES.join(' ')}\nComponents: main\n" \
                         "Description: WireCat Desktop\n#{sums.join}")
     @signer.sign(release)
   end
@@ -203,7 +209,7 @@ class Site
       <title>WireCat apt repository</title>
       <style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:1rem;overflow-x:auto}</style>
       <h1>WireCat apt repository</h1>
-      <p>WireCat Desktop for Ubuntu and Debian (amd64). The <code>.deb</code> from
+      <p>WireCat Desktop for Ubuntu and Debian (amd64 and arm64). The <code>.deb</code> from
       <a href="https://wirecat.dev">wirecat.dev</a> adds this repository when you install it. To add it by hand:</p>
       <pre>sudo wget -qO /usr/share/keyrings/wirecat-archive-keyring.gpg #{URL}/wirecat-archive-keyring.gpg
       sudo wget -qO /etc/apt/sources.list.d/wirecat.sources #{URL}/wirecat.sources

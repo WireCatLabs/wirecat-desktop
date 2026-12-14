@@ -59,7 +59,9 @@ draft and the tag (`git push origin :refs/tags/v<version>`) and run `bin/tag-rel
 - **Linux arm64 on `ubuntu-22.04-arm`, built natively.** GitHub's arm64 runners are free for a public repository.
   Cross-compiling would need arm64 copies of WebKitGTK and every library it links, and the AppImage tool runs only
   on its own architecture.
-  apt.wirecat.dev stays amd64 only: an arm64 `.deb` copy updates through `linux-aarch64-deb` in `latest.json`.
+  apt.wirecat.dev serves the amd64 and the arm64 `.deb`; a release before 0.12.19 has no arm64 one, and the build
+  skips it. The app still updates an arm64 `.deb` copy through `linux-aarch64-deb` in `latest.json`
+  ([updater-api.md](../updater-api.md#how-a-copy-takes-the-update)).
 - **One universal macOS `.dmg`.** One download for every Mac, and one job fills both `darwin-aarch64` and
   `darwin-x86_64` in `latest.json`. Cost: a bigger file and a longer build.
 - **Windows NSIS only.** NSIS installs per user, so neither the install nor an update asks for administrator rights
