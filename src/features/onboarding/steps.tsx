@@ -2,7 +2,7 @@ import { Bot, HardDrive, Terminal } from "lucide-react"
 import type { ReactNode } from "react"
 import { commandOf, findTool, isCommunity, isOwn, maker, ownerId, samePackage, tools } from "@/domain/catalog"
 import { BASE_TOOLS, computerLine, doneRow } from "@/domain/onboarding-flow"
-import { MachineChoicesList, MachineSetting, machineMessages } from "@/features/settings"
+import { MachineChoicesList, MachineSetting, machineMessages, RemoteSetting } from "@/features/settings"
 import { NodeNotice } from "@/features/system"
 import { InstallLine, toolsMessages, toolText, useToolName } from "@/features/tools"
 import { useMessages } from "@/i18n"
@@ -13,10 +13,12 @@ import { ToolIcon } from "@/shared/ToolIcon"
 import { offered, useTools } from "@/shared/tools-store"
 import { Button } from "@/ui/Button"
 import { Checkbox } from "@/ui/Checkbox"
+import { Collapse } from "@/ui/Collapse"
 import { cx } from "@/ui/cx"
 import { Lamp, type LampTone } from "@/ui/Lamp"
 import { Pill } from "@/ui/Pill"
 import { RefreshButton } from "@/ui/RefreshButton"
+import { Segmented } from "@/ui/Segmented"
 import { onboardingMessages } from "./messages"
 import { useSetupTools } from "./setup-tools"
 import { rack, row } from "./step-styles"
@@ -37,6 +39,7 @@ function Fact({ icon, title, children }: { icon: ReactNode; title: string; child
 export function Welcome() {
   const m = useMessages(onboardingMessages).welcome
   const mm = useMessages(machineMessages)
+  const where = useOnboarding((s) => s.where)
   const icon = "size-[1.5rem]"
   return (
     <>
@@ -51,12 +54,44 @@ export function Welcome() {
           {m.agent}
         </Fact>
       </ul>
-      <section aria-label={mm.title} className="flex flex-col gap-2">
-        <p className="max-w-[60ch] text-body text-ink-soft">{mm.welcome}</p>
-        <MachineChoicesList applied={false} />
-      </section>
+      <WhereItRuns />
+      {/* What WireCat does by itself on this computer; a box keeps its own timers, set on its Tools page. */}
+      <Collapse open={where === "here"}>
+        <section aria-label={mm.title} className="flex flex-col gap-2">
+          <p className="max-w-[60ch] text-body text-ink-soft">{mm.welcome}</p>
+          <MachineChoicesList applied={false} />
+        </section>
+      </Collapse>
       <p className="text-body text-ink-soft">{m.time}</p>
     </>
+  )
+}
+
+/** The owner's answer, not a guess: this computer stays the default, and the box is the same form Settings has. */
+function WhereItRuns() {
+  const m = useMessages(onboardingMessages).welcome.where
+  const where = useOnboarding((s) => s.where)
+  const { runsOn, boxAnswered } = useOnboarding.getState()
+  return (
+    <section aria-label={m.label} className="flex flex-col gap-3">
+      <h2 className="text-[1.08rem] font-semibold leading-tight">{m.label}</h2>
+      <Segmented
+        size="md"
+        label={m.label}
+        value={where}
+        options={[
+          { value: "here", label: m.here },
+          { value: "box", label: m.box },
+        ]}
+        onChange={runsOn}
+      />
+      <Collapse open={where === "box"}>
+        <div className="flex flex-col gap-3">
+          <p className="max-w-[60ch] text-body text-ink-soft">{m.boxLead}</p>
+          <RemoteSetting bare onLooked={boxAnswered} />
+        </div>
+      </Collapse>
+    </section>
   )
 }
 

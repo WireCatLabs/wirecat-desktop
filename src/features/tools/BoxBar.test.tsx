@@ -34,9 +34,13 @@ describe("the Tools page on a WireCat Box", () => {
     const invoke = boxWith("locked")
     render(<BoxBar />)
     await userEvent.click(screen.getByRole("radio", { name: BOX }))
-    expect(await screen.findByText(/The keyring on the box is locked/)).toBeInTheDocument()
+    expect(await screen.findByText(/The keyring on the remote computer is locked/)).toBeInTheDocument()
     expect(screen.getByText("ssh -t radxa@radxa7a.local .local/bin/keyring-unlock")).toBeInTheDocument()
     expect(screen.getByText(/now run on radxa@radxa7a.local, with WireCat 0.12.20/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "How to set this up" })).toHaveAttribute(
+      "href",
+      "https://wirecat.dev/en/docs/desktop/remote-computer",
+    )
     expect(invoke).toHaveBeenCalledWith(BOX, "detect_tools", { fresh: true }, expect.any(Function))
     expect(platform.box).toBe(BOX)
   })
@@ -75,7 +79,7 @@ describe("the Tools page on a WireCat Box", () => {
     const invoke = boxWith("locked")
     render(<BoxBar />)
     await userEvent.click(screen.getByRole("radio", { name: BOX }))
-    await screen.findByText(/The keyring on the box is locked/)
+    await screen.findByText(/The keyring on the remote computer is locked/)
     invoke.mockRestore()
     boxWith("unlocked")
     await userEvent.click(screen.getByRole("button", { name: "Check again" }))
@@ -127,7 +131,7 @@ describe("the Tools page on a WireCat Box", () => {
     render(<BoxBar />)
     await userEvent.click(screen.getByRole("radio", { name: BOX }))
     expect(
-      await screen.findByText(/The box saves sign-ins to files \(WIRECAT_CREDENTIAL_STORAGE=file/),
+      await screen.findByText(/The remote computer saves sign-ins to files \(WIRECAT_CREDENTIAL_STORAGE=file/),
     ).toBeInTheDocument()
   })
 })

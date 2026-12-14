@@ -48,7 +48,7 @@ const LOCAL = new Set<string>([
 const unavailable = (name: string) =>
   new CommandError(
     "failed",
-    `${name} is not available on a WireCat Box yet: switch the Tools page back to this computer.`,
+    `${name} is not available on another computer yet: switch the Tools page back to this computer.`,
   )
 
 /**

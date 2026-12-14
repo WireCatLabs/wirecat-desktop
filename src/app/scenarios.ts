@@ -23,8 +23,9 @@ import { useTools } from "@/shared/tools-store"
 
 // Browser-only: starts the install named in `?install=<tool>` so a review can capture the progress state.
 // `?onboarding=off` hides the first-run setup for this load, so captures of other screens stay as they were;
-// `?onboarding=<step>` opens it at that step. `?section=<id>` opens that page without a click, so a layout-shift
-// measurement is not hidden by the browser's 500 ms grace period after input. `?crash=<section>` opens that section
+// `?onboarding=<step>` opens it at that step; `?where=box` answers its first question with a WireCat Box.
+// `?section=<id>` opens that page without a click, so a layout-shift measurement is not hidden by the browser's
+// 500 ms grace period after input. `?crash=<section>` opens that section
 // and breaks its render. `?signin=<tool>` starts that tool's in-window sign-in for a profile named personal; `?signin-plan=<tool>` opens it on its plan.
 // Mail: `&signin-way=appPassword|browser` picks Gmail's way (the plan opens on the browser, a run on the app password), `&signin-address=<address>` fills the address.
 // `?bot=<tool>` opens that tool's details and its bot dialog; `?bot-step=token` with a name, sales (`mock-bot.ts`).
@@ -59,6 +60,7 @@ export async function runMockScenario() {
   if (section) useNav.getState().go(section)
   const step = STEPS.find((s) => s === onboarding)
   if (step) useOnboarding.getState().reopen(step)
+  if (params.get("where") === "box") useOnboarding.getState().runsOn("box")
   const tasks = params.get("tasks")
   const view = params.get("view")
   if (tasks || view) {

@@ -19,8 +19,10 @@ describe("the window pointed at a WireCat Box", () => {
     const invoke = box({})
     const uninstall = vi.spyOn(platform, "uninstall")
     const remote = boxPlatform(BOX, platform)
-    await expect(remote.uninstall("tg", () => undefined)).rejects.toThrow(/uninstall is not available on a WireCat Box/)
-    await expect(remote.openSetup("tg", "personal")).rejects.toThrow(/not available on a WireCat Box/)
+    await expect(remote.uninstall("tg", () => undefined)).rejects.toThrow(
+      /uninstall is not available on another computer/,
+    )
+    await expect(remote.openSetup("tg", "personal")).rejects.toThrow(/not available on another computer/)
     expect(uninstall).not.toHaveBeenCalled()
     expect(invoke).not.toHaveBeenCalled()
   })
@@ -45,7 +47,7 @@ describe("the window pointed at a WireCat Box", () => {
       { id: "tg", profile: "personal", every: "1h", at: null },
       expect.any(Function),
     )
-    await expect(remote.syncScheduleTest("tg", "personal")).rejects.toThrow(/not available on a WireCat Box/)
+    await expect(remote.syncScheduleTest("tg", "personal")).rejects.toThrow(/not available on another computer/)
   })
 
   it("sends an install to the box by name and hands its events on", async () => {

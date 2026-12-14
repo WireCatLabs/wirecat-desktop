@@ -14,7 +14,7 @@ import {
 import { AgentsMatrix, useSkillMatrix } from "@/features/agents"
 import { confirmChoices } from "@/features/settings"
 import { useNode } from "@/features/system"
-import { closeBasePrompt, StillInstalling, useUnfinishedInstalls } from "@/features/tools"
+import { closeBasePrompt, StillInstalling, useBox, useUnfinishedInstalls } from "@/features/tools"
 import { useMessages } from "@/i18n"
 import { STEPS, type StepId, useOnboarding } from "@/shared/onboarding-store"
 import { useSystem } from "@/shared/system-store"
@@ -209,6 +209,8 @@ export function Onboarding(props: { onExit: () => void; onTour: () => void }) {
 function Steps({ onExit, onTour }: { onExit: () => void; onTour: () => void }) {
   const step = useOnboarding((s) => s.step)
   const chosen = useOnboarding((s) => s.chosen)
+  const where = useOnboarding((s) => s.where)
+  const box = useOnboarding((s) => s.box)
   const m = useMessages(onboardingMessages)
   const nodeReady = useSystem((s) => s.readiness?.node.ok ?? false)
   const installs = useTools((s) => s.installs)
@@ -264,8 +266,18 @@ function Steps({ onExit, onTour }: { onExit: () => void; onTour: () => void }) {
     if (tour) onTour()
   }
 
+  // The other steps set up this computer, so a box skips them and opens its own Tools page, where the same work is.
+  // The window turns to the box before the setup ends: ending it applies this computer's choices to the accounts
+  // installed, and by then there are none, so nothing of this computer's is set up on the box.
+  const toBox = (host: string) => {
+    leave()
+    useBox.getState().show(host)
+    finish()
+    onExit()
+  }
+
   const kind = primaryAction(step, toInstall, nodeReady)
-  const primary: { label: string; run: () => void } =
+  const usual: { label: string; run: () => void } =
     kind === "start"
       ? {
           label: m.flow.getStarted,
@@ -286,9 +298,11 @@ function Steps({ onExit, onTour }: { onExit: () => void; onTour: () => void }) {
           ? // Done leads into the window itself; the tour ends on the first guide, so the guides wait until then.
             { label: m.flow.tour, run: () => close(true) }
           : { label: m.flow.continue, run: () => go(nextStep(step, chosen.length)) }
+  const onBox = step === "welcome" && where === "box"
+  const primary = onBox && box ? { label: m.welcome.where.open(box), run: () => toBox(box) } : usual
 
   // Tools cannot install without Node.js, so the computer step holds until it is ready or the owner takes it on.
-  const blocked = step === "computer" ? gateText(computer, m.flow) : null
+  const blocked = step === "computer" ? gateText(computer, m.flow) : onBox && !box ? m.welcome.where.first : null
   const skipTo = skipTarget(step)
   const skip = skipTo ? () => go(skipTo) : null
   const back = previousStep(step)
@@ -322,10 +336,24 @@ function Steps({ onExit, onTour }: { onExit: () => void; onTour: () => void }) {
         </div>
 
         {step === "welcome" ? (
-          <div>
-            <Button variant="primary" size="lg" onClick={primary.run}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button
+              variant="primary"
+              size="lg"
+              aria-disabled={blocked ? true : undefined}
+              aria-describedby={blocked ? blockedId : undefined}
+              className={cx(blocked && "cursor-not-allowed opacity-45 hover:bg-brand")}
+              onClick={blocked ? undefined : primary.run}
+            >
               {primary.label}
             </Button>
+            <Crossfade swap={blocked ?? "open"} className="min-w-0 flex-1">
+              {blocked && (
+                <p id={blockedId} className="text-[0.95rem] leading-snug text-ink-soft">
+                  {blocked}
+                </p>
+              )}
+            </Crossfade>
           </div>
         ) : (
           // Pinned to the bottom of the window, so a step's content loading or growing never moves it.
