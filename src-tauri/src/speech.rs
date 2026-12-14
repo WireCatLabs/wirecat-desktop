@@ -21,6 +21,15 @@ const MAX_URL: usize = 500;
 /// wcat's reasons the window words itself, each with its own fix.
 const WORDED: [&str; 5] =
     ["ai.owner-only", "ai.setting-invalid", "model.address-refused", "local-only.refused", "keyring.unreachable"];
+/// cli-base 3.8 (wcat 3.15) renamed `keyring.unreachable`; both mean a locked keyring and get the same fix.
+const KEYRING_RENAMED: &str = "credentials.unreachable";
+
+/// The reason as the window knows it, when the window words it.
+fn worded(json: Option<&Value>) -> Option<&'static str> {
+    let r = reason(json)?;
+    let r = if r == KEYRING_RENAMED { "keyring.unreachable" } else { r };
+    WORDED.iter().find(|w| **w == r).copied()
+}
 /// The command whose listing in `commands --json` opens the setting (wcat 3.10.16, cli-core 3.12).
 const COMMAND: &[&str] = &["models", "speech", "show"];
 /// The first wcat whose `keys remove` works without a keyring and says where it removed the key from (cli-core 3.12.3).
@@ -116,9 +125,9 @@ fn setting_of(v: &Value) -> Option<SpeechSetting> {
 }
 
 fn refusal(out: &run::Output, json: Option<&Value>) -> String {
-    match reason(json) {
-        Some(r) if WORDED.contains(&r) => r.to_string(),
-        _ => failure(out, json),
+    match worded(json) {
+        Some(r) => r.to_string(),
+        None => failure(out, json),
     }
 }
 
@@ -207,10 +216,7 @@ pub fn key_set(origin: &str, key: &str) -> Result<SpeechKey, String> {
                 source: picked(item, "source", &SOURCES).map(str::to_string),
             })
         }
-        j => Err(match reason(j.as_ref()) {
-            Some(r) if WORDED.contains(&r) => r.to_string(),
-            _ => crate::memory_add::REFUSED.into(),
-        }),
+        j => Err(worded(j.as_ref()).map_or_else(|| crate::memory_add::REFUSED.into(), str::to_string)),
     }
 }
 
@@ -304,6 +310,16 @@ mod tests {
         assert_eq!(refusal(&out, Some(&invalid)), "ai.setting-invalid");
         let other = json!({"error":{"code":"x","reason":"store.locked","message":"the store is busy"}});
         assert_eq!(refusal(&out, Some(&other)), "the store is busy");
+    }
+
+    #[test]
+    fn a_locked_keyring_reads_the_same_under_its_old_and_new_reason() {
+        let out = run::Output { code: Some(12), stdout: String::new(), stderr: String::new() };
+        for r in ["keyring.unreachable", "credentials.unreachable"] {
+            let locked = json!({"error":{"code":"provider_unavailable","reason":r,"message":"the keyring is locked"}});
+            assert_eq!(refusal(&out, Some(&locked)), "keyring.unreachable");
+            assert_eq!(worded(Some(&locked)), Some("keyring.unreachable"));
+        }
     }
 
     #[test]
