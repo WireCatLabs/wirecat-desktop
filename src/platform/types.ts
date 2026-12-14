@@ -171,7 +171,7 @@ import type {
   SpeechSetting,
 } from "./recordings-schemas"
 import type { ExportOptions, ImportOutcome, RecordType } from "./records-schemas"
-import type { BoxStatus } from "./remote-schemas"
+import type { BoxHealth, BoxStatus } from "./remote-schemas"
 import type { Repair } from "./repair-schemas"
 import type { ReportContext, ReportDraft, ReportSent } from "./report-schemas"
 import type { RunDetail, RunsPage } from "./runs-schemas"
@@ -294,6 +294,10 @@ export type Platform = {
   box?: string
   /** The box's version and keyring, only while the window shows a box. */
   boxStatus?(): Promise<BoxStatus>
+  /** The box's temperature, memory, disk, network and pending upgrades, only while the window shows a box. */
+  boxHealth?(): Promise<BoxHealth>
+  /** Joins a Wi-Fi network on the box; the password is passed on to nmcli there and kept nowhere. */
+  wifiJoin?(ssid: string, password: string | null): Promise<void>
   install(id: string, onEvent: (e: InstallEvent) => void): Promise<void>
   uninstall(id: string, onEvent: (e: InstallEvent) => void): Promise<void>
   cancelInstall(id: string): Promise<void>

@@ -16,6 +16,7 @@
     "wcat",
     "Kommo",
     "DBUS",
+    "nmcli",
     "polkit",
     "Asturio",
     "Attio",

@@ -12,7 +12,10 @@ import type { Platform } from "./types"
 // personal syncs every hour on the box; with `?remote=locked` its last timed run failed as signed out, which the page
 // must show as the locked keyring. A new schedule is refused when the box's timers miss the keyring setting
 // (`?remote=timers-files`), its user does not linger (`?remote=nolinger`), or systemd does not answer
-// (`?remote=notimers`), in `remote::timer_refusal`'s words.
+// (`?remote=notimers`), in `remote::timer_refusal`'s words. The box's health (`box_health`): Wi-Fi networks are listed,
+// and joining one is refused as on the real board today, where NetworkManager answers `auth` over SSH;
+// `?remote=wifi` the wirecat-box package's polkit rule is there, so Join works; `?remote=wifi-lost` the connection
+// drops while the box joins; `?remote=old-health` a box whose WireCat predates `box_health`.
 const BIN = "/home/radxa/.local/share/mise/installs/node/24.19.0/bin"
 const INSTALLED: Record<string, string> = { tg: "0.231.0", wa: "0.118.2", memo: "3.6.1" }
 
@@ -78,6 +81,24 @@ export function remoteMock(
       },
     ],
   ])
+  const canJoin = scenario === "wifi" || scenario === "wifi-lost"
+  let activeSsid = "Digi-Ultra"
+  const health = () => ({
+    temperatureC: 47.1,
+    memory: { available: 3_805_114_368, total: 6_202_478_592 },
+    disk: { available: 109_316_943_872, total: 125_528_788_992 },
+    uptimeS: 12_525,
+    tailscale: true,
+    upgrades: 3,
+    wifi: {
+      networks: [
+        { ssid: "Digi-Ultra", signal: 72, security: "WPA2 WPA3" },
+        { ssid: "Casa-5G", signal: 58, security: "WPA2" },
+        { ssid: "Cafe Guest", signal: 31, security: "" },
+      ].map((n) => ({ ...n, active: n.ssid === activeSsid })),
+      canJoin,
+    },
+  })
   const lost = (host: string) =>
     new CommandError(
       "failed",
@@ -115,6 +136,22 @@ export function remoteMock(
       switch (cmd) {
         case "box_status":
           return { version: "0.12.20", keyring, credentialStorage: "keyring", timers }
+        case "box_health":
+          if (scenario === "old-health")
+            throw new CommandError("failed", "box_health is not available on another computer yet.")
+          return health()
+        case "wifi_connect": {
+          const { ssid } = raw as { ssid: string }
+          if (!canJoin)
+            throw new CommandError(
+              "failed",
+              "The box does not let WireCat change its Wi-Fi over SSH: NetworkManager there asks for a password nobody can type. Install the wirecat-box package on the box (it adds the polkit rule), then try again.",
+            )
+          await delay(1500)
+          if (scenario === "wifi-lost") throw lost(host)
+          activeSsid = ssid
+          return null
+        }
         case "readiness":
           return p.readiness()
         case "detect_tools":

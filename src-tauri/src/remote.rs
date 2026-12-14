@@ -34,9 +34,12 @@ const REMOTE_LINE: [&str; 7] = ["env", "-u", "DISPLAY", "-u", "WAYLAND_DISPLAY",
 /// Every command the box answers. Each was checked for what it does on a computer the owner is not sitting at: reads
 /// that change nothing (what a tool's details show), the Tools page's install, sign-in and sync, which the owner
 /// starts and watches from the window, and an account's sync schedule, a timer of the box's own user that runs only
-/// with the keyring (`timer_refusal`). A permission or a background service is not served yet.
-pub const SERVED: [&str; 28] = [
+/// with the keyring (`timer_refusal`), and the box itself: its health and joining a Wi-Fi network the owner picked
+/// (`box_health`). A permission or a background service is not served yet.
+pub const SERVED: [&str; 30] = [
     "box_status",
+    "box_health",
+    "wifi_connect",
     "readiness",
     "detect_tools",
     "latest_versions",
@@ -177,6 +180,13 @@ struct AnswerArgs {
     value: String,
 }
 
+#[derive(Deserialize)]
+struct WifiArgs {
+    ssid: String,
+    #[serde(default)]
+    password: Option<String>,
+}
+
 fn args<T: serde::de::DeserializeOwned>(cmd: &str, args: Value) -> Result<T, AppError> {
     serde_json::from_value(args).map_err(|e| AppError::Failed(format!("{cmd}: {e}.")))
 }
@@ -203,6 +213,13 @@ fn dispatch(id: u64, cmd: &str, raw: Value, running: &Arc<Running>, out: &Out) -
     tauri::async_runtime::block_on(async move {
         match cmd {
             "box_status" => answer(status()),
+            "box_health" => answer(crate::box_health::health()),
+            "wifi_connect" => {
+                // serde's error could quote a value it did not expect, and the password is one.
+                let mut a = serde_json::from_value::<WifiArgs>(raw)
+                    .map_err(|_| AppError::Failed("wifi_connect: needs a network name and a password.".into()))?;
+                answer(crate::box_health::connect(&a.ssid, a.password.take())?)
+            }
             "readiness" => answer(app::readiness().await?),
             "store_compat" => answer(store::store_compat().await?),
             "store_preflight" => answer(store::store_preflight(args::<ToolArgs>(cmd, raw)?.id).await?),
@@ -797,6 +814,30 @@ mod tests {
         let status = &by_id(&lines, 1)["ok"];
         assert_eq!(status["version"], env!("CARGO_PKG_VERSION"));
         assert!(["unlocked", "locked", "absent", "unknown"].contains(&status["keyring"].as_str().unwrap()));
+    }
+
+    #[test]
+    fn the_box_health_answers_every_field_even_where_a_program_is_missing() {
+        let lines = served("{\"id\":1,\"cmd\":\"box_health\"}\n");
+        let health = by_id(&lines, 1)["ok"].as_object().unwrap().clone();
+        let keys: Vec<&str> = health.keys().map(String::as_str).collect();
+        for key in ["temperatureC", "memory", "disk", "uptimeS", "tailscale", "upgrades", "wifi"] {
+            assert!(keys.contains(&key), "{key} in {keys:?}");
+        }
+    }
+
+    #[test]
+    fn joining_a_network_refuses_a_bad_name_and_never_says_the_password() {
+        let lines = served(concat!(
+            "{\"id\":1,\"cmd\":\"wifi_connect\",\"args\":{\"ssid\":\"-x\",\"password\":\"hunter2hunter2\"}}\n",
+            "{\"id\":2,\"cmd\":\"wifi_connect\",\"args\":{\"ssid\":7,\"password\":\"hunter2hunter2\"}}\n",
+            "{\"id\":3,\"cmd\":\"wifi_connect\",\"args\":{\"ssid\":\"Home\",\"password\":12345678}}\n",
+        ));
+        for id in 1..=3 {
+            let error = by_id(&lines, id)["error"].to_string();
+            assert!(!error.contains("hunter2") && !error.contains("12345678"), "{error}");
+        }
+        assert!(by_id(&lines, 1)["error"]["message"].as_str().unwrap().contains("not a Wi-Fi network name"));
     }
 
     #[test]
