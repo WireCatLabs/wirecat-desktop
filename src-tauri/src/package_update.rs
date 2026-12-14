@@ -39,9 +39,28 @@ pub fn kind(linux: bool, bundle: Option<BundleType>, apt_source: bool) -> Kind {
     }
 }
 
+/// Debian's name for the architecture this copy was built for.
+fn dpkg_arch(arch: &str) -> &str {
+    match arch {
+        "x86_64" => "amd64",
+        "aarch64" => "arm64",
+        other => other,
+    }
+}
+
+/// Whether the installed source lets apt find this machine's package. A file written before arm64 reached the
+/// repository lists `amd64` only, and apt on arm64 finds no update there, so that copy keeps downloading the .deb.
+fn source_serves(source: &str, arch: &str) -> bool {
+    let wanted = dpkg_arch(arch);
+    source
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("Architectures:"))
+        .is_none_or(|list| list.split_whitespace().any(|a| a == wanted))
+}
+
 pub fn current() -> Kind {
-    // apt.wirecat.dev serves amd64 only, so an arm64 .deb that ships the source still updates through latest.json.
-    let apt_source = cfg!(target_arch = "x86_64") && Path::new(APT_SOURCE).exists();
+    let apt_source =
+        std::fs::read_to_string(APT_SOURCE).is_ok_and(|source| source_serves(&source, std::env::consts::ARCH));
     kind(cfg!(target_os = "linux"), tauri::utils::platform::bundle_type(), apt_source)
 }
 
@@ -164,14 +183,7 @@ fn file_name(kind: Kind, version: &str, arch: &str) -> Option<String> {
         return None;
     }
     match kind {
-        Kind::Deb => {
-            let arch = match arch {
-                "x86_64" => "amd64",
-                "aarch64" => "arm64",
-                other => other,
-            };
-            Some(format!("wirecat_{version}_{arch}.deb"))
-        }
+        Kind::Deb => Some(format!("wirecat_{version}_{}.deb", dpkg_arch(arch))),
         Kind::Rpm => Some(format!("wirecat-{version}-1.{arch}.rpm")),
         _ => None,
     }
@@ -347,6 +359,20 @@ pub async fn download<R: tauri::Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apt_updates_a_copy_whose_source_lists_its_architecture() {
+        let source = |archs: &str| {
+            format!(
+                "Types: deb\nURIs: https://apt.wirecat.dev\nSuites: stable\nComponents: main\n{archs}Signed-By: x\n"
+            )
+        };
+        assert!(source_serves(&source("Architectures: amd64 arm64\n"), "aarch64"));
+        assert!(source_serves(&source("Architectures: amd64 arm64\n"), "x86_64"));
+        assert!(source_serves(&source("Architectures: amd64\n"), "x86_64"));
+        assert!(!source_serves(&source("Architectures: amd64\n"), "aarch64"));
+        assert!(source_serves(&source(""), "aarch64"), "no field: apt takes the machine's own");
+    }
 
     #[test]
     fn only_linux_packages_need_the_system_installer() {
