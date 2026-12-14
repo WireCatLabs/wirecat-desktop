@@ -101,7 +101,7 @@ pub static SERVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBoo
 
 /// The CLIs' own switch (cli-base, WC-SECR-4): `keyring` makes a locked keyring an error instead of a sign-in written
 /// to a file.
-const CREDENTIAL_STORAGE: &str = "WIRECAT_CREDENTIAL_STORAGE";
+pub const CREDENTIAL_STORAGE: &str = "WIRECAT_CREDENTIAL_STORAGE";
 
 /// What the box's CLIs are told about where sign-ins go. The box keeps them in its keyring only (the owner's decision,
 /// plan `2026-12-13-remote-box.md`); the box's own setting wins, but SSH starts the server without the login shell

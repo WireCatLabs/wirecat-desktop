@@ -14,8 +14,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function boxWith(keyring: string) {
-  const status = { version: "0.12.20", keyring, credentialStorage: "keyring" }
+function boxWith(keyring: string, timers?: unknown) {
+  const status = { version: "0.12.20", keyring, credentialStorage: "keyring", timers }
   return vi.spyOn(platform, "remoteInvoke").mockImplementation(async (_host, cmd) => {
     if (cmd === "box_status") return status
     if (cmd === "detect_tools") return [{ id: "tg", installs: [], switchFrom: null }]
@@ -39,6 +39,35 @@ describe("the Tools page on a WireCat Box", () => {
     expect(screen.getByText(/now run on radxa@radxa7a.local, with WireCat 0.12.20/)).toBeInTheDocument()
     expect(invoke).toHaveBeenCalledWith(BOX, "detect_tools", { fresh: true }, expect.any(Function))
     expect(platform.box).toBe(BOX)
+  })
+
+  it("says why a new schedule on the box is refused, with the line that fixes its timers", async () => {
+    useRemoteHost.setState({ host: BOX })
+    boxWith("unlocked", { credentialStorage: null, linger: true })
+    render(<BoxBar />)
+    await userEvent.click(screen.getByRole("radio", { name: BOX }))
+    expect(await screen.findByText(/its timers do not get WIRECAT_CREDENTIAL_STORAGE=keyring/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/systemctl --user set-environment WIRECAT_CREDENTIAL_STORAGE=keyring'$/),
+    ).toBeInTheDocument()
+  })
+
+  it("asks for lingering when the box's timers would stop with the last SSH session", async () => {
+    useRemoteHost.setState({ host: BOX })
+    boxWith("unlocked", { credentialStorage: "keyring", linger: false })
+    render(<BoxBar />)
+    await userEvent.click(screen.getByRole("radio", { name: BOX }))
+    expect(await screen.findByText(/timers stop when nobody is connected/)).toBeInTheDocument()
+    expect(screen.getByText(`ssh -t ${BOX} 'sudo loginctl enable-linger "$USER"'`)).toBeInTheDocument()
+  })
+
+  it("says nothing about timers that are ready, or that a box too old to report", async () => {
+    useRemoteHost.setState({ host: BOX })
+    boxWith("unlocked", { credentialStorage: "keyring", linger: true })
+    render(<BoxBar />)
+    await userEvent.click(screen.getByRole("radio", { name: BOX }))
+    await vi.waitFor(() => expect(useBox.getState().status?.version).toBe("0.12.20"))
+    expect(screen.queryByText(/new schedules there are off/)).not.toBeInTheDocument()
   })
 
   it("asks again after the owner unlocked it, and the notice goes", async () => {

@@ -20,6 +20,14 @@ const en = {
   checking: "Checking…",
   files: (value: string) =>
     `The box saves sign-ins to files (WIRECAT_CREDENTIAL_STORAGE=${value} there), where agents on it can read them. Remove that setting on the box to keep them in its keyring.`,
+  timersFiles:
+    "Timed syncs on the box would not keep sign-ins in its keyring: its timers do not get WIRECAT_CREDENTIAL_STORAGE=keyring. New schedules there are off until they do.",
+  timersFilesWhy:
+    "Run this once in a terminal on this computer. It gives the box's timers the setting now and after every restart.",
+  nolinger: "The box's timers stop when nobody is connected to it, so new schedules there are off.",
+  nolingerWhy:
+    "Run this once in a terminal on this computer. It asks for your password on the box, because it changes a system setting there.",
+  notimers: "WireCat cannot ask the box's systemd about its timers, so new schedules there are off.",
 }
 
 const ru: typeof en = {
@@ -41,6 +49,14 @@ const ru: typeof en = {
   checking: "Проверка…",
   files: (value) =>
     `Бокс сохраняет входы в файлы (там задано WIRECAT_CREDENTIAL_STORAGE=${value}), где их могут прочитать агенты на нем. Уберите эту настройку на боксе, чтобы входы хранились в его хранилище ключей.`,
+  timersFiles:
+    "Синхронизация по расписанию на боксе не будет хранить входы в хранилище ключей: его таймеры не получают WIRECAT_CREDENTIAL_STORAGE=keyring. Новые расписания там выключены, пока это не исправлено.",
+  timersFilesWhy:
+    "Выполните это один раз в терминале на этом компьютере. Команда передаст настройку таймерам бокса сейчас и после каждой перезагрузки.",
+  nolinger: "Таймеры бокса останавливаются, когда к нему никто не подключен, поэтому новые расписания там выключены.",
+  nolingerWhy:
+    "Выполните это один раз в терминале на этом компьютере. Команда спросит ваш пароль на боксе, потому что меняет там системную настройку.",
+  notimers: "WireCat не может спросить systemd бокса о таймерах, поэтому новые расписания там выключены.",
 }
 
 const es: typeof en = {
@@ -62,6 +78,16 @@ const es: typeof en = {
   checking: "Comprobando…",
   files: (value) =>
     `El box guarda las sesiones en archivos (allí está WIRECAT_CREDENTIAL_STORAGE=${value}), donde los agentes del box pueden leerlas. Quita ese ajuste en el box para guardarlas en su llavero.`,
+  timersFiles:
+    "Las sincronizaciones programadas del box no guardarían las sesiones en su llavero: sus temporizadores no reciben WIRECAT_CREDENTIAL_STORAGE=keyring. Los horarios nuevos allí están desactivados hasta que lo reciban.",
+  timersFilesWhy:
+    "Ejecuta esto una vez en un terminal de este ordenador. Da el ajuste a los temporizadores del box ahora y después de cada reinicio.",
+  nolinger:
+    "Los temporizadores del box se detienen cuando nadie está conectado, así que los horarios nuevos allí están desactivados.",
+  nolingerWhy:
+    "Ejecuta esto una vez en un terminal de este ordenador. Pide tu contraseña del box, porque cambia un ajuste del sistema allí.",
+  notimers:
+    "WireCat no puede preguntar al systemd del box por sus temporizadores, así que los horarios nuevos allí están desactivados.",
 }
 
 export const boxMessages: Messages<typeof en> = { en, ru, es }

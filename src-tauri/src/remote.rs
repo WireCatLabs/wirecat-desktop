@@ -32,9 +32,10 @@ const READY_TIMEOUT: Duration = Duration::from_secs(30);
 const REMOTE_LINE: [&str; 7] = ["env", "-u", "DISPLAY", "-u", "WAYLAND_DISPLAY", "wirecat-desktop", FLAG];
 
 /// Every command the box answers. Each was checked for what it does on a computer the owner is not sitting at: reads
-/// that change nothing (what a tool's details show), and the Tools page's install, sign-in and sync, which the owner
-/// starts and watches from the window. Changing a schedule, a permission or a background service is not served yet.
-pub const SERVED: [&str; 27] = [
+/// that change nothing (what a tool's details show), the Tools page's install, sign-in and sync, which the owner
+/// starts and watches from the window, and an account's sync schedule, a timer of the box's own user that runs only
+/// with the keyring (`timer_refusal`). A permission or a background service is not served yet.
+pub const SERVED: [&str; 28] = [
     "box_status",
     "readiness",
     "detect_tools",
@@ -46,6 +47,7 @@ pub const SERVED: [&str; 27] = [
     "store_compat",
     "store_preflight",
     "sync_schedule_status",
+    "sync_schedule_set",
     "background_status",
     "permissions_show",
     "writes_show",
@@ -142,6 +144,17 @@ struct ToolArgs {
     profile: Option<String>,
 }
 
+/// An interval or a daily time makes or replaces the schedule; neither removes it.
+#[derive(Deserialize)]
+struct ScheduleArgs {
+    id: String,
+    profile: String,
+    #[serde(default)]
+    every: Option<String>,
+    #[serde(default)]
+    at: Option<String>,
+}
+
 /// A tool and the profile the owner chose, where the command needs one.
 #[derive(Deserialize)]
 struct ProfileArgs {
@@ -209,6 +222,16 @@ fn dispatch(id: u64, cmd: &str, raw: Value, running: &Arc<Running>, out: &Out) -
                 let a = args::<ProfileArgs>(cmd, raw)?;
                 answer(sync::sync_schedule_status(a.id, a.profile).await?)
             }
+            "sync_schedule_set" => {
+                let a = args::<ScheduleArgs>(cmd, raw)?;
+                // Turning a schedule off is always allowed: it only removes a timer.
+                if (a.every.is_some() || a.at.is_some())
+                    && let Some(why) = timer_refusal(&timers())
+                {
+                    return Err(AppError::Failed(why));
+                }
+                answer(sync::sync_schedule_set(a.id, a.profile, a.every, a.at).await?)
+            }
             "background_status" => {
                 let a = args::<ProfileArgs>(cmd, raw)?;
                 answer(tools::background_status(a.id, a.profile).await?)
@@ -223,7 +246,7 @@ fn dispatch(id: u64, cmd: &str, raw: Value, running: &Arc<Running>, out: &Out) -
                 answer(tools::account_rename_supported(args::<ToolArgs>(cmd, raw)?.id).await?)
             }
             "tool_network" => answer(tools::tool_network(args::<ToolArgs>(cmd, raw)?.id).await?),
-            // WireCat's own Node.js 24 on the box: the same version as on the laptop, and no version manager in the
+            // WireCat's own Node.js on the box: the same version as on the laptop, and no version manager in the
             // way of a shell that SSH starts without a login.
             "node_offer" => answer(node::node_offer().await?),
             "setup_node" => answer(node::set_up_node(running, events(id, out)).await?),
@@ -267,7 +290,67 @@ fn status() -> Value {
         "version": env!("CARGO_PKG_VERSION"),
         "keyring": keyring(),
         "credentialStorage": run::credential_storage(),
+        "timers": timers(),
     })
+}
+
+/// What a tool's timer on the box runs with. The tool's `schedule command` writes a systemd user unit, which starts
+/// with the user manager's environment, not this server's: only the box's `~/.config/environment.d` can give a timed
+/// sync `WIRECAT_CREDENTIAL_STORAGE=keyring`. Without lingering the manager, and every timer, stops with the last SSH
+/// session. `null` when `systemctl --user` does not answer.
+#[cfg(target_os = "linux")]
+fn timers() -> Value {
+    let systemctl = std::path::Path::new("/usr/bin/systemctl");
+    let Ok(out) = run::run(systemctl, &["--user", "show-environment"], None, Duration::from_secs(10)) else {
+        return Value::Null;
+    };
+    if out.code != Some(0) {
+        return Value::Null;
+    }
+    let linger = std::env::var("USER")
+        .ok()
+        .filter(|user| !user.is_empty() && !user.contains('/'))
+        .map(|user| std::path::Path::new("/var/lib/systemd/linger").join(user).exists());
+    json!({ "credentialStorage": manager_variable(&out.stdout, run::CREDENTIAL_STORAGE), "linger": linger })
+}
+
+#[cfg(not(target_os = "linux"))]
+fn timers() -> Value {
+    Value::Null
+}
+
+/// One variable from `systemctl --user show-environment`, which prints `NAME=value` lines.
+fn manager_variable(environment: &str, name: &str) -> Option<String> {
+    environment.lines().find_map(|line| line.strip_prefix(name)?.strip_prefix('=').map(str::to_string))
+}
+
+/// Why the box must not get a new timer: a timed run without the keyring setting would save a sign-in made while the
+/// keyring is locked to a file (the owner's decision: sign-ins on the box stay in its keyring), and without lingering
+/// the timer would not run while nobody is connected.
+fn timer_refusal(timers: &Value) -> Option<String> {
+    if timers.is_null() {
+        return Some(
+            "WireCat cannot ask the box's systemd (systemctl --user show-environment failed), so it cannot tell \
+             whether a timed sync there would keep its sign-in in the keyring."
+                .into(),
+        );
+    }
+    if timers["credentialStorage"].as_str() != Some("keyring") {
+        return Some(
+            "Timed syncs on the box would not run with WIRECAT_CREDENTIAL_STORAGE=keyring. Add that line to \
+             ~/.config/environment.d/50-wirecat.conf on the box and run systemctl --user set-environment \
+             WIRECAT_CREDENTIAL_STORAGE=keyring there, then try again."
+                .into(),
+        );
+    }
+    if timers["linger"] == json!(false) {
+        return Some(
+            "The box's timers stop when nobody is connected over SSH: lingering is off for its user. Run sudo \
+             loginctl enable-linger with that user name on the box once, then try again."
+                .into(),
+        );
+    }
+    None
 }
 
 /// `unlocked`, `locked`, or `absent` (no Secret Service, or no default keyring yet). Only reads the `Locked` property:
@@ -655,6 +738,26 @@ mod tests {
     fn the_server_says_ready_first_with_its_protocol_and_version() {
         let lines = served("");
         assert_eq!(lines, vec![json!({ "ready": true, "protocol": 1, "version": env!("CARGO_PKG_VERSION") })]);
+    }
+
+    #[test]
+    fn reads_the_keyring_setting_timers_start_with() {
+        let environment = "HOME=/home/radxa\nWIRECAT_CREDENTIAL_STORAGE_X=file\nWIRECAT_CREDENTIAL_STORAGE=keyring\n";
+        assert_eq!(manager_variable(environment, "WIRECAT_CREDENTIAL_STORAGE").as_deref(), Some("keyring"));
+        assert_eq!(manager_variable("HOME=/home/radxa\n", "WIRECAT_CREDENTIAL_STORAGE"), None);
+    }
+
+    #[test]
+    fn a_timer_on_the_box_needs_the_keyring_setting_and_lingering() {
+        let ok = json!({ "credentialStorage": "keyring", "linger": true });
+        assert_eq!(timer_refusal(&ok), None);
+        assert_eq!(timer_refusal(&json!({ "credentialStorage": "keyring", "linger": null })), None);
+        let unset = timer_refusal(&json!({ "credentialStorage": null, "linger": true })).unwrap();
+        assert!(unset.contains("environment.d"), "{unset}");
+        assert!(timer_refusal(&json!({ "credentialStorage": "file", "linger": true })).is_some());
+        let alone = timer_refusal(&json!({ "credentialStorage": "keyring", "linger": false })).unwrap();
+        assert!(alone.contains("enable-linger"), "{alone}");
+        assert!(timer_refusal(&Value::Null).is_some(), "unknown is not a yes");
     }
 
     #[test]

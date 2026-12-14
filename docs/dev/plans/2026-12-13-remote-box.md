@@ -73,8 +73,9 @@ reads (`box_status`, `readiness`, `detect_tools`, `latest_versions`, `deprecated
 `writes_show`, `list_bots`, `account_rename_supported`, `tool_network`, `node_offer`) and the runs the owner starts and
 watches (`setup_node`, `install_tool`, `sign_in`, `sync_run`, with `cancel_node_setup`, `cancel_install`,
 `sign_in_answer`, `sign_in_stop`, `sync_stop`). Anything else gets an error that names it. A command joins the list
-only after someone checks what it does on a computer the owner is not sitting at. Changing a schedule, a permission,
-a background service, an uninstall, bots and MCP servers are not served yet.
+only after someone checks what it does on a computer the owner is not sitting at. An account's sync schedule
+(`sync_schedule_set`) joined after phase 2 ("Schedules on the box" below). A permission, a background service, an
+uninstall, bots and MCP servers are not served yet.
 
 **Events.** A command that reports progress takes a Tauri `Channel`. On the box the channel is `Channel::new` with no
 window behind it: each event becomes a line `{"id":n,"event":…}` for the request, before its answer. The streaming
@@ -214,7 +215,7 @@ Owner-only access, nothing secret in a URL, and the box's secrets stay on the bo
   `ssh host command` reads, so `--serve-stdio` makes `keyring` the default for every CLI it starts
   (`run::credential_storage`); a value the box does set wins, and anything but `keyring` is shown on the Tools page as
   a warning. The file fallback (`fix/keyring-file-fallback`, cli-base's `credentials.json`) is for computers without
-  a keyring, not for the box. Not checked on the board yet.
+  a keyring, not for the box. Checked on the board on 2026-12-13 (FIND-294): `credentialStorage: keyring`.
 - **A locked keyring is its own state, never "not signed in"** (RISK-131). `box_status` reads the Secret Service
   default collection's `Locked` property over D-Bus (it never unlocks, which would prompt nobody): `unlocked`,
   `locked`, or `absent` (no Secret Service, or no keyring yet). While it is locked, the Tools page shows "The keyring on
@@ -250,15 +251,16 @@ Owner-only access, nothing secret in a URL, and the box's secrets stay on the bo
   Lingering is already on for the box's user (its setup runs `loginctl enable-linger`, with `sudo`), so it starts at
   boot; the keyring still waits for the owner's unlock. Rule 6: the app explains, the owner runs it.
 - **Node.js.** The box has Node via mise, but a shell that SSH or a service starts without a login may not have mise's
-  Node on its PATH (`paths.rs` reads the login shell, `$SHELL -lic`; not checked on the box). Desktop's own Node 24
-  (`node.rs`) is the dependable choice there: same version as on the laptop, no mise in the way. Phase 2 serves
-  `node_offer` and `setup_node`, so the Tools page's Node.js notice sets it up on the box as it does here.
+  Node on its PATH (`paths.rs` reads the login shell, `$SHELL -lic`; on the board it found mise's Node 24, FIND-294).
+  Desktop's own Node (`node.rs`) is the dependable choice there: same version as on the laptop, no mise in the way.
+  Phase 2 serves `node_offer` and `setup_node`, so the Tools page's Node.js notice sets it up on the box as it does
+  here.
 - **Updates.** The window's updater plugin does not run in a server. Decided (NEED-2903): arm64 in the WireCat apt
   repository, with automatic upgrades on the box. PR #564 adds arm64 to `bin/apt-repo-build` and to the shipped
   `wirecat.sources`; it reaches apt.wirecat.dev with the first release after it merges. The box's
   unattended-upgrades also needs WireCat's origin allowed (`Unattended-Upgrade::Origins-Pattern { "origin=WireCat";
   };` or the exact origin and codename `bin/apt-repo-build` writes), part of the box's setup, not of Desktop. The app's
-  own apt updater (`package_update.rs`) still takes the apt path on x86_64 only.
+  own apt updater (`package_update.rs`) takes the apt path on arm64 too once #566 merges (TASK-167).
 - **Versions.** The ready line carries the box's version. The laptop refuses a different protocol and shows the box's
   version on the page.
 
@@ -302,13 +304,37 @@ the SSH transport with real keys, and the box's PATH and Node, which phases 2–
 - **Secrets.** The system keyring with a password the owner unlocks once after each reboot (gnome-keyring and
   linger), `WIRECAT_CREDENTIAL_STORAGE=keyring` on the box. See "Secrets stay on the box".
 
+## Schedules on the box
+
+The owner's decision of 2026-12-13: sync on a timer on the box, the box's own scheduler, only with the keyring.
+
+- **The tool writes the timer**, as on this computer: `<bin> <profile> schedule command … -- <sync words>` makes a
+  systemd user timer on the box (cli-core `systemdTimer`). The box serves `sync_schedule_set` only;
+  `sync_schedule_test` stays local, since only this computer's Settings use it.
+- **The timer starts with the user manager's environment**, not the server's: cli-core keeps only the profile, the
+  folders and PATH in the schedule (FIND-293). So `box_status` reports `timers`, read from `systemctl --user
+  show-environment` and `/var/lib/systemd/linger/<user>`, and the box refuses a new schedule
+  (`remote::timer_refusal`) unless its timers get `WIRECAT_CREDENTIAL_STORAGE=keyring` and its user lingers. Turning
+  one off is always allowed. The Tools page says why, with a line to copy (`timersKeyringLine`, `lingerLine` in
+  `platform/box.ts`); the owner runs it (rule 6).
+- **A locked keyring at run time is not a sign-in failure.** The page reads cli-core's `<code> (<reason id>)`
+  (`scheduleFailure`), so `credentials.unreachable` reads as the keyring, and while the box's keyring is locked every
+  failed timed run reads as "the keyring on the box was locked", with no Reconnect. A run that failed while it was
+  locked but is read after the unlock depends on what the CLI reported (RISK-134, NEED-2904).
+- Dev mock: `?section=tools&box=<host>&remote=locked` (Telegram personal's timed run failed),
+  `&remote=timers-files|nolinger|notimers`.
+- Checked on the board on 2026-12-13 (FIND-294): `show-environment` over a non-interactive `ssh` reads the setting, a
+  timer is made and removed, and its run gets `WIRECAT_CREDENTIAL_STORAGE=keyring`. Still open: a locked keyring under
+  a timer, and the timer firing on its own with nobody connected.
+
 ## Not in phase 2
 
 - No mDNS, pairing, WebSocket, TLS or Tailscale identity (phase 3).
-- No uninstall, schedules, permissions, background services, bots or MCP servers on the box: refused by name.
+- No uninstall, permissions, background services, bots or MCP servers on the box: refused by name. Sync schedules
+  came after phase 2 (above).
 - A terminal sign-in ("Open terminal") is refused on the box; a terminal running `ssh -t <host> <tool> <profile>
   setup` would be the way.
 - One box: its address is the one Settings keeps; no list of boxes.
-- Nothing tried on the board yet: it was offline (FIND-289). Needs the board: the SSH transport with real keys, the
-  ready line through the box's shell, a QR and a phone-code sign-in, a browser sign-in through the forward, the
-  keyring states, an install with the box's Node.
+- Tried on the board on 2026-12-13 (FIND-294): the SSH transport with real keys, the ready line through the box's
+  shell, an install with the box's Node, the unlocked keyring, a schedule. Still open: a QR, a phone-code and a browser
+  sign-in against a real service, a locked keyring on the real box.

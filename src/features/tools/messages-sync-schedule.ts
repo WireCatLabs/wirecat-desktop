@@ -15,6 +15,9 @@ const en = {
   hint: (tool: string) =>
     `${tool} writes its own timer for this account. It runs while you are logged in, even when WireCat is closed.`,
   readFailed: "Could not read this account's schedule.",
+  hintBox: (tool: string, host: string) =>
+    `${tool} writes its own timer for this account on ${host}. It runs there even when this computer is off.`,
+  lockedOnBox: "the keyring on the box was locked",
 }
 
 const ru: typeof en = {
@@ -32,6 +35,9 @@ const ru: typeof en = {
   hint: (tool) =>
     `${tool} сам создает таймер для этого аккаунта. Он работает, пока вы вошли в систему, даже когда WireCat закрыт.`,
   readFailed: "Не удалось прочитать расписание этого аккаунта.",
+  hintBox: (tool, host) =>
+    `${tool} сам создает таймер для этого аккаунта на ${host}. Он работает там, даже когда этот компьютер выключен.`,
+  lockedOnBox: "хранилище ключей на боксе было закрыто",
 }
 
 const es: typeof en = {
@@ -49,6 +55,9 @@ const es: typeof en = {
   hint: (tool) =>
     `${tool} crea su propio temporizador para esta cuenta. Funciona mientras tienes la sesión iniciada, aunque WireCat esté cerrado.`,
   readFailed: "No se pudo leer el horario de esta cuenta.",
+  hintBox: (tool, host) =>
+    `${tool} crea su propio temporizador para esta cuenta en ${host}. Funciona allí aunque este ordenador esté apagado.`,
+  lockedOnBox: "el llavero del box estaba bloqueado",
 }
 
 export type SyncScheduleText = typeof en

@@ -1,4 +1,4 @@
-import type { Diagnosis, ToolState } from "./bindings"
+import type { Diagnosis, SyncSchedule, ToolState } from "./bindings"
 import { CommandError, TOO_OLD } from "./command-error"
 import { delay } from "./mock-delay"
 import type { Platform } from "./types"
@@ -8,7 +8,11 @@ import type { Platform } from "./types"
 // there, `?remote=old` a Desktop without `--serve-stdio`, `?remote=empty` no tool installed on the box,
 // `?remote=locked` the box restarted and its keyring is still locked, `?remote=nokeyring` no keyring there yet,
 // `?remote=lost` the connection drops in the middle of an install or a sync. Install, sign-in and sync run the
-// browser build's own mocks, so their scenarios (`?signin-fail=`, `?hold=`…) apply on the box too.
+// browser build's own mocks, so their scenarios (`?signin-fail=`, `?hold=`…) apply on the box too. Schedules: Telegram
+// personal syncs every hour on the box; with `?remote=locked` its last timed run failed as signed out, which the page
+// must show as the locked keyring. A new schedule is refused when the box's timers miss the keyring setting
+// (`?remote=timers-files`), its user does not linger (`?remote=nolinger`), or systemd does not answer
+// (`?remote=notimers`), in `remote::timer_refusal`'s words.
 const BIN = "/home/radxa/.local/share/mise/installs/node/24.19.0/bin"
 const INSTALLED: Record<string, string> = { tg: "0.231.0", wa: "0.118.2", memo: "3.6.1" }
 
@@ -41,6 +45,39 @@ export function remoteMock(
   const scenario = params.get("remote")
   const installed: Record<string, string> = scenario === "empty" ? {} : { ...INSTALLED }
   const keyring = scenario === "locked" ? "locked" : scenario === "nokeyring" ? "absent" : "unlocked"
+  const timers =
+    scenario === "notimers"
+      ? null
+      : { credentialStorage: scenario === "timers-files" ? null : "keyring", linger: scenario !== "nolinger" }
+  const timerRefusal =
+    scenario === "notimers"
+      ? "WireCat cannot ask the box's systemd (systemctl --user show-environment failed), so it cannot tell whether a timed sync there would keep its sign-in in the keyring."
+      : scenario === "timers-files"
+        ? "Timed syncs on the box would not run with WIRECAT_CREDENTIAL_STORAGE=keyring. Add that line to ~/.config/environment.d/50-wirecat.conf on the box and run systemctl --user set-environment WIRECAT_CREDENTIAL_STORAGE=keyring there, then try again."
+        : scenario === "nolinger"
+          ? "The box's timers stop when nobody is connected over SSH: lingering is off for its user. Run sudo loginctl enable-linger with that user name on the box once, then try again."
+          : null
+  const schedules = new Map<string, SyncSchedule>([
+    [
+      "tg:personal",
+      {
+        state: "on",
+        when: "every 1h",
+        every: "1h",
+        daily: null,
+        last: {
+          at: new Date(Date.now() - 20 * 60_000).toISOString(),
+          exitCode: keyring === "locked" ? 4 : 0,
+          reason: keyring === "locked" ? "authentication_error (auth.failed)" : null,
+          failures: keyring === "locked" ? 3 : null,
+          failingSince: keyring === "locked" ? new Date(Date.now() - 3 * 3_600_000).toISOString() : null,
+          costUsd: null,
+          skipped: null,
+          deliveries: [],
+        },
+      },
+    ],
+  ])
   const lost = (host: string) =>
     new CommandError(
       "failed",
@@ -77,7 +114,7 @@ export function remoteMock(
       const p = self()
       switch (cmd) {
         case "box_status":
-          return { version: "0.12.20", keyring, credentialStorage: "keyring" }
+          return { version: "0.12.20", keyring, credentialStorage: "keyring", timers }
         case "readiness":
           return p.readiness()
         case "detect_tools":
@@ -101,7 +138,13 @@ export function remoteMock(
         case "store_preflight":
           return p.storePreflight(id)
         case "sync_schedule_status":
-          return p.syncScheduleStatus(id, profile ?? "")
+          return schedules.get(`${id}:${profile}`) ?? p.syncScheduleStatus(id, profile ?? "")
+        case "sync_schedule_set": {
+          const { every = null, at = null } = raw as { every?: string | null; at?: string | null }
+          if ((every || at) && timerRefusal) throw new CommandError("failed", timerRefusal)
+          schedules.delete(`${id}:${profile}`)
+          return p.syncScheduleSet(id, profile ?? "", every, at ?? undefined)
+        }
         case "background_status":
           return p.backgroundStatus(id, profile ?? "")
         case "permissions_show":

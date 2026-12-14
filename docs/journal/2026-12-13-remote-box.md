@@ -23,6 +23,30 @@ SSH и потом WebSocket — транспорты одного протоко
 apt-репозиторий — отдельный PR #564. systemd-юнит для `--serve-stdio` не нужен (его запускает `ssh` на одно
 соединение); набросок юнита для `--serve` — в плане.
 
+**TASK-166 · Расписания синхронизации на боксе (решение Славы B, 2026-12-13)**
+Статус: сделано в коде и тестах, на плате не проверено. Ветка `feat/remote-box-schedules` поверх
+`feat/remote-box-tools`. Бокс отдает `sync_schedule_set` (список команд по-прежнему фиксированный; `sync_schedule_test`
+не отдается — его зовут только Settings этого компьютера). Таймер пишет сам CLI (`schedule command`, systemd user
+timer на боксе). Новое расписание бокс отклоняет (`remote::timer_refusal`), если таймеры не получат
+`WIRECAT_CREDENTIAL_STORAGE=keyring` (окружение user-менеджера, `systemctl --user show-environment`), если у
+пользователя нет linger или systemd не отвечает; выключить можно всегда. `box_status` отдает `timers`, BoxBar
+показывает причину и строку-исправление. Закрытый keyring при запуске — см. FIND-292, FIND-293, RISK-134.
+Dev-mock: `?section=tools&box=<host>&remote=locked` (у tg personal упавший прогон по расписанию),
+`&remote=timers-files|nolinger|notimers`. Попутно: `batch-update.test.tsx` падает и без этих изменений.
+
+**TASK-167 · Обновление Desktop через apt на arm64 (решение Славы A, 2026-12-13)**
+Статус: PR #566 поверх #564. Путь apt уже был (`Kind::Apt`, PackageKit + polkit, правило 6), но включался только на
+x86_64. Теперь `package_update::source_serves`: путь apt, если установленный `wirecat.sources` перечисляет
+архитектуру машины (или поля нет). `pkexec apt-get` не добавлен: PackageKit — существующий путь, пакет называется
+`wirecat`, а не `wirecat-desktop`. Нет PackageKit — уже обработано (`?update=apt&update-fail=unavailable`).
+
+**TASK-168 · Проверка #563, #565, #567 на настоящей плате (radxa@192.168.1.86)**
+Статус: сделано, багов в коде PR не найдено. Сборка arm64: dry run релиза на ветке `feat/remote-box-schedules`
+(run 49146600970, артефакт `release-ubuntu-22.04-arm`, без тега и без публикации), AppImage распакован на плате (нет
+libfuse2) в `~/Applications/wirecat-pr567`. Ноутбук: настоящий `remote::invoke` (тот же код, что за `remote_invoke`
+окна) из временного `#[ignore]`-теста, не закоммичен; окно Tauri не запускалось (Wayland, кликать нечем), состояния
+окна — моки браузера. Подробно FIND-294.
+
 ## 2. Вопросы Славы
 
 Нет.
@@ -70,6 +94,70 @@ apt-репозиторий — отдельный PR #564. systemd-юнит дл
 упасть сразу. Если на боксе открыт WireCat в сессии KDE, single-instance может передать аргументы окну. На боксе не
 проверено.
 
+**FIND-292 · Причина упавшего прогона по расписанию никогда не узнавалась.** cli-core пишет `reason` как
+`<code> (<reason id>)` (`cli-core/src/background/schedules.ts:48` `failureOf`), а `SyncSchedule.tsx` сравнивал всю
+строку с кодом (`advice`): реальное `authentication_error (auth.failed)` не давало Reconnect, моки и тесты
+использовали голый код. Исправлено (`scheduleFailure`), голый код тоже понимается.
+**поправка:** голый код бывает только в старых моках; без reason id cli-core пишет `exit N`, так что ошибки входа без
+reason id (например, «no session» у max) по-прежнему видны как общая ошибка. Баг есть и на main у всех локальных
+расписаний; Settings (`machine-setup.ts`) причину с кодами не сравнивает и не затронут.
+
+**FIND-293 · Таймер CLI не несет `WIRECAT_CREDENTIAL_STORAGE`.** `schedule command` кладет в окружение расписания
+только профиль, папки, PATH и read-only (`cli-core/src/cli/messenger/schedule-command.ts:106`), в `.service` нет
+`Environment=`. Значит, ключ доходит до таймера только из `~/.config/environment.d` бокса (provision пишет
+`50-wirecat.conf`). При принудительном `keyring` cli-base бросает сырую ошибку keyring
+(`cli-base/src/credentials.ts:155`), а `credentials.unreachable` выдает только max-cli и только в фоне
+(`max-cli/src/client/session.ts:78`). Что реально делает чтение из закрытого gnome-keyring под таймером (ошибка,
+пусто или ожидание промпта) — не проверено, нужна плата.
+
+**RISK-134 · Прогон упал при закрытом keyring, а владелец смотрит уже после разблокировки.** Пока keyring закрыт,
+страница показывает любой упавший прогон как «keyring на боксе был закрыт». После разблокировки остается только
+причина от CLI: если CLI прочитал пустоту и сказал `authentication_error`, строка покажет «вход сброшен» и
+Reconnect. Закрывается только в CLI (NEED-2904).
+
+**FIND-294 · На плате все работает (2026-12-13, 0.12.19 из ветки #567).** Через ноутбучный `remote::invoke`:
+`box_status` → `keyring: unlocked`, `credentialStorage: keyring`, `timers: {credentialStorage: keyring, linger: true}`;
+первый запрос с SSH 1.4 с, следующие 0.4–2.3 с по одному соединению. `detect_tools` видит wcat 3.14.1 и files 0.9.0
+(mise), `readiness` находит Node 24 через login shell; `install_tool tg` поставил 0.148.5 за 32 с, 33 события дошли
+строками. `diagnose`, `list_profiles`, `sync_last`, `store_compat`, `background_status`, `sync_run` (профиль без
+входа → `profile.unknown`) отвечают; `uninstall_tool` отклонен по имени; недоступный адрес → сообщение ssh. Ответы
+бокса проходят схемы окна (`RemoteBoxSchema`, `RemoteToolsSchema`, `RemoteProfilesSchema`, `RemoteDiagnosisSchema`).
+Расписание `tg boxtest` (без входа) на 04:17: появился `tg-schedule-tg-boxtest.timer`, в `.service` нет
+`Environment=` (FIND-293), но процесс прогона (`/proc/<MainPID>/environ`) получил `WIRECAT_CREDENTIAL_STORAGE=keyring`
+от user-менеджера; прогон упал `authentication_error (auth.failed)`, «no session». Выключение удалило `.timer`,
+`.service` и `timers.target.wants`; история прогонов CLI осталась в `~/.local/share/tg-cli/schedules/tg-boxtest`.
+`ssh -L` для входа через браузер к боксу открылся и освободил порт. Не проверено: вход (QR, код, браузер) — запрещено
+на реальных сервисах; закрытый keyring — только мок `?remote=locked`, keyring владельца не закрывали.
+
+**FIND-295 · AppImage на боксе не находится по `ssh host команда`.** PATH такого `ssh` —
+`/usr/local/bin:/usr/bin:/bin:/usr/games`, без `~/.local/bin` (zsh читает только `~/.zshenv`, его не было). Для теста:
+обертка `~/.local/bin/wirecat-desktop` → `squashfs-root/AppRun` и строка PATH в `~/.zshenv` (CLEANUP.md). Продукту
+нужен `.deb` (`/usr/bin/wirecat-desktop`), как и написано в плане; без libfuse2 AppImage сам не монтируется.
+
+**FIND-296 · PATH расписания несет папки AppImage.** `schedule command` сохраняет PATH сервера, а AppRun ставит в его
+начало `squashfs-root/usr/bin` и др. (`~/.local/share/tg-cli/schedules/tg-boxtest/schedule.json`). `host_open.rs`
+чистит окружение AppImage только для открываемых программ, не для CLI. Так и на `main` у любой установки AppImage
+(на ноутбуке — `/tmp/.mount_*`, которой при срабатывании таймера уже нет). Вреда не видно: пропавшая папка в PATH
+пропускается. Не чинил.
+
+**FIND-297 · Строка прогресса pnpm при установке маскируется как `[secret]`.** Лента `+++…` после `Packages: +173`
+похожа на токен для `redact.rs`. Косметика, так же локально. Не чинил.
+
+**RISK-135 · Таймер указывает на путь pnpm с хешем.** `ExecStart` таймера —
+`…/pnpm/home/global/v11/<хеш>/node_modules/@wirecat/tg-cli/dist/bin/tg.js`. Если обновление инструмента или другой
+глобальный пакет меняет этот каталог, таймер может сломаться до пересоздания расписания. Не проверено (вывод из пути). Так же он закреплен на `mise/installs/node/24.24.0/bin/node`: обновление Node в mise
+может оставить таймер без Node.
+
+**FIND-298 · Инструмент, поставленный через бокс, не виден агентам бокса.** `install_tool` дописал блок PATH в
+`~/.zshrc` бокса, но `ssh host команда` его не читает (`command -v tg` → не найден), и сервис Hermes
+(`hermes-gateway.service`) живет со своим PATH без `~/.local/share/dev.wirecat.desktop/pnpm/home/bin`. Окно WireCat tg
+находит (свой поиск по папкам), а агенты на боксе — нет. Для фазы 4: PATH для неинтерактивных оболочек и сервисов
+бокса (`~/.zshenv`, `environment.d`). Не баг этих PR.
+
+**поправка к FIND-294:** в «0.12.19 из ветки #567» — версия не поднята в ветке, так что `.deb` из dry run называется
+как релиз 0.12.19 и подписан одноразовым ключом обновлений. `node_offer` на боксе предложил Node 26.15.0, не 24
+(комментарий в `remote.rs` и план поправлены).
+
 ## 4. Вопросы к Славе
 
 **NEED-2901 · Какой транспорт — продукт: SSH или WebSocket с привязкой по коду?**
@@ -95,3 +183,13 @@ apt-репозиторий — отдельный PR #564. systemd-юнит дл
 - Я бы: **A** — бокс живет сам по себе.
 - Если не ответить: сервер на боксе устаревает молча, протокол расходится с ноутбуком.
 - **Ответ Славы (2026-12-13):** A — arm64 в apt-репозитории WireCat с автообновлениями (фаза 4). PR #564.
+
+**NEED-2904 · Научить CLI сообщать о закрытом keyring одинаково?**
+- Сейчас: при `WIRECAT_CREDENTIAL_STORAGE=keyring` ошибку keyring каждый CLI отдает по-своему; Desktop узнает
+  закрытый keyring по `credentials.unreachable` (только max) или по состоянию keyring сейчас (RISK-134).
+- Варианты: **A** cli-base: при принудительном `keyring` ошибка keyring → `provider_unavailable`
+  (`credentials.unreachable`); cli-core: расписание запоминает `WIRECAT_CREDENTIAL_STORAGE` рядом с PATH (не в
+  `locationVariables` — от них зависят имена юнитов) · **B** оставить на `environment.d` бокса и состояние «сейчас»
+- Я бы: **A** — правило 1 (недостающее — в CLI), и таймер не зависит от настройки бокса; нужен релиз cli-base,
+  cli-core и CLI.
+- Если не ответить: прогон, упавший ночью при закрытом keyring, утром может выглядеть как «вход сброшен».
